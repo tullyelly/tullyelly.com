@@ -1936,6 +1936,14 @@
     "/images/optimus/tcdb/noah/noah-6.webp",
     "/images/optimus/tcdb/serve.webp",
     "/images/optimus/tcdb/thor.webp",
+    "/images/optimus/tea-and-crumpets/auto.webp",
+    "/images/optimus/tea-and-crumpets/crumpets/crumpets-0.webp",
+    "/images/optimus/tea-and-crumpets/crumpets/crumpets-1.webp",
+    "/images/optimus/tea-and-crumpets/crumpets/crumpets-2.webp",
+    "/images/optimus/tea-and-crumpets/crumpets/crumpets-3.webp",
+    "/images/optimus/tea-and-crumpets/crumpets/crumpets-4.webp",
+    "/images/optimus/tea-and-crumpets/crumpets/crumpets-5.webp",
+    "/images/optimus/tea-and-crumpets/giannis.webp",
     "/images/optimus/tears/end/end-0.webp",
     "/images/optimus/tears/end/end-1.webp",
     "/images/optimus/tears/end/end-2.webp",
@@ -12070,6 +12078,46 @@
     },
     {
       "src": "/images/optimus/tcdb/thor.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/tea-and-crumpets/auto.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/tea-and-crumpets/crumpets/crumpets-0.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/tea-and-crumpets/crumpets/crumpets-1.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/tea-and-crumpets/crumpets/crumpets-2.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/tea-and-crumpets/crumpets/crumpets-3.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/tea-and-crumpets/crumpets/crumpets-4.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/tea-and-crumpets/crumpets/crumpets-5.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/tea-and-crumpets/giannis.webp",
       "width": 1920,
       "height": 2550
     },

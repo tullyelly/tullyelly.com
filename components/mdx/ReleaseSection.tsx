@@ -19,7 +19,7 @@ import {
   normalizeBricksPublicId,
 } from "@/lib/bricks-types";
 import { getLcsSummaryFromDb } from "@/lib/lcs-db";
-import { normalizeLcsSlug } from "@/lib/lcs-types";
+import { normalizeLcsDate, normalizeLcsSlug } from "@/lib/lcs-types";
 import { REVIEW_TYPE_CONFIG, type ReviewType } from "@/lib/review-types";
 import { getScroll } from "@/lib/scrolls";
 import { formatReleaseDate } from "@/components/scrolls/formatReleaseDate";
@@ -69,6 +69,7 @@ type ReleaseSectionBaseProps = {
   rainbowColour?: string;
   tournamentId?: string | number;
   tournamentDate?: string;
+  lcsDate?: string;
   guestMage?: string;
   /** Assigned by the full chronicle renderer from source order. */
   sectionOrdinal?: number;
@@ -229,6 +230,7 @@ function getBricksReferenceUrl(publicId: string): string {
  * - bricks: optional bricks metadata for subset-backed build features such as LEGO; must not be combined with releaseId, tcdbTradeId, or review.
  * - usps: optional USPS city slug that links the section to the DB-backed cardattack USPS route and resolves the USPS total visit count; it may be combined with releaseId, but must not be combined with tcdbTradeId, review, or bricks.
  * - lcs: optional local card shop slug that links the section to the DB-backed cardattack LCS route and resolves the shop summary metadata; it may be combined with releaseId, but must not be combined with tcdbTradeId, review, bricks, or usps.
+ * - lcsDate: optional ISO visit date paired with lcs; changes LCS visit matching without changing the Chronicle or card snapshot date.
  * - rainbowColour: optional rainbow assignment colour; when present, it is the only colour source for section accents, including release-linked sections.
  * - Visual: default is plain content; with releaseId/tcdbTradeId, a bordered container and tab appear using the rainbow assignment colour.
  *
@@ -240,7 +242,12 @@ function getBricksReferenceUrl(publicId: string): string {
  * ```
  */
 export default async function ReleaseSection(props: ReleaseSectionProps) {
-  const { review, bricks, usps, lcs } = props;
+  const { review, bricks, usps, lcs, lcsDate } = props;
+  if (lcsDate !== undefined && !lcs) {
+    throw new Error("ReleaseSection: lcsDate requires lcs.");
+  }
+  const resolvedLcsDate =
+    lcsDate !== undefined ? normalizeLcsDate(lcsDate) : undefined;
   const {
     alterEgo,
     children,
@@ -851,6 +858,7 @@ export default async function ReleaseSection(props: ReleaseSectionProps) {
       }
       data-usps-route={resolvedUspsRoute ?? undefined}
       data-lcs-slug={resolvedLcsSlug ?? undefined}
+      data-lcs-date={resolvedLcsDate}
       data-lcs-name={resolvedLcsName ?? undefined}
       data-lcs-city={resolvedLcsCity ?? undefined}
       data-lcs-state={resolvedLcsState ?? undefined}

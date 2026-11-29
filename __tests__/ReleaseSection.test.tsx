@@ -1172,6 +1172,30 @@ describe("ReleaseSection", () => {
     ).rejects.toThrow("either review or usps");
   });
 
+  it("preserves an explicit LCS date on the rendered section", async () => {
+    const ui = await ReleaseSection({
+      ...baseProps,
+      lcs: "meijer-sheboygan",
+      lcsDate: "2026-11-27",
+    });
+    const { container } = render(ui);
+    expect(
+      container.querySelector('[data-lcs-slug="meijer-sheboygan"]'),
+    ).toHaveAttribute("data-lcs-date", "2026-11-27");
+  });
+
+  it("rejects a visit date without an LCS", async () => {
+    await expect(
+      ReleaseSection({ ...baseProps, lcsDate: "2026-11-27" }),
+    ).rejects.toThrow("lcsDate requires lcs");
+  });
+
+  it("rejects an impossible LCS calendar date", async () => {
+    await expect(
+      ReleaseSection({ ...baseProps, lcs: "shop", lcsDate: "2026-02-29" }),
+    ).rejects.toThrow("valid calendar date");
+  });
+
   it("throws when both usps and lcs are passed", async () => {
     await expect(
       // @ts-expect-error - runtime guard should reject mutually exclusive props.

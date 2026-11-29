@@ -37,6 +37,29 @@ unpublishing require the application profile. Editorial and presentation defects
 may still escape; correct those with another reviewed content publication.
 Rendered staged/public checks remain part of every release.
 
+## LCS visit dates
+
+An LCS section normally matches the Chronicle's frontmatter date to an existing
+`dojo.lcs_day.visit_date`. Use a literal `lcsDate="YYYY-MM-DD"` when writing about
+a visit on another day. The `lcs` value remains the shop slug, not its header ID.
+For example, header 18 is `meijer-sheboygan`:
+
+```mdx
+<ReleaseSection
+  alterEgo="cardattack"
+  lcs="meijer-sheboygan"
+  lcsDate="2026-11-27"
+>
+  Card notes published in the November 28 Chronicle about the November 27 visit.
+</ReleaseSection>
+```
+
+The LCS page places that section under the existing November 27 visit while its
+source link still points to the November 28 Chronicle. Card snapshots keep the
+Chronicle's date. Omit `lcsDate` for the original same-day behavior. Invalid or
+nonliteral dates and `lcsDate` without `lcs` are errors. This prop only associates
+content with an existing visit; it does not create or change database records.
+
 ## Static pages
 
 `npm run new-page -- <slug> "Title"` takes positional arguments, with no prompts
