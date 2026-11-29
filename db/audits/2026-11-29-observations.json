@@ -6,15 +6,85 @@
       "project": "rough-bush-94516855",
       "branch": "br-crimson-fog-ae22ws22",
       "database": "tullyelly_db",
-      "inventoryObservedAt": "2026-11-29T18:02:53.012562+00:00",
+      "inventoryObservedAt": "2026-11-29T20:33:42.305191+00:00",
       "totals": {
         "homies": 2402,
         "named": 271,
-        "clans": 44,
-        "tags": 527,
+        "clans": 46,
+        "tags": 529,
         "storedEdges": 536
       },
       "preflight": {
+        "endpoint_problems": "0",
+        "reviewed_pairs": "147",
+        "already_present": "0",
+        "recorded_104": "0",
+        "database": "tullyelly_db",
+        "observed_at": "2026-11-29T20:37:17.886Z"
+      },
+      "ledger": [
+        {
+          "status": "applied",
+          "checksum": "c7aae080b61d34d5a6e25ac861e3304153dbeb091401ec60c0f38dd46d13722d",
+          "filename": "098_protect_homie_tag_identity.sql",
+          "applied_at": "2026-11-15T19:52:33.55601+00:00",
+          "error_message": null
+        },
+        {
+          "status": "applied",
+          "checksum": "040399b06e521719e6438ce7d2064269d416bf9798063ab214662069a56d9623",
+          "filename": "099_audit_homie_clan_memberships.sql",
+          "applied_at": "2026-11-15T20:43:01.654975+00:00",
+          "error_message": null
+        },
+        {
+          "status": "applied",
+          "checksum": "717fb826e5787a92e24351854cfa4572c4545afbc3c46d3f17726a4dd9333b31",
+          "filename": "100_validate_typed_tag_relationships.sql",
+          "applied_at": "2026-11-15T21:41:47.033649+00:00",
+          "error_message": null
+        },
+        {
+          "status": "applied",
+          "checksum": "24541ff0961e7f3e9a5d452984bbd7a8c32cf2f07778d328c2b2ec527b640470",
+          "filename": "101_retarget_homie_alias_references.sql",
+          "applied_at": "2026-11-15T22:22:51.968261+00:00",
+          "error_message": null
+        },
+        {
+          "status": "applied",
+          "checksum": "a43c0b79b07766cfae67a0d821d2ee4fecabd7ee42f865af9aa969d3004235de",
+          "filename": "102_seed_tag_relationship_examples.sql",
+          "applied_at": "2026-11-15T22:58:17.004868+00:00",
+          "error_message": null
+        },
+        {
+          "status": "applied",
+          "checksum": "b334dc3145684754907a8f946613c8836623bde7ec3ba62b3ce5af6f1349e3d3",
+          "filename": "103_add_sixers_hawks_magic_memberships.sql",
+          "applied_at": "2026-11-20T03:27:13.632048+00:00",
+          "error_message": null
+        }
+      ],
+      "installedDefinitions": [
+        {
+          "proname": "homie_tag_reserved_reason",
+          "definition": "CREATE OR REPLACE FUNCTION dojo.homie_tag_reserved_reason(p_tag_id integer)\n RETURNS text\n LANGUAGE plpgsql\nAS $function$\r\nDECLARE reason text;\r\nBEGIN\r\n  WITH RECURSIVE ancestry(id, seen) AS (\r\n    SELECT p_tag_id, ARRAY[p_tag_id]\r\n    UNION ALL\r\n    SELECT r.target_tag_id, a.seen || r.target_tag_id\r\n    FROM ancestry a JOIN dojo.tag_relation r ON r.source_tag_id=a.id AND r.relation_type='member_of'\r\n    WHERE NOT r.target_tag_id=ANY(a.seen)\r\n  )\r\n  SELECT CASE WHEN a.id=p_tag_id THEN 'reserved family/squad identity' ELSE 'membership reaches reserved family/squad identity' END\r\n    || ': ' || t.slug INTO reason\r\n  FROM ancestry a JOIN dojo.tags t ON t.id=a.id\r\n  WHERE t.href LIKE '/unclejimmy/fam/%' OR t.href LIKE '/unclejimmy/squads/%'\r\n     OR t.meta#>>'{identity,contexts,unclejimmy,role}' IN ('fam','squad')\r\n     OR t.meta#>>'{identity,contexts,unclejimmy,href}' LIKE '/unclejimmy/fam/%'\r\n     OR t.meta#>>'{identity,contexts,unclejimmy,href}' LIKE '/unclejimmy/squads/%'\r\n     OR EXISTS (SELECT 1 FROM dojo.unclejimmy_squad_item i WHERE (i.slug=t.slug OR i.href IN ('/unclejimmy/fam/'||t.slug,'/unclejimmy/squads/'||t.slug,'/unclejimmy/squad/'||t.slug))\r\n       AND (i.kind IN ('person','team','placeholder') OR i.href LIKE '/unclejimmy/fam/%' OR i.href LIKE '/unclejimmy/squads/%'))\r\n  ORDER BY cardinality(a.seen),t.id LIMIT 1;\r\n  RETURN reason;\r\nEND;\r\n$function$\n"
+        },
+        {
+          "proname": "infer_tag_identity_from_canonical_route",
+          "definition": "CREATE OR REPLACE FUNCTION dojo.infer_tag_identity_from_canonical_route()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\r\nDECLARE\r\n  identity_kind TEXT;\r\n  identity_context TEXT;\r\n  context_role TEXT;\r\n  identity JSONB;\r\n  contexts JSONB;\r\n  context JSONB;\r\nBEGIN\r\n  IF NEW.href_kind = 'homie'\r\n     AND NEW.href LIKE '/cardattack/homies/%' THEN\r\n    identity_kind := 'person';\r\n    identity_context := 'cardattack';\r\n    context_role := 'homie';\r\n  ELSIF NEW.href_kind = 'clan'\r\n        AND NEW.href LIKE '/cardattack/clans/%' THEN\r\n    identity_kind := 'group';\r\n    identity_context := 'cardattack';\r\n    context_role := 'clan';\r\n  ELSIF NEW.href_kind = 'homie'\r\n        AND NEW.href LIKE '/theabbott/homies/%' THEN\r\n    identity_kind := 'person';\r\n    identity_context := 'theabbott';\r\n    context_role := 'homie';\r\n  ELSIF NEW.href_kind = 'clan'\r\n        AND NEW.href LIKE '/theabbott/clans/%' THEN\r\n    identity_kind := 'group';\r\n    identity_context := 'theabbott';\r\n    context_role := 'clan';\r\n  ELSIF NEW.href_kind = 'squad'\r\n        AND NEW.href LIKE '/unclejimmy/fam/%' THEN\r\n    identity_kind := 'person';\r\n    identity_context := 'unclejimmy';\r\n    context_role := 'fam';\r\n  ELSIF NEW.href_kind = 'squad'\r\n        AND NEW.href LIKE '/unclejimmy/squads/%' THEN\r\n    identity_kind := 'group';\r\n    identity_context := 'unclejimmy';\r\n    context_role := 'squad';\r\n  ELSE\r\n    RETURN NEW;\r\n  END IF;\r\n\r\n  NEW.meta := COALESCE(NEW.meta, '{}'::jsonb);\r\n  identity := COALESCE(NEW.meta->'identity', '{}'::jsonb);\r\n  contexts := COALESCE(identity->'contexts', '{}'::jsonb);\r\n  context := COALESCE(contexts->identity_context, '{}'::jsonb);\r\n\r\n  NEW.meta := NEW.meta || jsonb_build_object(\r\n    'identity',\r\n    identity\r\n      || jsonb_build_object('kind', identity_kind)\r\n      || jsonb_build_object(\r\n        'contexts',\r\n        contexts || jsonb_build_object(\r\n          identity_context,\r\n          context || jsonb_build_object(\r\n            'role', context_role,\r\n            'href', NEW.href\r\n          )\r\n        )\r\n      )\r\n  );\r\n\r\n  RETURN NEW;\r\nEND;\r\n$function$\n"
+        },
+        {
+          "proname": "sync_homie_tag_identity",
+          "definition": "CREATE OR REPLACE FUNCTION dojo.sync_homie_tag_identity(p_tag_slug text, p_homie_name text)\n RETURNS void\n LANGUAGE plpgsql\nAS $function$\r\nDECLARE\r\n  h dojo.homie%ROWTYPE;\r\n  t dojo.tags%ROWTYPE;\r\n  expected_href text;\r\n  expected_context jsonb;\r\n  next_meta jsonb;\r\n  next_label text;\r\n  next_href text;\r\n  next_kind text;\r\n  ownership jsonb;\r\n  reason text;\r\nBEGIN\r\n  IF p_tag_slug IS NULL THEN RETURN; END IF;\r\n  SELECT * INTO STRICT h FROM dojo.homie WHERE tag_slug=p_tag_slug;\r\n  IF h.name IS DISTINCT FROM p_homie_name THEN RAISE EXCEPTION 'homie sync requires authoritative current name'; END IF;\r\n  IF EXISTS(SELECT 1 FROM dojo.unclejimmy_squad_item i\r\n    WHERE (i.slug=p_tag_slug OR i.href IN ('/unclejimmy/fam/'||p_tag_slug,'/unclejimmy/squads/'||p_tag_slug,'/unclejimmy/squad/'||p_tag_slug))\r\n      AND (i.kind IN ('person','team','placeholder') OR i.href LIKE '/unclejimmy/fam/%' OR i.href LIKE '/unclejimmy/squads/%')) THEN\r\n    RAISE EXCEPTION 'homie cannot claim tag %: reserved roster identity',p_tag_slug;\r\n  END IF;\r\n  expected_href := '/cardattack/homies/'||p_tag_slug;\r\n  expected_context := jsonb_build_object('role','homie','href',expected_href);\r\n  SELECT * INTO t FROM dojo.tags WHERE slug=p_tag_slug FOR UPDATE;\r\n  IF NOT FOUND THEN\r\n    INSERT INTO dojo.tags(slug,name,display_name,href,href_kind,is_clickable,meta)\r\n    VALUES(p_tag_slug,p_tag_slug,lower(btrim(h.name)),expected_href,'homie',true,\r\n      jsonb_build_object('identity',jsonb_build_object('kind','person','contexts',jsonb_build_object('cardattack',expected_context)),\r\n        'homie_sync',jsonb_build_object('homie_id',h.id,'href',expected_href,'display_name',lower(btrim(h.name)),'retired',false)));\r\n    RETURN;\r\n  END IF;\r\n  reason := dojo.homie_tag_reserved_reason(t.id);\r\n  IF reason IS NOT NULL THEN RAISE EXCEPTION 'homie cannot claim tag %: %',t.slug,reason; END IF;\r\n  IF (t.meta#>>'{identity,kind}' IS NOT NULL AND t.meta#>>'{identity,kind}'<>'person')\r\n     OR (t.meta#>>'{homie_sync,homie_id}' IS NOT NULL AND t.meta#>>'{homie_sync,homie_id}'<>h.id::text)\r\n     OR (t.meta#>'{identity,contexts,cardattack}' IS NOT NULL AND\r\n       (t.meta#>>'{identity,contexts,cardattack,role}' IS DISTINCT FROM 'homie'\r\n        OR t.meta#>>'{identity,contexts,cardattack,href}' IS DISTINCT FROM expected_href)) THEN\r\n    RAISE EXCEPTION 'tag % has ambiguous identity ownership',t.slug;\r\n  END IF;\r\n  -- Legacy adoption only proves matching fields, never all metadata/relationships.\r\n  ownership := coalesce(t.meta->'homie_sync','{}'::jsonb);\r\n  next_label := t.display_name;\r\n  IF next_label IS NULL OR next_label=ownership->>'display_name'\r\n     OR (next_label=lower(btrim(h.name)) AND t.href=expected_href AND t.href_kind='homie'\r\n       AND t.meta#>'{identity,contexts}'=jsonb_build_object('cardattack',expected_context)) THEN\r\n    next_label := lower(btrim(h.name));\r\n    ownership := ownership||jsonb_build_object('display_name',next_label);\r\n  ELSE ownership := ownership-'display_name'; END IF;\r\n  next_href := t.href; next_kind := t.href_kind;\r\n  IF (t.href IS NULL AND t.href_kind='tag') OR (t.href=expected_href AND t.href_kind='homie') THEN\r\n    next_href := expected_href; next_kind := 'homie';\r\n    ownership := ownership||jsonb_build_object('href',expected_href);\r\n  ELSE ownership := ownership-'href'; END IF;\r\n  ownership := ownership||jsonb_build_object('homie_id',h.id,'retired',false);\r\n  next_meta := jsonb_set(t.meta,'{identity}',coalesce(t.meta->'identity','{}'::jsonb)||\r\n    jsonb_build_object('kind','person','contexts',coalesce(t.meta#>'{identity,contexts}','{}'::jsonb)||\r\n      jsonb_build_object('cardattack',coalesce(t.meta#>'{identity,contexts,cardattack}','{}'::jsonb)||expected_context)))\r\n    ||jsonb_build_object('homie_sync',ownership);\r\n  UPDATE dojo.tags SET display_name=next_label,href=next_href,href_kind=next_kind,meta=next_meta\r\n  WHERE id=t.id AND (display_name,href,href_kind,meta) IS DISTINCT FROM (next_label,next_href,next_kind,next_meta);\r\nEND;\r\n$function$\n"
+        },
+        {
+          "proname": "sync_homie_tag_identity_from_row",
+          "definition": "CREATE OR REPLACE FUNCTION dojo.sync_homie_tag_identity_from_row()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\r\nDECLARE retired record; old_tag integer; new_tag integer; saved jsonb := '[]'::jsonb; retired_aliases jsonb := '[]'::jsonb; item jsonb; edge_meta jsonb; edge dojo.tag_relation%ROWTYPE;\r\nBEGIN\r\n  IF TG_OP='UPDATE' AND (OLD.name,OLD.tag_slug) IS NOT DISTINCT FROM (NEW.name,NEW.tag_slug) THEN RETURN NEW; END IF;\r\n  -- The BEFORE trigger has created/validated an unclaimed destination tag while\r\n  -- OLD is still authoritative. Detach references before 098 performs sync/retire.\r\n  IF TG_OP='UPDATE' AND OLD.tag_slug IS DISTINCT FROM NEW.tag_slug AND OLD.tag_slug IS NOT NULL THEN\r\n    SELECT id INTO STRICT old_tag FROM dojo.tags WHERE slug=OLD.tag_slug;\r\n    IF EXISTS(SELECT 1 FROM pg_constraint WHERE contype='f' AND confrelid='dojo.tag_relation'::regclass) THEN\r\n      RAISE EXCEPTION 'homie retarget: relation has inbound references; review before detaching';\r\n    END IF;\r\n    WITH removed AS (\r\n      DELETE FROM dojo.tag_relation WHERE\r\n        (relation_type='alias_of' AND target_tag_id=old_tag) OR\r\n        (relation_type='collected_because_of' AND old_tag IN (source_tag_id,target_tag_id))\r\n      RETURNING *\r\n    ) SELECT coalesce(jsonb_agg(to_jsonb(removed) ORDER BY id),'[]'::jsonb) INTO saved FROM removed;\r\n  END IF;\r\n  -- Destination is checked before any tag upsert, including indirect reservations.\r\n  IF EXISTS (SELECT 1 FROM dojo.tags t WHERE t.slug=NEW.tag_slug AND dojo.homie_tag_reserved_reason(t.id) IS NOT NULL) THEN\r\n    RAISE EXCEPTION 'homie cannot claim reserved tag %: %',NEW.tag_slug,\r\n      (SELECT dojo.homie_tag_reserved_reason(id) FROM dojo.tags WHERE slug=NEW.tag_slug);\r\n  END IF;\r\n  -- Adopt only the previously generated legacy label, with exact pure-route\r\n  -- evidence from OLD; an authored label or mixed context is never marked owned.\r\n  IF TG_OP='UPDATE' AND OLD.tag_slug IS NOT NULL AND OLD.tag_slug=NEW.tag_slug THEN\r\n    UPDATE dojo.tags SET meta=meta||jsonb_build_object('homie_sync',\r\n      jsonb_build_object('homie_id',NEW.id,'display_name',display_name,'href',href,'retired',false))\r\n    WHERE slug=OLD.tag_slug AND NOT meta ? 'homie_sync' AND display_name=lower(btrim(OLD.name))\r\n      AND href='/cardattack/homies/'||OLD.tag_slug AND href_kind='homie'\r\n      AND meta#>'{identity,contexts}'=jsonb_build_object('cardattack',jsonb_build_object('role','homie','href',href));\r\n  END IF;\r\n  PERFORM dojo.sync_homie_tag_identity(NEW.tag_slug,NEW.name);\r\n  IF TG_OP='UPDATE' AND OLD.tag_slug IS DISTINCT FROM NEW.tag_slug THEN\r\n    PERFORM dojo.retire_homie_tag(NEW.id,OLD.tag_slug,OLD.name,NEW.tag_slug);\r\n  END IF;\r\n  IF NEW.tag_slug IS NOT NULL THEN\r\n    FOR retired IN SELECT slug FROM dojo.tags WHERE meta#>>'{homie_sync,homie_id}'=NEW.id::text\r\n      AND meta#>>'{homie_sync,retired}'='true' AND slug<>NEW.tag_slug ORDER BY id\r\n    LOOP\r\n      PERFORM dojo.retire_homie_tag(NEW.id,retired.slug,NEW.name,NEW.tag_slug);\r\n    END LOOP;\r\n  END IF;\r\n  IF old_tag IS NOT NULL AND NEW.tag_slug IS NOT NULL THEN\r\n    SELECT id INTO STRICT new_tag FROM dojo.tags WHERE slug=NEW.tag_slug;\r\n    FOR item IN SELECT value FROM jsonb_array_elements(saved) LOOP\r\n      edge := jsonb_populate_record(NULL::dojo.tag_relation,item);\r\n      -- Returning to a former alias makes that tag canonical; do not restore its self-alias.\r\n      IF edge.relation_type='alias_of' AND edge.source_tag_id=new_tag THEN\r\n        retired_aliases := retired_aliases||jsonb_build_array(item);\r\n        CONTINUE;\r\n      END IF;\r\n      IF edge.meta ? 'homie_alias_retarget_history' AND jsonb_typeof(edge.meta->'homie_alias_retarget_history')<>'array' THEN\r\n        RAISE EXCEPTION 'homie retarget: edge % has conflicting audit archive',edge.id;\r\n      END IF;\r\n      edge_meta := edge.meta||jsonb_build_object('homie_alias_retarget_history',\r\n        coalesce(edge.meta->'homie_alias_retarget_history','[]'::jsonb)||jsonb_build_array(\r\n          item||jsonb_build_object('meta',edge.meta-'homie_alias_retarget_history')));\r\n      INSERT INTO dojo.tag_relation(id,source_tag_id,target_tag_id,relation_type,meta,created_at,created_by)\r\n      VALUES(edge.id,CASE WHEN edge.source_tag_id=old_tag THEN new_tag ELSE edge.source_tag_id END,\r\n        CASE WHEN edge.target_tag_id=old_tag THEN new_tag ELSE edge.target_tag_id END,\r\n        edge.relation_type,edge_meta,edge.created_at,edge.created_by);\r\n      -- Preserve original audit values in the archive, stamp this retarget as an update.\r\n      UPDATE dojo.tag_relation SET meta=meta WHERE id=edge.id;\r\n    END LOOP;\r\n    -- Proven old athlete ownership was required by 098.retire_homie_tag. The\r\n    -- retained tag now resolves directly to NEW; no guessed historical backfill.\r\n    INSERT INTO dojo.tag_relation(source_tag_id,target_tag_id,relation_type,meta)\r\n    VALUES(old_tag,new_tag,'alias_of',jsonb_build_object('homie_id',NEW.id,'evidence','authoritative homie slug change','managed_by','homie_sync','homie_alias_retarget_history',retired_aliases));\r\n    PERFORM dojo.assert_typed_tag_relationships();\r\n  END IF;\r\n  RETURN NEW;\r\nEND;\r\n$function$\n"
+        }
+      ],
+      "initialPreflight": {
         "endpoint_problems": "0",
         "reviewed_pairs": "142",
         "already_present": "0",
@@ -22,7 +92,8 @@
         "database": "tullyelly_db",
         "observed_at": "2026-11-29T18:19:59.809Z"
       },
-      "negativeDrift": {
+      "extensionHistoryCheck": "104 remained unrecorded in both targets before revising the same files for UWGB and Avengers",
+      "initialNegativeDrift": {
         "endpoint_problems": "5",
         "reviewed_pairs": "142",
         "already_present": "0",
@@ -30,47 +101,89 @@
         "database": "tullyelly_db",
         "observed_at": "2026-11-29T18:20:04.137Z"
       },
+      "negativeDrift": {
+        "endpoint_problems": "5",
+        "reviewed_pairs": "147",
+        "already_present": "0",
+        "recorded_104": "0",
+        "database": "tullyelly_db",
+        "observed_at": "2026-11-29T20:38:47.402Z"
+      },
+      "comicEvidence": {
+        "invalid_evidence": "0",
+        "comic_pairs": "4",
+        "observed_at": "2026-11-29T20:38:53.491Z"
+      },
+      "negativeComicContinuity": {
+        "invalid_evidence": "4",
+        "comic_pairs": "4",
+        "observed_at": "2026-11-29T20:38:59.373Z"
+      },
+      "ledgerObservedAt": "2026-11-29T20:40:03.047954+00:00",
+      "installedDefinitionsObservedAt": "2026-11-29T20:40:23.25993+00:00"
+    },
+    {
+      "target": "production",
+      "project": "rough-bush-94516855",
+      "branch": "br-withered-snow-aea0yck6",
+      "database": "tullyelly_db",
+      "inventoryObservedAt": "2026-11-29T20:33:45.398823+00:00",
+      "totals": {
+        "homies": 2402,
+        "named": 271,
+        "clans": 46,
+        "tags": 529,
+        "storedEdges": 536
+      },
+      "preflight": {
+        "endpoint_problems": "0",
+        "reviewed_pairs": "147",
+        "already_present": "0",
+        "recorded_104": "0",
+        "database": "tullyelly_db",
+        "observed_at": "2026-11-29T20:37:20.894Z"
+      },
       "ledger": [
         {
-          "filename": "098_protect_homie_tag_identity.sql",
+          "status": "applied",
           "checksum": "c7aae080b61d34d5a6e25ac861e3304153dbeb091401ec60c0f38dd46d13722d",
-          "status": "applied",
-          "applied_at": "2026-11-15T19:52:33.556Z",
+          "filename": "098_protect_homie_tag_identity.sql",
+          "applied_at": "2026-11-15T19:52:33.55601+00:00",
           "error_message": null
         },
         {
-          "filename": "099_audit_homie_clan_memberships.sql",
+          "status": "applied",
           "checksum": "040399b06e521719e6438ce7d2064269d416bf9798063ab214662069a56d9623",
-          "status": "applied",
-          "applied_at": "2026-11-15T20:43:01.654Z",
+          "filename": "099_audit_homie_clan_memberships.sql",
+          "applied_at": "2026-11-15T20:43:01.654975+00:00",
           "error_message": null
         },
         {
-          "filename": "100_validate_typed_tag_relationships.sql",
+          "status": "applied",
           "checksum": "717fb826e5787a92e24351854cfa4572c4545afbc3c46d3f17726a4dd9333b31",
-          "status": "applied",
-          "applied_at": "2026-11-15T21:41:47.033Z",
+          "filename": "100_validate_typed_tag_relationships.sql",
+          "applied_at": "2026-11-15T21:41:47.033649+00:00",
           "error_message": null
         },
         {
-          "filename": "101_retarget_homie_alias_references.sql",
+          "status": "applied",
           "checksum": "24541ff0961e7f3e9a5d452984bbd7a8c32cf2f07778d328c2b2ec527b640470",
-          "status": "applied",
-          "applied_at": "2026-11-15T22:22:51.968Z",
+          "filename": "101_retarget_homie_alias_references.sql",
+          "applied_at": "2026-11-15T22:22:51.968261+00:00",
           "error_message": null
         },
         {
-          "filename": "102_seed_tag_relationship_examples.sql",
+          "status": "applied",
           "checksum": "a43c0b79b07766cfae67a0d821d2ee4fecabd7ee42f865af9aa969d3004235de",
-          "status": "applied",
-          "applied_at": "2026-11-15T22:58:17.004Z",
+          "filename": "102_seed_tag_relationship_examples.sql",
+          "applied_at": "2026-11-15T22:58:17.004868+00:00",
           "error_message": null
         },
         {
-          "filename": "103_add_sixers_hawks_magic_memberships.sql",
-          "checksum": "b334dc3145684754907a8f946613c8836623bde7ec3ba62b3ce5af6f1349e3d3",
           "status": "applied",
-          "applied_at": "2026-11-20T03:27:13.632Z",
+          "checksum": "b334dc3145684754907a8f946613c8836623bde7ec3ba62b3ce5af6f1349e3d3",
+          "filename": "103_add_sixers_hawks_magic_memberships.sql",
+          "applied_at": "2026-11-20T03:27:13.632048+00:00",
           "error_message": null
         }
       ],
@@ -91,22 +204,8 @@
           "proname": "sync_homie_tag_identity_from_row",
           "definition": "CREATE OR REPLACE FUNCTION dojo.sync_homie_tag_identity_from_row()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\r\nDECLARE retired record; old_tag integer; new_tag integer; saved jsonb := '[]'::jsonb; retired_aliases jsonb := '[]'::jsonb; item jsonb; edge_meta jsonb; edge dojo.tag_relation%ROWTYPE;\r\nBEGIN\r\n  IF TG_OP='UPDATE' AND (OLD.name,OLD.tag_slug) IS NOT DISTINCT FROM (NEW.name,NEW.tag_slug) THEN RETURN NEW; END IF;\r\n  -- The BEFORE trigger has created/validated an unclaimed destination tag while\r\n  -- OLD is still authoritative. Detach references before 098 performs sync/retire.\r\n  IF TG_OP='UPDATE' AND OLD.tag_slug IS DISTINCT FROM NEW.tag_slug AND OLD.tag_slug IS NOT NULL THEN\r\n    SELECT id INTO STRICT old_tag FROM dojo.tags WHERE slug=OLD.tag_slug;\r\n    IF EXISTS(SELECT 1 FROM pg_constraint WHERE contype='f' AND confrelid='dojo.tag_relation'::regclass) THEN\r\n      RAISE EXCEPTION 'homie retarget: relation has inbound references; review before detaching';\r\n    END IF;\r\n    WITH removed AS (\r\n      DELETE FROM dojo.tag_relation WHERE\r\n        (relation_type='alias_of' AND target_tag_id=old_tag) OR\r\n        (relation_type='collected_because_of' AND old_tag IN (source_tag_id,target_tag_id))\r\n      RETURNING *\r\n    ) SELECT coalesce(jsonb_agg(to_jsonb(removed) ORDER BY id),'[]'::jsonb) INTO saved FROM removed;\r\n  END IF;\r\n  -- Destination is checked before any tag upsert, including indirect reservations.\r\n  IF EXISTS (SELECT 1 FROM dojo.tags t WHERE t.slug=NEW.tag_slug AND dojo.homie_tag_reserved_reason(t.id) IS NOT NULL) THEN\r\n    RAISE EXCEPTION 'homie cannot claim reserved tag %: %',NEW.tag_slug,\r\n      (SELECT dojo.homie_tag_reserved_reason(id) FROM dojo.tags WHERE slug=NEW.tag_slug);\r\n  END IF;\r\n  -- Adopt only the previously generated legacy label, with exact pure-route\r\n  -- evidence from OLD; an authored label or mixed context is never marked owned.\r\n  IF TG_OP='UPDATE' AND OLD.tag_slug IS NOT NULL AND OLD.tag_slug=NEW.tag_slug THEN\r\n    UPDATE dojo.tags SET meta=meta||jsonb_build_object('homie_sync',\r\n      jsonb_build_object('homie_id',NEW.id,'display_name',display_name,'href',href,'retired',false))\r\n    WHERE slug=OLD.tag_slug AND NOT meta ? 'homie_sync' AND display_name=lower(btrim(OLD.name))\r\n      AND href='/cardattack/homies/'||OLD.tag_slug AND href_kind='homie'\r\n      AND meta#>'{identity,contexts}'=jsonb_build_object('cardattack',jsonb_build_object('role','homie','href',href));\r\n  END IF;\r\n  PERFORM dojo.sync_homie_tag_identity(NEW.tag_slug,NEW.name);\r\n  IF TG_OP='UPDATE' AND OLD.tag_slug IS DISTINCT FROM NEW.tag_slug THEN\r\n    PERFORM dojo.retire_homie_tag(NEW.id,OLD.tag_slug,OLD.name,NEW.tag_slug);\r\n  END IF;\r\n  IF NEW.tag_slug IS NOT NULL THEN\r\n    FOR retired IN SELECT slug FROM dojo.tags WHERE meta#>>'{homie_sync,homie_id}'=NEW.id::text\r\n      AND meta#>>'{homie_sync,retired}'='true' AND slug<>NEW.tag_slug ORDER BY id\r\n    LOOP\r\n      PERFORM dojo.retire_homie_tag(NEW.id,retired.slug,NEW.name,NEW.tag_slug);\r\n    END LOOP;\r\n  END IF;\r\n  IF old_tag IS NOT NULL AND NEW.tag_slug IS NOT NULL THEN\r\n    SELECT id INTO STRICT new_tag FROM dojo.tags WHERE slug=NEW.tag_slug;\r\n    FOR item IN SELECT value FROM jsonb_array_elements(saved) LOOP\r\n      edge := jsonb_populate_record(NULL::dojo.tag_relation,item);\r\n      -- Returning to a former alias makes that tag canonical; do not restore its self-alias.\r\n      IF edge.relation_type='alias_of' AND edge.source_tag_id=new_tag THEN\r\n        retired_aliases := retired_aliases||jsonb_build_array(item);\r\n        CONTINUE;\r\n      END IF;\r\n      IF edge.meta ? 'homie_alias_retarget_history' AND jsonb_typeof(edge.meta->'homie_alias_retarget_history')<>'array' THEN\r\n        RAISE EXCEPTION 'homie retarget: edge % has conflicting audit archive',edge.id;\r\n      END IF;\r\n      edge_meta := edge.meta||jsonb_build_object('homie_alias_retarget_history',\r\n        coalesce(edge.meta->'homie_alias_retarget_history','[]'::jsonb)||jsonb_build_array(\r\n          item||jsonb_build_object('meta',edge.meta-'homie_alias_retarget_history')));\r\n      INSERT INTO dojo.tag_relation(id,source_tag_id,target_tag_id,relation_type,meta,created_at,created_by)\r\n      VALUES(edge.id,CASE WHEN edge.source_tag_id=old_tag THEN new_tag ELSE edge.source_tag_id END,\r\n        CASE WHEN edge.target_tag_id=old_tag THEN new_tag ELSE edge.target_tag_id END,\r\n        edge.relation_type,edge_meta,edge.created_at,edge.created_by);\r\n      -- Preserve original audit values in the archive, stamp this retarget as an update.\r\n      UPDATE dojo.tag_relation SET meta=meta WHERE id=edge.id;\r\n    END LOOP;\r\n    -- Proven old athlete ownership was required by 098.retire_homie_tag. The\r\n    -- retained tag now resolves directly to NEW; no guessed historical backfill.\r\n    INSERT INTO dojo.tag_relation(source_tag_id,target_tag_id,relation_type,meta)\r\n    VALUES(old_tag,new_tag,'alias_of',jsonb_build_object('homie_id',NEW.id,'evidence','authoritative homie slug change','managed_by','homie_sync','homie_alias_retarget_history',retired_aliases));\r\n    PERFORM dojo.assert_typed_tag_relationships();\r\n  END IF;\r\n  RETURN NEW;\r\nEND;\r\n$function$\n"
         }
-      ]
-    },
-    {
-      "target": "production",
-      "project": "rough-bush-94516855",
-      "branch": "br-withered-snow-aea0yck6",
-      "database": "tullyelly_db",
-      "inventoryObservedAt": "2026-11-29T18:02:49.459605+00:00",
-      "totals": {
-        "homies": 2402,
-        "named": 271,
-        "clans": 44,
-        "tags": 527,
-        "storedEdges": 536
-      },
-      "preflight": {
+      ],
+      "initialPreflight": {
         "endpoint_problems": "0",
         "reviewed_pairs": "142",
         "already_present": "0",
@@ -114,7 +213,8 @@
         "database": "tullyelly_db",
         "observed_at": "2026-11-29T18:20:07.581Z"
       },
-      "negativeDrift": {
+      "extensionHistoryCheck": "104 remained unrecorded in both targets before revising the same files for UWGB and Avengers",
+      "initialNegativeDrift": {
         "endpoint_problems": "5",
         "reviewed_pairs": "142",
         "already_present": "0",
@@ -122,68 +222,26 @@
         "database": "tullyelly_db",
         "observed_at": "2026-11-29T18:20:11.301Z"
       },
-      "ledger": [
-        {
-          "filename": "098_protect_homie_tag_identity.sql",
-          "checksum": "c7aae080b61d34d5a6e25ac861e3304153dbeb091401ec60c0f38dd46d13722d",
-          "status": "applied",
-          "applied_at": "2026-11-15T19:52:33.556Z",
-          "error_message": null
-        },
-        {
-          "filename": "099_audit_homie_clan_memberships.sql",
-          "checksum": "040399b06e521719e6438ce7d2064269d416bf9798063ab214662069a56d9623",
-          "status": "applied",
-          "applied_at": "2026-11-15T20:43:01.654Z",
-          "error_message": null
-        },
-        {
-          "filename": "100_validate_typed_tag_relationships.sql",
-          "checksum": "717fb826e5787a92e24351854cfa4572c4545afbc3c46d3f17726a4dd9333b31",
-          "status": "applied",
-          "applied_at": "2026-11-15T21:41:47.033Z",
-          "error_message": null
-        },
-        {
-          "filename": "101_retarget_homie_alias_references.sql",
-          "checksum": "24541ff0961e7f3e9a5d452984bbd7a8c32cf2f07778d328c2b2ec527b640470",
-          "status": "applied",
-          "applied_at": "2026-11-15T22:22:51.968Z",
-          "error_message": null
-        },
-        {
-          "filename": "102_seed_tag_relationship_examples.sql",
-          "checksum": "a43c0b79b07766cfae67a0d821d2ee4fecabd7ee42f865af9aa969d3004235de",
-          "status": "applied",
-          "applied_at": "2026-11-15T22:58:17.004Z",
-          "error_message": null
-        },
-        {
-          "filename": "103_add_sixers_hawks_magic_memberships.sql",
-          "checksum": "b334dc3145684754907a8f946613c8836623bde7ec3ba62b3ce5af6f1349e3d3",
-          "status": "applied",
-          "applied_at": "2026-11-20T03:27:13.632Z",
-          "error_message": null
-        }
-      ],
-      "installedDefinitions": [
-        {
-          "proname": "homie_tag_reserved_reason",
-          "definition": "CREATE OR REPLACE FUNCTION dojo.homie_tag_reserved_reason(p_tag_id integer)\n RETURNS text\n LANGUAGE plpgsql\nAS $function$\r\nDECLARE reason text;\r\nBEGIN\r\n  WITH RECURSIVE ancestry(id, seen) AS (\r\n    SELECT p_tag_id, ARRAY[p_tag_id]\r\n    UNION ALL\r\n    SELECT r.target_tag_id, a.seen || r.target_tag_id\r\n    FROM ancestry a JOIN dojo.tag_relation r ON r.source_tag_id=a.id AND r.relation_type='member_of'\r\n    WHERE NOT r.target_tag_id=ANY(a.seen)\r\n  )\r\n  SELECT CASE WHEN a.id=p_tag_id THEN 'reserved family/squad identity' ELSE 'membership reaches reserved family/squad identity' END\r\n    || ': ' || t.slug INTO reason\r\n  FROM ancestry a JOIN dojo.tags t ON t.id=a.id\r\n  WHERE t.href LIKE '/unclejimmy/fam/%' OR t.href LIKE '/unclejimmy/squads/%'\r\n     OR t.meta#>>'{identity,contexts,unclejimmy,role}' IN ('fam','squad')\r\n     OR t.meta#>>'{identity,contexts,unclejimmy,href}' LIKE '/unclejimmy/fam/%'\r\n     OR t.meta#>>'{identity,contexts,unclejimmy,href}' LIKE '/unclejimmy/squads/%'\r\n     OR EXISTS (SELECT 1 FROM dojo.unclejimmy_squad_item i WHERE (i.slug=t.slug OR i.href IN ('/unclejimmy/fam/'||t.slug,'/unclejimmy/squads/'||t.slug,'/unclejimmy/squad/'||t.slug))\r\n       AND (i.kind IN ('person','team','placeholder') OR i.href LIKE '/unclejimmy/fam/%' OR i.href LIKE '/unclejimmy/squads/%'))\r\n  ORDER BY cardinality(a.seen),t.id LIMIT 1;\r\n  RETURN reason;\r\nEND;\r\n$function$\n"
-        },
-        {
-          "proname": "infer_tag_identity_from_canonical_route",
-          "definition": "CREATE OR REPLACE FUNCTION dojo.infer_tag_identity_from_canonical_route()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\r\nDECLARE\r\n  identity_kind TEXT;\r\n  identity_context TEXT;\r\n  context_role TEXT;\r\n  identity JSONB;\r\n  contexts JSONB;\r\n  context JSONB;\r\nBEGIN\r\n  IF NEW.href_kind = 'homie'\r\n     AND NEW.href LIKE '/cardattack/homies/%' THEN\r\n    identity_kind := 'person';\r\n    identity_context := 'cardattack';\r\n    context_role := 'homie';\r\n  ELSIF NEW.href_kind = 'clan'\r\n        AND NEW.href LIKE '/cardattack/clans/%' THEN\r\n    identity_kind := 'group';\r\n    identity_context := 'cardattack';\r\n    context_role := 'clan';\r\n  ELSIF NEW.href_kind = 'homie'\r\n        AND NEW.href LIKE '/theabbott/homies/%' THEN\r\n    identity_kind := 'person';\r\n    identity_context := 'theabbott';\r\n    context_role := 'homie';\r\n  ELSIF NEW.href_kind = 'clan'\r\n        AND NEW.href LIKE '/theabbott/clans/%' THEN\r\n    identity_kind := 'group';\r\n    identity_context := 'theabbott';\r\n    context_role := 'clan';\r\n  ELSIF NEW.href_kind = 'squad'\r\n        AND NEW.href LIKE '/unclejimmy/fam/%' THEN\r\n    identity_kind := 'person';\r\n    identity_context := 'unclejimmy';\r\n    context_role := 'fam';\r\n  ELSIF NEW.href_kind = 'squad'\r\n        AND NEW.href LIKE '/unclejimmy/squads/%' THEN\r\n    identity_kind := 'group';\r\n    identity_context := 'unclejimmy';\r\n    context_role := 'squad';\r\n  ELSE\r\n    RETURN NEW;\r\n  END IF;\r\n\r\n  NEW.meta := COALESCE(NEW.meta, '{}'::jsonb);\r\n  identity := COALESCE(NEW.meta->'identity', '{}'::jsonb);\r\n  contexts := COALESCE(identity->'contexts', '{}'::jsonb);\r\n  context := COALESCE(contexts->identity_context, '{}'::jsonb);\r\n\r\n  NEW.meta := NEW.meta || jsonb_build_object(\r\n    'identity',\r\n    identity\r\n      || jsonb_build_object('kind', identity_kind)\r\n      || jsonb_build_object(\r\n        'contexts',\r\n        contexts || jsonb_build_object(\r\n          identity_context,\r\n          context || jsonb_build_object(\r\n            'role', context_role,\r\n            'href', NEW.href\r\n          )\r\n        )\r\n      )\r\n  );\r\n\r\n  RETURN NEW;\r\nEND;\r\n$function$\n"
-        },
-        {
-          "proname": "sync_homie_tag_identity",
-          "definition": "CREATE OR REPLACE FUNCTION dojo.sync_homie_tag_identity(p_tag_slug text, p_homie_name text)\n RETURNS void\n LANGUAGE plpgsql\nAS $function$\r\nDECLARE\r\n  h dojo.homie%ROWTYPE;\r\n  t dojo.tags%ROWTYPE;\r\n  expected_href text;\r\n  expected_context jsonb;\r\n  next_meta jsonb;\r\n  next_label text;\r\n  next_href text;\r\n  next_kind text;\r\n  ownership jsonb;\r\n  reason text;\r\nBEGIN\r\n  IF p_tag_slug IS NULL THEN RETURN; END IF;\r\n  SELECT * INTO STRICT h FROM dojo.homie WHERE tag_slug=p_tag_slug;\r\n  IF h.name IS DISTINCT FROM p_homie_name THEN RAISE EXCEPTION 'homie sync requires authoritative current name'; END IF;\r\n  IF EXISTS(SELECT 1 FROM dojo.unclejimmy_squad_item i\r\n    WHERE (i.slug=p_tag_slug OR i.href IN ('/unclejimmy/fam/'||p_tag_slug,'/unclejimmy/squads/'||p_tag_slug,'/unclejimmy/squad/'||p_tag_slug))\r\n      AND (i.kind IN ('person','team','placeholder') OR i.href LIKE '/unclejimmy/fam/%' OR i.href LIKE '/unclejimmy/squads/%')) THEN\r\n    RAISE EXCEPTION 'homie cannot claim tag %: reserved roster identity',p_tag_slug;\r\n  END IF;\r\n  expected_href := '/cardattack/homies/'||p_tag_slug;\r\n  expected_context := jsonb_build_object('role','homie','href',expected_href);\r\n  SELECT * INTO t FROM dojo.tags WHERE slug=p_tag_slug FOR UPDATE;\r\n  IF NOT FOUND THEN\r\n    INSERT INTO dojo.tags(slug,name,display_name,href,href_kind,is_clickable,meta)\r\n    VALUES(p_tag_slug,p_tag_slug,lower(btrim(h.name)),expected_href,'homie',true,\r\n      jsonb_build_object('identity',jsonb_build_object('kind','person','contexts',jsonb_build_object('cardattack',expected_context)),\r\n        'homie_sync',jsonb_build_object('homie_id',h.id,'href',expected_href,'display_name',lower(btrim(h.name)),'retired',false)));\r\n    RETURN;\r\n  END IF;\r\n  reason := dojo.homie_tag_reserved_reason(t.id);\r\n  IF reason IS NOT NULL THEN RAISE EXCEPTION 'homie cannot claim tag %: %',t.slug,reason; END IF;\r\n  IF (t.meta#>>'{identity,kind}' IS NOT NULL AND t.meta#>>'{identity,kind}'<>'person')\r\n     OR (t.meta#>>'{homie_sync,homie_id}' IS NOT NULL AND t.meta#>>'{homie_sync,homie_id}'<>h.id::text)\r\n     OR (t.meta#>'{identity,contexts,cardattack}' IS NOT NULL AND\r\n       (t.meta#>>'{identity,contexts,cardattack,role}' IS DISTINCT FROM 'homie'\r\n        OR t.meta#>>'{identity,contexts,cardattack,href}' IS DISTINCT FROM expected_href)) THEN\r\n    RAISE EXCEPTION 'tag % has ambiguous identity ownership',t.slug;\r\n  END IF;\r\n  -- Legacy adoption only proves matching fields, never all metadata/relationships.\r\n  ownership := coalesce(t.meta->'homie_sync','{}'::jsonb);\r\n  next_label := t.display_name;\r\n  IF next_label IS NULL OR next_label=ownership->>'display_name'\r\n     OR (next_label=lower(btrim(h.name)) AND t.href=expected_href AND t.href_kind='homie'\r\n       AND t.meta#>'{identity,contexts}'=jsonb_build_object('cardattack',expected_context)) THEN\r\n    next_label := lower(btrim(h.name));\r\n    ownership := ownership||jsonb_build_object('display_name',next_label);\r\n  ELSE ownership := ownership-'display_name'; END IF;\r\n  next_href := t.href; next_kind := t.href_kind;\r\n  IF (t.href IS NULL AND t.href_kind='tag') OR (t.href=expected_href AND t.href_kind='homie') THEN\r\n    next_href := expected_href; next_kind := 'homie';\r\n    ownership := ownership||jsonb_build_object('href',expected_href);\r\n  ELSE ownership := ownership-'href'; END IF;\r\n  ownership := ownership||jsonb_build_object('homie_id',h.id,'retired',false);\r\n  next_meta := jsonb_set(t.meta,'{identity}',coalesce(t.meta->'identity','{}'::jsonb)||\r\n    jsonb_build_object('kind','person','contexts',coalesce(t.meta#>'{identity,contexts}','{}'::jsonb)||\r\n      jsonb_build_object('cardattack',coalesce(t.meta#>'{identity,contexts,cardattack}','{}'::jsonb)||expected_context)))\r\n    ||jsonb_build_object('homie_sync',ownership);\r\n  UPDATE dojo.tags SET display_name=next_label,href=next_href,href_kind=next_kind,meta=next_meta\r\n  WHERE id=t.id AND (display_name,href,href_kind,meta) IS DISTINCT FROM (next_label,next_href,next_kind,next_meta);\r\nEND;\r\n$function$\n"
-        },
-        {
-          "proname": "sync_homie_tag_identity_from_row",
-          "definition": "CREATE OR REPLACE FUNCTION dojo.sync_homie_tag_identity_from_row()\n RETURNS trigger\n LANGUAGE plpgsql\nAS $function$\r\nDECLARE retired record; old_tag integer; new_tag integer; saved jsonb := '[]'::jsonb; retired_aliases jsonb := '[]'::jsonb; item jsonb; edge_meta jsonb; edge dojo.tag_relation%ROWTYPE;\r\nBEGIN\r\n  IF TG_OP='UPDATE' AND (OLD.name,OLD.tag_slug) IS NOT DISTINCT FROM (NEW.name,NEW.tag_slug) THEN RETURN NEW; END IF;\r\n  -- The BEFORE trigger has created/validated an unclaimed destination tag while\r\n  -- OLD is still authoritative. Detach references before 098 performs sync/retire.\r\n  IF TG_OP='UPDATE' AND OLD.tag_slug IS DISTINCT FROM NEW.tag_slug AND OLD.tag_slug IS NOT NULL THEN\r\n    SELECT id INTO STRICT old_tag FROM dojo.tags WHERE slug=OLD.tag_slug;\r\n    IF EXISTS(SELECT 1 FROM pg_constraint WHERE contype='f' AND confrelid='dojo.tag_relation'::regclass) THEN\r\n      RAISE EXCEPTION 'homie retarget: relation has inbound references; review before detaching';\r\n    END IF;\r\n    WITH removed AS (\r\n      DELETE FROM dojo.tag_relation WHERE\r\n        (relation_type='alias_of' AND target_tag_id=old_tag) OR\r\n        (relation_type='collected_because_of' AND old_tag IN (source_tag_id,target_tag_id))\r\n      RETURNING *\r\n    ) SELECT coalesce(jsonb_agg(to_jsonb(removed) ORDER BY id),'[]'::jsonb) INTO saved FROM removed;\r\n  END IF;\r\n  -- Destination is checked before any tag upsert, including indirect reservations.\r\n  IF EXISTS (SELECT 1 FROM dojo.tags t WHERE t.slug=NEW.tag_slug AND dojo.homie_tag_reserved_reason(t.id) IS NOT NULL) THEN\r\n    RAISE EXCEPTION 'homie cannot claim reserved tag %: %',NEW.tag_slug,\r\n      (SELECT dojo.homie_tag_reserved_reason(id) FROM dojo.tags WHERE slug=NEW.tag_slug);\r\n  END IF;\r\n  -- Adopt only the previously generated legacy label, with exact pure-route\r\n  -- evidence from OLD; an authored label or mixed context is never marked owned.\r\n  IF TG_OP='UPDATE' AND OLD.tag_slug IS NOT NULL AND OLD.tag_slug=NEW.tag_slug THEN\r\n    UPDATE dojo.tags SET meta=meta||jsonb_build_object('homie_sync',\r\n      jsonb_build_object('homie_id',NEW.id,'display_name',display_name,'href',href,'retired',false))\r\n    WHERE slug=OLD.tag_slug AND NOT meta ? 'homie_sync' AND display_name=lower(btrim(OLD.name))\r\n      AND href='/cardattack/homies/'||OLD.tag_slug AND href_kind='homie'\r\n      AND meta#>'{identity,contexts}'=jsonb_build_object('cardattack',jsonb_build_object('role','homie','href',href));\r\n  END IF;\r\n  PERFORM dojo.sync_homie_tag_identity(NEW.tag_slug,NEW.name);\r\n  IF TG_OP='UPDATE' AND OLD.tag_slug IS DISTINCT FROM NEW.tag_slug THEN\r\n    PERFORM dojo.retire_homie_tag(NEW.id,OLD.tag_slug,OLD.name,NEW.tag_slug);\r\n  END IF;\r\n  IF NEW.tag_slug IS NOT NULL THEN\r\n    FOR retired IN SELECT slug FROM dojo.tags WHERE meta#>>'{homie_sync,homie_id}'=NEW.id::text\r\n      AND meta#>>'{homie_sync,retired}'='true' AND slug<>NEW.tag_slug ORDER BY id\r\n    LOOP\r\n      PERFORM dojo.retire_homie_tag(NEW.id,retired.slug,NEW.name,NEW.tag_slug);\r\n    END LOOP;\r\n  END IF;\r\n  IF old_tag IS NOT NULL AND NEW.tag_slug IS NOT NULL THEN\r\n    SELECT id INTO STRICT new_tag FROM dojo.tags WHERE slug=NEW.tag_slug;\r\n    FOR item IN SELECT value FROM jsonb_array_elements(saved) LOOP\r\n      edge := jsonb_populate_record(NULL::dojo.tag_relation,item);\r\n      -- Returning to a former alias makes that tag canonical; do not restore its self-alias.\r\n      IF edge.relation_type='alias_of' AND edge.source_tag_id=new_tag THEN\r\n        retired_aliases := retired_aliases||jsonb_build_array(item);\r\n        CONTINUE;\r\n      END IF;\r\n      IF edge.meta ? 'homie_alias_retarget_history' AND jsonb_typeof(edge.meta->'homie_alias_retarget_history')<>'array' THEN\r\n        RAISE EXCEPTION 'homie retarget: edge % has conflicting audit archive',edge.id;\r\n      END IF;\r\n      edge_meta := edge.meta||jsonb_build_object('homie_alias_retarget_history',\r\n        coalesce(edge.meta->'homie_alias_retarget_history','[]'::jsonb)||jsonb_build_array(\r\n          item||jsonb_build_object('meta',edge.meta-'homie_alias_retarget_history')));\r\n      INSERT INTO dojo.tag_relation(id,source_tag_id,target_tag_id,relation_type,meta,created_at,created_by)\r\n      VALUES(edge.id,CASE WHEN edge.source_tag_id=old_tag THEN new_tag ELSE edge.source_tag_id END,\r\n        CASE WHEN edge.target_tag_id=old_tag THEN new_tag ELSE edge.target_tag_id END,\r\n        edge.relation_type,edge_meta,edge.created_at,edge.created_by);\r\n      -- Preserve original audit values in the archive, stamp this retarget as an update.\r\n      UPDATE dojo.tag_relation SET meta=meta WHERE id=edge.id;\r\n    END LOOP;\r\n    -- Proven old athlete ownership was required by 098.retire_homie_tag. The\r\n    -- retained tag now resolves directly to NEW; no guessed historical backfill.\r\n    INSERT INTO dojo.tag_relation(source_tag_id,target_tag_id,relation_type,meta)\r\n    VALUES(old_tag,new_tag,'alias_of',jsonb_build_object('homie_id',NEW.id,'evidence','authoritative homie slug change','managed_by','homie_sync','homie_alias_retarget_history',retired_aliases));\r\n    PERFORM dojo.assert_typed_tag_relationships();\r\n  END IF;\r\n  RETURN NEW;\r\nEND;\r\n$function$\n"
-        }
-      ]
+      "negativeDrift": {
+        "endpoint_problems": "5",
+        "reviewed_pairs": "147",
+        "already_present": "0",
+        "recorded_104": "0",
+        "database": "tullyelly_db",
+        "observed_at": "2026-11-29T20:38:44.685Z"
+      },
+      "comicEvidence": {
+        "invalid_evidence": "0",
+        "comic_pairs": "4",
+        "observed_at": "2026-11-29T20:38:50.023Z"
+      },
+      "negativeComicContinuity": {
+        "invalid_evidence": "4",
+        "comic_pairs": "4",
+        "observed_at": "2026-11-29T20:38:56.734Z"
+      },
+      "ledgerObservedAt": "2026-11-29T20:40:05.560626+00:00",
+      "installedDefinitionsObservedAt": "2026-11-29T20:40:25.642647+00:00"
     }
   ]
 }

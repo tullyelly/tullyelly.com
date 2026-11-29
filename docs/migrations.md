@@ -1,7 +1,8 @@
 # SQL Migrations
 
 The [November 29 reference refresh](homie-clan-audit-2026-11-29.md) prepares
-migration 104 and its separate ledger file for 142 missing playing memberships.
+migration 104 and its separate ledger file for 147 missing memberships: 143 sports affiliations and four Avengers comic
+team memberships, including the new UWGB and Avengers clans.
 Both existing targets have matching applied 098-103 history; this supersedes the
 November 19 development-ledger gap for 103. Migration 104 remains prepared only.
 

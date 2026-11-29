@@ -10,16 +10,16 @@ is included. Cipher used the
 
 Both existing targets in project `rough-bush-94516855`, database `tullyelly_db`,
 were independently inspected. Development is `br-crimson-fog-ae22ws22`;
-production is `br-withered-snow-aea0yck6`. Inventory observations were at
-18:02 UTC; exact final endpoint predicates passed at 18:19/18:20 UTC November 29
-(12:02/12:19-12:20 America/Chicago). See
+production is `br-withered-snow-aea0yck6`. The refreshed inventories were read at
+20:32/20:33 UTC; all 147 exact endpoint predicates passed independently at
+20:37 UTC November 29 (14:32-14:37 America/Chicago). See
 [sanitized observations and installed definitions](../db/audits/2026-11-29-observations.json).
 
 Both inventories contain 2,402 homies, 271 named, 2,131 literal backfill
-placeholders, 44 clans, 527 tags and 536 stored relationships. Every assigned
+placeholders, 46 clans, 529 tags and 536 stored relationships. Every assigned
 named homie and every clan has the expected current tag, route and CardAttack
 identity metadata. No duplicate current ownership or dangling endpoint was found.
-Card counts were not an exclusion. All 44 clans and all named homies were
+Card counts were not an exclusion. All 46 clans and all named homies were
 structurally reviewed; this does not establish exhaustive playing careers.
 
 098 through 103 have matching canonical applied ledger records in both targets.
@@ -33,12 +33,14 @@ were read independently in both databases. No synchronization change is needed.
 ## Reviewed missing memberships
 
 [Positive evidence](../db/audits/2026-11-29-reviewed-memberships.json) records all
-142 missing pairs with exact homie/clan IDs, names, current slugs, draft year,
-tag IDs, playing scope, source URL, source location and participation rationale.
-All 142 are absent in both databases and all exact endpoints pass. Eleven clans
+147 missing pairs with exact homie/clan IDs, names, current slugs, draft year,
+tag IDs, membership basis/scope, source URL, source location and participation rationale.
+The total is 143 sports affiliations and four comic team memberships across 29 clans.
+All 147 are absent in both databases and all exact endpoints pass. Thirteen clans
 added since the prior audit have no direct memberships; the repairs include
-supported players for all eleven and additional supported gaps in older clans.
-These are historical playing affiliations, not current-roster assertions.
+supported homies for all thirteen and additional supported gaps in older clans.
+Sports links are historical playing affiliations; comic links record actual team
+membership in the reviewed continuity. Neither is a current-roster assertion.
 
 | Clan ID / current slug    | Additions | Homie IDs / current slugs                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ------------------------- | --------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -69,12 +71,43 @@ These are historical playing affiliations, not current-roster assertions.
 | 44 / `the-jordanaires`    |        20 | 5/`tim-thomas`, 7/`toni`, 9/`bobby`, 23/`mike`, 91/`the-worm`, 103/`flash`, 105/`jalen`, 109/`justin`, 133/`scottie-pippen`, 200/`robert-parish`, 228/`andrew-lang`, 331/`goran`, 342/`sideshow-bob`, 344/`p-funk-fsu`, 412/`jabari`, 417/`pau`, 608/`joe-smith`, 613/`joakim`, 622/`playoff-jimmy`, 811/`lindsey`                                                                                                                    |
 | 45 / `tar-heels`          |         6 | 23/`mike`, 44/`justin-jackson`, 115/`vinsanity`, 135/`pete-nance`, 150/`cole`, 231/`whitefish-bay`                                                                                                                                                                                                                                                                                                                                    |
 | 46 / `lsu-tigers`         |         2 | 432/`diesel`, 1007/`pistol-pete`                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 47 / `uwgb`               |         1 | 225/`tony-bennett`                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| 48 / `avengers`           |         4 | 39/`wolverine`, 45/`americas-ass`, 62/`peter-tingle`, 69/`deadpool`                                                                                                                                                                                                                                                                                                                                                                   |
+
+The UWGB addition uses the university's [Tony Bennett Hall of Fame biography](https://greenbayphoenix.com/honors/hall-of-fame/tony-bennett/58),
+which establishes his Phoenix playing career rather than inferring membership
+from coaching. The existing 1992 draft year and custom identity remain unchanged.
+
+Marvel's [Avengers comics history](https://www.marvel.com/teams-and-groups/avengers/in-comics)
+establishes Steve Rogers' membership and the post-Raft team with Spider-Man and
+Wolverine. Its [Rogue reading list](https://share.marvel.com/comics/discover/1018/rogue)
+includes the Uncanny Avengers (2015) #1 solicitation; the
+[Rogue comics history](https://www.marvel.com/characters/rogue/in-comics) corroborates
+Wade Wilson's role in the Avengers Unity Squad. That unit supports the existing
+Avengers clan; no additional clan, hierarchy edge or implied crossover membership
+is created. Main Marvel pages returned 403 on direct fetch; their indexed publisher
+text and the accessible publisher reading list provided the reviewed evidence.
+
+Comic rows use `membership_basis: fictional_team_member`, `affiliation_scope: comics`,
+`continuity: marvel-comics-earth-616` and `character_identity` for Steve Rogers,
+James Howlett (Logan), Peter Parker and Wade Wilson. They preserve the existing
+homie names, slugs and stored draft years; those years are identity guards, not
+claims about publication dates. The requested character identities refer to their
+mainline comic incarnations, not actors or MCU variants. Groot and Cypher receive
+no Avengers link: shared Marvel provenance or crossover appearances alone do not
+establish membership. The audit helper now accepts evidenced comic memberships,
+rejects missing/mixed basis/scope or character/continuity data, and flags stored
+continuity mismatches. Sports checks and family ownership protection remain.
+
+104 was independently confirmed unrecorded in both targets before this extension.
+James requested the same files, so this revises the prepared 104 package and its
+hashes instead of allocating a new migration. Use the regenerated files together.
 
 Team-authored historical statistics in the Mavericks, Pacers, Pelicans, Bulls,
 Wizards and Magic publications were compared with the named inventory. The
 Wizards 2014-15 publication is an archived team publication; its age limits
 coverage of later players. Later supported cases use separately recorded NBA
-or team releases. UNC, LSU, Florida State and Wisconsin university records establish twelve college pairs.
+or team releases. UNC, LSU, Florida State and Wisconsin university records establish twelve college pairs; UWGB adds a thirteenth.
 The Reds alumni directory establishes two baseball pairs; a Brewers game report supports Yelich and the Packers Hall of Fame supports Majkowski. Other NBA career,
 award and game records support the individually listed positives. Every source
 was inspected during this review; no draft-rights-only or signing-only link is
@@ -99,15 +132,17 @@ Thunder affiliation. No franchise merger, alias or transitive shortcut is added.
 - Goran Dragic's Spurs rights and Ersan Ilyasova's Bulls signing alone are not
   playing evidence. No membership is added for either from those facts.
 - Tiger Woods 82 and Peter Warrick 808 remain unassigned duplicate-name rows.
-  All placeholders, ten previously classified fictional homies and the
-  unresearched Cypher identity remain outside athlete inference. Empty Texans,
+  All placeholders and fictional homies remain outside athlete inference. Four
+  previously classified fictional homies now have separately evidenced Avengers
+  memberships; the remaining fictional identities and Cypher have no reviewed
+  Avengers affiliation. Empty Texans,
   Phillies and Pirates clans are not errors solely because they are empty.
 - The offline helper flags 35 older edges: 31 with no current homie assignment,
   four without structured playing evidence. These flags are not proven errors.
   Racer 403/`danny` still has basketball edges 135, 281 and 417; LaMelo Ball's
   edge 65 to `t-wolves` still requires participation/identity resolution. The
   additive repair preserves these and all historical source edges/metadata.
-- Full careers across all 44 clans, the remaining old unassigned source tags,
+- Full careers across all 46 clans, the remaining old unassigned source tags,
   and every 2026 transfer were not independently exhausted. Further plausible
   positives require research before SQL. This report is not a clean global
   career audit. The helper compares reviewed positives and structure only.
@@ -125,7 +160,8 @@ reviewed identities, including draft year and observed tag IDs. Locks protect
 fresh checks and effects. Alias/family ownership conflicts stop execution. The
 migration inserts only missing direct edges, never updates existing ones, and
 asserts preservation of every existing homie, clan, tag and relationship with
-metadata. Exact playing scope/evidence is checked after insertion. An unrecorded
+metadata. Exact membership basis, scope, source, participation and comic character/continuity
+are checked after insertion. An unrecorded
 rerun preserves matching edges; recorded migration history stops for review.
 The separate ledger independently checks effects before recording the canonical
 filename/hash; it never replays migration SQL. The
@@ -145,21 +181,21 @@ were not established, and no recovery drill was run.
 ## Validation
 
 Exact canonical endpoint predicates passed independently in both live targets:
-zero endpoint problems, 142 reviewed pairs, zero already-present edges and zero
-104 ledger rows. A read-only CTE negative case changed Goran's seed slug and
-reported five endpoint problems in each target. It did not modify stored data.
+zero endpoint problems, 147 reviewed pairs, zero already-present edges and zero
+104 ledger rows. The original read-only negative CTE changed Goran's seed slug and reported five
+endpoint problems per target. The extended seed repeats that test and separately
+checks missing comic continuity; neither modifies stored data.
 Offline simulation adds the reviewed direct edges and confirms that the helper
-stops proposing all 142 while retaining unrelated findings. These are safe
+stops proposing all 147 while retaining unrelated findings. These are safe
 checks, not evidence of actual migration application.
 
 Database-disabled validation passed workflow checks, content preparation, lint,
-TypeScript, Prisma generation and full Jest coverage: 268 suites / 2,151 tests
-passed, two opt-in suites / six tests skipped. Coverage passed at 88.63%
-statements, 81.90% branches, 86.79% functions and 90.06% lines. The first sandbox
-attempt failed before tests at TypeScript showConfig; the outside-sandbox retry
-passed all source stages. Next 16.4.3 compiled/rendered routes but interrupted
-its build with an installed-version security notice; the normal build-stage
-retry completed successfully with the same security warning. The installed Next
-version still needs a separate security update. No dependency or guard was changed. Documentation, formatting,
-offline migration/ledger hash checks and final seed simulation pass. No dev server
-was started.
+TypeScript, Prisma generation and full thresholded Jest coverage: 268 suites /
+2,157 tests passed, two opt-in suites / six tests skipped. Coverage is 88.63%
+statements, 81.90% branches, 86.79% functions and 90.06% lines. The Next build
+compiled and rendered routes, then stopped for the existing installed-version
+security reminder. Its normal build-stage retry completed successfully with the
+same warning; the installed Next version still needs a separate security update.
+No dependency or guard was changed. Documentation checks, formatting, skill
+validation, offline migration/ledger hash checks and final seed simulation pass.
+James-operated database write tests remain unrun. No dev server was started.

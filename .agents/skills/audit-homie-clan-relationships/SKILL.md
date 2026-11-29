@@ -1,6 +1,6 @@
 ---
 name: audit-homie-clan-relationships
-description: Audit CardAttack homie and clan identities and playing-career memberships, research discrepancies, and prepare manual SQL repairs.
+description: Audit CardAttack homie and clan identities, sports playing-career and comic character team memberships, research discrepancies, and prepare manual SQL repairs.
 ---
 
 Use for “Audit my homie/clan relationships and prepare the fixes.” Default to all
@@ -15,13 +15,14 @@ restrict findings. Read AGENTS.md, latest WU-1261 comments and implementation,
    save each returned `inventory` object as temporary JSON. No runners, writes,
    imports, credentials, environment/branch changes or live write tests.
 2. Run `node scripts/audit-homie-clan-relationships.mjs INVENTORY REVIEWED`.
-   REVIEWED follows [the initial evidence](../../../db/audits/2026-11-15-reviewed-memberships.json).
+   REVIEWED follows [the sports and comics evidence](../../../db/audits/2026-11-29-reviewed-memberships.json).
    Optional `--homie CURRENT_SLUG` and `--clan CURRENT_SLUG` filter findings;
    discovery totals remain global. Refresh evidence and current assignments;
    dated review files are not proof of present database state.
 3. Review missing/mismatched endpoints, metadata, conflicting ownership and
    stranded direct edges. Report placeholders, unassigned/duplicate identities
-   and confirmed non-athletes separately. No card-count exclusion or invented
+   and confirmed non-athletes separately; fictional homies remain eligible for
+   evidenced comic team memberships. No card-count exclusion or invented
    identity. Former-slug ownership requires recorded homie ownership or an
    explicit reviewed migration seed with unique current identity and no conflict;
    similar names alone are insufficient. Unowned legacy tags need investigation.
@@ -29,6 +30,16 @@ restrict findings. Read AGENTS.md, latest WU-1261 comments and implementation,
    league and university records. Keep URL, reviewed date, professional/college
    scope and playing participation. Former teams and supported franchise
    predecessors count; draft rights, coaching and unplayed signings do not.
+   For comic homies such as Captain America and clans such as the Avengers,
+   use publisher character/team histories or published issue evidence of actual
+   membership. Record `basis: fictional_team_member`, `scope: comics`,
+   `continuity` and `characterIdentity` alongside URL/date and participation.
+   Distinguish Steve Rogers from other Captains, Peter Parker from other
+   Spider-Men, and comics from screen adaptations. A crossover, shared publisher,
+   ally or actor is insufficient. Record an evidenced Avengers unit explicitly
+   when it supports the Avengers clan, such as Deadpool's Unity Squad membership.
+   Keep sports `played_for` scope college/professional; never label comics as
+   playing careers or infer all Marvel characters belong to the Avengers.
    Empty clans alone are not errors. View paths are not duplicate stored edges;
    do not sum overlapping relationships into unique card ownership.
 5. Report exact IDs/current slugs, target/time, verified discrepancies, decisions,
@@ -39,8 +50,10 @@ restrict findings. Read AGENTS.md, latest WU-1261 comments and implementation,
    trigger, undecided alias/motivation model, UI or snapshot/ranking changes.
 6. For proven repairs use the database-migrations skill and
    [two-file procedure](../../../docs/manual-migrations.md): next free numbered
-   transactional migration, then separate ledger only after success. Embed fresh
-   endpoint/history/effect/preservation checks, retain evidence/custom metadata,
+   transactional migration, then separate ledger only after success.
+   Reuse requested prepared files only after history and effect checks in both
+   targets establish they are unapplied; regenerate the ledger after changes.
+   Embed fresh endpoint/history/effect/preservation checks, retain evidence/custom metadata,
    reject drift and make reruns safe. No empty migrations or uncertain deletions.
    James executes development then approved production. Reaudit independently;
    present direct edges must no longer be proposed. Prepared is not applied.
