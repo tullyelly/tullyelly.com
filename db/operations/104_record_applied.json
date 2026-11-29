@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/104_refresh_homie_clan_memberships.sql",
+  "canonicalSha256": "13b9bf0a1e74b4ef386c27bb0d558362e5f32241908b37e43fca46db9134297d",
+  "assertionsPath": "db/audits/104_membership_assertions.sql",
+  "assertionsSha256": "5365be85a8e7cef60ee51e7cbc0b4eabaae6de442b224088957b1607019978e4",
+  "ledgerPath": "db/operations/104_record_applied.sql",
+  "ledgerSha256": "7b5bae88e89f98b8c9213824853a270c9915723db59afc00c17f138501fae439",
+  "mode": "record-after-success"
+}
