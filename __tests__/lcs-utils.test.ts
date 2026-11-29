@@ -43,6 +43,38 @@ describe("getLcsAttribute", () => {
 });
 
 describe("extractLcsSectionsWithOffsets", () => {
+  it.each(["2026-02-30", "2026-13-01", "2026-2-01", "", "yesterday"])(
+    "rejects an invalid visit date %s",
+    (date) => {
+      expect(() =>
+        extractLcsSectionsWithOffsets(
+          `<ReleaseSection alterEgo="cardattack" lcs="shop" lcsDate="${date}" />`,
+        ),
+      ).toThrow("valid calendar date");
+    },
+  );
+
+  it.each([
+    'lcsDate="2026-11-27"',
+    'lcs="shop" lcsDate={date}',
+    'lcs="shop" lcsDate',
+    'lcs="shop" lcsDate="2026-11-27" lcsDate="2026-11-28"',
+  ])("rejects an orphan, dynamic or duplicate date: %s", (attributes) => {
+    expect(() =>
+      extractLcsSectionsWithOffsets(
+        `<ReleaseSection alterEgo="cardattack" ${attributes} />`,
+      ),
+    ).toThrow("lcsDate requires lcs and exactly one string-literal date");
+  });
+
+  it("preserves a valid leap-day override on a self-closing section", () => {
+    expect(
+      extractLcsSectionsWithOffsets(
+        `<ReleaseSection alterEgo="cardattack" lcs="shop" lcsDate='2024-02-29' />`,
+      )[0],
+    ).toMatchObject({ slug: "shop", lcsDate: "2024-02-29" });
+  });
+
   it("extracts lcs-tagged sections and ignores shared review props", () => {
     const blockA = `<ReleaseSection alterEgo="cardattack" lcs="indy-card-exchange">\n  Day one\n</ReleaseSection>`;
     const blockB = `<ReleaseSection alterEgo="cardattack" lcs='iconic-sports-cards'>\n  Day two\n</ReleaseSection>`;
@@ -95,6 +127,56 @@ describe("getLcsSections", () => {
 });
 
 describe("getLcsNarrativeDays", () => {
+  it("joins a later Chronicle to the earlier visit without changing its source date", async () => {
+    listLcsDaysFromDbMock.mockResolvedValue([
+      { visitDate: "2026-11-27" },
+      { visitDate: "2026-11-28" },
+    ]);
+    const posts = [
+      {
+        slug: "tea-and-crumpets",
+        url: "/shaolin/tea-and-crumpets",
+        date: "2026-11-28T00:00:00.000Z",
+        body: {
+          raw: [
+            '<ReleaseSection alterEgo="cardattack" lcs="meijer-sheboygan" lcsDate="2026-11-27"><TcdbSnapshot tag="mike" /></ReleaseSection>',
+            '<ReleaseSection alterEgo="cardattack" lcs="meijer-sheboygan">Today</ReleaseSection>',
+          ].join("\n"),
+        },
+      },
+    ];
+
+    const days = await getLcsNarrativeDays("meijer-sheboygan", posts);
+    expect(days[0]?.sections).toHaveLength(1);
+    expect(days[0]?.sections[0]).toMatchObject({
+      lcsDate: "2026-11-27",
+      postDate: "2026-11-28",
+      postUrl: "/shaolin/tea-and-crumpets",
+      sectionOrdinal: 1,
+    });
+    expect(days[0]?.sourcePosts[0]?.date).toBe("2026-11-28");
+    expect(days[1]?.sections).toHaveLength(1);
+    expect(days[1]?.sections[0]?.mdx).toContain("Today");
+    expect(days[1]?.sections[0]?.sectionOrdinal).toBe(2);
+  });
+
+  it("does not create a visit day from a date override", async () => {
+    listLcsDaysFromDbMock.mockResolvedValue([{ visitDate: "2026-11-28" }]);
+    const days = await getLcsNarrativeDays("shop", [
+      {
+        slug: "later",
+        url: "/shaolin/later",
+        date: "2026-11-28",
+        body: {
+          raw: '<ReleaseSection alterEgo="cardattack" lcs="shop" lcsDate="2026-11-27" />',
+        },
+      },
+    ]);
+    expect(days).toEqual([
+      { visitDate: "2026-11-28", sections: [], sourcePosts: [] },
+    ]);
+  });
+
   it("groups chronicle sections into DB-backed visit-day buckets", async () => {
     listLcsDaysFromDbMock.mockResolvedValue([
       { visitDate: "2026-02-14" },
@@ -136,7 +218,9 @@ describe("getLcsNarrativeDays", () => {
       },
     ];
 
-    await expect(getLcsNarrativeDays("indy-card-exchange", posts)).resolves.toEqual([
+    await expect(
+      getLcsNarrativeDays("indy-card-exchange", posts),
+    ).resolves.toEqual([
       {
         visitDate: "2026-02-14",
         sections: [
