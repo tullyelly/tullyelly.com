@@ -1,0 +1,460 @@
+{
+  "ticket": "WU-1301",
+  "epic": "WU-1245",
+  "productionBaseline": {
+    "sha": "6bd1de36cb3951ee2cd1eb57b4581a72a80eee0c",
+    "deployment": "dpl_6e7sXtCsjDRFDJnCojGkaTzHzxh4",
+    "state": "READY",
+    "aliases": ["tullyelly.com", "www.tullyelly.com"]
+  },
+  "targets": [
+    {
+      "target": "development",
+      "ledger": {
+        "ledger": [
+          {
+            "status": "applied",
+            "checksum": "0d83dc262d5291906d037d0d625cdd245a182c90a924faefb146852d7a635553",
+            "filename": "076_create_analytics_archive.sql",
+            "applied_at": "2026-10-29T23:20:36.631293+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "88584aa867075149dc0b7d1b984262443462493c0e446fb8c00122446128f694",
+            "filename": "077_analytics_operations.sql",
+            "applied_at": "2026-10-29T23:20:48.160713+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "9c0456a0a3617320dd0ae583ebe8fadaa3ccd81aa01efc446d775285af99bdce",
+            "filename": "089_add_raptors_player_memberships.sql",
+            "applied_at": "2026-11-01T00:10:14.310698+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "ebc4ef13882e91d3f2872a7158502474539b4d843dbc5d49beef177a74280113",
+            "filename": "090_restore_homie_alias_memberships.sql",
+            "applied_at": "2026-11-01T21:10:16.503269+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "0ea3f65bb3212087460f36d6c33c946d5bceb20684e1331213dd37b036adff7f",
+            "filename": "091_complete_homie_clan_memberships.sql",
+            "applied_at": "2026-11-01T21:10:40.384841+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "312e55bdb833c3174ce37fcf9b5d9cace32c81addc5b79d2288edea76573d508",
+            "filename": "092_add_michigan_and_restore_traylor_memberships.sql",
+            "applied_at": "2026-11-01T23:24:48.983847+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "393c2679932ff59f302115e9aef6e58b3f393d1e4633c581cd096c9851215569",
+            "filename": "093_add_jazz_player_memberships.sql",
+            "applied_at": "2026-11-02T01:27:22.383874+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "f667053fcf6bf53f5ab25c2661c63052d1fefc22932de8f6818f0372a2bb7e0b",
+            "filename": "094_complete_public_menu_coverage.sql",
+            "applied_at": "2026-11-02T01:53:11.624072+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "e8952aaa34b9c4dbe00cfd6d594d439a17ab79890d67c7cd6d2a0bdd3870f490",
+            "filename": "095_restrict_admin_menu_requirements.sql",
+            "applied_at": "2026-11-02T02:08:26.660589+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "01dd48d552bcb84193297aab0c283ba60734f099bb5d2d59b72b67167d756ce8",
+            "filename": "096_lowercase_visible_menu_labels.sql",
+            "applied_at": "2026-11-02T02:17:52.491686+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "95908765f92870c509d8a0428e762dc47101ded5c498c29574bf0115d5dab485",
+            "filename": "097_add_spurs_player_memberships.sql",
+            "applied_at": "2026-11-09T03:05:52.123188+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "c7aae080b61d34d5a6e25ac861e3304153dbeb091401ec60c0f38dd46d13722d",
+            "filename": "098_protect_homie_tag_identity.sql",
+            "applied_at": "2026-11-15T19:52:33.55601+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "040399b06e521719e6438ce7d2064269d416bf9798063ab214662069a56d9623",
+            "filename": "099_audit_homie_clan_memberships.sql",
+            "applied_at": "2026-11-15T20:43:01.654975+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "717fb826e5787a92e24351854cfa4572c4545afbc3c46d3f17726a4dd9333b31",
+            "filename": "100_validate_typed_tag_relationships.sql",
+            "applied_at": "2026-11-15T21:41:47.033649+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "24541ff0961e7f3e9a5d452984bbd7a8c32cf2f07778d328c2b2ec527b640470",
+            "filename": "101_retarget_homie_alias_references.sql",
+            "applied_at": "2026-11-15T22:22:51.968261+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "a43c0b79b07766cfae67a0d821d2ee4fecabd7ee42f865af9aa969d3004235de",
+            "filename": "102_seed_tag_relationship_examples.sql",
+            "applied_at": "2026-11-15T22:58:17.004868+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "b334dc3145684754907a8f946613c8836623bde7ec3ba62b3ce5af6f1349e3d3",
+            "filename": "103_add_sixers_hawks_magic_memberships.sql",
+            "applied_at": "2026-11-20T03:27:13.632048+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "9949360323caec4ede083a294da4a5c0cadeeada39c884afb7dea65aae38e02e",
+            "filename": "104_refresh_homie_clan_memberships.sql",
+            "applied_at": "2026-11-30T03:30:49.689654+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          }
+        ],
+        "observedAt": "2026-11-30T03:34:33.145312+00:00"
+      },
+      "memberships": {
+        "ledger": [
+          {
+            "status": "applied",
+            "checksum": "c7aae080b61d34d5a6e25ac861e3304153dbeb091401ec60c0f38dd46d13722d",
+            "filename": "098_protect_homie_tag_identity.sql",
+            "applied_at": "2026-11-15T19:52:33.55601+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "040399b06e521719e6438ce7d2064269d416bf9798063ab214662069a56d9623",
+            "filename": "099_audit_homie_clan_memberships.sql",
+            "applied_at": "2026-11-15T20:43:01.654975+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "717fb826e5787a92e24351854cfa4572c4545afbc3c46d3f17726a4dd9333b31",
+            "filename": "100_validate_typed_tag_relationships.sql",
+            "applied_at": "2026-11-15T21:41:47.033649+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "24541ff0961e7f3e9a5d452984bbd7a8c32cf2f07778d328c2b2ec527b640470",
+            "filename": "101_retarget_homie_alias_references.sql",
+            "applied_at": "2026-11-15T22:22:51.968261+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "a43c0b79b07766cfae67a0d821d2ee4fecabd7ee42f865af9aa969d3004235de",
+            "filename": "102_seed_tag_relationship_examples.sql",
+            "applied_at": "2026-11-15T22:58:17.004868+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "b334dc3145684754907a8f946613c8836623bde7ec3ba62b3ce5af6f1349e3d3",
+            "filename": "103_add_sixers_hawks_magic_memberships.sql",
+            "applied_at": "2026-11-20T03:27:13.632048+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "9949360323caec4ede083a294da4a5c0cadeeada39c884afb7dea65aae38e02e",
+            "filename": "104_refresh_homie_clan_memberships.sql",
+            "applied_at": "2026-11-30T03:30:49.689654+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          }
+        ],
+        "reviewed_pairs": "147",
+        "present": "147",
+        "exact_evidence": "147",
+        "observed_at": "2026-11-30T03:33:52.105Z"
+      },
+      "endpoints": {
+        "endpoint_problems": "0",
+        "reviewed_pairs": "147",
+        "already_present": "147",
+        "recorded_104": "1",
+        "database": "tullyelly_db",
+        "observed_at": "2026-11-30T03:35:28.038Z"
+      }
+    },
+    {
+      "target": "production",
+      "ledger": {
+        "ledger": [
+          {
+            "status": "applied",
+            "checksum": "0d83dc262d5291906d037d0d625cdd245a182c90a924faefb146852d7a635553",
+            "filename": "076_create_analytics_archive.sql",
+            "applied_at": "2026-10-29T23:20:36.631293+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "88584aa867075149dc0b7d1b984262443462493c0e446fb8c00122446128f694",
+            "filename": "077_analytics_operations.sql",
+            "applied_at": "2026-10-29T23:20:48.160713+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "9c0456a0a3617320dd0ae583ebe8fadaa3ccd81aa01efc446d775285af99bdce",
+            "filename": "089_add_raptors_player_memberships.sql",
+            "applied_at": "2026-11-01T00:10:14.310698+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "ebc4ef13882e91d3f2872a7158502474539b4d843dbc5d49beef177a74280113",
+            "filename": "090_restore_homie_alias_memberships.sql",
+            "applied_at": "2026-11-01T21:10:16.503269+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "0ea3f65bb3212087460f36d6c33c946d5bceb20684e1331213dd37b036adff7f",
+            "filename": "091_complete_homie_clan_memberships.sql",
+            "applied_at": "2026-11-01T21:10:40.384841+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "312e55bdb833c3174ce37fcf9b5d9cace32c81addc5b79d2288edea76573d508",
+            "filename": "092_add_michigan_and_restore_traylor_memberships.sql",
+            "applied_at": "2026-11-01T23:24:48.983847+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "393c2679932ff59f302115e9aef6e58b3f393d1e4633c581cd096c9851215569",
+            "filename": "093_add_jazz_player_memberships.sql",
+            "applied_at": "2026-11-02T01:27:22.383874+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "f667053fcf6bf53f5ab25c2661c63052d1fefc22932de8f6818f0372a2bb7e0b",
+            "filename": "094_complete_public_menu_coverage.sql",
+            "applied_at": "2026-11-02T01:53:11.624072+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "e8952aaa34b9c4dbe00cfd6d594d439a17ab79890d67c7cd6d2a0bdd3870f490",
+            "filename": "095_restrict_admin_menu_requirements.sql",
+            "applied_at": "2026-11-02T02:08:26.660589+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "01dd48d552bcb84193297aab0c283ba60734f099bb5d2d59b72b67167d756ce8",
+            "filename": "096_lowercase_visible_menu_labels.sql",
+            "applied_at": "2026-11-02T02:17:52.491686+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "95908765f92870c509d8a0428e762dc47101ded5c498c29574bf0115d5dab485",
+            "filename": "097_add_spurs_player_memberships.sql",
+            "applied_at": "2026-11-09T03:05:52.123188+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "c7aae080b61d34d5a6e25ac861e3304153dbeb091401ec60c0f38dd46d13722d",
+            "filename": "098_protect_homie_tag_identity.sql",
+            "applied_at": "2026-11-15T19:52:33.55601+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "040399b06e521719e6438ce7d2064269d416bf9798063ab214662069a56d9623",
+            "filename": "099_audit_homie_clan_memberships.sql",
+            "applied_at": "2026-11-15T20:43:01.654975+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "717fb826e5787a92e24351854cfa4572c4545afbc3c46d3f17726a4dd9333b31",
+            "filename": "100_validate_typed_tag_relationships.sql",
+            "applied_at": "2026-11-15T21:41:47.033649+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "24541ff0961e7f3e9a5d452984bbd7a8c32cf2f07778d328c2b2ec527b640470",
+            "filename": "101_retarget_homie_alias_references.sql",
+            "applied_at": "2026-11-15T22:22:51.968261+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "a43c0b79b07766cfae67a0d821d2ee4fecabd7ee42f865af9aa969d3004235de",
+            "filename": "102_seed_tag_relationship_examples.sql",
+            "applied_at": "2026-11-15T22:58:17.004868+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "b334dc3145684754907a8f946613c8836623bde7ec3ba62b3ce5af6f1349e3d3",
+            "filename": "103_add_sixers_hawks_magic_memberships.sql",
+            "applied_at": "2026-11-20T03:27:13.632048+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "9949360323caec4ede083a294da4a5c0cadeeada39c884afb7dea65aae38e02e",
+            "filename": "104_refresh_homie_clan_memberships.sql",
+            "applied_at": "2026-11-30T03:31:26.061489+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          }
+        ],
+        "observedAt": "2026-11-30T03:34:36.027134+00:00"
+      },
+      "memberships": {
+        "ledger": [
+          {
+            "status": "applied",
+            "checksum": "c7aae080b61d34d5a6e25ac861e3304153dbeb091401ec60c0f38dd46d13722d",
+            "filename": "098_protect_homie_tag_identity.sql",
+            "applied_at": "2026-11-15T19:52:33.55601+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "040399b06e521719e6438ce7d2064269d416bf9798063ab214662069a56d9623",
+            "filename": "099_audit_homie_clan_memberships.sql",
+            "applied_at": "2026-11-15T20:43:01.654975+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "717fb826e5787a92e24351854cfa4572c4545afbc3c46d3f17726a4dd9333b31",
+            "filename": "100_validate_typed_tag_relationships.sql",
+            "applied_at": "2026-11-15T21:41:47.033649+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "24541ff0961e7f3e9a5d452984bbd7a8c32cf2f07778d328c2b2ec527b640470",
+            "filename": "101_retarget_homie_alias_references.sql",
+            "applied_at": "2026-11-15T22:22:51.968261+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "a43c0b79b07766cfae67a0d821d2ee4fecabd7ee42f865af9aa969d3004235de",
+            "filename": "102_seed_tag_relationship_examples.sql",
+            "applied_at": "2026-11-15T22:58:17.004868+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "b334dc3145684754907a8f946613c8836623bde7ec3ba62b3ce5af6f1349e3d3",
+            "filename": "103_add_sixers_hawks_magic_memberships.sql",
+            "applied_at": "2026-11-20T03:27:13.632048+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          },
+          {
+            "status": "applied",
+            "checksum": "9949360323caec4ede083a294da4a5c0cadeeada39c884afb7dea65aae38e02e",
+            "filename": "104_refresh_homie_clan_memberships.sql",
+            "applied_at": "2026-11-30T03:31:26.061489+00:00",
+            "error_message": null,
+            "checksum_algorithm": "sha256"
+          }
+        ],
+        "reviewed_pairs": "147",
+        "present": "147",
+        "exact_evidence": "147",
+        "observed_at": "2026-11-30T03:33:55.586Z"
+      },
+      "endpoints": {
+        "endpoint_problems": "0",
+        "reviewed_pairs": "147",
+        "already_present": "147",
+        "recorded_104": "1",
+        "database": "tullyelly_db",
+        "observed_at": "2026-11-30T03:35:35.926Z"
+      }
+    }
+  ]
+}

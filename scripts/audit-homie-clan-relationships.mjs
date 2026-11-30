@@ -27,6 +27,29 @@ export function audit(inventory, reviewed, filters = {}) {
     (t.meta?.identity?.contexts?.unclejimmy ||
       /^\/unclejimmy\//.test(t.href ?? "") ||
       clans.some((c) => c.slug === t.slug));
+  const nonblank = (value) => typeof value === "string" && value.trim() !== "";
+  const validBasis = (basis, scope, continuity, character) =>
+    (basis === "played_for" &&
+      ["college", "professional"].includes(scope) &&
+      continuity == null &&
+      character == null) ||
+    (basis === "fictional_team_member" &&
+      scope === "comics" &&
+      nonblank(continuity) &&
+      nonblank(character));
+  const hasEvidence = (meta) =>
+    /^https:\/\//.test(meta?.evidence_url ?? "") &&
+    (meta?.membership_basis === "played_for"
+      ? (meta.affiliation_scope == null ||
+          ["college", "professional"].includes(meta.affiliation_scope)) &&
+        meta.continuity == null &&
+        meta.character_identity == null
+      : validBasis(
+          meta?.membership_basis,
+          meta?.affiliation_scope,
+          meta?.continuity,
+          meta?.character_identity,
+        ));
   for (const [kind, rows, role, identityKind, prefix] of [
     [
       "homie",
@@ -86,20 +109,14 @@ export function audit(inventory, reviewed, filters = {}) {
     if (!s || !t || edge.type !== "member_of") continue;
     const h = homies.find((h) => h.slug === s.slug),
       c = clans.find((c) => c.slug === t.slug);
-    if (
-      c &&
-      selected(h, c) &&
-      (!h ||
-        edge.meta?.membership_basis !== "played_for" ||
-        !edge.meta?.evidence_url)
-    )
+    if (c && selected(h, c) && (!h || !hasEvidence(edge.meta)))
       add("review-existing-edge", {
         edgeId: edge.id,
         source: s.slug,
         clan: c.slug,
         reason: !h
           ? "Source has no current homie assignment; ownership needs evidence"
-          : "Missing playing evidence",
+          : "Missing or inconsistent membership evidence",
       });
   }
   for (const expected of reviewed.memberships) {
@@ -132,8 +149,12 @@ export function audit(inventory, reviewed, filters = {}) {
       t.meta?.identity?.contexts?.cardattack?.href ===
         `/cardattack/clans/${c.slug}` &&
       t.meta?.identity?.contexts?.cardattack?.role === "clan" &&
-      expected.basis === "played_for" &&
-      ["college", "professional"].includes(expected.scope) &&
+      validBasis(
+        expected.basis,
+        expected.scope,
+        expected.continuity,
+        expected.characterIdentity,
+      ) &&
       /^https:\/\//.test(expected.evidenceUrl ?? "") &&
       /^\d{4}-\d{2}-\d{2}$/.test(expected.reviewedOn ?? "");
     const legacy = expected.legacySlug && tagFor(expected.legacySlug);
@@ -154,7 +175,11 @@ export function audit(inventory, reviewed, filters = {}) {
             e.target === t?.id &&
             e.type === "member_of" &&
             e.meta?.evidence_url === expected.evidenceUrl &&
-            e.meta?.membership_basis === "played_for",
+            e.meta?.membership_basis === expected.basis &&
+            hasEvidence(e.meta) &&
+            (expected.basis !== "fictional_team_member" ||
+              (e.meta.continuity === expected.continuity &&
+                e.meta.character_identity === expected.characterIdentity)),
         ));
     if (!valid || !legacyValid) {
       add("ambiguous-reviewed-identity", {
@@ -164,12 +189,26 @@ export function audit(inventory, reviewed, filters = {}) {
       });
       continue;
     }
-    // Only stored edges count; multiple indirect paths never create duplicates.
+    const stored = edges.find(
+      (e) => e.source === s.id && e.target === t.id && e.type === "member_of",
+    );
     if (
-      !edges.some(
-        (e) => e.source === s.id && e.target === t.id && e.type === "member_of",
-      )
+      stored &&
+      hasEvidence(stored.meta) &&
+      expected.basis === "fictional_team_member" &&
+      (stored.meta.membership_basis !== expected.basis ||
+        stored.meta.continuity !== expected.continuity ||
+        stored.meta.character_identity !== expected.characterIdentity)
     )
+      add("review-existing-edge", {
+        edgeId: stored.id,
+        source: s.slug,
+        clan: c.slug,
+        reason:
+          "Stored comic identity or continuity differs from reviewed evidence",
+      });
+    // Only stored edges count; multiple indirect paths never create duplicates.
+    if (!stored)
       add("missing-membership", {
         ...expected,
         sourceTagId: s.id,
@@ -181,7 +220,7 @@ export function audit(inventory, reviewed, filters = {}) {
     observedAt: inventory.observedAt ?? null,
     filters,
     coverage:
-      "Structural inventory plus reviewed positive pairs; playing histories are not exhaustive",
+      "Structural inventory plus reviewed positive pairs; sports and comic membership histories are not exhaustive",
     totals: {
       homies: homies.length,
       named: homies.filter((h) => h.name.trim().toLowerCase() !== "backfill")

@@ -85,6 +85,72 @@ it("finds a verified missing membership without needing card counts; repeat audi
   });
   expect(run(v, [membership]).findings).toEqual([]);
 });
+const comicMembership = {
+  ...membership,
+  basis: "fictional_team_member",
+  scope: "comics",
+  continuity: "marvel-comics-earth-616",
+  characterIdentity: "Steve Rogers",
+};
+it("accepts evidenced comic membership and stops proposing the stored repair without sports evidence", () => {
+  const v = base();
+  expect(run(v, [comicMembership]).findings).toEqual([
+    expect.objectContaining({
+      kind: "missing-membership",
+      basis: "fictional_team_member",
+    }),
+  ]);
+  v.edges.push({
+    id: 1,
+    source: 10,
+    target: 20,
+    type: "member_of",
+    meta: {
+      membership_basis: comicMembership.basis,
+      affiliation_scope: comicMembership.scope,
+      continuity: comicMembership.continuity,
+      character_identity: comicMembership.characterIdentity,
+      evidence_url: comicMembership.evidenceUrl,
+    },
+  });
+  expect(run(v, [comicMembership]).findings).toEqual([]);
+  v.edges[0].meta = {
+    membership_basis: comicMembership.basis,
+    affiliation_scope: comicMembership.scope,
+    continuity: "marvel-cinematic-universe",
+    character_identity: comicMembership.characterIdentity,
+    evidence_url: comicMembership.evidenceUrl,
+  };
+  expect(run(v, [comicMembership]).findings).toEqual([
+    expect.objectContaining({ kind: "review-existing-edge" }),
+  ]);
+  v.edges[0].meta = {
+    membership_basis: comicMembership.basis,
+    evidence_url: comicMembership.evidenceUrl,
+  };
+  expect(run(v, [comicMembership]).findings).toEqual([
+    expect.objectContaining({ kind: "review-existing-edge" }),
+  ]);
+});
+it.each([
+  { continuity: undefined },
+  { characterIdentity: " " },
+  { scope: "professional" },
+  { basis: "played_for" },
+])("rejects incomplete or mixed comic evidence: %j", (change) => {
+  expect(run(base(), [{ ...comicMembership, ...change }]).findings).toEqual([
+    expect.objectContaining({ kind: "ambiguous-reviewed-identity" }),
+  ]);
+});
+it("keeps family ownership protection for comic memberships", () => {
+  const v = base();
+  Object.assign(v.tags[0].meta.identity.contexts, {
+    unclejimmy: { role: "homie" },
+  });
+  expect(
+    run(v, [comicMembership]).findings.map((f: { kind: string }) => f.kind),
+  ).toEqual(["ownership-conflict", "ambiguous-reviewed-identity"]);
+});
 it("uses the verified current slug and requires proof for former-slug repair", () => {
   const v = base();
   v.tags.push(tag(11, "old"));

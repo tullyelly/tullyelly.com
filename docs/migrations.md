@@ -1,9 +1,13 @@
 # SQL Migrations
 
-The [November 19 clan audit](homie-clan-audit-2026-11-19.md) prepares migration
-103 and its separate ledger file for 56 Sixers, Hawks and Magic memberships.
-All 56 effects are verified in both databases; production ledger 103 matches.
-Development still needs only the separate 103 ledger file; do not replay the migration.
+The [November 29 reference refresh](homie-clan-audit-2026-11-29.md) records
+migration 104 applied and ledgered in both existing targets. All 147 direct
+memberships and exact evidence passed independent read-only checks. All 18
+recorded migration checksums per target match the canonical repository files;
+this does not retroactively establish execution of historical pre-ledger SQL.
+The [evidence](evidence/wu-1301-applied-readonly.json) and
+[application compatibility review](schema-compatibility-review.md) document the
+current production baseline and release limitations. Do not replay 104.
 
 SQL migrations live in `db/migrations` and run through a small ledger-backed
 runner. The runner keeps the repo as the source of truth without switching the

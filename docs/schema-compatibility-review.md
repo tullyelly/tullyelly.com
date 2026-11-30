@@ -1,5 +1,48 @@
 # Application compatibility review
 
+## Current WU-1301 / WU-1245 review; November 29, 2026
+
+James reports migration 104 and its ledger applied. Independent read-only
+verification in development and production found all 147 direct memberships with
+exact evidence: 143 sports affiliations and four Marvel comic team memberships.
+Both ledger rows are applied with checksum
+`9949360323caec4ede083a294da4a5c0cadeeada39c884afb7dea65aae38e02e`, non-null
+applied timestamps and null errors. All 18 recorded migrations per database match
+repository SHA-256 values; exact endpoint checks report zero drift. Historical
+pre-ledger gaps are not inferred as executed and receive no ledger backfill.
+The [applied receipt](evidence/wu-1301-applied-readonly.json) contains both targets.
+Applied migration and generated ledger bytes remain unchanged.
+
+Both public aliases resolve to READY production
+`dpl_6e7sXtCsjDRFDJnCojGkaTzHzxh4`, project
+`prj_lyZDCv46lEtMMZ4mCsuhjxxc0ACU`, team `team_pB5TcLa7apLtPAiVrRbcjBG3`.
+Provider metadata establishes application baseline
+`6bd1de36cb3951ee2cd1eb57b4581a72a80eee0c`, also current remote main. The complete
+guarded diff contains only added `104_refresh_homie_clan_memberships.sql`, with
+binary Git diff SHA-256
+`9f67f99e6776f2b1ac0860260c67917b86242643013a6adc952a2bdde3744c87`.
+There is no persistent schema, schema mirror, Prisma or grant change. The rest
+of the database-file diff consists of reviewed evidence, assertions and manual
+ledger preparation; none executes during application build or deployment.
+
+James explicitly approved the prepared compatibility-record update in this
+session. The refreshed [record](../releases/deferred-schema.json) permits only
+application compatibility with these already-applied additive data changes.
+Existing consumers read the same `member_of` edges; comic metadata does not
+change relation types, traversal, authorization, ranking or cache behavior.
+The new Chronicle and Terri reference edits retain authored content; the hotel
+asset move preserves its exact bytes and its former path has no remaining
+consumer. Database-free validation, focused Chronicle checks, final immutable
+record validation and exact-SHA remote CI are recorded with the review PR.
+The installed Next security warning remains a separate dependency concern.
+
+This supersedes the WU-1277 binding below. A changed baseline or guarded SQL diff
+invalidates the record. Read-only state cannot prove original transaction order,
+concurrency, preservation or recovery tests. Code rollback cannot reverse data.
+Human PR approval, main merge, exact merged-SHA CI, release preparation and the
+protected production-release gate remain required. This review authorizes no
+SQL, analytics activation, release dispatch or approval on James's behalf.
+
 ## Current WU-1277 / WU-1015 review; November 19, 2026
 
 James reports migration 103 executed. Independent read-only checks of existing

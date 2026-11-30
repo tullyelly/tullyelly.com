@@ -1056,7 +1056,6 @@
     "/images/optimus/kohler/fern/fern-3.webp",
     "/images/optimus/kohler/fern/fern-4.webp",
     "/images/optimus/kohler/hoops.webp",
-    "/images/optimus/kohler/hotel.webp",
     "/images/optimus/kohler/jordan.webp",
     "/images/optimus/kohler/neon.webp",
     "/images/optimus/kohler/roadtrip/roadtrip-0.webp",
@@ -1249,6 +1248,9 @@
     "/images/optimus/midnight-marauders/1104411.webp",
     "/images/optimus/midnight-marauders/1105223.webp",
     "/images/optimus/midnight-marauders/1106146.webp",
+    "/images/optimus/migration/cards.webp",
+    "/images/optimus/migration/hotel.webp",
+    "/images/optimus/migration/lulu.webp",
     "/images/optimus/mihms/80s.webp",
     "/images/optimus/mihms/me.webp",
     "/images/optimus/mihms/mihms.webp",
@@ -7682,11 +7684,6 @@
       "height": 2550
     },
     {
-      "src": "/images/optimus/kohler/hotel.webp",
-      "width": 1920,
-      "height": 2550
-    },
-    {
       "src": "/images/optimus/kohler/jordan.webp",
       "width": 1920,
       "height": 2550
@@ -8645,6 +8642,21 @@
       "src": "/images/optimus/midnight-marauders/1106146.webp",
       "width": 731,
       "height": 461
+    },
+    {
+      "src": "/images/optimus/migration/cards.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/migration/hotel.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/migration/lulu.webp",
+      "width": 1088,
+      "height": 1445
     },
     {
       "src": "/images/optimus/mihms/80s.webp",
