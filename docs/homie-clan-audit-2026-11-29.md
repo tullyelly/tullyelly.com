@@ -1,12 +1,23 @@
 # Homie/clan reference refresh; November 29, 2026
 
-WU-1301, parent WU-1285, epic WU-1245. Prepared on
-`epic/WU-1245-cardattack`; James requested a local commit. No push, PR or release
-is included. Cipher used the
-[audit skill](../.agents/skills/audit-homie-clan-relationships/SKILL.md) and the
-[manual database procedure](manual-migrations.md).
+WU-1301, parent WU-1285, epic WU-1245; shared branch
+`epic/WU-1245-cardattack`. James subsequently executed migration 104 and its
+separate ledger in both existing databases. Read-only verification at
+21:33-21:35 America/Chicago November 29 found all 147 memberships with exact
+basis, scope, evidence, participation and comic continuity/character metadata.
+Both 104 ledger rows match canonical SHA-256
+`9949360323caec4ede083a294da4a5c0cadeeada39c884afb7dea65aae38e02e`, with applied
+status, applied timestamps and no error. All 18 recorded migrations per target
+match local canonical SHA-256 values. Exact endpoint checks returned zero drift.
+See the [applied evidence](evidence/wu-1301-applied-readonly.json).
 
-## Live read-only review
+Do not rerun the applied SQL or ledger files. The preparation observations and
+handoff below are historical. James requested the final local Chronicle changes,
+full deployment readiness review and an App-owned approval PR; merge and deployment
+remain outside this request. He explicitly approved refreshing the application-only
+compatibility record for the current production baseline and migration 104.
+
+## Preparation-time read-only review
 
 Both existing targets in project `rough-bush-94516855`, database `tullyelly_db`,
 were independently inspected. Development is `br-crimson-fog-ae22ws22`;
@@ -147,9 +158,9 @@ Thunder affiliation. No franchise merger, alias or transitive shortcut is added.
   positives require research before SQL. This report is not a clean global
   career audit. The helper compares reviewed positives and structure only.
 
-## Two-file handoff
+## Historical two-file handoff
 
-Prepared only. James runs the complete files in existing development first,
+Originally prepared for James to run in existing development first,
 then approved production:
 
 1. [104_refresh_homie_clan_memberships.sql](../db/migrations/104_refresh_homie_clan_memberships.sql)

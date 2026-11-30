@@ -1,10 +1,13 @@
 # SQL Migrations
 
-The [November 29 reference refresh](homie-clan-audit-2026-11-29.md) prepares
-migration 104 and its separate ledger file for 147 missing memberships: 143 sports affiliations and four Avengers comic
-team memberships, including the new UWGB and Avengers clans.
-Both existing targets have matching applied 098-103 history; this supersedes the
-November 19 development-ledger gap for 103. Migration 104 remains prepared only.
+The [November 29 reference refresh](homie-clan-audit-2026-11-29.md) records
+migration 104 applied and ledgered in both existing targets. All 147 direct
+memberships and exact evidence passed independent read-only checks. All 18
+recorded migration checksums per target match the canonical repository files;
+this does not retroactively establish execution of historical pre-ledger SQL.
+The [evidence](evidence/wu-1301-applied-readonly.json) and
+[application compatibility review](schema-compatibility-review.md) document the
+current production baseline and release limitations. Do not replay 104.
 
 SQL migrations live in `db/migrations` and run through a small ledger-backed
 runner. The runner keeps the repo as the source of truth without switching the
