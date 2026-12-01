@@ -1624,6 +1624,16 @@
     "/images/optimus/reboot/PXL_20260120_135839666.webp",
     "/images/optimus/reboot/PXL_20260120_135841285.webp",
     "/images/optimus/reboot/image-1768679010357.webp",
+    "/images/optimus/recap-szn/asap.webp",
+    "/images/optimus/recap-szn/george/george-0.webp",
+    "/images/optimus/recap-szn/george/george-1.webp",
+    "/images/optimus/recap-szn/recap/recap-0.webp",
+    "/images/optimus/recap-szn/recap/recap-1.webp",
+    "/images/optimus/recap-szn/recap/recap-2.webp",
+    "/images/optimus/recap-szn/recap/recap-3.webp",
+    "/images/optimus/recap-szn/recap/recap-4.webp",
+    "/images/optimus/recap-szn/recap/recap-5.webp",
+    "/images/optimus/recap-szn/recap/recap-6.webp",
     "/images/optimus/recap/fern.webp",
     "/images/optimus/recap/fsu.webp",
     "/images/optimus/recap/recap--0.webp",
@@ -10522,6 +10532,56 @@
       "src": "/images/optimus/reboot/image-1768679010357.webp",
       "width": 1920,
       "height": 1440
+    },
+    {
+      "src": "/images/optimus/recap-szn/asap.webp",
+      "width": 449,
+      "height": 445
+    },
+    {
+      "src": "/images/optimus/recap-szn/george/george-0.webp",
+      "width": 960,
+      "height": 1280
+    },
+    {
+      "src": "/images/optimus/recap-szn/george/george-1.webp",
+      "width": 960,
+      "height": 1280
+    },
+    {
+      "src": "/images/optimus/recap-szn/recap/recap-0.webp",
+      "width": 750,
+      "height": 1333
+    },
+    {
+      "src": "/images/optimus/recap-szn/recap/recap-1.webp",
+      "width": 750,
+      "height": 1333
+    },
+    {
+      "src": "/images/optimus/recap-szn/recap/recap-2.webp",
+      "width": 750,
+      "height": 1333
+    },
+    {
+      "src": "/images/optimus/recap-szn/recap/recap-3.webp",
+      "width": 750,
+      "height": 1333
+    },
+    {
+      "src": "/images/optimus/recap-szn/recap/recap-4.webp",
+      "width": 750,
+      "height": 1333
+    },
+    {
+      "src": "/images/optimus/recap-szn/recap/recap-5.webp",
+      "width": 750,
+      "height": 1333
+    },
+    {
+      "src": "/images/optimus/recap-szn/recap/recap-6.webp",
+      "width": 750,
+      "height": 1334
     },
     {
       "src": "/images/optimus/recap/fern.webp",
