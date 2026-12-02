@@ -973,6 +973,8 @@
     "/images/optimus/indy-card-exchange/sched.webp",
     "/images/optimus/indy-card-exchange/spring-training.webp",
     "/images/optimus/international-bricks/flippin-bricks.webp",
+    "/images/optimus/interviews/881497.webp",
+    "/images/optimus/interviews/881508.webp",
     "/images/optimus/iron-man-hope.webp",
     "/images/optimus/is-this-the-party/1019077.webp",
     "/images/optimus/is-this-the-party/bonus.webp",
@@ -7275,6 +7277,16 @@
     },
     {
       "src": "/images/optimus/international-bricks/flippin-bricks.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/interviews/881497.webp",
+      "width": 1920,
+      "height": 1446
+    },
+    {
+      "src": "/images/optimus/interviews/881508.webp",
       "width": 1920,
       "height": 2550
     },
