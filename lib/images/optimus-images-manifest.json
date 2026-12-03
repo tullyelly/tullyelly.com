@@ -371,6 +371,7 @@
     "/images/optimus/brandon-jennings/nikkigirl-walk.webp",
     "/images/optimus/brandon-jennings/six-seven.webp",
     "/images/optimus/brandon-jennings/the-rest.webp",
+    "/images/optimus/breakfast-chili/chili.webp",
     "/images/optimus/brew-crew/brewers/brewers-0.webp",
     "/images/optimus/brew-crew/brewers/brewers-1.webp",
     "/images/optimus/brew-crew/brewers/brewers-2.webp",
@@ -4269,6 +4270,11 @@
       "src": "/images/optimus/brandon-jennings/the-rest.webp",
       "width": 1920,
       "height": 1446
+    },
+    {
+      "src": "/images/optimus/breakfast-chili/chili.webp",
+      "width": 1920,
+      "height": 2550
     },
     {
       "src": "/images/optimus/brew-crew/brewers/brewers-0.webp",
