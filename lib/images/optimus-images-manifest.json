@@ -1443,6 +1443,7 @@
     "/images/optimus/obamacare/rashad/rashad-1.webp",
     "/images/optimus/obamacare/rashad/rashad-fifty-one.webp",
     "/images/optimus/obamacare/thon.webp",
+    "/images/optimus/opportunity/topps.webp",
     "/images/optimus/orlando/eeeeeeeemma.webp",
     "/images/optimus/orlando/flight/flight-0.webp",
     "/images/optimus/orlando/flight/flight-1.webp",
@@ -9630,6 +9631,11 @@
       "src": "/images/optimus/obamacare/thon.webp",
       "width": 1920,
       "height": 2270
+    },
+    {
+      "src": "/images/optimus/opportunity/topps.webp",
+      "width": 1920,
+      "height": 2550
     },
     {
       "src": "/images/optimus/orlando/eeeeeeeemma.webp",
