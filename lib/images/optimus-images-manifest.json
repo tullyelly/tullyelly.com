@@ -2047,6 +2047,11 @@
     "/images/optimus/the-game/lee/lee-0.webp",
     "/images/optimus/the-game/lee/lee-1.webp",
     "/images/optimus/the-game/serial.webp",
+    "/images/optimus/the-hobbit/1077705.webp",
+    "/images/optimus/the-hobbit/913746.webp",
+    "/images/optimus/the-hobbit/binder.webp",
+    "/images/optimus/the-hobbit/fern/fern-0.webp",
+    "/images/optimus/the-hobbit/fern/fern-1.webp",
     "/images/optimus/the-immortal-man/67.webp",
     "/images/optimus/the-immortal-man/championship/championship-0.webp",
     "/images/optimus/the-immortal-man/championship/championship-1.webp",
@@ -12651,6 +12656,31 @@
       "src": "/images/optimus/the-game/serial.webp",
       "width": 1920,
       "height": 2550
+    },
+    {
+      "src": "/images/optimus/the-hobbit/1077705.webp",
+      "width": 964,
+      "height": 1280
+    },
+    {
+      "src": "/images/optimus/the-hobbit/913746.webp",
+      "width": 964,
+      "height": 1280
+    },
+    {
+      "src": "/images/optimus/the-hobbit/binder.webp",
+      "width": 964,
+      "height": 1280
+    },
+    {
+      "src": "/images/optimus/the-hobbit/fern/fern-0.webp",
+      "width": 960,
+      "height": 1280
+    },
+    {
+      "src": "/images/optimus/the-hobbit/fern/fern-1.webp",
+      "width": 964,
+      "height": 1280
     },
     {
       "src": "/images/optimus/the-immortal-man/67.webp",
