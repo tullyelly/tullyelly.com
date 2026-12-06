@@ -1,3 +1,6 @@
+jest.mock("@prisma/adapter-pg", () => ({
+  PrismaPg: jest.fn(() => ({ fixture: true })),
+}));
 jest.mock("@prisma/client", () => ({
   PrismaClient: jest.fn(() => ({})),
 }));

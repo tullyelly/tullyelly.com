@@ -1,13 +1,13 @@
 // prisma/schema.prisma
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
   // Only let Prisma manage the auth schema
   schemas  = ["auth"]
 }
 
 generator client {
-  provider = "prisma-client-js"
+  provider   = "prisma-client-js"
+  engineType = "client"
 }
 
 // prisma/schema.prisma — models mapped to your existing auth.* tables

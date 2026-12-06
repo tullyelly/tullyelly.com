@@ -5,6 +5,7 @@ import type { JWT } from "next-auth/jwt";
 import GoogleProvider from "next-auth/providers/google";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { getAuthzRevision, getEffectiveFeatures } from "@/app/_auth/policy";
 import { isDbSkipEnabled } from "@/lib/escape-hatches";
 import { isNextBuild } from "@/lib/env";
@@ -23,7 +24,15 @@ export function getPrisma(): PrismaClient {
     throw new Error("Prisma access disabled when SKIP_DB=true.");
   }
   if (!prisma) {
-    prisma = new PrismaClient();
+    const connectionString = process.env.DATABASE_URL;
+    if (!connectionString) {
+      throw new Error("DATABASE_URL is required for Prisma authentication.");
+    }
+    const adapter = new PrismaPg(
+      { connectionString, connectionTimeoutMillis: 5_000 },
+      { schema: "auth" },
+    );
+    prisma = new PrismaClient({ adapter });
     if (process.env.NODE_ENV !== "production") {
       global.__PRISMA_CLIENT__ = prisma;
     }
