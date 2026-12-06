@@ -103,7 +103,7 @@ The validator does not execute a workflow or prove live provider configuration.
 | Change                         | Additional verification                                                       |
 | ------------------------------ | ----------------------------------------------------------------------------- |
 | Documentation/context          | `npm run docs:check`; Prettier check of changed files                         |
-| Supported formatted files      | `npm run format:check`; see diff-selection limitation below                   |
+| Supported formatted files      | `npm run format:check`; see file selection below                              |
 | Route metadata                 | `npm run lint:metadata`                                                       |
 | Static MDX                     | `npm run validate-frontmatter` and `npm run validate-seo`                     |
 | Chronicles/inference           | prepare:content in baseline; focused inference/renderer tests                 |
@@ -120,10 +120,12 @@ These checks are not included in verify:agent. `assets:report` is read-only;
 coverage output; it does not generate coverage. There is no changed-only coverage
 script; use test:smoke for quick feedback, then full coverage for the gate.
 
-[check-formatting.mjs](../scripts/check-formatting.mjs) checks supported tracked
-files in base..HEAD when a base is found; it can miss uncommitted and untracked
-edits. For a working-tree review explicitly run `npx prettier --check <files>`.
-FORMAT_CHECK_BASE overrides the base; it does not change this limitation.
+[check-formatting.mjs](../scripts/check-formatting.mjs) checks the union of supported
+files committed since the comparison base, staged and unstaged tracked changes,
+and new non-ignored files in local runs. Existing paths are checked once using
+current working-tree contents; deletions are omitted. CI retains its commit
+comparison. FORMAT_CHECK_BASE overrides the comparison base. Prettier ignores
+still apply and the command never rewrites files.
 
 ### Native analytics release checks
 
