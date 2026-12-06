@@ -17,6 +17,21 @@ See [images](images.md) for global versus Chronicle paths.
 Run prepare:content to validate inferred data; validate-frontmatter only scans
 static app page.mdx files and does not validate Chronicles.
 
+Say **generate snapshots** to use the repository's
+[snapshot skill](../.agents/skills/generate-snapshots/SKILL.md).
+It selects the Chronicle by literal frontmatter date (America/Chicago by default),
+reads exact-day measurements through the connected read-only Neon production
+service, and merges ordered Cardattack `Data dump:` bullets. It never uses local
+DATABASE_URL or development as a fallback. The helper's `--request` command
+selects the target and emits the production SELECT; `--apply` accepts the
+connector's structured response only after checking server branch/database
+identity and the Chronicle source hash. See the skill for the invocation.
+Recorded trade IDs receive
+their own sections; unlinked measurements use the latest Scroll by semantic
+version, creation time and ID. No measurements means no file write. Ambiguous
+dates require a chosen MDX path after the request date. Review the edited MDX
+visually; the daily helper does not run publication checks or CI/CD.
+
 Before release validation/builds, run `npm run chronicle:ready -- <intended-slug>`
 in the exact candidate checkout. This cheap source check requires the post to
 exist with explicit `draft: false`, title, summary and date. It parses MDX and
@@ -87,6 +102,14 @@ proposals, not enforced guarantees.
 User previews are handled locally; agents must not start the dev server.
 
 ## Editorial callouts
+
+Say **generate cipher says** to use the
+[recap skill](../.agents/skills/cipher-says/SKILL.md). It edits the selected daily
+Chronicle using the current conversation or a supplied topic; a requested
+pasteable snippet skips file lookup. Persona and release overrides are honored;
+the default release comes from a read-only production lookup. Separate topics
+keep separate recaps, and unchanged reruns leave the source untouched. Routine
+generation edits only the target MDX; normal delivery validation runs later.
 
 These components are available in MDX without imports. All accept normal prose,
 lists, links, emphasis, PersonTag, and an optional className.
