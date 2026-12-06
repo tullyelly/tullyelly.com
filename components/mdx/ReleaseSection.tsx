@@ -1067,6 +1067,15 @@ export default async function ReleaseSection(props: ReleaseSectionProps) {
         ) : null}
         <div className="shrink-0 self-end sm:ml-auto sm:self-auto">
           {alterEgoTag}
+          {sectionOrdinal ? (
+            <a
+              href={`#${getReleaseSectionAnchorId(sectionOrdinal)}`}
+              aria-label="Link to this section"
+              className="ml-2 text-sm underline underline-offset-2"
+            >
+              #
+            </a>
+          ) : null}
         </div>
       </footer>
     </section>
