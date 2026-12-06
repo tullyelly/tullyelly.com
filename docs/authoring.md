@@ -52,6 +52,12 @@ unpublishing require the application profile. Editorial and presentation defects
 may still escape; correct those with another reviewed content publication.
 Rendered staged/public checks remain part of every release.
 
+## Chronicle subscriptions
+
+The archive links to `/shaolin/feed.xml`. The RSS feed includes the twenty newest
+published Chronicles, using the archive publication and ordering rules. Publishing
+a post makes it eligible without an extra feed step; drafts stay excluded.
+
 ## LCS visit dates
 
 An LCS section normally matches the Chronicle's frontmatter date to an existing
