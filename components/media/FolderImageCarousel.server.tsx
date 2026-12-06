@@ -39,5 +39,9 @@ export default async function FolderImageCarouselServer({
     ...getOptimusImageMetadata(src),
   }));
 
-  return <FolderImageCarousel slides={slides} />;
+  const label =
+    altPrefix?.trim() ||
+    folder.replace(/\/+$/, "").split("/").at(-1)?.replace(/[-_]+/g, " ") ||
+    "Gallery";
+  return <FolderImageCarousel slides={slides} label={label} />;
 }

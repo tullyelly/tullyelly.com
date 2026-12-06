@@ -24,3 +24,20 @@ test("numeric ties are deterministic and nested paths stay grouped", () => {
     ["b/1.webp", "a/10.webp", "a/2.webp", "a/02.webp"].sort(naturalImageOrder),
   ).toEqual(["a/02.webp", "a/2.webp", "a/10.webp", "b/1.webp"]);
 });
+
+test("server gallery labels use the folder itself or authored label", async () => {
+  const george = await Carousel({ folder: "appleton-east/george" });
+  const jeff = await Carousel({ folder: "appleton-east/jeff" });
+  expect(george?.props.label).toBe("george");
+  expect(george?.props.slides).toHaveLength(2);
+  expect(jeff?.props.label).toBe("jeff");
+  expect(jeff?.props.slides).toHaveLength(3);
+  expect(
+    (
+      await Carousel({
+        folder: "appleton-east/george",
+        altPrefix: "Family portraits",
+      })
+    )?.props.label,
+  ).toBe("Family portraits");
+});
