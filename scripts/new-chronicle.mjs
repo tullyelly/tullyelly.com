@@ -2,6 +2,7 @@
 import { promises as fs } from "fs";
 import path from "path";
 
+import { chicagoDate } from "./chicago-date.mjs";
 import { slugifyChronicleTitle } from "./slug-utils.mjs";
 
 const [, , ...titleParts] = process.argv;
@@ -9,7 +10,9 @@ const hasHelpFlag = titleParts.includes("-h") || titleParts.includes("--help");
 
 const usage = () => {
   console.log('Usage: npm run new-chronicle -- "Title"');
-  console.log("Creates content/chronicles/<slug>.mdx and public/images/optimus/<slug>/");
+  console.log(
+    "Creates content/chronicles/<slug>.mdx and public/images/optimus/<slug>/",
+  );
 };
 
 if (hasHelpFlag) {
@@ -42,16 +45,11 @@ const DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const SUMMARY_PREFIX = "Take 2; ";
 const DAY_SUMMARY_RE = /Day\s+(\d+),/i;
 
-const formatLocalDate = (value = new Date()) => {
-  const year = value.getFullYear();
-  const month = String(value.getMonth() + 1).padStart(2, "0");
-  const day = String(value.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-};
-
 const assertDateOnly = (value) => {
   if (!DATE_ONLY_RE.test(value)) {
-    console.error(`Error: expected date to match YYYY-MM-DD; received "${value}".`);
+    console.error(
+      `Error: expected date to match YYYY-MM-DD; received "${value}".`,
+    );
     process.exit(1);
   }
 };
@@ -65,9 +63,7 @@ const getLatestChronicle = async () => {
     const raw = await fs.readFile(path.join(chroniclesDir, file), "utf8");
     const frontmatterMatch = raw.match(/^---\s*\n([\s\S]*?)\n---/);
     if (!frontmatterMatch) continue;
-    const dateMatch = frontmatterMatch[1].match(
-      /^date:\s*["'](.+)["']\s*$/m,
-    );
+    const dateMatch = frontmatterMatch[1].match(/^date:\s*["'](.+)["']\s*$/m);
     const summaryMatch = frontmatterMatch[1].match(
       /^summary:\s*["'](.+)["']\s*$/m,
     );
@@ -97,7 +93,7 @@ const getNextDay = async () => {
   return day + 1;
 };
 
-const date = formatLocalDate();
+const date = chicagoDate();
 assertDateOnly(date);
 const nextDay = await getNextDay();
 
