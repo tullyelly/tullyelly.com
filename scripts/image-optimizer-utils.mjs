@@ -32,9 +32,10 @@ export function parseFolderArg(args, { requireFolder = false } = {}) {
       continue;
     }
 
-    if (!arg.startsWith("-")) {
-      positionalParts.push(arg);
+    if (arg.startsWith("-")) {
+      throw new Error(`Unsupported option: ${arg}. See --help.`);
     }
+    positionalParts.push(arg);
   }
 
   if (folderParts.length && positionalParts.length) {
