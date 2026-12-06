@@ -19,7 +19,12 @@ test("RSS route serves twenty newest published items with escaped metadata and s
     "application/rss+xml; charset=utf-8",
   );
   const text = await response.text();
-  const { JSDOM } = require("jsdom") as typeof import("jsdom");
+  const { JSDOM } = require("jsdom") as {
+    JSDOM: new (
+      text: string,
+      options: { contentType: string },
+    ) => { window: { document: Document } };
+  };
   const document = new JSDOM(text, { contentType: "text/xml" }).window.document;
   expect(document.querySelector("parsererror")).toBeNull();
   const items = [...document.querySelectorAll("item")];
