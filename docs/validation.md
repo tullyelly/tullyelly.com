@@ -151,6 +151,14 @@ with `npm run test:e2e:install`. Do not run seeding against production.
 Agents must not start the dev server; coordinate any needed local browser harness
 with the user. Report browser tests as unavailable when prerequisites are absent.
 
+### Animation motion preference
+
+`PLAYWRIGHT_BROWSERS_PATH=.pw-browsers npx playwright test --config
+playwright.motion.config.ts` bundles the actual FruityLoopPlayer into an isolated
+Chromium fixture. It verifies that reduced-motion readers request each animation
+only after keyboard or pointer activation, and no-preference readers retain lazy
+images. It starts no app/dev server and accesses no database or environment files.
+
 ### Chart component layout
 
 `npm run test:charts` uses [playwright.charts.config.ts](../playwright.charts.config.ts)
