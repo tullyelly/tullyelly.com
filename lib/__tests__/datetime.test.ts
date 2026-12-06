@@ -76,3 +76,28 @@ describe("parseDateish", () => {
     expect(fromDate).toBe(date);
   });
 });
+
+test("reuses formatters without mixing supported options", () => {
+  jest.resetModules();
+  const spy = jest.spyOn(Intl, "DateTimeFormat");
+  try {
+    const { fmt } =
+      require("@/lib/datetime") as typeof import("@/lib/datetime");
+    const value = "2026-12-07T02:00:00Z";
+    for (const tz of ["UTC", "America/Chicago"] as const) {
+      for (const mode of ["date", "time", "datetime"] as const) {
+        for (const style of ["short", "medium", "long"] as const) {
+          const first = fmt(value, { tz, mode, style });
+          expect(fmt(value, { tz, mode, style })).toBe(first);
+        }
+      }
+    }
+    expect(spy).toHaveBeenCalledTimes(18);
+    expect(fmt(value, { tz: "UTC", mode: "time" })).not.toBe(
+      fmt(value, { tz: "America/Chicago", mode: "time" }),
+    );
+    expect(spy).toHaveBeenCalledTimes(18);
+  } finally {
+    spy.mockRestore();
+  }
+});

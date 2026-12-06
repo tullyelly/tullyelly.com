@@ -51,6 +51,9 @@ const PRESETS: Record<
   },
 };
 
+// Only supported combinations are retained: one locale, two zones, three modes and three styles.
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
 const NOT_AVAILABLE = "Not available";
 
 export function parseDateish(value: Dateish): Date | null {
@@ -104,12 +107,21 @@ export function fmt(
     return `${days} day${days === 1 ? "" : "s"} ${isFuture ? "from now" : "ago"}`;
   }
 
-  const formatOpts = PRESETS[mode][style];
-
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: tz,
-    ...formatOpts,
-  }).format(date);
+  const key = `en-US:${tz}:${mode}:${style}`;
+  let formatter = formatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("en-US", {
+      timeZone: tz,
+      ...PRESETS[mode][style],
+    });
+    if (
+      (tz === "UTC" || tz === "America/Chicago") &&
+      Object.hasOwn(PRESETS, mode) &&
+      Object.hasOwn(PRESETS[mode], style)
+    )
+      formatters.set(key, formatter);
+  }
+  return formatter.format(date);
 }
 
 export function fmtDate(
