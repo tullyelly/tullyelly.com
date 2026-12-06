@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { execSync, spawnSync } from "node:child_process";
+import { execFileSync, execSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -25,10 +25,46 @@ function baseRef() {
   return ancestor || "HEAD";
 }
 
+function gitPaths(args) {
+  try {
+    return execFileSync("git", args, {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    })
+      .split("\0")
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
+}
 function changedFiles(base) {
-  const out = tryGit(`git diff --name-only --diff-filter=AMR ${base}...HEAD`);
-  if (!out) return [];
-  return out.split("\n").filter(Boolean);
+  const committed = gitPaths([
+    "diff",
+    "--name-only",
+    "-z",
+    "--diff-filter=AMR",
+    `${base}...HEAD`,
+  ]);
+  const committedOnly =
+    process.env.CI === "true" ||
+    process.env.GIT_PUSH_OPTION_COUNT !== undefined ||
+    process.env.JIRA_SMOKE_COMMITTED_ONLY === "1";
+  const local = committedOnly
+    ? []
+    : [
+        ...gitPaths(["diff", "--name-only", "-z", "--diff-filter=AMR"]),
+        ...gitPaths([
+          "diff",
+          "--cached",
+          "--name-only",
+          "-z",
+          "--diff-filter=AMR",
+        ]),
+        ...gitPaths(["ls-files", "--others", "--exclude-standard", "-z"]),
+      ];
+  return [...new Set([...committed, ...local])].filter((file) =>
+    existsSync(file),
+  );
 }
 
 function filterSource(files) {
