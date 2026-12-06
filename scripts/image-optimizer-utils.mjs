@@ -151,3 +151,19 @@ export async function collectFiles(rootAbs, targetExts) {
 export function formatDirLabel(absPath) {
   return `${path.relative(process.cwd(), absPath)}/`;
 }
+
+export function assertUniqueOutputs(sources, inDirAbs, outDirAbs) {
+  const planned = new Map();
+  for (const source of sources) {
+    const parsed = path.parse(path.relative(inDirAbs, source));
+    const output = path.join(outDirAbs, parsed.dir, `${parsed.name}.webp`);
+    const previous = planned.get(output);
+    if (previous) {
+      const relative = (file) => path.relative(process.cwd(), file);
+      throw new Error(
+        `Output collision: ${relative(previous)} and ${relative(source)} map to ${relative(output)}. Rename one input and rerun.`,
+      );
+    }
+    planned.set(output, source);
+  }
+}

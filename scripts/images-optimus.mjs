@@ -5,6 +5,7 @@ import sharp from "sharp";
 
 import {
   baseInDir,
+  assertUniqueOutputs,
   collectFiles,
   emptyDir,
   ensureDir,
@@ -19,7 +20,7 @@ const args = process.argv.slice(2);
 const hasHelpFlag = args.includes("-h") || args.includes("--help");
 
 const usage = () => {
-  console.log('Usage: npm run images:optimus -- [folder]');
+  console.log("Usage: npm run images:optimus -- [folder]");
   console.log(
     "Optimizes still images and animated sources under public/images/source into public/images/optimus.",
   );
@@ -161,6 +162,8 @@ async function optimizeAnimated(srcAbs, inDirAbs, outDirAbs) {
       inDirAbs,
       supportedExts,
     ));
+
+    assertUniqueOutputs(sources, inDirAbs, outDirAbs);
 
     if (sources.length === 0) {
       console.log(
