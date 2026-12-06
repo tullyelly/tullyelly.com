@@ -49,7 +49,9 @@ local command remains `npm run verify:agent` (or `npm run verify`). All three
 entry points share [validation stages](../scripts/validation-stages.mjs) and
 [run-stages](../scripts/run-stages.mjs); no second timing system is introduced.
 The related smoke suite remains available through `npm run test:smoke` and the
-pre-push hook. Running it immediately before the full suite adds no test coverage,
+pre-push hook. Local runs select committed branch changes plus staged, unstaged
+and new non-ignored JavaScript/TypeScript sources and tests. Each existing path
+is checked once. CI and pre-push retain committed-change selection. Running it immediately before the full suite adds no test coverage,
 so it is no longer part of the complete baseline. No content-only bypass exists.
 
 The shared runner reuses the launching npm CLI through Node without shell parsing,
