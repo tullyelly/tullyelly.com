@@ -57,7 +57,7 @@ export async function sendCommentNotification(
   }
 
   const timestamp = formatTimestamp(notification.createdAt);
-  const chronicleUrl = `${config.siteUrl}/shaolin/${notification.postSlug}#comments`;
+  const chronicleUrl = `${config.siteUrl}/shaolin/${notification.postSlug}#comment-${notification.commentId}`;
   const resend = new Resend(config.apiKey);
   const { error } = await resend.emails.send({
     from: config.from,
@@ -73,7 +73,7 @@ export async function sendCommentNotification(
       "",
       notification.commentBody,
       "",
-      `View the comments: ${chronicleUrl}`,
+      `View comment: ${chronicleUrl}`,
     ].join("\n"),
     html: [
       "<h1>New Shaolin Chronicle comment</h1>",
@@ -82,7 +82,7 @@ export async function sendCommentNotification(
       `<p><strong>Comment ID:</strong> ${escapeHtml(notification.commentId)}</p>`,
       `<p><strong>Timestamp:</strong> ${escapeHtml(timestamp)}</p>`,
       `<div style="white-space: pre-wrap">${escapeHtml(notification.commentBody)}</div>`,
-      `<p><a href="${escapeHtml(chronicleUrl)}">View the comments</a></p>`,
+      `<p><a href="${escapeHtml(chronicleUrl)}">View comment</a></p>`,
     ].join("\n"),
   });
 
