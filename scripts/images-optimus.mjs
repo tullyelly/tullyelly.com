@@ -113,9 +113,13 @@ async function optimizeStill(srcAbs, inDirAbs, outDirAbs) {
 
   const img = sharp(srcAbs);
   const meta = await img.metadata();
-  const maxW = Math.min(1920, meta.width || 1920);
+  const orientedWidth = [5, 6, 7, 8].includes(meta.orientation)
+    ? meta.height
+    : meta.width;
+  const maxW = Math.min(1920, orientedWidth || 1920);
 
   await sharp(srcAbs)
+    .autoOrient()
     .resize({ width: maxW, withoutEnlargement: true })
     .webp({ quality: 80 })
     .toFile(path.join(outSubdir, `${parsed.name}.webp`));
