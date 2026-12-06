@@ -113,6 +113,17 @@ async function optimizeStill(srcAbs, inDirAbs, outDirAbs) {
 
   const img = sharp(srcAbs);
   const meta = await img.metadata();
+  if (meta.format === "webp" && (meta.pages || 1) > 1) {
+    await sharp(srcAbs, { animated: true })
+      .resize({
+        width: Math.min(1920, meta.width || 1920),
+        withoutEnlargement: true,
+      })
+      .webp({ quality: 80, delay: meta.delay, loop: meta.loop })
+      .toFile(path.join(outSubdir, `${parsed.name}.webp`));
+    console.log(`✓ ${rel}`);
+    return;
+  }
   const orientedWidth = [5, 6, 7, 8].includes(meta.orientation)
     ? meta.height
     : meta.width;
