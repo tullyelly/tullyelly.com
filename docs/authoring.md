@@ -80,7 +80,9 @@ content with an existing visit; it does not create or change database records.
 `npm run new-page -- <slug> "Title"` takes positional arguments, with no prompts
 or automatic validation. It writes app/<slug>/page.mdx, imports Hero and
 buildPageMetadata, and includes title, description, canonical, and hero metadata.
-It can overwrite an existing page; inspect the destination first.
+It creates the page exclusively; an existing page is preserved and the command
+exits with `Page already exists: app/<slug>/page.mdx`. Concurrent invocations for
+the same slug permit only one creator.
 
 Fill in description and hero alt text; maintain sequential headings, descriptive
 links, unique metadata, and accessible components. Hero and metadata helpers are
