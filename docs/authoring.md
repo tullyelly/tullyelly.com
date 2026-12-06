@@ -18,14 +18,18 @@ Run prepare:content to validate inferred data; validate-frontmatter only scans
 static app page.mdx files and does not validate Chronicles.
 
 Say **generate snapshots** to use the repository's
-[snapshot skill](../.agents/skills/generate-snapshots/SKILL.md), or run
-`node --import tsx scripts/generate-snapshots.mjs [YYYY-MM-DD]` directly.
+[snapshot skill](../.agents/skills/generate-snapshots/SKILL.md).
 It selects the Chronicle by literal frontmatter date (America/Chicago by default),
-reads exact-day measurements through the existing read-only database connection,
-and merges ordered Cardattack `Data dump:` bullets. Recorded trade IDs receive
+reads exact-day measurements through the connected read-only Neon production
+service, and merges ordered Cardattack `Data dump:` bullets. It never uses local
+DATABASE_URL or development as a fallback. The helper's `--request` command
+selects the target and emits the production SELECT; `--apply` accepts the
+connector's structured response only after checking server branch/database
+identity and the Chronicle source hash. See the skill for the invocation.
+Recorded trade IDs receive
 their own sections; unlinked measurements use the latest Scroll by semantic
 version, creation time and ID. No measurements means no file write. Ambiguous
-dates require a chosen MDX path as a second argument. Review the edited MDX
+dates require a chosen MDX path after the request date. Review the edited MDX
 visually; the daily helper does not run publication checks or CI/CD.
 
 Before release validation/builds, run `npm run chronicle:ready -- <intended-slug>`

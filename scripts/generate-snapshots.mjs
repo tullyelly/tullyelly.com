@@ -2,6 +2,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createProcessor } from "@mdx-js/mdx";
+import { createHash } from "node:crypto";
 
 // Homie, clan and category source records have no recorded trade association.
 // Never infer a snapshot link from a partner membership or a same-day trade.
@@ -311,55 +312,84 @@ export function generateMdx(text, snapshots, releaseId) {
   return text;
 }
 
-export async function readSnapshots(date) {
-  const { config } = await import("dotenv");
-  config({ path: ".env.local", quiet: true });
-  const { assertValidDatabaseUrl } =
-    await import("../db/assert-database-url.ts");
-  const { normalizeDatabaseUrl } = await import("../lib/db-url.ts");
-  const { isTruthyFlag } = await import("../lib/escape-hatches.ts");
-  const { Client } = await import("pg");
-  if (isTruthyFlag(process.env.SKIP_DB))
-    throw new Error("Database access disabled when SKIP_DB=true.");
-  const url = process.env.DATABASE_URL;
-  if (!url)
-    throw new Error("Missing existing DATABASE_URL; no Chronicle written.");
-  assertValidDatabaseUrl(url);
-  const client = new Client({
-    connectionString: normalizeDatabaseUrl(url),
-    options: "-c default_transaction_read_only=on",
-    connectionTimeoutMillis: 5000,
-    statement_timeout: 15000,
-  });
-  try {
-    await client.connect();
-    await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
-    const result = await readSnapshotRows(client, date);
-    await client.query("COMMIT");
-    return result;
-  } catch {
-    throw new Error("Snapshot read failed; no Chronicle written.");
-  } finally {
-    await client.end();
-  }
+// Fixed public metadata, never a credential or an environment-derived target.
+export const PRODUCTION = Object.freeze({
+  project_id: "rough-bush-94516855",
+  branch_id: "br-withered-snow-aea0yck6",
+  database_name: "tullyelly_db",
+});
+const sourceHash = (text) => createHash("sha256").update(text).digest("hex");
+
+export async function prepareProductionRequest(date = requestDate(), path) {
+  date = requestDate(date);
+  const target = await selectChronicle("content/chronicles", date, path);
+  // MCP run_sql has no parameter array. Only validated calendar dates and a
+  // computed hex digest enter this SELECT; all snapshot values stay in results.
+  const bindDay = (sql) => sql.replaceAll("$1", "(SELECT day FROM input)");
+  const sql = `WITH input AS (SELECT DATE '${date}' AS day),
+    snapshots AS MATERIALIZED (${bindDay(SNAPSHOT_SQL)})
+    SELECT jsonb_build_object(
+      'branch_id', current_setting('neon.branch_id', true),
+      'database', current_database(),
+      'date', (SELECT day::text FROM input),
+      'source_sha256', '${sourceHash(target.text)}',
+      'rows', COALESCE((SELECT jsonb_agg(s) FROM snapshots s), '[]'::jsonb),
+      'releaseId', CASE WHEN EXISTS (SELECT 1 FROM snapshots WHERE trade_id IS NULL)
+        THEN (${bindDay(RELEASE_SQL)}) ELSE NULL END
+    ) AS payload`;
+  return { ...PRODUCTION, targetPath: target.path, sql };
 }
 
-export async function readSnapshotRows(client, date) {
-  const { rows } = await client.query(SNAPSHOT_SQL, [date]);
-  let releaseId;
-  if (rows.some((row) => row.trade_id == null)) {
-    const release = await client.query(RELEASE_SQL, [date]);
-    releaseId = release.rows[0]?.id;
-    if (!releaseId) throw new Error("No current Shaolin Scroll release found.");
-  }
-  return { rows, releaseId };
+export function verifyProductionPayload(payload) {
+  if (
+    payload?.branch_id !== PRODUCTION.branch_id ||
+    payload?.database !== PRODUCTION.database_name
+  )
+    throw new Error(
+      "Expected the verified production branch/database; no Chronicle written.",
+    );
+  if (typeof payload.date !== "string")
+    throw new Error(
+      "Production response has no selected date; no Chronicle written.",
+    );
+  requestDate(payload.date);
+  if (
+    !Array.isArray(payload.rows) ||
+    !/^[a-f0-9]{64}$/.test(payload.source_sha256 ?? "")
+  )
+    throw new Error("Incomplete production response; no Chronicle written.");
+  if (payload.rows.some((row) => row.trade_id == null) && !payload.releaseId)
+    throw new Error(
+      "Production response has no current release; no Chronicle written.",
+    );
+  return payload;
+}
+
+export async function applyProductionPayload({ targetPath, payload }) {
+  verifyProductionPayload(payload);
+  return run({
+    date: payload.date,
+    path: targetPath,
+    read: async () => {
+      const current = await readFile(targetPath, "utf8");
+      if (sourceHash(current) !== payload.source_sha256)
+        throw new Error(
+          "Chronicle changed since the production request; fetch snapshots again.",
+        );
+      return payload;
+    },
+  });
 }
 
 export async function run({
   date = requestDate(),
   directory = "content/chronicles",
   path,
-  read = readSnapshots,
+  read = async () => {
+    throw new Error(
+      "Fetch a verified production response through the snapshot skill first.",
+    );
+  },
   write = writeFile,
 } = {}) {
   date = requestDate(date);
@@ -383,13 +413,20 @@ if (
   import.meta.url === pathToFileURL(resolve(process.argv[1])).href
 ) {
   try {
-    if (process.argv.length > 4)
-      throw new Error(
-        "Usage: node --import tsx scripts/generate-snapshots.mjs [YYYY-MM-DD] [chosen-mdx-path]",
+    const [mode, arg, path] = process.argv.slice(2);
+    if (mode === "--request" && process.argv.length <= 5) {
+      console.log(
+        JSON.stringify(await prepareProductionRequest(requestDate(arg), path)),
       );
-    console.log(
-      await run({ date: requestDate(process.argv[2]), path: process.argv[3] }),
-    );
+    } else if (mode === "--apply" && arg && process.argv.length === 4) {
+      console.log(
+        await applyProductionPayload(JSON.parse(await readFile(arg, "utf8"))),
+      );
+    } else {
+      throw new Error(
+        "Use --request [YYYY-MM-DD] [chosen-mdx-path], then --apply <production-response.json> through the snapshot skill. Local DATABASE_URL is never used.",
+      );
+    }
   } catch (error) {
     // Database errors can contain connection details; report no driver payload.
     console.error(

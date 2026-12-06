@@ -6,7 +6,10 @@ import { test } from "node:test";
 import { createProcessor } from "@mdx-js/mdx";
 import {
   generateMdx,
-  readSnapshotRows,
+  PRODUCTION,
+  prepareProductionRequest,
+  verifyProductionPayload,
+  applyProductionPayload,
   requestDate,
   run,
   selectChronicle,
@@ -235,34 +238,83 @@ test("calendar default follows Chicago and rejects invalid explicit dates", () =
   assert.throws(() => requestDate("2026-02-30"), /valid calendar/);
 });
 
-test("bulk read binds the selected day and resolves release only for unlinked rows", async () => {
-  for (const rows of [[], [fixtures[0]], fixtures]) {
-    const calls = [];
-    const client = {
-      query: async (sql, values) => {
-        calls.push({ sql, values });
-        return { rows: calls.length === 1 ? rows : [{ id: "200" }] };
-      },
-    };
-    const result = await readSnapshotRows(client, "2026-12-05");
-    assert.equal(calls.length, rows === fixtures ? 2 : 1);
-    calls.forEach((call) => assert.deepEqual(call.values, ["2026-12-05"]));
-    assert.deepEqual(result.rows, rows);
-    assert.equal(result.releaseId, rows === fixtures ? "200" : undefined);
+test("production responses reject development, missing identity and missing release", () => {
+  const payload = {
+    branch_id: PRODUCTION.branch_id,
+    database: PRODUCTION.database_name,
+    date: "2026-12-05",
+    source_sha256: "a".repeat(64),
+    rows: [],
+    releaseId: null,
+  };
+  assert.equal(verifyProductionPayload(payload), payload);
+  for (const altered of [
+    { branch_id: "br-crimson-fog-ae22ws22" },
+    { database: "other" },
+    { branch_id: null },
+    { date: undefined },
+    { rows: undefined },
+    { source_sha256: undefined },
+    { rows: fixtures },
+  ]) {
+    assert.throws(() => verifyProductionPayload({ ...payload, ...altered }));
   }
-  let calls = 0;
-  await assert.rejects(
-    readSnapshotRows(
-      {
-        query: async () => {
-          if (++calls === 2) throw new Error("release failed");
-          return { rows: fixtures };
-        },
-      },
-      "2026-12-05",
-    ),
-    /release failed/,
-  );
+});
+
+test("production request ignores local DATABASE_URL and applies only a matching source response", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "snapshots-production-"));
+  const path = join(directory, "draft.mdx");
+  const inherited = process.env.DATABASE_URL;
+  process.env.DATABASE_URL = "postgresql://invalid.example/development";
+  try {
+    await writeFile(path, source);
+    const request = await prepareProductionRequest("2026-12-05", path);
+    assert.equal(request.branch_id, PRODUCTION.branch_id);
+    assert.equal(request.database_name, "tullyelly_db");
+    assert.equal(request.project_id, PRODUCTION.project_id);
+    const hash = request.sql.match(/'source_sha256', '([a-f0-9]+)'/)[1];
+    const payload = {
+      branch_id: PRODUCTION.branch_id,
+      database: "tullyelly_db",
+      date: "2026-12-05",
+      source_sha256: hash,
+      rows: fixtures,
+      releaseId: "200",
+    };
+    await assert.rejects(
+      applyProductionPayload({
+        targetPath: path,
+        payload: { ...payload, branch_id: "development" },
+      }),
+      /production/,
+    );
+    assert.equal(await readFile(path, "utf8"), source);
+    assert.match(
+      await applyProductionPayload({ targetPath: path, payload }),
+      /placed 14/,
+    );
+    await assert.rejects(
+      applyProductionPayload({ targetPath: path, payload }),
+      /changed since/,
+    );
+    const refreshed = await prepareProductionRequest("2026-12-05", path);
+    payload.source_sha256 = refreshed.sql.match(
+      /'source_sha256', '([a-f0-9]+)'/,
+    )[1];
+    assert.match(
+      await applyProductionPayload({ targetPath: path, payload }),
+      /already up to date/,
+    );
+    payload.rows = [];
+    assert.match(
+      await applyProductionPayload({ targetPath: path, payload }),
+      /no snapshots/,
+    );
+  } finally {
+    if (inherited === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = inherited;
+    await rm(directory, { recursive: true, force: true });
+  }
 });
 
 test("quoted bullets merge once and fenced MDX examples stay untouched", () => {
