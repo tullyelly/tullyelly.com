@@ -103,6 +103,14 @@ User previews are handled locally; agents must not start the dev server.
 
 ## Editorial callouts
 
+Say **generate cipher says** to use the
+[recap skill](../.agents/skills/cipher-says/SKILL.md). It edits the selected daily
+Chronicle using the current conversation or a supplied topic; a requested
+pasteable snippet skips file lookup. Persona and release overrides are honored;
+the default release comes from a read-only production lookup. Separate topics
+keep separate recaps, and unchanged reruns leave the source untouched. Routine
+generation edits only the target MDX; normal delivery validation runs later.
+
 These components are available in MDX without imports. All accept normal prose,
 lists, links, emphasis, PersonTag, and an optional className.
 CipherSays and LuluLearns are dateless. ScrollAmendment inherits the Chronicle's
