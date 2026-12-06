@@ -196,19 +196,24 @@ function mergeDump(body, rows, newline, codeRanges) {
     throw new Error("Multiple Data dump headings in one Cardattack section.");
   const heading = headings[0];
   const indent = heading?.[1] ?? body.match(/\n([ \t]+)\S/)?.[1] ?? "  ";
-  const generated = rows.map((row) => `${indent}${bullet(row)}`).join(newline);
+  const bulletIndent = indent.length < 4 ? "" : indent;
+  const generated = rows
+    .map((row) => `${bulletIndent}${bullet(row)}`)
+    .join(newline);
   if (!heading)
     return (
       body.replace(/\s*$/, "") +
-      `${newline}${newline}${indent}Data dump:${newline}${generated}${newline}`
+      `${newline}${newline}${indent}Data dump:${newline}${newline}${generated}${newline}`
     );
   const start = heading.index + heading[0].length;
   const tail = body.slice(start);
   const block = tail.match(
     /^(?:(?:\r?\n[ \t]*)+-[ \t]+<(?:TcdbSnapshot|ClanSnapshot|CategorySnapshot|SetCollector)\b[^\r\n]*\/>[ \t]*)*/,
   )[0];
-  const gap =
+  const existingGap =
     block.match(/^(?:\r?\n[ \t]*)+/)?.[0].replace(/[ \t]/g, "") ?? newline;
+  // Keep the first bullet separate from the heading through MDX formatting.
+  const gap = existingGap === newline ? newline + newline : existingGap;
   const existing = block.split(/\r?\n/).filter((line) => line.trim());
   const known = new Set(rows.map(bullet));
   // Preserve authored entries absent from today's query; never silently delete them.
@@ -267,7 +272,8 @@ export function generateMdx(text, snapshots, releaseId) {
     existing[0].closingStart,
   );
   const indent =
-    surroundingBody?.match(/\r?\n(?:[ \t]*\r?\n)*([ \t]*)\S/)?.[1] ?? "  ";
+    surroundingBody?.match(/\r?\n(?:[ \t]*\r?\n)*([ \t]*)\S/)?.[1] ?? "";
+  const bulletIndent = indent.length < 4 ? "" : indent;
   const edits = [];
   const additions = [];
   for (const [key, rows] of groups) {
@@ -296,7 +302,7 @@ export function generateMdx(text, snapshots, releaseId) {
       });
     } else {
       additions.push(
-        `<ReleaseSection alterEgo="cardattack" ${trade ? "tcdbTradeId" : "releaseId"}="${id}">${newline}${indent}Data dump:${newline}${rows.map((row) => indent + bullet(row)).join(newline)}${newline}</ReleaseSection>`,
+        `<ReleaseSection alterEgo="cardattack" ${trade ? "tcdbTradeId" : "releaseId"}="${id}">${newline}${indent}Data dump:${newline}${newline}${rows.map((row) => bulletIndent + bullet(row)).join(newline)}${newline}${indent.length >= 4 ? newline : ""}</ReleaseSection>`,
       );
     }
   }

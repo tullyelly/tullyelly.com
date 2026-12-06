@@ -105,7 +105,7 @@ test("two public trades and unlinked families merge in exact order and parse as 
   assert.ok(output.startsWith(header));
   assert.ok(output.includes("  Authored prose and ![photo](photo.webp)."));
   assert.ok(output.includes("    ![cards](cards.webp)"));
-  assert.ok(output.includes("    Data dump:\n    - <SetCollector"));
+  assert.ok(output.includes("    Data dump:\n\n    - <SetCollector"));
   assert.equal(generateMdx(output, [...fixtures].reverse(), "200"), output);
   // Same parser used by check-chronicle-publication; compile without evaluating MDX.
   await createProcessor().process(output.slice(header.length));
@@ -329,7 +329,23 @@ test("quoted bullets merge once and fenced MDX examples stay untouched", () => {
   assert.equal(generateMdx(output, [fixtures[0]]), output);
   const spaced = input.replace("  Data dump:\n", "  Data dump:\n\n");
   const merged = generateMdx(spaced, [fixtures[0]]);
-  assert.ok(merged.includes("  Data dump:\n\n  - <SetCollector"));
+  assert.ok(merged.includes("  Data dump:\n\n- <SetCollector"));
   assert.equal(merged.split('set="z-name-first"').length - 1, 1);
   assert.equal(generateMdx(merged, [fixtures[0]]), merged);
+});
+
+test("new dumps keep their first bullet after the repository MDX formatter", async () => {
+  const { format } = await import("prettier");
+  const output = generateMdx(header, fixtures, "200");
+  const formatted = await format(output, { parser: "mdx" });
+  assert.equal(formatted, output);
+  assert.equal(generateMdx(formatted, fixtures, "200"), formatted);
+  const tree = createProcessor().parse(output.slice(header.length));
+  let items = 0;
+  function visit(node) {
+    if (node.type === "listItem") items++;
+    node.children?.forEach(visit);
+  }
+  visit(tree);
+  assert.equal(items, fixtures.length);
 });
