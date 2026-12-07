@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { existsSync } from "node:fs";
-import { execSync, spawnSync } from "node:child_process";
+import { execFileSync, execSync, spawnSync } from "node:child_process";
 import { exit } from "node:process";
 
 function run(command) {
@@ -62,14 +62,41 @@ function determineBaseCommit() {
 }
 
 const baseCommit = determineBaseCommit();
-let diffOutput = "";
-if (baseCommit) {
-  diffOutput =
-    tryRun(`git diff --name-only --diff-filter=ACMRTUXB ${baseCommit}..HEAD`) ??
-    "";
-} else {
-  diffOutput = tryRun("git diff --name-only --diff-filter=ACMRTUXB HEAD") ?? "";
+function gitPaths(args) {
+  try {
+    return execFileSync("git", args, {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    })
+      .split("\0")
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
 }
+const committed = baseCommit
+  ? gitPaths([
+      "diff",
+      "--name-only",
+      "-z",
+      "--diff-filter=ACMRTUXB",
+      `${baseCommit}..HEAD`,
+    ])
+  : gitPaths(["diff", "--name-only", "-z", "--diff-filter=ACMRTUXB", "HEAD"]);
+const local =
+  process.env.CI === "true"
+    ? []
+    : [
+        ...gitPaths(["diff", "--name-only", "-z", "--diff-filter=ACMRTUXB"]),
+        ...gitPaths([
+          "diff",
+          "--cached",
+          "--name-only",
+          "-z",
+          "--diff-filter=ACMRTUXB",
+        ]),
+        ...gitPaths(["ls-files", "--others", "--exclude-standard", "-z"]),
+      ];
 
 const supportedExtensions = new Set([
   ".js",
@@ -83,10 +110,7 @@ const supportedExtensions = new Set([
   ".yaml",
   ".css",
 ]);
-const filesToCheck = diffOutput
-  .split("\n")
-  .map((line) => line.trim())
-  .filter(Boolean)
+const filesToCheck = [...new Set([...committed, ...local])]
   .filter((file) => {
     const lower = file.toLowerCase();
     return Array.from(supportedExtensions).some((ext) => lower.endsWith(ext));

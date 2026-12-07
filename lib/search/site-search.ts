@@ -53,6 +53,15 @@ function scoreDocument(document: SiteSearchDocument, query: string): number {
   if (normalize(document.category ?? "").includes(needle)) score += 15;
   if (normalize(document.href).includes(needle)) score += 5;
 
+  if (score === 0) {
+    const words = needle.split(/\s+/).filter(Boolean);
+    const fields = [title, ...keywords, normalize(document.description)];
+    if (
+      words.length > 1 &&
+      words.every((word) => fields.some((field) => field.includes(word)))
+    )
+      return 1;
+  }
   return score;
 }
 

@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { fmtDateTime } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 import { SignInGate } from "@/components/auth/SignInGate";
@@ -19,6 +25,7 @@ type Props = {
 };
 
 export function CommentsSection({ postSlug }: Props) {
+  const navigatedHash = useRef<string | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [loading, setLoading] = useState(true);
   const [body, setBody] = useState("");
@@ -53,6 +60,26 @@ export function CommentsSection({ postSlug }: Props) {
   useEffect(() => {
     void fetchComments();
   }, [fetchComments]);
+
+  useEffect(() => {
+    function navigate() {
+      const hash = window.location.hash;
+      if (
+        !hash.startsWith("#comment-") ||
+        loading ||
+        navigatedHash.current === hash
+      )
+        return;
+      const target = document.getElementById(hash.slice(1));
+      if (target) {
+        target.scrollIntoView();
+        navigatedHash.current = hash;
+      }
+    }
+    navigate();
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
+  }, [comments, loading]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -121,7 +148,8 @@ export function CommentsSection({ postSlug }: Props) {
           {comments.map((comment) => (
             <li
               key={comment.id}
-              className="rounded-lg border border-border bg-muted/50 p-3"
+              id={`comment-${comment.id}`}
+              className="scroll-mt-28 rounded-lg border border-border bg-muted/50 p-3"
             >
               <p className="whitespace-pre-wrap text-sm leading-relaxed">
                 {comment.body}

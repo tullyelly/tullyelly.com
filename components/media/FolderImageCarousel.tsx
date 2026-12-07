@@ -7,10 +7,12 @@ import type { ImageSlide } from "@/lib/images/image-slide";
 
 type FolderImageCarouselProps = {
   slides: ImageSlide[];
+  label?: string;
 };
 
 export default function FolderImageCarousel({
   slides,
+  label = "Gallery",
 }: FolderImageCarouselProps) {
   if (slides.length === 0) return null;
 
@@ -20,7 +22,7 @@ export default function FolderImageCarousel({
     <ImageLightboxTrigger slides={slides}>
       <button
         type="button"
-        aria-label="Open image carousel"
+        aria-label={`Open ${label}: ${slides.length} ${slides.length === 1 ? "photo" : "photos"}`}
         data-testid="folder-carousel-thumbnail"
         className="group relative block w-full cursor-zoom-in overflow-hidden rounded-2xl border-2 border-[var(--cream)] bg-white shadow-sm transition hover:border-[var(--blue)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--cream)]"
       >

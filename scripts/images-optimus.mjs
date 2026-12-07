@@ -5,6 +5,7 @@ import sharp from "sharp";
 
 import {
   baseInDir,
+  assertUniqueOutputs,
   collectFiles,
   emptyDir,
   ensureDir,
@@ -19,7 +20,7 @@ const args = process.argv.slice(2);
 const hasHelpFlag = args.includes("-h") || args.includes("--help");
 
 const usage = () => {
-  console.log('Usage: npm run images:optimus -- [folder]');
+  console.log("Usage: npm run images:optimus -- [folder]");
   console.log(
     "Optimizes still images and animated sources under public/images/source into public/images/optimus.",
   );
@@ -112,9 +113,24 @@ async function optimizeStill(srcAbs, inDirAbs, outDirAbs) {
 
   const img = sharp(srcAbs);
   const meta = await img.metadata();
-  const maxW = Math.min(1920, meta.width || 1920);
+  if (meta.format === "webp" && (meta.pages || 1) > 1) {
+    await sharp(srcAbs, { animated: true })
+      .resize({
+        width: Math.min(1920, meta.width || 1920),
+        withoutEnlargement: true,
+      })
+      .webp({ quality: 80, delay: meta.delay, loop: meta.loop })
+      .toFile(path.join(outSubdir, `${parsed.name}.webp`));
+    console.log(`✓ ${rel}`);
+    return;
+  }
+  const orientedWidth = [5, 6, 7, 8].includes(meta.orientation)
+    ? meta.height
+    : meta.width;
+  const maxW = Math.min(1920, orientedWidth || 1920);
 
   await sharp(srcAbs)
+    .autoOrient()
     .resize({ width: maxW, withoutEnlargement: true })
     .webp({ quality: 80 })
     .toFile(path.join(outSubdir, `${parsed.name}.webp`));
@@ -161,6 +177,8 @@ async function optimizeAnimated(srcAbs, inDirAbs, outDirAbs) {
       inDirAbs,
       supportedExts,
     ));
+
+    assertUniqueOutputs(sources, inDirAbs, outDirAbs);
 
     if (sources.length === 0) {
       console.log(

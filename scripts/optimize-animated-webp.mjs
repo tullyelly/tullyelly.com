@@ -3,6 +3,7 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 
 import {
+  assertUniqueOutputs,
   collectFiles,
   emptyDir,
   ensureDir,
@@ -15,7 +16,7 @@ const args = process.argv.slice(2);
 const hasHelpFlag = args.includes("-h") || args.includes("--help");
 
 const usage = () => {
-  console.log('Usage: npm run images:animated -- [folder]');
+  console.log("Usage: npm run images:animated -- [folder]");
   console.log(
     "Converts .gif and .mp4 under public/images/source into animated WebP outputs in public/images/optimus[/folder].",
   );
@@ -125,6 +126,8 @@ async function optimizeOne(srcAbs) {
     await ensureDir(outDirAbs);
 
     ({ sources, sidecars, nonTarget } = await collectFiles(inDirAbs, exts));
+
+    assertUniqueOutputs(sources, inDirAbs, outDirAbs);
 
     if (sources.length === 0) {
       console.log(`No .gif or .mp4 files found in ${formatDirLabel(inDirAbs)}`);

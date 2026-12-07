@@ -305,6 +305,22 @@ test.each([
     expect(result.status).toBe(mode === "valid" ? 0 : 1);
     if (mode === "valid")
       expect(JSON.parse(result.stdout).assets).toEqual(urls);
+    const messages: Record<string, string> = {
+      missing: "missing Chronicle content/chronicles/intended.mdx",
+      draft: "draft: false",
+      "missing-image": "missing image images/optimus/intended/photo.webp",
+      "empty-carousel": "carousel has no manifest images intended/empty",
+      "stale-manifest":
+        "missing manifest dimensions /images/optimus/intended/photo.webp",
+      "missing-slide": "stale carousel manifest intended/slides",
+      expression: "Publication image props must be literal",
+    };
+    if (mode !== "valid") {
+      expect(result.stderr).toContain(`intended: `);
+      expect(result.stderr).toContain(messages[mode]);
+      expect(result.stderr).not.toContain(root);
+      expect(result.stderr).not.toContain(" at ");
+    }
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

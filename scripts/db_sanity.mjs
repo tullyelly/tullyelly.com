@@ -8,10 +8,10 @@ if (!url) {
 }
 
 const sql = neon(url);
-const table = "homie_tcdb_ranking_rt";
+const table = "dojo.homie_tcdb_ranking_rt";
 
 try {
-  const rows = await sql`SELECT to_regclass('public.' || ${table}) AS r`;
+  const rows = await sql`SELECT to_regclass(${table}) AS r`;
 
   if (!rows?.[0]?.r) {
     console.error(`Missing relation: ${table}`);

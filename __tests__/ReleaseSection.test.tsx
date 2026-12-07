@@ -145,6 +145,9 @@ describe("ReleaseSection", () => {
     expect(container.querySelector("hr")).not.toBeInTheDocument();
     expect(container.querySelector("[data-release-name]")).toBeNull();
     expect(container.querySelector(".relative")).toBeNull();
+    expect(
+      screen.queryByRole("link", { name: "Link to this section" }),
+    ).not.toBeInTheDocument();
   });
 
   it("renders a divider when a plain section explicitly requests one", async () => {
@@ -154,14 +157,20 @@ describe("ReleaseSection", () => {
     expect(container.querySelector("hr")).toBeInTheDocument();
   });
 
-  it("renders a source-order anchor with a persistent-header scroll offset", async () => {
-    const ui = await ReleaseSection({ ...baseProps, sectionOrdinal: 2 });
-    const { container } = render(ui);
+  it.each([1, 2, 3])(
+    "links source-order section %i with a persistent-header scroll offset",
+    async (sectionOrdinal) => {
+      const ui = await ReleaseSection({ ...baseProps, sectionOrdinal });
+      const { container } = render(ui);
 
-    expect(container.querySelector("#release-section-2")).toHaveClass(
-      "scroll-mt-24",
-    );
-  });
+      expect(
+        container.querySelector(`#release-section-${sectionOrdinal}`),
+      ).toHaveClass("scroll-mt-24");
+      expect(
+        screen.getByRole("link", { name: "Link to this section" }),
+      ).toHaveAttribute("href", `#release-section-${sectionOrdinal}`);
+    },
+  );
 
   it("requires tournamentDate when tournamentId is provided", async () => {
     await expect(

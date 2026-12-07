@@ -1,3 +1,4 @@
+import { getPublishedPosts } from "@/lib/blog";
 import type { MetadataRoute } from "next";
 import { getScrollsPage } from "@/lib/scrolls";
 
@@ -46,6 +47,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: baseUrl, lastModified: now },
     { url: `${baseUrl}/mark2/shaolin-scrolls`, lastModified: now },
     ...scrollEntries,
+    { url: `${baseUrl}/shaolin`, lastModified: now },
+    ...getPublishedPosts().map((post) => ({
+      url: `${baseUrl}/shaolin/${post.slug}`,
+      lastModified: new Date(post.date),
+    })),
     { url: `${baseUrl}/theabbott/heels-have-eyes`, lastModified: now },
     { url: `${baseUrl}/theabbott/roadwork-rappin`, lastModified: now },
     { url: `${baseUrl}/tullyelly/ruins`, lastModified: now },

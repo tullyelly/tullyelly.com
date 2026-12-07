@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createProcessor } from "@mdx-js/mdx";
 import { createHash } from "node:crypto";
+import { chicagoDate } from "./chicago-date.mjs";
 
 // Homie, clan and category source records have no recorded trade association.
 // Never infer a snapshot link from a partner membership or a same-day trade.
@@ -58,11 +59,7 @@ export function compareSnapshots(a, b) {
 }
 
 export function requestDate(value, now = new Date()) {
-  const date =
-    value ??
-    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(
-      now,
-    );
+  const date = value ?? chicagoDate(now);
   if (
     !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
     !Number.isFinite(Date.parse(`${date}T00:00:00Z`)) ||

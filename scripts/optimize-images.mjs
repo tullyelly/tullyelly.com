@@ -3,6 +3,7 @@ import path from "node:path";
 import sharp from "sharp";
 
 import {
+  assertUniqueOutputs,
   collectFiles,
   emptyDir,
   ensureDir,
@@ -15,7 +16,7 @@ const args = process.argv.slice(2);
 const hasHelpFlag = args.includes("-h") || args.includes("--help");
 
 const usage = () => {
-  console.log('Usage: npm run images:optimize -- [folder]');
+  console.log("Usage: npm run images:optimize -- [folder]");
   console.log(
     "Optimizes images under public/images/source into public/images/optimus[/folder].",
   );
@@ -48,9 +49,25 @@ async function optimizeOne(srcAbs) {
 
   const img = sharp(srcAbs);
   const meta = await img.metadata();
-  const maxW = Math.min(1920, meta.width || 1920);
+  if (meta.format === "webp" && (meta.pages || 1) > 1) {
+    await sharp(srcAbs, { animated: true })
+      .resize({
+        width: Math.min(1920, meta.width || 1920),
+        withoutEnlargement: true,
+      })
+      .webp({ quality: 80, delay: meta.delay, loop: meta.loop })
+      .toFile(path.join(outSubdir, `${parsed.name}.webp`));
+    console.log(`✓ ${rel}`);
+    return;
+  }
+  const orientedWidth = [5, 6, 7, 8].includes(meta.orientation)
+    ? meta.height
+    : meta.width;
+  const maxW = Math.min(1920, orientedWidth || 1920);
 
-  const pipe = sharp(srcAbs).resize({ width: maxW, withoutEnlargement: true });
+  const pipe = sharp(srcAbs)
+    .autoOrient()
+    .resize({ width: maxW, withoutEnlargement: true });
 
   // Export a single optimized WebP
   await pipe
@@ -71,6 +88,8 @@ async function optimizeOne(srcAbs) {
     await ensureDir(outDirAbs);
 
     ({ sources, sidecars, nonTarget } = await collectFiles(inDirAbs, exts));
+
+    assertUniqueOutputs(sources, inDirAbs, outDirAbs);
 
     if (sources.length === 0) {
       console.log(`No still image files found in ${formatDirLabel(inDirAbs)}`);

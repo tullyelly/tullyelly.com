@@ -1,4 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { useHasReducedMotion } from "@/hooks/use-has-reduced-motion";
+jest.mock("@/hooks/use-has-reduced-motion", () => ({
+  useHasReducedMotion: jest.fn().mockReturnValue(false),
+}));
+import { fireEvent, render, screen } from "@testing-library/react";
 
 import FruityLoops from "@/components/FruityLoops";
 
@@ -64,4 +68,27 @@ describe("FruityLoops", () => {
       "/images/optimus/examples/animation.gif",
     );
   });
+});
+
+test("reduced motion loops remain independent and unloaded until activated", () => {
+  jest.mocked(useHasReducedMotion).mockReturnValue(true);
+  const { container } = render(
+    <>
+      <FruityLoops loop="wu-tang" alt="Wu Tang" />
+      <FruityLoops loop="tcdb/serve.webp" alt="Serve" />
+    </>,
+  );
+  expect(container.querySelector("img")).toBeNull();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Play animation: Wu Tang" }),
+  );
+  expect(screen.getByAltText("Wu Tang")).toHaveAttribute(
+    "src",
+    "/images/optimus/fruity-loops/wu-tang.webp",
+  );
+  expect(
+    screen.getByRole("button", { name: "Play animation: Serve" }),
+  ).toBeInTheDocument();
+  expect(container.querySelectorAll("img")).toHaveLength(1);
+  jest.mocked(useHasReducedMotion).mockReturnValue(false);
 });

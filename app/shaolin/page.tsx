@@ -77,6 +77,10 @@ export default async function Page({
         }
       />
 
+      <a href="/shaolin/feed.xml" className="link-blue">
+        Subscribe via RSS
+      </a>
+
       <section aria-label="Chronicle metrics">
         <StatGrid columns={4}>
           <Stat

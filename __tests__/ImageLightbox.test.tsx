@@ -215,7 +215,7 @@ describe("image entry points", () => {
     expect(
       within(thumbnail).getByRole("img", { name: slides[0].alt }),
     ).toHaveAttribute("src", slides[0].src);
-    const { dialog } = await openViewer("Open image carousel");
+    const { dialog } = await openViewer("Open Gallery: 3 photos");
     fireEvent.click(within(dialog).getByRole("button", { name: /^Next$/ }));
     await waitFor(() =>
       expect(screen.getByTestId("image-lightbox-counter")).toHaveTextContent(
@@ -233,7 +233,7 @@ describe("image entry points", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
     expect(thumbnail).toHaveFocus();
-    await openViewer("Open image carousel");
+    await openViewer("Open Gallery: 3 photos");
     expect(screen.getByTestId("image-lightbox-counter")).toHaveTextContent(
       "1 / 3",
     );
@@ -243,4 +243,23 @@ describe("image entry points", () => {
     const { container } = render(<FolderImageCarousel slides={[]} />);
     expect(container).toBeEmptyDOMElement();
   });
+});
+
+test("folder triggers distinguish galleries and singular photos", () => {
+  render(
+    <>
+      <FolderImageCarousel slides={slides.slice(0, 2)} label="George" />
+      <FolderImageCarousel slides={slides} label="Jeff" />
+      <FolderImageCarousel slides={slides.slice(0, 1)} label="Portrait" />
+    </>,
+  );
+  expect(
+    screen.getByRole("button", { name: "Open George: 2 photos" }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Open Jeff: 3 photos" }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Open Portrait: 1 photo" }),
+  ).toBeInTheDocument();
 });

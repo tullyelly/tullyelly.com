@@ -42,7 +42,7 @@ describe("legacy media route integrations", () => {
     render(<HeelsHaveEyesPage />);
 
     expectOriginalPostDate("2025-08-27", "August 27, 2025");
-    const iframe = screen.getByTitle("YouTube video player");
+    const iframe = screen.getByTitle("DAVEY BOY SMITH; flygod");
     expect(iframe).toHaveAttribute(
       "src",
       expect.stringContaining("youtube-nocookie.com/embed/-mnJEnjyaY4"),
@@ -67,7 +67,7 @@ describe("legacy media route integrations", () => {
     render(<RoadworkRappinPage />);
 
     expectOriginalPostDate("2025-08-19", "August 19, 2025");
-    const iframe = screen.getByTitle("YouTube video player");
+    const iframe = screen.getByTitle("Roadwork Rappin’; aesop");
     expect(iframe).toHaveAttribute(
       "src",
       expect.stringContaining("youtube-nocookie.com/embed/jRHqjDnEFiE"),
