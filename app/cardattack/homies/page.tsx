@@ -31,10 +31,13 @@ export const generateMetadata = makeListGenerateMetadata({
   },
 });
 
-const readHomies = unstable_cache(listHomieDirectory, ["homie-directory"], {
-  revalidate: 300,
-  tags: ["homies"],
-});
+// Changing a nested serializer does not change unstable_cache's callback key.
+// Version the row contract so old entries with discarded dates are not reused.
+const readHomies = unstable_cache(
+  listHomieDirectory,
+  ["homie-directory", "snapshot-date-v2"],
+  { revalidate: 300, tags: ["homies"] },
+);
 
 export default async function Page(_props?: {
   searchParams?: Promise<Record<string, string | undefined> | undefined>;

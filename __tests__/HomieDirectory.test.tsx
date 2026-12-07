@@ -263,3 +263,44 @@ test("snapshot date is labeled clearly on desktop and mobile and missing data st
   expect(screen.getAllByText("Snapshot date")).toHaveLength(3);
   expect(screen.getAllByText("Jul 25, 2026")).toHaveLength(2);
 });
+
+test("refreshed server rows replace stale missing snapshot dates", () => {
+  window.history.replaceState(null, "", "/cardattack/homies");
+  const { rerender } = render(
+    <HomieDirectory
+      initialRows={[{ ...giannis, ranking_at: null }]}
+      canUpdate={false}
+    />,
+  );
+  const table = screen.getByRole("table", { name: "Homie directory table" });
+  expect(within(table).getByText("Not available")).toBeInTheDocument();
+  rerender(
+    <HomieDirectory
+      initialRows={[{ ...giannis, ranking_at: "2026-10-29" }]}
+      canUpdate={false}
+    />,
+  );
+  expect(within(table).getByText("Oct 29, 2026")).toBeInTheDocument();
+  expect(within(table).queryByText("Not available")).not.toBeInTheDocument();
+});
+
+test("refreshing server measurements preserves an unsaved name draft", () => {
+  window.history.replaceState(null, "", "/cardattack/homies");
+  const { rerender } = render(
+    <HomieDirectory initialRows={[giannis]} canUpdate />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Unlock Editing" }));
+  const input = screen.getByRole("textbox", {
+    name: "Name for Giannis Antetokounmpo",
+  });
+  fireEvent.change(input, { target: { value: "Unsaved name" } });
+  rerender(
+    <HomieDirectory
+      initialRows={[{ ...giannis, ranking_at: "2026-10-29" }]}
+      canUpdate
+    />,
+  );
+  expect(
+    screen.getByRole("textbox", { name: "Name for Giannis Antetokounmpo" }),
+  ).toHaveValue("Unsaved name");
+});

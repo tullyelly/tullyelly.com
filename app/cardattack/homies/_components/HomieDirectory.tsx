@@ -102,6 +102,12 @@ export default function HomieDirectory({
   canUpdate: boolean;
 }) {
   const [rows, setRows] = useState(initialRows);
+  const [sourceRows, setSourceRows] = useState(initialRows);
+  if (sourceRows !== initialRows) {
+    // Accept a refreshed server snapshot without clearing independently held drafts.
+    setSourceRows(initialRows);
+    setRows(initialRows);
+  }
   const [drafts, setDrafts] = useState<Record<number, Editable>>({});
   const [unlocked, setUnlocked] = useState(false);
   const [q, setQ] = useDirectoryField<string>("q", "");
