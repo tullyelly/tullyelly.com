@@ -1,3 +1,4 @@
+import { RecoverySearch } from "@/components/search/RecoverySearch";
 import Link from "next/link";
 import { PageState } from "@/components/ui/PageState";
 
@@ -13,6 +14,7 @@ export default function NotFound() {
           </Link>
         }
       />
+      <RecoverySearch />
     </div>
   );
 }

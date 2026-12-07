@@ -49,7 +49,9 @@ local command remains `npm run verify:agent` (or `npm run verify`). All three
 entry points share [validation stages](../scripts/validation-stages.mjs) and
 [run-stages](../scripts/run-stages.mjs); no second timing system is introduced.
 The related smoke suite remains available through `npm run test:smoke` and the
-pre-push hook. Running it immediately before the full suite adds no test coverage,
+pre-push hook. Local runs select committed branch changes plus staged, unstaged
+and new non-ignored JavaScript/TypeScript sources and tests. Each existing path
+is checked once. CI and pre-push retain committed-change selection. Running it immediately before the full suite adds no test coverage,
 so it is no longer part of the complete baseline. No content-only bypass exists.
 
 The shared runner reuses the launching npm CLI through Node without shell parsing,
@@ -103,7 +105,7 @@ The validator does not execute a workflow or prove live provider configuration.
 | Change                         | Additional verification                                                       |
 | ------------------------------ | ----------------------------------------------------------------------------- |
 | Documentation/context          | `npm run docs:check`; Prettier check of changed files                         |
-| Supported formatted files      | `npm run format:check`; see diff-selection limitation below                   |
+| Supported formatted files      | `npm run format:check`; see file selection below                              |
 | Route metadata                 | `npm run lint:metadata`                                                       |
 | Static MDX                     | `npm run validate-frontmatter` and `npm run validate-seo`                     |
 | Chronicles/inference           | prepare:content in baseline; focused inference/renderer tests                 |
@@ -120,10 +122,12 @@ These checks are not included in verify:agent. `assets:report` is read-only;
 coverage output; it does not generate coverage. There is no changed-only coverage
 script; use test:smoke for quick feedback, then full coverage for the gate.
 
-[check-formatting.mjs](../scripts/check-formatting.mjs) checks supported tracked
-files in base..HEAD when a base is found; it can miss uncommitted and untracked
-edits. For a working-tree review explicitly run `npx prettier --check <files>`.
-FORMAT_CHECK_BASE overrides the base; it does not change this limitation.
+[check-formatting.mjs](../scripts/check-formatting.mjs) checks the union of supported
+files committed since the comparison base, staged and unstaged tracked changes,
+and new non-ignored files in local runs. Existing paths are checked once using
+current working-tree contents; deletions are omitted. CI retains its commit
+comparison. FORMAT_CHECK_BASE overrides the comparison base. Prettier ignores
+still apply and the command never rewrites files.
 
 ### Native analytics release checks
 
@@ -146,6 +150,14 @@ an E2E production server at 127.0.0.1:4321 unless one is reused. Install browser
 with `npm run test:e2e:install`. Do not run seeding against production.
 Agents must not start the dev server; coordinate any needed local browser harness
 with the user. Report browser tests as unavailable when prerequisites are absent.
+
+### Animation motion preference
+
+`PLAYWRIGHT_BROWSERS_PATH=.pw-browsers npx playwright test --config
+playwright.motion.config.ts` bundles the actual FruityLoopPlayer into an isolated
+Chromium fixture. It verifies that reduced-motion readers request each animation
+only after keyboard or pointer activation, and no-preference readers retain lazy
+images. It starts no app/dev server and accesses no database or environment files.
 
 ### Chart component layout
 

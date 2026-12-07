@@ -36,9 +36,12 @@ for (const file of files) {
   if (!changed) continue;
 
   const nextBody = nextLines.join(newline);
-  const nextText = text.replace(frontmatterMatch[0], `${start}${nextBody}${end}`);
+  const nextText = text.replace(
+    frontmatterMatch[0],
+    `${start}${nextBody}${end}`,
+  );
 
-  if (!dryRun) {
+  if (!dryRun && !check) {
     fs.writeFileSync(file, nextText, "utf8");
   }
   updatedFiles.push(file);
@@ -49,7 +52,7 @@ if (updatedFiles.length === 0) {
   process.exit(0);
 }
 
-const action = dryRun ? "Would update:" : "Updated:";
+const action = dryRun || check ? "Would update:" : "Updated:";
 console.log(`${action}\n${updatedFiles.join("\n")}`);
 
 if (check) {

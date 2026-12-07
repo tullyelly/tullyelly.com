@@ -7,7 +7,12 @@ import {
   listLcsDaysFromDb,
   listLcsSummariesFromDb,
 } from "@/lib/lcs-db";
-import { normalizeLcsSlug, type LcsDay, type LcsSummary } from "@/lib/lcs-types";
+import {
+  normalizeLcsDate,
+  normalizeLcsSlug,
+  type LcsDay,
+  type LcsSummary,
+} from "@/lib/lcs-types";
 
 type PostSource = {
   body: { raw: string };
@@ -23,6 +28,7 @@ type ExtractLcsOptions = {
 
 type LcsCore = {
   slug: string;
+  lcsDate?: string;
 };
 
 type LcsSectionWithOffset = LcsSection & { offset: number };
@@ -62,6 +68,7 @@ const RELEASE_SECTION_OPEN = "<ReleaseSection";
 const RELEASE_SECTION_CLOSE = "</ReleaseSection>";
 const LCS_ATTR =
   /(?:^|\s)lcs\s*=\s*(?:"([^"]+)"|'([^']+)'|\{\s*"([^"]+)"\s*\}|\{\s*'([^']+)'\s*\})/;
+const LCS_DATE_ATTR = /(?:^|\s)lcsDate\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
 const FENCED_CODE_BLOCK_PATTERN =
   /(^|\n)[ \t]*```[\s\S]*?^[ \t]*```[ \t]*(?=\n|$)/gm;
 
@@ -166,6 +173,17 @@ export function extractLcsSectionsWithOffsets(
 
     const openingTag = searchableRaw.slice(openIndex, tagEnd + 1);
     const slug = extractLcsSlugFromOpeningTag(openingTag);
+    const hasLcsDate = /(?:^|\s)lcsDate(?=\s|=|\/?>)/.test(openingTag);
+    const dateAttributes = [...openingTag.matchAll(LCS_DATE_ATTR)];
+    if (hasLcsDate && (!slug || dateAttributes.length !== 1)) {
+      throw new Error(
+        "ReleaseSection: lcsDate requires lcs and exactly one string-literal date.",
+      );
+    }
+    const dateAttribute = dateAttributes[0];
+    const dateProps = dateAttribute
+      ? { lcsDate: normalizeLcsDate(dateAttribute[1] ?? dateAttribute[2]) }
+      : {};
     const isSelfClosing = /\/\s*>$/.test(openingTag);
 
     if (!slug) {
@@ -198,6 +216,7 @@ export function extractLcsSectionsWithOffsets(
     if (isSelfClosing) {
       results.push({
         slug,
+        ...dateProps,
         mdx: openingTag,
         offset: openIndex,
         sectionOrdinal,
@@ -214,6 +233,7 @@ export function extractLcsSectionsWithOffsets(
     const endIndex = closeIndex + RELEASE_SECTION_CLOSE.length;
     results.push({
       slug,
+      ...dateProps,
       mdx: searchableRaw.slice(openIndex, endIndex),
       offset: openIndex,
       sectionOrdinal,
@@ -237,7 +257,9 @@ export function getLcsSections(
 
   for (const post of posts) {
     const raw = post.body?.raw ?? "";
-    const sections = extractLcsSectionsWithOffsets(raw, { slug: normalizedSlug });
+    const sections = extractLcsSectionsWithOffsets(raw, {
+      slug: normalizedSlug,
+    });
 
     for (const section of sections) {
       extracted.push(toLcsSection(post, section));
@@ -269,7 +291,7 @@ export async function getLcsNarrativeDays(
   const sourcePostsByDay = new Map<string, LcsSourcePost[]>();
 
   for (const section of sections) {
-    const visitDate = section.postDate;
+    const visitDate = section.lcsDate ?? section.postDate;
     const daySections = sectionsByDay.get(visitDate);
 
     if (daySections) {

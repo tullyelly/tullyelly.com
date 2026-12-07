@@ -1,3 +1,4 @@
+import { optimusManifestKey } from "@/lib/images/optimus-manifest-key";
 import type { ComponentProps } from "react";
 
 import optimusImagesManifest from "@/lib/images/optimus-images-manifest.json";
@@ -20,7 +21,8 @@ export function resolveChronicleImageSource(
       return null;
     }
     if (resolved.startsWith("/images/optimus/")) {
-      return optimusImageUrls.has(resolved) ? resolved : null;
+      const key = optimusManifestKey(resolved);
+      return key && optimusImageUrls.has(key) ? resolved : null;
     }
     return resolved;
   } catch {

@@ -46,6 +46,13 @@ export default function YouTubeVideo({
   const artistTag = tag ? normalizeTagSlug(tag) : "";
   const songTitle = typeof song === "string" ? song.trim() : "";
   const albumTitle = typeof album === "string" ? album.trim() : "";
+  const artistName = artistTag
+    ? (displayName ?? getTagDisplayName(artistTag))
+    : "";
+  const frameTitle =
+    [songTitle, artistName, !songTitle ? albumTitle : ""]
+      .filter(Boolean)
+      .join("; ") || "YouTube video player";
   const hasMetadata = Boolean(artistTag || songTitle || albumTitle);
 
   return (
@@ -61,7 +68,7 @@ export default function YouTubeVideo({
       >
         <iframe
           src={embedSrc}
-          title="YouTube video player"
+          title={frameTitle}
           className="absolute inset-0 w-full h-full rounded-lg"
           frameBorder={0}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"

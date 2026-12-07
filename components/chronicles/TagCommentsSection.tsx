@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SectionDivider } from "@/components/SectionDivider";
 import { fmtDateTime } from "@/lib/datetime";
 import { Card } from "@ui";
@@ -37,6 +37,7 @@ function CommentCard({ comment }: { comment: TagComment }) {
 }
 
 export function TagCommentsSection({ tag }: Props) {
+  const pendingMore = useRef(false);
   const [comments, setComments] = useState<TagComment[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -96,18 +97,23 @@ export function TagCommentsSection({ tag }: Props) {
 
   async function handleLoadMore() {
     const cursor = comments.at(-1)?.created_at;
-    if (!cursor) return;
+    if (!cursor || pendingMore.current) return;
+    pendingMore.current = true;
 
     setLoadingMore(true);
     setError(null);
 
     try {
       const data = await fetchComments(cursor);
-      setComments((current) => [...current, ...data]);
+      setComments((current) => {
+        const ids = new Set(current.map((comment) => comment.id));
+        return [...current, ...data.filter((comment) => !ids.has(comment.id))];
+      });
       setHasMore(data.length === PAGE_SIZE);
     } catch {
       setError("Failed to load community comments.");
     } finally {
+      pendingMore.current = false;
       setLoadingMore(false);
     }
   }
@@ -132,8 +138,10 @@ export function TagCommentsSection({ tag }: Props) {
           </p>
         </header>
 
-        {error ? (
-          <p className="text-sm text-destructive">{error}</p>
+        {comments.length === 0 && error ? (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
         ) : (
           <div className="space-y-4">
             <ul className="space-y-4">
@@ -142,6 +150,11 @@ export function TagCommentsSection({ tag }: Props) {
               ))}
             </ul>
 
+            {error ? (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            ) : null}
             {hasMore ? (
               <div className="flex justify-start">
                 <button
@@ -150,7 +163,11 @@ export function TagCommentsSection({ tag }: Props) {
                   onClick={() => void handleLoadMore()}
                   disabled={loadingMore}
                 >
-                  {loadingMore ? "Loading..." : "Load more"}
+                  {loadingMore
+                    ? "Loading..."
+                    : error
+                      ? "Retry loading more"
+                      : "Load more"}
                 </button>
               </div>
             ) : null}

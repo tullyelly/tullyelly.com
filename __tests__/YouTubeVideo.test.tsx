@@ -16,7 +16,7 @@ describe("YouTubeVideo", () => {
 
       render(<YouTubeVideo {...props} />);
 
-      expect(screen.getByTitle("YouTube video player")).toBeInTheDocument();
+      expect(screen.getByTitle("DOOM")).toBeInTheDocument();
       expect(screen.getByText("DOOM")).toBeInTheDocument();
       expect(screen.queryByText("song:")).not.toBeInTheDocument();
       expect(screen.queryByText("album:")).not.toBeInTheDocument();
@@ -79,7 +79,7 @@ describe("YouTubeVideo", () => {
       />,
     );
 
-    const iframe = screen.getByTitle("YouTube video player");
+    const iframe = screen.getByTitle("Doomsday; DOOM");
     expect(iframe).toHaveAttribute(
       "src",
       expect.stringContaining(
@@ -125,4 +125,29 @@ describe("YouTubeVideo", () => {
     expect(screen.queryByText("album:")).not.toBeInTheDocument();
     expect(container.childElementCount).toBe(1);
   });
+});
+
+test("titles distinguish songs and handle partial metadata", () => {
+  render(
+    <>
+      <YouTubeVideo id="doom" tag="doom" song="Vomitspit" />
+      <YouTubeVideo
+        id="beatles"
+        tag="the-beatles"
+        displayName="The Beatles"
+        song="Please Please Me"
+      />
+      <YouTubeVideo id="album" album=" Album only " />
+      <YouTubeVideo id="song" song=" Song only " />
+      <YouTubeVideo id="blank" song=" " album=" " />
+    </>,
+  );
+  for (const title of [
+    "Vomitspit; DOOM",
+    "Please Please Me; The Beatles",
+    "Album only",
+    "Song only",
+    "YouTube video player",
+  ])
+    expect(screen.getByTitle(title)).toBeInTheDocument();
 });

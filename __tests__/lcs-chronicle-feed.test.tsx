@@ -146,6 +146,49 @@ describe("LcsChronicleFeed", () => {
     expect(firstMdxProps?.components?.ReleaseSection).toBeDefined();
   });
 
+  it("renders the visit date while retaining the later date for card snapshots", async () => {
+    const ui = await LcsChronicleFeed({
+      days: [
+        {
+          visitDate: "2026-11-27",
+          sourcePosts: [
+            {
+              slug: "tea-and-crumpets",
+              url: "/shaolin/tea-and-crumpets",
+              date: "2026-11-28",
+            },
+          ],
+          sections: [
+            {
+              slug: "meijer-sheboygan",
+              postSlug: "tea-and-crumpets",
+              postUrl: "/shaolin/tea-and-crumpets",
+              postDate: "2026-11-28",
+              postTitle: "tea and crumpets",
+              sectionOrdinal: 1,
+              lcsDate: "2026-11-27",
+              mdx: '<ReleaseSection alterEgo="cardattack" lcs="meijer-sheboygan" lcsDate="2026-11-27"><TcdbSnapshot tag="mike" /></ReleaseSection>',
+            },
+          ],
+        },
+      ],
+      entryLabel: "Visit",
+      emptyMessage: "No visits.",
+      missingContentMessage: "No notes.",
+    });
+    const { container } = render(ui);
+    expect(container.querySelector("time")).toHaveAttribute(
+      "dateTime",
+      "2026-11-27",
+    );
+    expect(chronicleSectionMdxRendererMock.mock.calls[0]?.[0]).toMatchObject({
+      postDate: "2026-11-28",
+    });
+    expect(
+      screen.getByRole("link", { name: "Chronicle: 2026-11-28" }),
+    ).toHaveAttribute("href", "/shaolin/tea-and-crumpets");
+  });
+
   it("keeps domain labels and theme variables in each thin wrapper", async () => {
     const lcsUi = await LcsChronicleFeed({
       days: [],

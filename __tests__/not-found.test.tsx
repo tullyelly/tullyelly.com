@@ -43,3 +43,15 @@ describe("Global not found page", () => {
     expect(container.querySelector("#page-main")).not.toBeInTheDocument();
   });
 });
+
+test("not-found search is a labeled native GET form", () => {
+  render(<NotFound />);
+  const input = screen.getByRole("searchbox", { name: "Search the site" });
+  expect(input).toHaveAttribute("name", "q");
+  expect(input.closest("form")).toHaveAttribute("action", "/search");
+  expect(input.closest("form")).toHaveAttribute("method", "get");
+  expect(screen.getByRole("button", { name: "Search" })).toHaveAttribute(
+    "type",
+    "submit",
+  );
+});

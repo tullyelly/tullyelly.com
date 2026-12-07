@@ -1,3 +1,4 @@
+import { RecoverySearch } from "@/components/search/RecoverySearch";
 import Link from "next/link";
 
 export default function NotFound() {
@@ -19,6 +20,7 @@ export default function NotFound() {
           We could not find the page you requested; try heading back to the
           start - just like Booker & the Suns did after this series.
         </p>
+        <RecoverySearch />
         <div className="mt-6 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
           <Link href="/" className="btn w-full px-6 no-underline sm:w-auto">
             <span className="text-white">Go Home</span>

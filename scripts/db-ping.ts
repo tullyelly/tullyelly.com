@@ -1,13 +1,13 @@
 import { config } from "dotenv";
 
-config({ path: ".env.local", override: true });
+config({ path: ".env.local", override: false, quiet: true });
 
 const url = process.env.DATABASE_URL;
 if (!url) {
   throw new Error("DATABASE_URL is not set. Define it in .env.local");
 }
 
-console.log("DB user:", new URL(url).username);
+console.log("Database connection configured.");
 
 // Usage: npm run db:ping
 async function main() {
@@ -22,6 +22,8 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error("DB ping failed", err);
+  console.error(
+    "DB ping failed; check the selected connection and database availability.",
+  );
   process.exit(1);
 });

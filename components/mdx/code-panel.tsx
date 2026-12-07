@@ -53,6 +53,7 @@ export function CodePanel({
   label,
   className,
 }: CodePanelProps) {
+  const [copyError, setCopyError] = useState(false);
   const [copied, setCopied] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const headerLabel = label ?? language;
@@ -60,7 +61,10 @@ export function CodePanel({
 
   const handleCopy = useCallback(async () => {
     try {
-      await navigator.clipboard?.writeText(code);
+      if (!navigator.clipboard?.writeText)
+        throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(code);
+      setCopyError(false);
       setCopied(true);
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
@@ -71,6 +75,7 @@ export function CodePanel({
       }, COPIED_TIMEOUT_MS);
     } catch {
       setCopied(false);
+      setCopyError(true);
     }
   }, [code]);
 
@@ -128,7 +133,12 @@ export function CodePanel({
           )}
         </button>
       </div>
-      <pre className="max-h-[70vh] overflow-x-auto px-3 py-3 font-mono text-xs leading-relaxed text-white/90 sm:text-sm">
+      {copyError ? (
+        <p role="status" className="px-3 py-2 text-sm">
+          Select the code below and copy it manually.
+        </p>
+      ) : null}
+      <pre className="select-text max-h-[70vh] overflow-x-auto px-3 py-3 font-mono text-xs leading-relaxed text-white/90 sm:text-sm">
         <code className={language ? `language-${language}` : undefined}>
           {code}
         </code>

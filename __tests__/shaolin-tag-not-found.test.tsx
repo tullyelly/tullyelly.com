@@ -20,3 +20,15 @@ describe("Shaolin not-found states", () => {
     ).toHaveAttribute("href", "/shaolin");
   });
 });
+
+test("not-found search is a labeled native GET form", () => {
+  render(<ShaolinNotFound />);
+  const input = screen.getByRole("searchbox", { name: "Search the site" });
+  expect(input).toHaveAttribute("name", "q");
+  expect(input.closest("form")).toHaveAttribute("action", "/search");
+  expect(input.closest("form")).toHaveAttribute("method", "get");
+  expect(screen.getByRole("button", { name: "Search" })).toHaveAttribute(
+    "type",
+    "submit",
+  );
+});

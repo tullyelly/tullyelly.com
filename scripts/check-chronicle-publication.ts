@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
-import { resolve, sep } from "node:path";
+import { relative, resolve, sep } from "node:path";
 import matter from "gray-matter";
 import { createProcessor } from "@mdx-js/mdx";
 import { createHash } from "node:crypto";
@@ -14,10 +14,19 @@ type ImageAttribute = { type: string; name?: string; value?: unknown };
 export function checkChroniclePublication(slug: string, root = process.cwd()) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))
     throw new Error("Expected one Chronicle slug");
-  const source = readFileSync(
-    resolve(root, "content/chronicles", `${slug}.mdx`),
-    "utf8",
-  );
+  function readSource() {
+    try {
+      return readFileSync(
+        resolve(root, "content/chronicles", `${slug}.mdx`),
+        "utf8",
+      );
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT")
+        throw new Error(`missing Chronicle content/chronicles/${slug}.mdx`);
+      throw new Error(`unable to read content/chronicles/${slug}.mdx`);
+    }
+  }
+  const source = readSource();
   const { data, content } = matter(source);
   if (data.draft !== false)
     throw new Error("Intended Chronicle must have draft: false");
@@ -42,7 +51,14 @@ export function checkChroniclePublication(slug: string, root = process.cwd()) {
     if (!url.startsWith("/") || url.startsWith("//"))
       throw new Error("Publication check requires a local image");
     const pathname = decodeURIComponent(url.split(/[?#]/, 1)[0]);
-    const file = realpathSync(resolve(publicRoot, `.${pathname}`));
+    let file: string;
+    try {
+      file = realpathSync(resolve(publicRoot, `.${pathname}`));
+    } catch {
+      throw new Error(
+        `missing image ${relative(resolve(root, "public"), resolve(publicRoot, `.${pathname}`))}`,
+      );
+    }
     if (
       !file.startsWith(publicRoot + sep) ||
       !statSync(file).isFile() ||
@@ -56,7 +72,7 @@ export function checkChroniclePublication(slug: string, root = process.cwd()) {
           (i) => i.src === pathname && i.width > 0 && i.height > 0,
         ))
     )
-      throw new Error("Required image is missing manifest dimensions");
+      throw new Error(`missing manifest dimensions ${pathname}`);
     assets.add(pathname);
   }
   const tree = createProcessor().parse(content);
@@ -112,12 +128,18 @@ export function checkChroniclePublication(slug: string, root = process.cwd()) {
           const prefix = `/images/optimus/${folder}/`;
           const slides = manifest.urls.filter((url) => url.startsWith(prefix));
           if (!slides.length)
-            throw new Error("Required carousel has no manifest images");
+            throw new Error(`carousel has no manifest images ${folder}`);
           const directory = resolve(publicRoot, "images/optimus", folder);
-          const diskSlides = readdirSync(directory, {
-            recursive: true,
-            withFileTypes: true,
-          })
+          let entries;
+          try {
+            entries = readdirSync(directory, {
+              recursive: true,
+              withFileTypes: true,
+            });
+          } catch {
+            throw new Error(`missing carousel directory ${folder}`);
+          }
+          const diskSlides = entries
             .filter(
               (entry) =>
                 entry.isFile() && /\.(webp|png|jpe?g|gif)$/i.test(entry.name),
@@ -134,9 +156,7 @@ export function checkChroniclePublication(slug: string, root = process.cwd()) {
             diskSlides.length !== slides.length ||
             diskSlides.some((url) => !slides.includes(url))
           )
-            throw new Error(
-              "Carousel manifest does not match candidate assets",
-            );
+            throw new Error(`stale carousel manifest ${folder}`);
           slides.forEach(asset);
           folders.push(folder);
         }
@@ -187,10 +207,12 @@ function main() {
           throw new Error("Released Chronicle image changed");
     }
     console.log(JSON.stringify(report, null, 2));
-  } catch {
-    console.error(
-      "Chronicle publication readiness failed; check source, draft flag, literal image props, assets and manifest.",
-    );
+  } catch (error) {
+    const reason =
+      error instanceof Error && !("code" in error)
+        ? error.message
+        : "unable to validate source, assets or manifest";
+    console.error(`${process.argv[2] ?? "Chronicle"}: ${reason}`);
     process.exitCode = 1;
   }
 }

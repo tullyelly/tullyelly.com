@@ -95,10 +95,10 @@ describe("sendCommentNotification", () => {
       { text: string; html: string },
     ];
     expect(message.text).toContain(
-      "https://tullyelly.com/shaolin/test-chronicle#comments",
+      "https://tullyelly.com/shaolin/test-chronicle#comment-comment-123",
     );
     expect(message.html).toContain(
-      'href="https://tullyelly.com/shaolin/test-chronicle#comments"',
+      'href="https://tullyelly.com/shaolin/test-chronicle#comment-comment-123"',
     );
     expect(message.text).toContain("Test Commenter");
     expect(message.text).toContain("2026-09-11T15:30:00.000Z");
@@ -131,7 +131,7 @@ describe("sendCommentNotification", () => {
       "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;",
     );
     expect(message.html).toContain(
-      'href="https://tullyelly.com/shaolin/test&amp;chronicle&quot;&gt;&lt;#comments"',
+      'href="https://tullyelly.com/shaolin/test&amp;chronicle&quot;&gt;&lt;#comment-comment-123"',
     );
   });
 

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { optimusManifestKey } from "./optimus-manifest-key";
 import manifest from "@/lib/images/optimus-images-manifest.json";
 
 export type ImageDimensions = {
@@ -15,6 +16,6 @@ const imageMetadata = new Map(
 export function getOptimusImageMetadata(
   src: string,
 ): ImageDimensions | undefined {
-  const pathname = src.split(/[?#]/, 1)[0];
-  return imageMetadata.get(pathname);
+  const key = optimusManifestKey(src);
+  return key ? imageMetadata.get(key) : undefined;
 }

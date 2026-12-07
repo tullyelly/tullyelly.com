@@ -1,5 +1,6 @@
 import "server-only";
 
+import { naturalImageOrder } from "@/lib/images/natural-image-order";
 import path from "node:path";
 import FolderImageCarousel from "@/components/media/FolderImageCarousel";
 import { listOptimusImages } from "@/lib/images/list-optimus-images";
@@ -27,7 +28,7 @@ export default async function FolderImageCarouselServer({
   folder,
   altPrefix,
 }: FolderImageCarouselServerProps) {
-  const images = await listOptimusImages(folder);
+  const images = (await listOptimusImages(folder)).sort(naturalImageOrder);
   if (images.length === 0) {
     return null;
   }
@@ -38,5 +39,9 @@ export default async function FolderImageCarouselServer({
     ...getOptimusImageMetadata(src),
   }));
 
-  return <FolderImageCarousel slides={slides} />;
+  const label =
+    altPrefix?.trim() ||
+    folder.replace(/\/+$/, "").split("/").at(-1)?.replace(/[-_]+/g, " ") ||
+    "Gallery";
+  return <FolderImageCarousel slides={slides} label={label} />;
 }

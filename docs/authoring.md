@@ -17,6 +17,21 @@ See [images](images.md) for global versus Chronicle paths.
 Run prepare:content to validate inferred data; validate-frontmatter only scans
 static app page.mdx files and does not validate Chronicles.
 
+Say **generate snapshots** to use the repository's
+[snapshot skill](../.agents/skills/generate-snapshots/SKILL.md).
+It selects the Chronicle by literal frontmatter date (America/Chicago by default),
+reads exact-day measurements through the connected read-only Neon production
+service, and merges ordered Cardattack `Data dump:` bullets. It never uses local
+DATABASE_URL or development as a fallback. The helper's `--request` command
+selects the target and emits the production SELECT; `--apply` accepts the
+connector's structured response only after checking server branch/database
+identity and the Chronicle source hash. See the skill for the invocation.
+Recorded trade IDs receive
+their own sections; unlinked measurements use the latest Scroll by semantic
+version, creation time and ID. No measurements means no file write. Ambiguous
+dates require a chosen MDX path after the request date. Review the edited MDX
+visually; the daily helper does not run publication checks or CI/CD.
+
 Before release validation/builds, run `npm run chronicle:ready -- <intended-slug>`
 in the exact candidate checkout. This cheap source check requires the post to
 exist with explicit `draft: false`, title, summary and date. It parses MDX and
@@ -37,12 +52,43 @@ unpublishing require the application profile. Editorial and presentation defects
 may still escape; correct those with another reviewed content publication.
 Rendered staged/public checks remain part of every release.
 
+## Chronicle subscriptions
+
+The archive links to `/shaolin/feed.xml`. The RSS feed includes the twenty newest
+published Chronicles, using the archive publication and ordering rules. Publishing
+a post makes it eligible without an extra feed step; drafts stay excluded.
+
+## LCS visit dates
+
+An LCS section normally matches the Chronicle's frontmatter date to an existing
+`dojo.lcs_day.visit_date`. Use a literal `lcsDate="YYYY-MM-DD"` when writing about
+a visit on another day. The `lcs` value remains the shop slug, not its header ID.
+For example, header 18 is `meijer-sheboygan`:
+
+```mdx
+<ReleaseSection
+  alterEgo="cardattack"
+  lcs="meijer-sheboygan"
+  lcsDate="2026-11-27"
+>
+  Card notes published in the November 28 Chronicle about the November 27 visit.
+</ReleaseSection>
+```
+
+The LCS page places that section under the existing November 27 visit while its
+source link still points to the November 28 Chronicle. Card snapshots keep the
+Chronicle's date. Omit `lcsDate` for the original same-day behavior. Invalid or
+nonliteral dates and `lcsDate` without `lcs` are errors. This prop only associates
+content with an existing visit; it does not create or change database records.
+
 ## Static pages
 
 `npm run new-page -- <slug> "Title"` takes positional arguments, with no prompts
 or automatic validation. It writes app/<slug>/page.mdx, imports Hero and
 buildPageMetadata, and includes title, description, canonical, and hero metadata.
-It can overwrite an existing page; inspect the destination first.
+It creates the page exclusively; an existing page is preserved and the command
+exits with `Page already exists: app/<slug>/page.mdx`. Concurrent invocations for
+the same slug permit only one creator.
 
 Fill in description and hero alt text; maintain sequential headings, descriptive
 links, unique metadata, and accessible components. Hero and metadata helpers are
@@ -64,6 +110,14 @@ proposals, not enforced guarantees.
 User previews are handled locally; agents must not start the dev server.
 
 ## Editorial callouts
+
+Say **generate cipher says** to use the
+[recap skill](../.agents/skills/cipher-says/SKILL.md). It edits the selected daily
+Chronicle using the current conversation or a supplied topic; a requested
+pasteable snippet skips file lookup. Persona and release overrides are honored;
+the default release comes from a read-only production lookup. Separate topics
+keep separate recaps, and unchanged reruns leave the source untouched. Routine
+generation edits only the target MDX; normal delivery validation runs later.
 
 These components are available in MDX without imports. All accept normal prose,
 lists, links, emphasis, PersonTag, and an optional className.

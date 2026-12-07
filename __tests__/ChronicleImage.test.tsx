@@ -1,3 +1,5 @@
+jest.mock("server-only", () => ({}));
+import { getOptimusImageMetadata } from "@/lib/images/optimus-image-metadata";
 import { render, screen } from "@testing-library/react";
 
 const mdxImageMock = jest.fn(({ src, alt }: { src: string; alt: string }) => (
@@ -67,4 +69,26 @@ describe("ChronicleImage", () => {
       resolveChronicleImageSource("tcdb-partners", "../x.webp"),
     ).toBeNull();
   });
+});
+
+test("encoded spaces resolve to the same image dimensions while preserving the public URL", () => {
+  const literal = "/images/optimus/roadwork rappin.webp";
+  const encoded = "/images/optimus/roadwork%20rappin.webp";
+  expect(resolveChronicleImageSource("any", encoded)).toBe(encoded);
+  expect(resolveChronicleImageSource("any", literal)).toBe(literal);
+  expect(getOptimusImageMetadata(encoded)).toEqual({
+    width: 1200,
+    height: 1200,
+  });
+  expect(getOptimusImageMetadata(encoded)).toEqual(
+    getOptimusImageMetadata(literal),
+  );
+  render(<ChronicleImage chronicleSlug="any" src={encoded} alt="Roadwork" />);
+  expect(screen.getByTestId("resolved-image")).toHaveAttribute(
+    "data-src",
+    encoded,
+  );
+  expect(
+    resolveChronicleImageSource("any", "/images/optimus/%2e%2e/missing.webp"),
+  ).toBeNull();
 });

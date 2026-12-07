@@ -28,6 +28,14 @@ edge metadata survive. Explanations describe history: “He was her favorite
 player” establishes neither present preference nor card ownership. Adding future
 codes requires a coordinated application/database contract change.
 
+Comic character memberships use the existing directed `member_of` edge from the
+canonical homie tag to its evidenced clan. The [November 29 audit](homie-clan-audit-2026-11-29.md)
+prepares Avengers examples with `membership_basis: fictional_team_member`,
+`affiliation_scope: comics`, `continuity` and `character_identity` alongside source
+and participation evidence. Sports `played_for` retains college/professional
+scope. Shared publisher, crossover or screen appearance alone is insufficient;
+no relation type, schema or traversal behavior changes.
+
 ## Identity and direct-write rules
 
 Alias targets must be persons. Source tags may be unclassified alternate names

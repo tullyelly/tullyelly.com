@@ -1,3 +1,7 @@
+---
+punctuation: allowed
+---
+
 # Cipher repository context
 
 ## Start here
@@ -21,6 +25,12 @@ Use one shared daily epic branch for James and Cipher, including supplied-key
 Chronicles. Attribute each commit to its actual verified child item; preserve
 session-specific context and serialize Git/index mutations. No separate story,
 author or agent branches. Jira attribution does not authorize release or SQL.
+
+For ordinary “commit this,” “open/update a PR,” or “deploy this” requests, follow
+[delivery requests](.agents/skills/delivery-requests/SKILL.md). Use the existing
+profile tooling automatically; James need not choose a lane or special prompt.
+Review PRs must be authored by the configured GitHub App, not the human approver
+`tullyelly`; follow the delivery skill's identity checks before creating one.
 
 ## Universal rules
 
@@ -114,3 +124,21 @@ Vitest, Playwright, and SEO. Static documentation checks: `npm run docs:check`.
 [Docs index](docs/README.md) identifies current, historical, and reference material.
 Task-specific skills live in `.agents/skills/<name>/SKILL.md`; use them when their
 triggers apply, rather than loading every skill for every task.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

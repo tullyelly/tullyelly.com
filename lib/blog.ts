@@ -27,8 +27,15 @@ export function byDateDesc(a: Post, b: Post) {
   );
 }
 
+let publishedSource: Post[] | undefined;
+let publishedPosts: Post[] = [];
+
 export function getPublishedPosts(): Post[] {
-  return allPosts.filter(isPublished).sort(byDateDesc);
+  if (publishedSource !== allPosts) {
+    publishedPosts = allPosts.filter(isPublished).sort(byDateDesc);
+    publishedSource = allPosts;
+  }
+  return [...publishedPosts];
 }
 
 export async function getRecentBlogPosts(limit = 5): Promise<RecentBlogPost[]> {

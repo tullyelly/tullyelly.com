@@ -168,3 +168,33 @@ test("site search matches either spelling once without expanding restricted menu
   mockGetPublishedPosts.mockReturnValue([post({ tags: ["lebron-james"] })]);
   expect(await searchSite("king-james")).toHaveLength(1);
 });
+
+test.each(["doom vomitspit", "vomitspit doom"])(
+  "multiword %s matches across fields below phrase matches",
+  (query) => {
+    const base = {
+      type: "chronicle" as const,
+      description: "A music note",
+      keywords: ["doom"],
+    };
+    const results = rankSiteSearchDocuments(
+      [
+        { ...base, title: "vomitspit", href: "/shaolin/vomitspit" },
+        { ...base, title: "unrelated", href: "/shaolin/unrelated" },
+        { ...base, title: query, href: "/shaolin/exact", keywords: [] },
+        {
+          ...base,
+          title: `Notes on ${query}`,
+          href: "/shaolin/phrase",
+          keywords: [],
+        },
+      ],
+      query,
+    );
+    expect(results.map((result) => result.href)).toEqual([
+      "/shaolin/exact",
+      "/shaolin/phrase",
+      "/shaolin/vomitspit",
+    ]);
+  },
+);
