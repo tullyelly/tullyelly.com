@@ -236,3 +236,30 @@ describe("Homie browse state and safe update failures", () => {
     },
   );
 });
+
+test("snapshot date is labeled clearly on desktop and mobile and missing data stays unavailable", () => {
+  window.history.replaceState(null, "", "/cardattack/homies");
+  render(
+    <HomieDirectory
+      initialRows={[
+        giannis,
+        {
+          ...giannis,
+          id: 999,
+          name: "No snapshot",
+          route_slug: "no-snapshot",
+          ranking_at: null,
+        },
+      ]}
+      canUpdate={false}
+    />,
+  );
+  const table = screen.getByRole("table", { name: "Homie directory table" });
+  expect(
+    within(table).getByRole("columnheader", { name: "Snapshot date" }),
+  ).toBeInTheDocument();
+  expect(within(table).getByText("Jul 25, 2026")).toBeInTheDocument();
+  expect(within(table).getByText("Not available")).toBeInTheDocument();
+  expect(screen.getAllByText("Snapshot date")).toHaveLength(3);
+  expect(screen.getAllByText("Jul 25, 2026")).toHaveLength(2);
+});

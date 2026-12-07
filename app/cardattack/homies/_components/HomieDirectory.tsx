@@ -387,7 +387,9 @@ export default function HomieDirectory({
                   </dd>
                 </div>
                 <div className="col-span-2">
-                  <dt className="text-xs uppercase text-ink/60">Measured</dt>
+                  <dt className="text-xs uppercase text-ink/60">
+                    Snapshot date
+                  </dt>
                   <dd>
                     {row.ranking_at ? fmtDate(row.ranking_at) : "Not available"}
                   </dd>
@@ -440,7 +442,7 @@ export default function HomieDirectory({
             <>
               <TableHeaderCell intent="numeric">Cards</TableHeaderCell>
               <TableHeaderCell intent="numeric">Rank</TableHeaderCell>
-              <TableHeaderCell intent="date">Measured</TableHeaderCell>
+              <TableHeaderCell intent="date">Snapshot date</TableHeaderCell>
               <TableHeaderCell intent="status">Trend</TableHeaderCell>
             </>
           ) : null}

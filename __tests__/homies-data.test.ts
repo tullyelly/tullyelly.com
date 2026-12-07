@@ -65,6 +65,22 @@ const homieRow = {
 };
 
 describe("homie directory read model", () => {
+  beforeEach(() => queryRowsMock.mockReset());
+  it("serializes database Date snapshots and retains genuinely missing dates", async () => {
+    queryRowsMock.mockResolvedValueOnce([
+      {
+        id: 34,
+        name: "Giannis Antetokounmpo",
+        ranking_at: new Date(2026, 11, 6),
+        updated_at: null,
+      },
+      { id: 35, name: "Unranked homie", ranking_at: null, updated_at: null },
+    ]);
+    const rows = await listHomieDirectory();
+    expect(rows[0].ranking_at).toBe("2026-12-06");
+    expect(rows[1].ranking_at).toBeNull();
+  });
+
   it("starts from dojo.homie and left joins optional ranking data", async () => {
     queryRowsMock.mockResolvedValueOnce([]);
 

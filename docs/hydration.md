@@ -14,6 +14,15 @@ explicit timezone (default America/Chicago). fmtRelative exists but uses Date.no
 it is not stable across SSR/client renders. Compute and pass a fixed label when
 initial relative text must match.
 
+Normalize database DATE values with `asDateString` from `@/lib/dates` before
+passing them to display formatters or client props. It preserves date strings and
+extracts the host-local calendar fields of the JavaScript Date returned by pg for
+SQL DATE. Do not use `toISOString().slice(0, 10)` for those driver values; UTC
+conversion can shift their calendar day. Invalid Date objects remain unavailable.
+The resulting YYYY-MM-DD string then uses the existing noon-UTC anchor in
+parseDateish and the shared cached display formatters. Timestamp fields retain
+their separate instant/timezone semantics.
+
 Use stable keys and explicit sort comparators. Avoid current time, randomness,
 locale-dependent formatting, and browser-presence branches in render paths.
 Move browser-only work to effects or dedicated client components; put ssr:false
