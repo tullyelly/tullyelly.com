@@ -65,6 +65,22 @@ const homieRow = {
 };
 
 describe("homie directory read model", () => {
+  beforeEach(() => queryRowsMock.mockReset());
+  it("serializes database Date snapshots and retains genuinely missing dates", async () => {
+    queryRowsMock.mockResolvedValueOnce([
+      {
+        id: 34,
+        name: "Giannis Antetokounmpo",
+        ranking_at: new Date(2026, 11, 6),
+        updated_at: null,
+      },
+      { id: 35, name: "Unranked homie", ranking_at: null, updated_at: null },
+    ]);
+    const rows = await listHomieDirectory();
+    expect(rows[0].ranking_at).toBe("2026-12-06");
+    expect(rows[1].ranking_at).toBeNull();
+  });
+
   it("starts from dojo.homie and left joins optional ranking data", async () => {
     queryRowsMock.mockResolvedValueOnce([]);
 
@@ -401,4 +417,27 @@ describe("tcdb clan ranking data helpers", () => {
     expect(fallerQuery).toContain("r.rank_delta ASC NULLS LAST");
     expect(fallerValues).toEqual(["down", 2]);
   });
+});
+
+describe("clan server sorting", () => {
+  it.each(["name", "rank", "cards"] as const)(
+    "sorts %s before applying the page limit",
+    async (sort) => {
+      queryRowsMock.mockReset();
+      queryRowsMock
+        .mockResolvedValueOnce([clanRow])
+        .mockResolvedValueOnce([{ c: "30" }]);
+      await listTcdbClanRankings({ page: 2, pageSize: 20, sort });
+      const sql = String(queryRowsMock.mock.calls[0][0]);
+      expect(sql).toContain(
+        sort === "name"
+          ? "ORDER BY r.name ASC"
+          : sort === "rank"
+            ? "ORDER BY r.ranking ASC"
+            : "ORDER BY r.card_count DESC",
+      );
+      expect(sql).toContain("r.clan_id ASC");
+      expect(queryRowsMock.mock.calls[0][1]).toEqual([20, 20]);
+    },
+  );
 });

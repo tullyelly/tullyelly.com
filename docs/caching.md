@@ -16,6 +16,12 @@ Authz has a deliberately separate per-user, revision-keyed policy cache;
 [its contract](authz/AUTHZ-CONTRACT.md) describes enforcement and invalidation.
 Do not cache a current-session closure across users.
 
+The public Homies directory caches serialized rows for five minutes under the
+`homies` tag. Its key includes a row-contract version; update that version when a
+nested serializer changes the meaning of cached output. A helper-only edit may
+leave the callback-based cache key unchanged. Client directory rows accept new
+server snapshots while retaining separately held unsaved edit drafts.
+
 Database refresh and Next data-cache freshness are distinct. A committed derived
 row does not invalidate Next tags by itself. Preserve the affected data helper's
 tags and invalidate after successful writes; use updateTag in server actions and
@@ -62,3 +68,8 @@ using canonical routes. Direct edits appear on the next refreshed server request
 refresh a persistent browser layout snapshot. The Homies directory retains its
 existing 300-second cache; direct DataGrip edits do not invalidate it automatically.
 See [alias consumer coverage and rename ordering](tag-alias-resolution.md).
+
+Identity lookup by input slug uses React request caching. Page rendering, artist
+music and identity metadata reuse that lookup within one request; it is not a
+cross-request identity or session cache. Canonical alias resolution retains its
+existing request snapshot and freshness semantics.
