@@ -39,6 +39,19 @@ explain the adapter/configuration changes and supported generator choices.
 URL. They do not apply schema changes. Auth models retain all existing `auth`
 schema and table mappings; this dependency upgrade requires no SQL migration.
 
+### Refresh local dependencies after pulling an upgrade
+
+A Git pull or branch fast-forward updates `package.json` and `package-lock.json`,
+but does not refresh `node_modules`. After pulling a Prisma dependency upgrade,
+stop your local dev server, run `npm ci`, then restart `npm run dev:full` yourself.
+The install also regenerates the Prisma client; no migration is needed.
+
+If compilation reports `Cannot resolve @prisma/adapter-pg` or
+`Can't resolve '@prisma/adapter-pg'`, check that the package is installed and that
+Prisma CLI, client and adapter match the versions declared in `package.json`.
+Restarting the server alone cannot install a missing package. Use the committed
+lockfile rather than adding a different adapter version or running migration SQL.
+
 `auth.ts` constructs one `PrismaPg` adapter with the configured `DATABASE_URL`,
 explicit `auth` schema and five-second connection acquisition timeout, then reuses
 the existing Prisma client lifecycle. Missing runtime configuration fails before
