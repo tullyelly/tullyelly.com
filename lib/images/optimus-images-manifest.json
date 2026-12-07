@@ -515,6 +515,11 @@
     "/images/optimus/derek/home/derek-2.webp",
     "/images/optimus/derek/home/derek.webp",
     "/images/optimus/derek/nikkigirl.webp",
+    "/images/optimus/desolation-of-smaug/angry/angry-0.webp",
+    "/images/optimus/desolation-of-smaug/angry/angry-1.webp",
+    "/images/optimus/desolation-of-smaug/angry/angry-2.webp",
+    "/images/optimus/desolation-of-smaug/angry/angry-3.webp",
+    "/images/optimus/desolation-of-smaug/dependabots.webp",
     "/images/optimus/dirk/1005942/1005942-0.webp",
     "/images/optimus/dirk/1005942/1005942-1.webp",
     "/images/optimus/dirk/998705/998705-0.webp",
@@ -4996,6 +5001,31 @@
       "src": "/images/optimus/derek/nikkigirl.webp",
       "width": 864,
       "height": 1184
+    },
+    {
+      "src": "/images/optimus/desolation-of-smaug/angry/angry-0.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/desolation-of-smaug/angry/angry-1.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/desolation-of-smaug/angry/angry-2.webp",
+      "width": 1920,
+      "height": 1446
+    },
+    {
+      "src": "/images/optimus/desolation-of-smaug/angry/angry-3.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/desolation-of-smaug/dependabots.webp",
+      "width": 1536,
+      "height": 1024
     },
     {
       "src": "/images/optimus/dirk/1005942/1005942-0.webp",
