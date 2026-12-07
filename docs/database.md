@@ -24,6 +24,28 @@ writes or build-time queries.
 [Migrations](migrations.md) owns the ledger procedure. Follow [manual preparation](manual-migrations.md); James executes writes.
 Cipher must not run status/verify/apply; even status/verify initialize the ledger. Static tests do not prove a migration was applied to any database.
 
+## Prisma authentication client
+
+Prisma CLI, `@prisma/client` and `@prisma/adapter-pg` use matching exact 7.10.1
+versions. The existing `prisma-client-js` generator and `@prisma/client` imports
+remain for NextAuth v4 compatibility; this generator is supported but deprecated
+in Prisma 7. It generates the Rust-free client through `engineType = "client"`.
+The [v7 upgrade guide](https://www.prisma.io/docs/guides/upgrade-prisma-orm/v7)
+and [generator reference](https://www.prisma.io/docs/orm/v7/prisma-schema/overview/generators)
+explain the adapter/configuration changes and supported generator choices.
+
+`prisma.config.ts` owns the CLI datasource URL and loads `.env` through dotenv.
+`npm ci` and `npm run gen:prisma` only generate files and work without a database
+URL. They do not apply schema changes. Auth models retain all existing `auth`
+schema and table mappings; this dependency upgrade requires no SQL migration.
+
+`auth.ts` constructs one `PrismaPg` adapter with the configured `DATABASE_URL`,
+explicit `auth` schema and five-second connection acquisition timeout, then reuses
+the existing Prisma client lifecycle. Missing runtime configuration fails before
+adapter construction. JWT sessions and the NextAuth persistence adapter are
+unchanged. Production builds skip both adapter and client construction through
+the existing build guard; tests mock both, so they do not initiate database writes.
+
 ## Audit events
 
 [lib/audit/log.ts](../lib/audit/log.ts) writes action, actor_user_id, feature_key,
