@@ -2361,6 +2361,7 @@
     "/images/optimus/wild-for-the-night/jeff/jeff-0.webp",
     "/images/optimus/wild-for-the-night/jeff/jeff-1.webp",
     "/images/optimus/wild-for-the-night/jeff/jeff-2.webp",
+    "/images/optimus/wings/cold.webp",
     "/images/optimus/wiscopullz-begins/4000.webp",
     "/images/optimus/wiscopullz-begins/junk-wax.webp",
     "/images/optimus/wiscopullz-begins/wiscopullz/wiscopullz1.webp",
@@ -14231,6 +14232,11 @@
       "src": "/images/optimus/wild-for-the-night/jeff/jeff-2.webp",
       "width": 964,
       "height": 1280
+    },
+    {
+      "src": "/images/optimus/wings/cold.webp",
+      "width": 1920,
+      "height": 2560
     },
     {
       "src": "/images/optimus/wiscopullz-begins/4000.webp",
