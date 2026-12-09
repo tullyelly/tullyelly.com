@@ -1811,6 +1811,9 @@
     "/images/optimus/set-collector/green.webp",
     "/images/optimus/set-collector/richie.webp",
     "/images/optimus/set-collector/the-jet.webp",
+    "/images/optimus/shaolin/1149003/1149003-0.webp",
+    "/images/optimus/shaolin/1149003/1149003-1.webp",
+    "/images/optimus/shaolin/george.webp",
     "/images/optimus/shining-star/eeeeeeeemma.webp",
     "/images/optimus/shining-star/grilling.webp",
     "/images/optimus/silent-reflection/1002670.webp",
@@ -11482,6 +11485,21 @@
       "src": "/images/optimus/set-collector/the-jet.webp",
       "width": 1920,
       "height": 2550
+    },
+    {
+      "src": "/images/optimus/shaolin/1149003/1149003-0.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/shaolin/1149003/1149003-1.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/shaolin/george.webp",
+      "width": 1920,
+      "height": 2560
     },
     {
       "src": "/images/optimus/shining-star/eeeeeeeemma.webp",
