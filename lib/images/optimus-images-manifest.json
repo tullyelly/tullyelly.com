@@ -1893,6 +1893,8 @@
     "/images/optimus/sphere/the-sphere/sphere-1.webp",
     "/images/optimus/spinal/spinal.webp",
     "/images/optimus/stair-master/bosnov-67.webp",
+    "/images/optimus/staten-island/880197.webp",
+    "/images/optimus/staten-island/fern.webp",
     "/images/optimus/staticize/build-fail.webp",
     "/images/optimus/staticize/vince-0.webp",
     "/images/optimus/staticize/vince-1.webp",
@@ -11895,6 +11897,16 @@
       "src": "/images/optimus/stair-master/bosnov-67.webp",
       "width": 480,
       "height": 391
+    },
+    {
+      "src": "/images/optimus/staten-island/880197.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/staten-island/fern.webp",
+      "width": 1920,
+      "height": 2560
     },
     {
       "src": "/images/optimus/staticize/build-fail.webp",
