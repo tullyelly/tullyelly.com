@@ -1484,6 +1484,9 @@
     "/images/optimus/packed-up/release/release-1.webp",
     "/images/optimus/packed-up/usps/usps-0.webp",
     "/images/optimus/packed-up/usps/usps-1.webp",
+    "/images/optimus/pain-in-my-heart/box.webp",
+    "/images/optimus/pain-in-my-heart/donnie.webp",
+    "/images/optimus/pain-in-my-heart/hobbit.webp",
     "/images/optimus/pale-blue-dot/george.webp",
     "/images/optimus/pale-blue-dot/whats-that.webp",
     "/images/optimus/phew/fern.webp",
@@ -9852,6 +9855,21 @@
       "src": "/images/optimus/packed-up/usps/usps-1.webp",
       "width": 1920,
       "height": 2550
+    },
+    {
+      "src": "/images/optimus/pain-in-my-heart/box.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/pain-in-my-heart/donnie.webp",
+      "width": 1111,
+      "height": 247
+    },
+    {
+      "src": "/images/optimus/pain-in-my-heart/hobbit.webp",
+      "width": 1200,
+      "height": 1600
     },
     {
       "src": "/images/optimus/pale-blue-dot/george.webp",
