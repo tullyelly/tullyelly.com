@@ -2,7 +2,7 @@
 punctuation: allowed
 ---
 
-# Cipher repository context
+# Shared assistant repository context
 
 ## Start here
 
@@ -11,20 +11,30 @@ through Contentlayer, static MDX routes, and Postgres-backed persona tools.
 NextAuth uses Google and Prisma only for the `auth` schema; domain SQL uses
 `lib/db.ts` and `db/pool.ts`. Production builds must not query the database.
 
-Inspect the checkout and applicable nested AGENTS.md files before editing.
+ChatGPT, Owen and Cipher use this repository as the shared workflow source.
+Start with the [skill index](docs/skills.md) for ordinary requests and access
+requirements. Read the relevant complete skill and guide at the intended ref.
+Remote readers can use GitHub and live service evidence without a checkout;
+report local drafts and unavailable checks as unverified.
+
+For checkout work, inspect current files and applicable nested AGENTS.md files
+before editing. Checkout commands and validation below apply when performing
+those steps; reading a skill does not require a shell or authorize execution.
 Read only relevant context below; implementation and tests establish current
 behavior. Historical proposals and generated dumps are not current contracts.
 Update the owning documentation when behavior, commands, or procedures change.
 Orientation: [README](README.md). Workflow: [CONTRIBUTING](CONTRIBUTING.md).
 
-## Jira work and commits
+## Shared Jira workflows
 
 For requests to file a ticket, create an epic/story, add a sub-task or turn a plan
 into issues, read [Jira creation](.agents/skills/jira-issue-creation/SKILL.md).
 Previews and plans stay read-only; this procedure is usable through GitHub.
 
 Follow [.agents/skills/jira-workflow/SKILL.md](.agents/skills/jira-workflow/SKILL.md)
-and [the Jira workflow](docs/jira-workflow.md) on start/resume and before commits.
+and [the Jira workflow](docs/jira-workflow.md) for Plan, Execute and Resume.
+Plans stay read-only. For checkout execution, follow branch/session rules on
+start/resume and before commits.
 Use one shared daily epic branch for James and Cipher, including supplied-key
 Chronicles. Attribute each commit to its actual verified child item; preserve
 session-specific context and serialize Git/index mutations. No separate story,
@@ -100,7 +110,7 @@ and release compatibility preparation. Extra diagnostics/tests are engineering
 work, not James's normal checklist. Keep the final handoff brief with the two
 exact paths and actual blockers; never imply prepared SQL is applied.
 
-## Validation
+## Checkout validation
 
 Run `npm run verify:agent` before review; it prepares once, lints, typechecks,
 generates Prisma, runs full thresholded Jest coverage once, and builds Next.
