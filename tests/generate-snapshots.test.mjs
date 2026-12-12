@@ -420,6 +420,16 @@ test("separate or mixed snapshot lists require a choice", () => {
   );
 });
 
+test("a prose-first list cannot hide an ambiguous snapshot merge", () => {
+  const input =
+    header +
+    '<ReleaseSection alterEgo="cardattack" releaseId="200">\n- Authored prose\n- <TcdbSnapshot tag="first" />\n</ReleaseSection>';
+  assert.throws(
+    () => generateMdx(input, [row("homie", "first")], "200"),
+    /Ambiguous mixed/,
+  );
+});
+
 test("historical query selects dated measurements rather than latest rankings", async () => {
   const { SNAPSHOT_SQL } = await import("../scripts/generate-snapshots.mjs");
   assert.match(SNAPSHOT_SQL, /FROM dojo\.homie_tcdb_snapshot_rt AS r/);

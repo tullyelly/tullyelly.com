@@ -151,16 +151,12 @@ export function sections(text) {
             header.length + child.position.start.offset - start - openingEnd;
           const finish =
             header.length + child.position.end.offset - start - openingEnd;
-          const listSource = source.slice(
-            openingEnd + begin,
-            openingEnd + finish,
-          );
-          if (
-            /^\s*-\s+<(?:TcdbSnapshot|ClanSnapshot|CategorySnapshot|SetCollector)\b/.test(
-              listSource,
-            )
-          ) {
+          const containsSnapshot = (node) =>
+            Object.values(components).some(([name]) => node.name === name) ||
+            node.children?.some(containsSnapshot);
+          if (containsSnapshot(child)) {
             if (
+              child.ordered ||
               !child.children.every(
                 (item) =>
                   item.children?.length === 1 &&
