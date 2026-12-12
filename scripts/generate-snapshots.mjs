@@ -11,7 +11,7 @@ export const SNAPSHOT_SQL = `
 SELECT 'homie' AS family, NULLIF(btrim(h.tag_slug), '') AS slug,
        NULL::text AS trade_id, r.ranking, r.card_count,
        NULL::text AS sport, NULL::text AS set_name
-FROM dojo.homie_tcdb_ranking_rt AS r
+FROM dojo.homie_tcdb_snapshot_rt AS r
 JOIN dojo.homie AS h ON h.id = r.homie_id
 WHERE r.ranking_at = $1::date
 UNION ALL
@@ -106,7 +106,7 @@ function literal(node, name) {
   return attrs[0]?.value;
 }
 
-function sections(text) {
+export function sections(text) {
   // Parse the body so frontmatter stays byte-for-byte intact, including CRLF.
   const header = text.match(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/)?.[0] ?? "";
   const tree = createProcessor().parse(text.slice(header.length));
@@ -144,7 +144,45 @@ function sections(text) {
       if (!openingEnd || closingStart < openingEnd)
         throw new Error("Cannot safely locate the Cardattack section body.");
       const codeRanges = [];
+      const snapshotLists = [];
       function collectCode(child) {
+        if (child.type === "list") {
+          const begin =
+            header.length + child.position.start.offset - start - openingEnd;
+          const finish =
+            header.length + child.position.end.offset - start - openingEnd;
+          const listSource = source.slice(
+            openingEnd + begin,
+            openingEnd + finish,
+          );
+          if (
+            /^\s*-\s+<(?:TcdbSnapshot|ClanSnapshot|CategorySnapshot|SetCollector)\b/.test(
+              listSource,
+            )
+          ) {
+            if (
+              !child.children.every(
+                (item) =>
+                  item.children?.length === 1 &&
+                  !source
+                    .slice(
+                      header.length + item.position.start.offset - start,
+                      header.length + item.position.end.offset - start,
+                    )
+                    .includes("\n") &&
+                  Object.keys(components).some(
+                    (family) =>
+                      components[family][0] === item.children[0].name &&
+                      item.children[0].children.length === 0,
+                  ),
+              )
+            )
+              throw new Error(
+                "Ambiguous mixed snapshot list; choose its entries before generating.",
+              );
+            snapshotLists.push([begin, finish]);
+          }
+        }
         if (child.type === "code")
           codeRanges.push([
             header.length + child.position.start.offset - start - openingEnd,
@@ -162,6 +200,7 @@ function sections(text) {
         trade,
         release,
         codeRanges,
+        snapshotLists,
       });
       return;
     }
@@ -182,8 +221,14 @@ function bullet(row) {
   return `- <${component} ${prop}="${row.slug}" />`;
 }
 
-function mergeDump(body, rows, newline, codeRanges) {
-  const headings = [...body.matchAll(/^([ \t]*)Data dump:[ \t]*\r?$/gm)].filter(
+function mergeDump(body, rows, newline, codeRanges, snapshotLists) {
+  if (snapshotLists.length > 1)
+    throw new Error(
+      "Multiple snapshot lists in one Cardattack section; choose one before generating.",
+    );
+  const headings = [
+    ...body.matchAll(/^([ \t]*)Data dump:[ \t]*\r?$/gim),
+  ].filter(
     (match) =>
       !codeRanges.some(
         ([start, end]) => match.index >= start && match.index < end,
@@ -197,20 +242,28 @@ function mergeDump(body, rows, newline, codeRanges) {
   const generated = rows
     .map((row) => `${bulletIndent}${bullet(row)}`)
     .join(newline);
-  if (!heading)
+  if (!heading && !snapshotLists.length)
     return (
       body.replace(/\s*$/, "") +
       `${newline}${newline}${indent}Data dump:${newline}${newline}${generated}${newline}`
     );
-  const start = heading.index + heading[0].length;
+  const start = snapshotLists.length
+    ? body.lastIndexOf("\n", snapshotLists[0][0]) + 1
+    : heading.index + heading[0].length;
   const tail = body.slice(start);
-  const block = tail.match(
-    /^(?:(?:\r?\n[ \t]*)+-[ \t]+<(?:TcdbSnapshot|ClanSnapshot|CategorySnapshot|SetCollector)\b[^\r\n]*\/>[ \t]*)*/,
-  )[0];
+  const block = snapshotLists.length
+    ? body.slice(start, snapshotLists[0][1])
+    : tail.match(
+        /^(?:(?:\r?\n[ \t]*)+-[ \t]+<(?:TcdbSnapshot|ClanSnapshot|CategorySnapshot|SetCollector)\b[^\r\n]*\/>[ \t]*)*/,
+      )[0];
   const existingGap =
     block.match(/^(?:\r?\n[ \t]*)+/)?.[0].replace(/[ \t]/g, "") ?? newline;
   // Keep the first bullet separate from the heading through MDX formatting.
-  const gap = existingGap === newline ? newline + newline : existingGap;
+  const gap = snapshotLists.length
+    ? ""
+    : existingGap === newline
+      ? newline + newline
+      : existingGap;
   const existing = block.split(/\r?\n/).filter((line) => line.trim());
   const known = new Set(rows.map(bullet));
   // Preserve authored entries absent from today's query; never silently delete them.
@@ -294,7 +347,13 @@ export function generateMdx(text, snapshots, releaseId) {
         end: section.end,
         value:
           section.source.slice(0, section.openingEnd) +
-          mergeDump(body, rows, newline, section.codeRanges) +
+          mergeDump(
+            body,
+            rows,
+            newline,
+            section.codeRanges,
+            section.snapshotLists,
+          ) +
           section.source.slice(section.closingStart),
       });
     } else {

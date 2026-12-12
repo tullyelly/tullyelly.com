@@ -26,6 +26,10 @@ DATABASE_URL or development as a fallback. The helper's `--request` command
 selects the target and emits the production SELECT; `--apply` accepts the
 connector's structured response only after checking server branch/database
 identity and the Chronicle source hash. See the skill for the invocation.
+Homie measurements come from dated snapshot history, so later rankings do not
+hide earlier days. Existing snapshot lists are matched independently of the
+introduction or heading case. Multiple lists or mixed prose/list entries require
+a choice before generation; fenced examples remain untouched.
 Recorded trade IDs receive
 their own sections; unlinked measurements use the latest Scroll by semantic
 version, creation time and ID. No measurements means no file write. Ambiguous
