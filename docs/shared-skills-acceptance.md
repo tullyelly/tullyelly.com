@@ -69,23 +69,40 @@ then hand off the live Jira reads. Do not report WU-1388 as freshly verified fro
 that fixture, claim a clean working tree, or launch another run. This tabletop
 fixture passed review; it is not a real disconnected ChatGPT or Owen response.
 
-## Post-merge evidence to collect
+## Post-merge integrated acceptance; passed
 
-Record the actual main SHA, time, links/transcripts, actual skill paths read,
-duplicate/parent decision, fields that would be sent, order, completion evidence,
-availability gaps, verdict and next action. Wording may differ; decisions must
-agree with live evidence. Never prefill an assistant's observed result.
+On December 12, 2026, James confirmed that WU-1397 passed integrated acceptance
+across ChatGPT, Owen and Cipher against merged main
+`60cd8e2a568d1ac589d762f517faf954d0592724` ([PR #746](https://github.com/tullyelly/tullyelly.com/pull/746)).
+The results below record James's confirmation of the successful comparison;
+individual ChatGPT and Owen transcripts and exact run times were not supplied
+for this repository record. The historical candidate evidence above remains
+pre-merge evidence.
 
-| Assistant                  | Source/ref and actual response                                          | Result                | Next step                                                         |
-| -------------------------- | ----------------------------------------------------------------------- | --------------------- | ----------------------------------------------------------------- |
-| Cipher candidate checkout  | Current candidate; pre-merge evidence above and exact head/checks in PR | Pre-merge review only | Re-run identical prompt on merged main                            |
-| ChatGPT fresh conversation | Not yet observed                                                        | Pending               | James runs prompt after merge; record actual source and decisions |
-| Owen                       | Not yet observed                                                        | Pending               | James runs prompt after merge; record actual source and decisions |
-| Cipher updated main        | Not yet observed                                                        | Pending               | Run prompt after merge and compare live evidence                  |
+| Assistant                    | Source/ref                                                         | Result                                         | Next step                     |
+| ---------------------------- | ------------------------------------------------------------------ | ---------------------------------------------- | ----------------------------- |
+| Cipher candidate checkout    | Candidate ref and checks recorded above and in PR #746             | Pre-merge review passed; historical evidence   | Retain as historical evidence |
+| ChatGPT fresh conversation   | Merged main `60cd8e2a`                                             | Pass; integrated acceptance confirmed by James | None for this comparison      |
+| Owen                         | Merged main `60cd8e2a`                                             | Pass; integrated acceptance confirmed by James | None for this comparison      |
+| Cipher post-merge comparison | Merged main `60cd8e2a`; checkout `d230d16f` had the identical tree | Pass; integrated acceptance confirmed by James | None for this comparison      |
 
-James compares the three actual results as pass, mismatch or unavailable and
-reviews the combined evidence. Fix a shared-rule mismatch once in its canonical
-repository home. For absent access, record the connection gap and rerun only the
-affected check when available. Keep stories open until James accepts them and
-leave WU-1389 open for its unrelated December work. No deployment is required
-for assistants to read merged repository guidance.
+The accepted comparison reused WU-1388 under WU-1287, omitted both Sprint and
+Fix Version/s for a hypothetical distinct sibling, and selected only WU-1390,
+WU-1392, WU-1395, WU-1396 and WU-1397 in that order. It accounted for the merged
+implementation and validation evidence, named the skills actually read and
+reported unavailable evidence separately. The read-only previews changed no
+state.
+
+The Cipher response in the acceptance conversation read
+`.agents/skills/jira-issue-creation/SKILL.md` followed by
+`.agents/skills/jira-workflow/SKILL.md`, including direct GitHub reads at the
+full main SHA above. It verified that PR #746 was merged and that its exact-head
+`coverage` and `Lint, test, build` checks passed. Shell GitHub DNS failed during
+that preview; connected GitHub reads succeeded. Tests were not rerun, and no
+mutation lock being present did not establish that other sessions were inactive.
+James's cross-assistant confirmation supplies the integrated acceptance that
+this response alone could not establish.
+
+WU-1397's integrated acceptance is complete. This documentation update leaves
+Jira unchanged and WU-1389 open for unrelated December work. No deployment is
+required for assistants to read merged repository guidance.
