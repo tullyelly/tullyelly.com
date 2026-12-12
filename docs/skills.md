@@ -60,3 +60,6 @@ unobserved command, file change, clean working tree or assistant response.
 Missing tools do not relax database, branch, authorization, CI or release rules.
 See the [capability review and fixtures](shared-skills-capability-review.md) for
 reviewed files, retained behavior and checkout/remote comparisons.
+
+[Cross-assistant acceptance](shared-skills-acceptance.md) contains the identical
+read-only prompt, candidate evidence and pending post-merge observation table.
