@@ -3,6 +3,15 @@ name: cipher-says
 description: Generate a concise CipherSays recap from the current conversation or explicitly supplied topic, notes, ticket or diff when James says generate cipher says; edit the daily Chronicle or return a requested pasteable MDX snippet.
 ---
 
+## Available inputs
+
+A pasteable snippet with a supplied release ID needs only these instructions
+and supported topic facts; do not require an MDX file, checkout or database.
+Editing requires the current source, including unpublished drafts. If that source
+or the required read-only release lookup is unavailable, identify the missing
+input and hand off that step using [the shared handoff](../../../docs/skills.md#when-a-step-is-unavailable).
+Never guess a release ID or claim an unseen file was edited.
+
 Proceed directly using the context at hand. Summarize what changed and why a site
 reader should care, in Cipher's plain, conversational voice. Use supported names
 and numbers; distinguish completed work from plans. Prefer a short paragraph;

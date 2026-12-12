@@ -1,0 +1,65 @@
+# Shared repository skills
+
+Start at [AGENTS.md](../AGENTS.md), then read the one relevant skill and its
+required guide. This repository is the authoritative workflow source for
+ChatGPT, Owen and Cipher. Skills are readable Markdown; GitHub access does not
+install them, run their scripts or expose local drafts.
+
+## Find the procedure
+
+| Everyday request                                    | Skill and essential guide                                                                                                                               | Capabilities needed                                                                                                                                                                                          |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| File a WU ticket; preview a new story/sub-task      | [Jira creation](../.agents/skills/jira-issue-creation/SKILL.md); [Jira guide](jira-workflow.md)                                                         | GitHub guidance plus live Jira reads for verified preview; Jira writes for authorized create and readback                                                                                                    |
+| Plan, execute or resume an epic/group               | [Jira workflow](../.agents/skills/jira-workflow/SKILL.md); [owning procedure](jira-workflow.md#plan-execute-and-resume)                                 | Plan: Jira and live GitHub refs/PRs; checkout inspection when available. Execution/commits: owning checkout, shell/scripts and verified session context                                                      |
+| Generate Cipher Says; pasteable recap               | [Cipher Says](../.agents/skills/cipher-says/SKILL.md); [authoring](authoring.md)                                                                        | Guidance, topic and explicit release ID suffice for snippet; omitted ID needs verified read-only production lookup; file edit needs current MDX/checkout                                                     |
+| Generate snapshots for a Chronicle/date             | [Snapshots](../.agents/skills/generate-snapshots/SKILL.md); [authoring](authoring.md)                                                                   | Checkout with current drafts and generator, shell and read-only production Neon; verified payload/source identity before apply                                                                               |
+| Audit homie/clan relationships; prepare fixes       | [Relationship audit](../.agents/skills/audit-homie-clan-relationships/SKILL.md); [graph semantics](tag-relationships-view.md)                           | Live read-only development and production inventory, evidence research and offline helper/checkout; James executes any reviewed SQL                                                                          |
+| Write/edit Chronicle or static MDX; optimize images | [Content and images](../.agents/skills/content-images/SKILL.md); [authoring](authoring.md), [inference](contentlayer-inference.md), [images](images.md) | Guidance can support drafts; actual editing/optimization needs current files/assets, checkout and scripts; optimization removes processed inputs                                                             |
+| Prepare/review migration, repair, grants or ledger  | [Database migrations](../.agents/skills/database-migrations/SKILL.md); [manual procedure](manual-migrations.md)                                         | Guidance and supplied SQL allow limited review; readiness needs live read-only targets, history and checkout/static validation. James executes canonical then ledger, development before approved production |
+| Commit, open/update PR or deploy                    | [Delivery](../.agents/skills/delivery-requests/SKILL.md); [App review publication](release-app-setup.md#publish-an-ordinary-review-branch)              | Live GitHub and owning checkout/scripts, Jira context, checks and verified App identity; merge/release need their own authorization and human gates                                                          |
+| Change authorization features/grants                | [Authorization](../.agents/skills/authorization-features/SKILL.md); [contract](authz/AUTHZ-CONTRACT.md)                                                 | Guidance for review; implementation needs checkout/tests; database writes remain James's manual handoff                                                                                                      |
+
+## Reading through GitHub
+
+Use `tullyelly/tullyelly.com`'s current default branch, presently main, unless
+James specifies a ref. Read AGENTS.md at that ref, follow this index or its direct
+skill links, then the relevant guide. Resolve relative links against their source
+file at the same ref. State the ref/SHA actually read, not merely a main URL.
+For an unmerged change, honor its explicit candidate branch/SHA throughout.
+Fetch file contents through the connected GitHub tool; a search excerpt alone
+is not the complete procedure. Verify live Jira fields and GitHub state when the
+procedure requires them. Guidance alone cannot prove current data or execution.
+
+Cipher uses its current checkout, including applicable nested AGENTS.md files,
+and identifies local differences from the requested/default ref. Report any
+unpublished file that a remote reader cannot see. Missing GitHub/Jira/Neon access
+means the relevant check is unverified; do useful drafting with available inputs
+and hand off the exact remaining step. Never describe an unavailable tree as clean.
+
+From AGENTS.md alone, a remote reader can follow this index to:
+
+- Jira preview: `.agents/skills/jira-issue-creation/SKILL.md`.
+- Pasteable recap: `.agents/skills/cipher-says/SKILL.md`.
+- Migration review: `.agents/skills/database-migrations/SKILL.md`, then `docs/manual-migrations.md`.
+
+## Standing instruction
+
+James can append this identical instruction to ChatGPT and Owen while retaining
+existing preferences. Product-specific connection setup stays outside workflow
+rules. Both assistants already have standing instructions; no settings change
+or new installation is needed for this initiative.
+
+> For tullyelly.com or WU Jira requests, read AGENTS.md from tullyelly/tullyelly.com on GitHub main, unless I specify another ref. Follow the relevant linked skills and guides. Use live Jira and GitHub evidence. For WU issues, check duplicates, complete applicable fields and verify saved values. Only set Sprint or Fix Version when I direct that field. Keep previews read-only. If access is missing, say what you could not verify and give a short handoff. Leave database writes to me and preserve release approvals.
+
+## When a step is unavailable
+
+Give a short handoff: requested outcome; issue/file/date; source/ref checked;
+verified progress; missing input or capability; exact next step and its owner.
+Label drafts, partial reviews and unverified state explicitly. Never claim an
+unobserved command, file change, clean working tree or assistant response.
+Missing tools do not relax database, branch, authorization, CI or release rules.
+See the [capability review and fixtures](shared-skills-capability-review.md) for
+reviewed files, retained behavior and checkout/remote comparisons.
+
+[Cross-assistant acceptance](shared-skills-acceptance.md) contains the identical
+read-only prompt, candidate evidence and pending post-merge observation table.

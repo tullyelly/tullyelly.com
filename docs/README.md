@@ -1,5 +1,8 @@
 # Documentation index
 
+See the [shared skill index](skills.md) to find the procedure and capabilities
+for an everyday request in ChatGPT, Owen or Cipher.
+
 ## Current contracts and procedures
 
 | Topic                                                         | Canonical home                                                                                                   |
