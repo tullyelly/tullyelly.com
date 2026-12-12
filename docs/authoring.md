@@ -26,6 +26,10 @@ DATABASE_URL or development as a fallback. The helper's `--request` command
 selects the target and emits the production SELECT; `--apply` accepts the
 connector's structured response only after checking server branch/database
 identity and the Chronicle source hash. See the skill for the invocation.
+Homie measurements come from dated snapshot history, so later rankings do not
+hide earlier days. Existing snapshot lists are matched independently of the
+introduction or heading case. Multiple lists or mixed prose/list entries require
+a choice before generation; fenced examples remain untouched.
 Recorded trade IDs receive
 their own sections; unlinked measurements use the latest Scroll by semantic
 version, creation time and ID. No measurements means no file write. Ambiguous
@@ -173,3 +177,25 @@ tags. See [category counts](card-category-counts.md) for the full example and se
 For Jira context, shared epic branches and supplied-key Chronicle commits, follow
 [the Jira workflow](jira-workflow.md). Read newly written skills directly in the
 current session; discovery does not require restarting to follow instructions.
+
+## Advisory Chronicle review
+
+Run `npm run chronicle:check -- <slug|path|YYYY-MM-DD>` when checking a saved
+Chronicle for omissions. Omit the target for today's Chicago date. The command
+reports unused images in that post's folder, broken image references separately,
+missing snapshot identities and checks that were unavailable. Intentional
+omissions are allowed; warnings do not fail publication or change required
+`chronicle:ready` behavior. Drafts can be reviewed. No source or asset is written.
+
+For snapshots, run `npm run chronicle:check -- <target> --request`, then execute
+the returned SELECT once through the read-only production connector using its
+exact project, branch and database. Save `{ "payload": <returned payload> }` to a
+temporary JSON file and run
+`npm run chronicle:check -- <target> --response <temporary-file>`. Remove the
+temporary response afterward. This reuses the daily generator's exact-day query,
+production identity and source hash; it never opens a local database connection.
+An empty day is reported separately from an unavailable comparison. Offline image
+review still works without that response. Snapshot comparison checks all four
+families against the actual CardAttack release/trade sections, ignoring code
+examples and unrelated personas. A missing data dump leaves the expected entries
+in the missing list. Ambiguous dates require an explicit path or slug.

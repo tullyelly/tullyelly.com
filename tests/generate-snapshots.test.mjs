@@ -349,3 +349,90 @@ test("new dumps keep their first bullet after the repository MDX formatter", asy
   visit(tree);
   assert.equal(items, fixtures.length);
 });
+
+test("authored inline introductions and heading-free lists stay unique and byte-stable", async () => {
+  for (const slug of ["shaolin", "breakfast-chili", "interviews"]) {
+    const input = await readFile(`content/chronicles/${slug}.mdx`, "utf8");
+    const { sections } = await import("../scripts/generate-snapshots.mjs");
+    for (const section of sections(input)) {
+      const entries = [
+        ...section.source.matchAll(
+          /<(TcdbSnapshot|ClanSnapshot|CategorySnapshot|SetCollector) (tag|category|set)="([^"]+)"\s*\/>/g,
+        ),
+      ];
+      if (!entries.length) continue;
+      const names = {
+        TcdbSnapshot: "homie",
+        ClanSnapshot: "clan",
+        CategorySnapshot: "category",
+        SetCollector: "set",
+      };
+      const rows = entries.map((m) =>
+        row(names[m[1]], m[3], { trade_id: section.trade ?? null }),
+      );
+      if (section.snapshotLists.length > 1) {
+        assert.throws(
+          () => generateMdx(input, rows, section.release),
+          /Multiple snapshot lists/,
+        );
+        continue;
+      }
+      const output = generateMdx(input, rows, section.release);
+      for (const entry of entries)
+        assert.equal(
+          output.split(entry[0]).length,
+          input.split(entry[0]).length,
+        );
+      assert.equal(generateMdx(output, rows, section.release), output);
+    }
+  }
+  for (const introduction of [
+    "A prose introduction. data dump:",
+    "DATA DUMP:",
+    "Just prose.",
+  ]) {
+    const input =
+      header +
+      `<ReleaseSection alterEgo="cardattack" releaseId="200">\n  ${introduction}\n\n- <TcdbSnapshot tag="first" />\n</ReleaseSection>\n`;
+    const output = generateMdx(input, [row("homie", "first")], "200");
+    assert.ok(output.includes(introduction));
+    assert.equal(output.match(/tag="first"/g).length, 1);
+    assert.equal(generateMdx(output, [row("homie", "first")], "200"), output);
+  }
+});
+
+test("separate or mixed snapshot lists require a choice", () => {
+  const input =
+    header +
+    `<ReleaseSection alterEgo="cardattack" releaseId="200">\n- <TcdbSnapshot tag="first" />\n\nProse.\n\n- <TcdbSnapshot tag="second" />\n</ReleaseSection>`;
+  assert.throws(
+    () => generateMdx(input, [row("homie", "first")], "200"),
+    /Multiple snapshot lists/,
+  );
+  assert.throws(
+    () =>
+      generateMdx(
+        input.replace("\n\nProse.\n\n", "\n- Authored prose\n"),
+        [row("homie", "first")],
+        "200",
+      ),
+    /Ambiguous mixed/,
+  );
+});
+
+test("a prose-first list cannot hide an ambiguous snapshot merge", () => {
+  const input =
+    header +
+    '<ReleaseSection alterEgo="cardattack" releaseId="200">\n- Authored prose\n- <TcdbSnapshot tag="first" />\n</ReleaseSection>';
+  assert.throws(
+    () => generateMdx(input, [row("homie", "first")], "200"),
+    /Ambiguous mixed/,
+  );
+});
+
+test("historical query selects dated measurements rather than latest rankings", async () => {
+  const { SNAPSHOT_SQL } = await import("../scripts/generate-snapshots.mjs");
+  assert.match(SNAPSHOT_SQL, /FROM dojo\.homie_tcdb_snapshot_rt AS r/);
+  assert.match(SNAPSHOT_SQL, /WHERE r\.ranking_at = \$1::date/);
+  assert.doesNotMatch(SNAPSHOT_SQL, /homie_tcdb_ranking_rt/);
+});
