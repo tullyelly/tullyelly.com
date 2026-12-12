@@ -22,3 +22,13 @@ Identify Chronicle versus static route and inspect nearby content and scaffold d
 
 Verification is owned by [validation](../../../docs/validation.md); follow its
 baseline and applicable additional checks.
+
+For “check tonight's Chronicle” or an omission review, use the advisory
+`npm run chronicle:check -- <slug|path|date>` procedure in
+[authoring](../../../docs/authoring.md#advisory-chronicle-review). Default to the
+Chicago intake date; preserve the selected post's literal date. Use its
+`--request` and read-only production response only when snapshot comparison is
+available. Report unavailable checks rather than treating them as an empty day.
+Return likely missing snapshots and unused filenames; intentional omissions are
+allowed. Do not edit MDX, generate snapshots, delete assets or publish from this
+review request. Keep required publication checks unchanged.
