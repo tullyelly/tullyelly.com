@@ -3,6 +3,16 @@ name: delivery-requests
 description: Carry ordinary commit, PR, and deploy requests through their requested endpoints using existing Jira attribution and release profiles.
 ---
 
+## Capability boundary
+
+Remote GitHub access can review published diffs, refs, PRs and visible checks.
+It does not establish an unseen working tree, local hooks or unpublished commits.
+Actual commit/publication uses the owning checkout, existing tooling and verified
+App configuration. If unavailable, preserve verified progress and give
+[the shared handoff](../../../docs/skills.md#when-a-step-is-unavailable) with the
+exact branch/SHA and pending step. Never replace the App with James's identity,
+claim unobserved checks passed, start another execution or bypass release gates.
+
 Use this for “commit this,” “open/update a PR,” “deploy this,” and combined
 requests. Infer the requested endpoint from the conversation; no special prompt
 or release-lane choice is needed. Follow the [Jira workflow](../../../docs/jira-workflow.md)

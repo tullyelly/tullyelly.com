@@ -3,6 +3,16 @@ name: content-images
 description: Author tullyelly Chronicles, static MDX pages, and their image assets. Use for content creation, inferred MDX props, and image path changes.
 ---
 
+## Available inputs
+
+With GitHub or supplied content, explain conventions or return a labelled draft.
+Actual file editing, asset inspection/optimization and regeneration require the
+current owning checkout and source assets, including unpublished work. Do not
+assume a GitHub reader sees local drafts. If these inputs or scripts are missing,
+use [the shared handoff](../../../docs/skills.md#when-a-step-is-unavailable) with
+the exact file/folder and pending command. Preserve the optimizer's safety checks
+and processed-input removal behavior; never report an optimization you did not run.
+
 # Content Images
 
 Read [required context](../../../docs/authoring.md) and the relevant procedures in the

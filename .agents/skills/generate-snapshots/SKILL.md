@@ -3,6 +3,17 @@ name: generate-snapshots
 description: Generate daily Chronicle snapshot bullets from production homie, clan, category and set measurements when James says generate snapshots, optionally for an explicit date.
 ---
 
+## Capability check
+
+Reading this skill through GitHub does not supply a working tree, uncommitted
+Chronicle or generator runtime. Without the owning checkout, hand off the exact
+requested date/path and `node scripts/generate-snapshots.mjs --request YYYY-MM-DD`
+to that session; identify any unpublished draft still needed. Do not substitute
+main's content, invent a source hash or claim snapshots were applied. A missing
+read-only production connection blocks data verification and application; use
+[the shared handoff](../../../docs/skills.md#when-a-step-is-unavailable).
+Continue the existing guarded sequence only with its actual capabilities.
+
 Proceed immediately without a plan, preview or confirmation. Use the request's
 calendar date in America/Chicago unless James supplies an explicit date.
 

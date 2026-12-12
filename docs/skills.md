@@ -50,3 +50,13 @@ rules. Both assistants already have standing instructions; no settings change
 or new installation is needed for this initiative.
 
 > For tullyelly.com or WU Jira requests, read AGENTS.md from tullyelly/tullyelly.com on GitHub main, unless I specify another ref. Follow the relevant linked skills and guides. Use live Jira and GitHub evidence. For WU issues, check duplicates, complete applicable fields and verify saved values. Only set Sprint or Fix Version when I direct that field. Keep previews read-only. If access is missing, say what you could not verify and give a short handoff. Leave database writes to me and preserve release approvals.
+
+## When a step is unavailable
+
+Give a short handoff: requested outcome; issue/file/date; source/ref checked;
+verified progress; missing input or capability; exact next step and its owner.
+Label drafts, partial reviews and unverified state explicitly. Never claim an
+unobserved command, file change, clean working tree or assistant response.
+Missing tools do not relax database, branch, authorization, CI or release rules.
+See the [capability review and fixtures](shared-skills-capability-review.md) for
+reviewed files, retained behavior and checkout/remote comparisons.
