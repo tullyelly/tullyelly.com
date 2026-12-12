@@ -1,5 +1,9 @@
 # Jira-led shared epic work
 
+Issue creation belongs to [the creation skill](../.agents/skills/jira-issue-creation/SKILL.md),
+including duplicate checks, complete forms and independently directed scheduling.
+This guide owns planning, execution, branches and commits.
+
 Jira owns scope, hierarchy, acceptance criteria and dependencies. Git owns branch
 and commit state. Read the selected issue and parent on start/resume. Priority is
 explicit current instructions, your own persisted session context, then a clear

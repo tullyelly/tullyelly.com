@@ -19,6 +19,10 @@ Orientation: [README](README.md). Workflow: [CONTRIBUTING](CONTRIBUTING.md).
 
 ## Jira work and commits
 
+For requests to file a ticket, create an epic/story, add a sub-task or turn a plan
+into issues, read [Jira creation](.agents/skills/jira-issue-creation/SKILL.md).
+Previews and plans stay read-only; this procedure is usable through GitHub.
+
 Follow [.agents/skills/jira-workflow/SKILL.md](.agents/skills/jira-workflow/SKILL.md)
 and [the Jira workflow](docs/jira-workflow.md) on start/resume and before commits.
 Use one shared daily epic branch for James and Cipher, including supplied-key
