@@ -149,3 +149,65 @@ blocker; refresh stale-day context automatically when live facts resolve it.
 | Staged, unstaged or untracked work would need to cross a branch switch                                                       | Preserve HEAD, index and files; do not switch or auto-stash. Continue independent work where possible and surface only the actual unresolved ownership/scope blocker. |
 | Remote tip or local state changes between inspection and mutation                                                            | Recheck detects advancement; release the acquired lock, refresh and reassess. Preserve the new commit and do not force-push.                                          |
 | Another session owns the mutation lock or is actively using the branch                                                       | Coordinate and retry after ownership is resolved; never remove the other session's lock or disrupt its work.                                                          |
+
+## Plan, Execute and Resume
+
+Ordinary “Plan WU-KEY”, “Execute WU-KEY” and “Resume WU-KEY” requests use this
+procedure. Accept an explicit list or named group within a mixed epic. Read the
+epic and complete descriptions/acceptance of selected children before work.
+Fetch all pages of epic children and their sub-tasks, then resolve live dependency
+links and any prerequisites outside the selection. A relates link is not by
+itself a blocking dependency. Explicit current scope/order wins over older group
+text; preserve real prerequisites and report conflicts rather than silently
+expanding scope. Leave unrelated children untouched.
+
+### Plan; no state changes
+
+Read live Jira, GitHub main/requested ref, relevant commits, remote branches and
+open PRs. Compare each selected outcome against implementation and validation
+evidence; status alone and a key in a commit are insufficient. With a checkout,
+inspect HEAD, index, unstaged/untracked work, worktrees and session/lock ownership.
+With GitHub and Jira only, use the same ordering and scope, identify the remote
+ref/SHA and PRs actually checked, and label local changes, local ownership and
+unavailable test results unverified. Never call an unseen working tree clean.
+
+Report selected keys in order, evidence of implemented or accepted work,
+prerequisites, competing PRs, blockers, exclusions and ready next work. Distinguish
+implemented, tested, merged and accepted. A plan or progress check never switches
+branches, writes session context, creates issues, changes fields/status, launches
+execution/cloud tasks or starts a second run. If evidence is unavailable, provide
+an explicitly provisional plan and the exact missing check.
+
+### Execute; bounded by the request
+
+Follow the authorized sequence and real dependencies. Before mutation check for
+an active run or competing implementation; reconcile ownership rather than
+starting a second stream. Apply the existing shared branch/context/lock and
+commit routine below, never a child or assistant branch. Implement and validate
+each independent change, review its scope, and commit against its actual child.
+Record key, exact commit, checks, findings and acceptance gaps. A read-only
+investigation may end with findings alone. Reuse proven existing work.
+
+For database steps use [database-migrations](../.agents/skills/database-migrations/SKILL.md)
+and the manual two-file handoff; James executes SQL. Isolate a blocked dependency
+and continue independent authorized work. Execution alone grants no issue
+creation, planning-field/status changes, closure, scheduling, merge or deployment.
+Issue creation and delivery retain their own skills and explicit endpoints.
+
+### Resume; reconstruct before continuing
+
+Refresh the epic, selected scope, live dependencies, main, shared branch, PRs,
+worktree/session ownership, commits and validation evidence. Read interrupted
+changes before attributing them. Compare expected acceptance with actual diffs,
+not a stale Jira status or cached test count. Skip verified implementation; keep
+remaining acceptance visible. Do not duplicate an uncertain create or commit,
+overwrite another session, or repeat a manual SQL step without read-only evidence.
+New scope/conflicts are surfaced, not silently added. A second Resume makes no
+new implementation for already verified work. Continue ready authorized items;
+when an active owner or unresolved collision remains, hand off that item and
+continue only independent work. A read-only Resume/progress request stays a Plan.
+
+Finish with one concise row per selected child: implementation or findings,
+commit/ref, validation, blocker and next decision. James owns integrated
+acceptance and closure. [Tabletop examples](jira-planning-examples.md) exercise
+these modes; examples do not authorize running an epic.
