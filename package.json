@@ -7,6 +7,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "bricks:log": "node --import tsx scripts/bricks-log.ts",
+    "bricks:configure": "node --import tsx scripts/bricks-configure.ts",
+    "bricks:mcp": "node --import tsx scripts/bricks-mcp.ts",
+    "test:bricks": "node --import tsx --test tests/bricks-logging.test.ts",
     "release:verify-public": "node --import tsx scripts/verify-public-release.ts",
     "dev": "next dev",
     "dev:full": "cross-env NEXT_WATCH_CONTENTLAYER=1 concurrently -k -n next,content \"npm run dev:stable\" \"npm run content:dev\"",

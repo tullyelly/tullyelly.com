@@ -64,12 +64,18 @@ existing-schema header/day operations after missing facts are resolved.
 Use an existing authenticated write-capable connection/tool authorized for this
 skill. Verify its capabilities before promising a save. Do not retrieve/expose
 credentials, create a connection, change roles or route around a read-only tool.
-The Neon tools available during WU-1400 execution are read-only: direct production
-logging is **unverified and unavailable in that tool session**. Skill instructions
-do not grant provider permissions. With unavailable access, clearly report
+The local [WU-1409 operation](bricks-logging-operation.md) supplies typed bound
+parameters through the existing pool, with execution-tool and optional MCP
+adapters. It requires explicit owner enablement and private production
+configuration; implementation alone does not make saving available. Neon
+`run_sql`/`run_sql_transaction` tools do not accept separately bound values and
+must not be used for this write path, even when their connection exposes writes.
+The read-only Neon connection remains read-only. Skill instructions do not grant
+provider permissions. With unavailable access, clearly report
 “Database not saved; a write-capable production tool authorized for log-bricks is
-required” and return draft MDX. No new endpoint, secret scheme or environment
-configuration is introduced by this skill.
+required” and return draft MDX. Ordinary logging does not authorize environment
+configuration. WU-1409's one-time local setup requires the separate explicit
+owner authorization documented in its enablement guide.
 
 On an authorized tool, perform one parameterized transaction on one connection:
 
@@ -185,9 +191,11 @@ These rows were inspected only; they are not test fixtures to mutate.
 
 The shared instructions cover missing status/identity, required score, existing
 score reuse, date selection, replay/reconciliation, unavailable writes and MDX
-recovery. No live log, database-writing test, image prompt comparison across all
-three assistants or new runtime tooling has been demonstrated by writing this
-skill. Report those capabilities unverified until directly observed.
+recovery. WU-1409 adds a local typed runtime and safe fixture checks; its
+[acceptance record](bricks-logging-operation.md#verification-and-acceptance-record)
+keeps production enablement, real logging and safe replay pending until observed.
+No live log, database-writing test or image prompt comparison across all three
+assistants is established by the skill or fixture checks alone.
 
 Standing instruction for assistants:
 

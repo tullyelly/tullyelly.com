@@ -38,6 +38,15 @@ must be reported; never bypass a read-only tool or retrieve credentials.
    an uncertain commit read-only before retrying. No migration/manual SQL files,
    schema changes, header corrections, deletes, grants or new access are allowed.
    If the tool is read-only or cannot bind/keep a transaction, saving is unavailable.
+   In the enabled local Cipher environment use `bricks_log_build` from the
+   reviewed Bricks MCP adapter, or invoke `npm run --silent bricks:log -- save`
+   through Cipher's execution tool with a JSON stdin body. Both enter the same
+   typed operation; never call Neon `run_sql` for writes. Read
+   [local enablement](../../../docs/bricks-logging-operation.md) first. Owner
+   configuration/credential setup is separate from an ordinary log request;
+   never enable it automatically. A save requires `NODE_ENV=production` and
+   fresh owner delegation checks. Use `bricks_read_build` or the `read` command
+   after any uncertain response before considering another save.
 6. Preview/MDX-only requests never save. Match the literal Chronicle frontmatter
    date, including local drafts, using `requestDate`/`selectChronicle` from
    `scripts/generate-snapshots.mjs`; remote readers follow the same rule at the

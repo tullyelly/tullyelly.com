@@ -78,3 +78,8 @@ routine logs create no migration or ledger files. No database is changed by
 creating the skill. Previews, audits and all unrelated database work retain the
 existing read-only/manual migration boundaries. The guide defines exact allowed
 operations, identity checks, schema limits and unavailable-tool reporting.
+
+The [local typed Bricks operation](bricks-logging-operation.md) uses the shared
+pool with driver-bound values and one connected transaction client. It is
+disabled until owner authorization and private production configuration are
+complete. Generic Neon SQL tools are not a substitute for its bound-value path.
