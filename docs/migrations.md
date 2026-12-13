@@ -1,5 +1,9 @@
 # SQL Migrations
 
+Explicit existing-schema [log-bricks](log-bricks.md) requests are the approved
+direct-data-write exception. Routine header/day logging creates no migration or
+ledger files; schema, access and unrelated database work retain this procedure.
+
 The [November 29 reference refresh](homie-clan-audit-2026-11-29.md) records
 migration 104 applied and ledgered in both existing targets. All 147 direct
 memberships and exact evidence passed independent read-only checks. All 18

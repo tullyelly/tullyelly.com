@@ -205,3 +205,10 @@ review still works without that response. Snapshot comparison checks all four
 families against the actual CardAttack release/trade sections, ignoring code
 examples and unrelated personas. A missing data dump leaves the expected entries
 in the missing list. Ambiguous dates require an explicit path or slug.
+
+## LEGO build logging
+
+Use the [log-bricks skill](../.agents/skills/log-bricks/SKILL.md) for explicit
+build logging and dated Bricks MDX. The [operation guide](log-bricks.md) separates
+existing-schema direct persistence from Chronicle editing, pasteable recovery
+and read-only previews. No photo inclusion or publication is automatic.

@@ -75,7 +75,8 @@ James executes reviewed migration, repair, grant and migration-ledger SQL manual
 through his existing DataGrip connections: existing development first, then
 existing production after development validation and fresh checks embedded in
 the production execution files.
-Cipher and every delegated agent have read-only access to both databases through
+Except for the approved log-bricks case below, Cipher and every delegated agent
+have read-only access to both databases through
 all routes, including scripts, tests, APIs, browser actions and workflows. They
 must not trigger migration executors, seeds, cleanup, rollback fixtures,
 authentication/session writes, collection or import. Runner status/verify can
@@ -97,9 +98,26 @@ executor is not authorized by this policy. No new recovery environment or
 mandatory isolated restore proof is required; document actual backup coverage,
 unrun recovery checks and accepted limitations before production approval.
 
+## Approved skill exception; Bricks logging
+
+For an explicit LEGO log request only, agents may directly save the requested
+existing-schema `dojo.bricks_header` and `dojo.bricks_day` facts through existing
+authorized write-capable production access, following
+[log-bricks](.agents/skills/log-bricks/SKILL.md) and [its guide](docs/log-bricks.md).
+Routine logs require no migration, ledger entry or manual SQL file. This exception
+allows a missing header/day insert and a confirmed same-day bags update; it does
+not authorize schema changes, header corrections, deletes, grants, new access,
+analytics writes or unrelated data. Previews, MDX-only requests and audits remain
+read-only. Missing tool permission blocks saving; never bypass it. Creating or
+reading the skill is not a log request. No database changes are part of WU-1400's
+skill-only implementation; enhancements are tracked in WU-1408. Other database
+work retains the existing manual migration/release rules. Logging never authorizes
+automatic commit, publication or deployment.
+
 ## Mandatory database preparation handoff
 
-For every database mutation or ledger change, follow the existing
+Except for the explicit existing-schema log-bricks operation above, for every
+database mutation or ledger change follow the existing
 [database-migrations skill](.agents/skills/database-migrations/SKILL.md) and
 [manual procedure](docs/manual-migrations.md). Cipher prepares; James executes.
 Use two complete DataGrip files: canonical migration first, separate ledger SQL

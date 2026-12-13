@@ -68,3 +68,13 @@ columns; ts defaults in the database. The schema is
 [migration 066](../db/migrations/066_create_audit_log.sql).
 The helper does not populate target_user_id, request_id, or ip and does not
 implement the old spike's retention proposal.
+
+## Explicit LEGO logging
+
+The [log-bricks skill](../.agents/skills/log-bricks/SKILL.md) is a narrow exception
+for explicit LEGO log requests using existing authorized write-capable production
+access. It writes only the requested existing-schema header/day facts directly;
+routine logs create no migration or ledger files. No database is changed by
+creating the skill. Previews, audits and all unrelated database work retain the
+existing read-only/manual migration boundaries. The guide defines exact allowed
+operations, identity checks, schema limits and unavailable-tool reporting.
