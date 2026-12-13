@@ -1930,6 +1930,10 @@
     "/images/optimus/stuffy/fern.webp",
     "/images/optimus/stuffy/lulu.webp",
     "/images/optimus/stuffy/stuffy.webp",
+    "/images/optimus/sturtevant/67.webp",
+    "/images/optimus/sturtevant/noah/noah-0.webp",
+    "/images/optimus/sturtevant/noah/noah-1.webp",
+    "/images/optimus/sturtevant/wu-tang.webp",
     "/images/optimus/sullivans/me.webp",
     "/images/optimus/sump-pump/reorg/reorg-0.webp",
     "/images/optimus/sump-pump/reorg/reorg-1.webp",
@@ -12085,6 +12089,26 @@
       "src": "/images/optimus/stuffy/stuffy.webp",
       "width": 806,
       "height": 505
+    },
+    {
+      "src": "/images/optimus/sturtevant/67.webp",
+      "width": 964,
+      "height": 1280
+    },
+    {
+      "src": "/images/optimus/sturtevant/noah/noah-0.webp",
+      "width": 964,
+      "height": 1280
+    },
+    {
+      "src": "/images/optimus/sturtevant/noah/noah-1.webp",
+      "width": 964,
+      "height": 1280
+    },
+    {
+      "src": "/images/optimus/sturtevant/wu-tang.webp",
+      "width": 1280,
+      "height": 964
     },
     {
       "src": "/images/optimus/sullivans/me.webp",

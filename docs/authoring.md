@@ -146,6 +146,12 @@ its plum label and hovered links use white text.
 </ScrollAmendment>
 ```
 
+Say **Give me a tullyelly.com summary** to use the
+[site summary skill](../.agents/skills/tullyelly-summary/SKILL.md). It connects
+verified milestones across the site and automatically supplies a separate
+CipherSays release section in today's Chronicle. Missing files produce pasteable
+MDX; incomplete sources are labeled. See the [guide](tullyelly-summary.md).
+
 ## Tag destinations
 
 Every tag reference uses the matching `dojo.tags.href`, regardless of `href_kind`.
