@@ -7,6 +7,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "bricks:artifact": "node --import tsx scripts/automation/build.ts",
+    "bricks:prepare-sql": "node --import tsx scripts/automation/prepare-sql.ts",
     "bricks:log": "node --import tsx scripts/bricks-log.ts",
     "bricks:configure": "node --import tsx scripts/bricks-configure.ts",
     "bricks:mcp": "node --import tsx scripts/bricks-mcp.ts",

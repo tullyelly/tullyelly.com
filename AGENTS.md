@@ -100,19 +100,25 @@ unrun recovery checks and accepted limitations before production approval.
 
 ## Approved skill exception; Bricks logging
 
-For an explicit LEGO log request only, agents may directly save the requested
-existing-schema `dojo.bricks_header` and `dojo.bricks_day` facts through existing
-authorized write-capable production access, following
-[log-bricks](.agents/skills/log-bricks/SKILL.md) and [its guide](docs/log-bricks.md).
-Routine logs require no migration, ledger entry or manual SQL file. This exception
-allows a missing header/day insert and a confirmed same-day bags update; it does
-not authorize schema changes, header corrections, deletes, grants, new access,
-analytics writes or unrelated data. Previews, MDX-only requests and audits remain
-read-only. Missing tool permission blocks saving; never bypass it. Creating or
-reading the skill is not a log request. No database changes are part of WU-1400's
-skill-only implementation; enhancements are tracked in WU-1408. Other database
-work retains the existing manual migration/release rules. Logging never authorizes
-automatic commit, publication or deployment.
+For an explicit LEGO log request only, agents may use the enabled, reviewed
+named Bricks operation following [log-bricks](.agents/skills/log-bricks/SKILL.md)
+and [the secure operation guide](docs/bricks-logging-operation.md). Routine logs
+need no manual SQL. The PostgreSQL-enforced scope permits missing header/day
+inserts, confirmed same-day bags replacement, immutable request receipts and
+minimal durable audit. No header corrections, deletes, generic SQL, app/admin
+credential, unrelated data or unsolicited collection is authorized.
+
+WU-1409 replaces the old same-user/admin enablement instructions. Secrets, write
+policy and reviewed artifacts must stay outside the editable checkout and agent
+execution identity. Only the protected adapter may access the isolated runtime
+credential. Never self-approve, repin an artifact/policy, weaken TLS, restore a
+legacy path or use a broad write tool as fallback. Missing authorization or
+excess privileges blocks saving. Readiness and emergency stops fail closed.
+Structural SQL/grants and credential provisioning remain owner-controlled;
+preparing or reading these files never authorizes application or activation.
+WU-1408's remote clients, optional ratings and completion history remain future
+work. Previews, MDX-only requests, audits and unrelated database work stay
+read-only. Logging never authorizes commit, publication, merge or deployment.
 
 ## Mandatory database preparation handoff
 

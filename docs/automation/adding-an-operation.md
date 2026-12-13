@@ -1,0 +1,53 @@
+# Add a production automation operation
+
+Bricks is the first implementation, not a generic database endpoint. Each new
+operation needs explicit scope and approval. WU-1408 supplies future remote-client
+context; it does not authorize implementation of another writer now.
+
+1. Define the named versioned input/result, trusted caller and owner mapping,
+   exact environment/records, allowed transitions and denial behavior. Reject
+   unknown keys, SQL, credentials, identity assertions and target overrides.
+2. Inventory effective PostgreSQL rights read-only, including PUBLIC, Neon defaults,
+   memberships, default ACLs, native routines, schemas, columns, sequences, triggers
+   and RLS. Use a separate NOINHERIT login per environment and non-login function
+   owner, minimum grants, private storage, fixed search paths, no dynamic operation
+   SQL and no PUBLIC execute. Preserve existing roles' effective access atomically.
+   Never solve PUBLIC exposure by pretending a per-role revoke denies it.
+3. Prepare canonical SQL and its separate checksum/effect ledger. New operation
+   namespaces and credentials must not expand an existing operation's rights.
+   Use the same disabled-first rollout and owner-operated development proof.
+4. Reuse the protected envelope, artifact/dependency/launcher verification,
+   authenticated transport and effective-policy checks. Keep secrets and mutable
+   enrollment outside the caller's identity/checkout. Pin the endpoint, verify TLS
+   chain/hostname and enforce target identity on the actual connection. Reject
+   ambient overrides, stale grants, unexpected role powers and self-enrollment.
+5. Give a logical request a stable ID/fingerprint. Serialize relevant records,
+   commit facts/immutable receipt/minimal durable audit atomically, return actual
+   IDs and verify after commit. A lost reply requires receipt/fact reconciliation;
+   only proven absence permits a bounded same-request retry. Separate optional
+   follow-up editing from the transaction. Never repair editing by repeating a save.
+6. Keep sanitized attempts/denials/failures in protected durable logging when the
+   database is unavailable. Specify actor, outcome, relevant changes, retention
+   and privacy. Exclude prompts, photos, credentials and unnecessary personal data.
+   The client has no history-edit/erase operation. Review administrative retention.
+7. Test valid transitions, bad input, concurrent requests, identical/conflicting
+   replays, compare-and-replace, revoked/expired authority, wrong environment,
+   certificate/hostname failures, excessive grants, tampered artifacts, rollback,
+   lost replies, stale pooled sessions, credential rotation, redaction and emergency
+   stop/resume. Use safe fixtures; leave live writing tests to the owner. Prove that
+   the previous operation's rights, rows and recovery behavior are unchanged.
+8. Consolidate each owner stage: exact files/actions, reason, expected state,
+   stop condition and revocation. Human review, structural SQL/ledger, private
+   enrollment and protected release approval stay explicit. Ordinary accepted
+   requests require no recurring SQL, secret copying or second technical approval.
+9. Enable only after development evidence and approved production readiness. Show
+   one authorized real request, independently verified readback and safe replay.
+   Track unproven modes as pending. New public surfaces, client tokens and remote
+   audience/expiry limits require their own reviewed adapter, not generic SQL.
+
+The shared components are the versioned envelope, protected runner/TLS checks,
+minimal audit conventions and receipt recovery engine. Business SQL, credentials,
+permissions and approvals remain scoped per operation. Avoid a metadata-driven
+SQL builder, universal admin credential or a new service unless the host requires
+one. A new operation uses its own namespaces so an unrelated routine rollout does
+not silently change the Bricks function set or existing approval manifest.

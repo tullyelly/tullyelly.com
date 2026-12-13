@@ -14,7 +14,9 @@ const toolDefinitions = [
     name: "bricks_log_build",
     description:
       "Save an explicitly requested rated LEGO build to approved production. Ask for missing status/activity/new-set score first. Reconcile conflicts; never blindly increment. Completion is narrative only. No publication.",
-    inputSchema: z.toJSONSchema(bricksLogSchema),
+    inputSchema: z.toJSONSchema(
+      bricksLogSchema.extend({ requestId: z.string().uuid().optional() }),
+    ),
     annotations: {
       readOnlyHint: false,
       destructiveHint: true,

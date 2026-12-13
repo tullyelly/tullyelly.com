@@ -1,0 +1,48 @@
+import { createHash } from "node:crypto";
+import type { ClientConfig } from "pg";
+import { z } from "zod";
+import { BricksLogError } from "../../lib/bricks-logging";
+const sha = (value: string) => createHash("sha256").update(value).digest("hex");
+const credentialSchema = z
+  .object({
+    host: z.string(),
+    port: z.literal(5432),
+    database: z.literal("tullyelly_db"),
+    user: z.enum(["bricks_runtime_dev", "bricks_runtime_prod"]),
+    password: z.string().min(16),
+  })
+  .strict();
+export function strictConnection(
+  secret: unknown,
+  environment: "development" | "production",
+  pins: string[],
+): ClientConfig & { enableChannelBinding: true } {
+  const c = credentialSchema.parse(secret);
+  if (
+    c.user !==
+      (environment === "production"
+        ? "bricks_runtime_prod"
+        : "bricks_runtime_dev") ||
+    !pins.includes(sha(c.host)) ||
+    !c.host.endsWith(".neon.tech")
+  )
+    throw new BricksLogError("WRONG_TARGET");
+  // Never pass a URL or environment options into pg: SSL URL keys can replace ssl.
+  return {
+    host: c.host,
+    port: c.port,
+    database: c.database,
+    user: c.user,
+    password: c.password,
+    ssl: {
+      rejectUnauthorized: true,
+      servername: c.host,
+      minVersion: "TLSv1.2",
+    },
+    connectionTimeoutMillis: 5000,
+    statement_timeout: 10000,
+    query_timeout: 12000,
+    application_name: "tullyelly:bricks:v1",
+    enableChannelBinding: true,
+  };
+}

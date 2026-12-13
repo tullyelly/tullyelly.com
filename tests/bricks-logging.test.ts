@@ -1,504 +1,426 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  mkdtemp,
-  chmod,
-  mkdir,
-  writeFile,
-  rm,
-  symlink,
-} from "node:fs/promises";
-import { tmpdir, userInfo } from "node:os";
-import { join } from "node:path";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import {
-  saveBricksLog,
-  readBricksLog,
-  type BricksClient,
-  type BricksPool,
-  type BricksLogInput,
+  automationEnvelopeSchema,
+  bricksLogSchema,
+  bricksRequestId,
+  bricksMdx,
   BricksLogError,
+  safeBricksError,
+  type BricksLogInput,
 } from "../lib/bricks-logging";
 import {
-  authorizeBricksOwner,
-  bricksMdx,
-  invokeBricksOperation,
-  safeBricksError,
-  assertBricksRuntimeEnvironment,
-} from "../scripts/bricks-runtime";
+  executeProtected,
+  type ProtectedContext,
+  type DatabaseSession,
+} from "../scripts/automation/engine";
+import { strictConnection } from "../scripts/automation/security";
+import { invokeBricksOperation } from "../scripts/bricks-runtime";
 import { createBricksMcpHandler } from "../scripts/bricks-mcp";
-
-const build: BricksLogInput = {
+const input: BricksLogInput = {
   legoId: "30732",
-  setName: "Alex's Campfire Conflict",
-  tag: "minecraft",
-  pieceCount: 31,
-  reviewScore: 7.9,
   buildDate: "2026-12-13",
   bags: "1",
   status: "finished",
+  setName: "Alex's Campfire Conflict",
+  reviewScore: 7.9,
+  pieceCount: 31,
 };
-const owner = async () => "local-owner:1000:giannis";
-const noAudit = () => {};
-type Row = Record<string, unknown>;
-
-/** Safe stateful fixture, not a PostgreSQL substitute or a live integration test.
- * It models lock queues, unique keys and rollback to test adapter behavior.
- */
+const envelope = (body = input) => ({
+  version: 1 as const,
+  operation: "bricks.save.v1" as const,
+  requestId: bricksRequestId(body),
+  input: body,
+});
+const hash = (s: string) => createHash("sha256").update(s).digest("hex");
+type State = {
+  header: Record<string, unknown> | null;
+  day: Record<string, unknown> | null;
+  receipts: Record<string, Record<string, unknown>>;
+};
 function fixture() {
-  const headers: Row[] = [],
-    days: Row[] = [],
-    queries: { sql: string; values: unknown[] }[] = [];
-  let lock = Promise.resolve();
-  let nextHeader = 1,
-    nextDay = 1;
-  const faults = {
+  let state: State = { header: null, day: null, receipts: {} };
+  const queries: { sql: string; values?: unknown[] }[] = [],
+    events: Record<string, unknown>[] = [];
+  const fault = {
+    lostReply: false,
+    failedCommit: false,
+    readUnavailable: false,
+    revoked: false,
     wrongTarget: false,
-    dayInsert: false,
-    lostCommit: false,
-    readback: false,
+    tampered: false,
+    rotate: false,
+    disableBeforeCommit: false,
   };
-  const pool: BricksPool = {
-    async connect() {
-      let unlock: (() => void) | undefined;
-      let snapshot: { headers: Row[]; days: Row[] } | undefined;
-      const query = async (sql: string, values: unknown[] = []) => {
-        queries.push({ sql, values });
-        let rows: Row[] = [];
-        if (sql.includes("current_database()"))
-          rows = [
-            {
-              database_name: "tullyelly_db",
-              branch_id: faults.wrongTarget
-                ? "development"
-                : "br-withered-snow-aea0yck6",
-              role_name: "tullyelly_admin",
-            },
-          ];
-        else if (sql.startsWith("SELECT pg_advisory")) {
-          const previous = lock;
-          lock = new Promise<void>((resolve) => {
-            unlock = resolve;
-          });
-          await previous;
-          snapshot = {
-            headers: structuredClone(headers),
-            days: structuredClone(days),
-          };
-        } else if (
-          sql.startsWith("SELECT") &&
-          sql.includes("FROM dojo.bricks_header")
-        ) {
-          rows = headers.filter((row) => row.lego_id === values[0]);
-        } else if (
-          sql.startsWith("SELECT") &&
-          sql.includes("FROM dojo.bricks_day")
-        ) {
-          if (faults.readback && !unlock)
-            throw new Error("readback unavailable");
-          rows = days
-            .filter(
-              (row) => row.header === values[0] && row.build_date === values[1],
+  let queue = Promise.resolve();
+  let writes = 0,
+    connections = 0;
+  const context: ProtectedContext = {
+    development: false,
+    async authorize() {
+      if (fault.revoked || (fault.disableBeforeCommit && writes > 0))
+        throw new BricksLogError("OWNER_DISABLED_OR_REVOKED");
+    },
+    async checkArtifact() {
+      if (fault.tampered) throw new BricksLogError("ARTIFACT_TAMPERED");
+    },
+    async inspect() {
+      if (fault.wrongTarget) throw new BricksLogError("WRONG_TARGET");
+      return { issues: [] };
+    },
+    audit(e) {
+      events.push(e);
+    },
+    async open() {
+      connections++;
+      if (fault.rotate)
+        throw new Error("private driver details must not escape");
+      let pending: State | undefined;
+      let release: (() => void) | undefined;
+      const db: DatabaseSession = {
+        async query(sql, values) {
+          queries.push({ sql, values });
+          if (sql === "BEGIN") {
+            const previous = queue;
+            queue = new Promise<void>((resolve) => {
+              release = resolve;
+            });
+            await previous;
+            pending = structuredClone(state);
+          }
+          if (sql.includes("bricks_save_v1")) {
+            writes++;
+            const requestId = String(values![0]),
+              body = JSON.parse(String(values![1]));
+            const fp = hash(JSON.stringify(body));
+            if (pending!.receipts[requestId])
+              return {
+                rows: [
+                  {
+                    result:
+                      pending!.receipts[requestId].fingerprint === fp
+                        ? pending!.receipts[requestId]
+                        : { ok: false, error: "REQUEST_ID_CONFLICT" },
+                  },
+                ],
+              };
+            if (
+              pending!.day &&
+              pending!.day.bags !== body.bags &&
+              body.replace?.expectedBags !== pending!.day.bags
             )
-            .map(({ header: _header, ...row }) => row);
-        } else if (sql.startsWith("INSERT INTO dojo.bricks_header")) {
-          if (!headers.some((row) => row.lego_id === values[0])) {
-            const row = {
-              id: String(nextHeader++),
-              lego_id: values[0],
-              set_name: values[1],
-              tag: values[2],
-              piece_count: values[3],
-              review_score: Number(values[4]).toFixed(2),
+              return {
+                rows: [{ result: { ok: false, error: "CONFIRM_DAILY_TOTAL" } }],
+              };
+            const existed = !!pending!.day,
+              updated = existed && pending!.day!.bags !== body.bags;
+            pending!.header ??= {
+              id: "11",
+              lego_id: body.legoId,
+              set_name: body.setName,
+              tag: body.tag ?? null,
+              piece_count: body.pieceCount ?? null,
+              review_score: Number(body.reviewScore).toFixed(2),
             };
-            headers.push(row);
-            rows = [row];
-          }
-        } else if (sql.startsWith("INSERT INTO dojo.bricks_day")) {
-          if (faults.dayInsert) throw new Error("day insert failed");
-          if (
-            !days.some(
-              (row) => row.header === values[0] && row.build_date === values[1],
-            )
-          ) {
-            const row = {
-              id: String(nextDay++),
-              build_date: values[1],
-              bags: values[2],
+            pending!.day = {
+              id: "12",
+              build_date: body.buildDate,
+              bags: body.bags,
             };
-            days.push({ ...row, header: values[0] });
-            rows = [row];
+            const receipt = {
+              ok: true,
+              requestId,
+              fingerprint: fp,
+              ...pending!.header,
+              ...pending!.day,
+              header_id: "11",
+              day_id: "12",
+              outcome: updated ? "updated" : existed ? "reused" : "created",
+              narrativeStatus: body.status,
+            };
+            pending!.receipts[requestId] = receipt;
+            return { rows: [{ result: receipt }] };
           }
-        } else if (sql.startsWith("UPDATE dojo.bricks_day")) {
-          const row = days.find(
-            (row) => row.id === values[0] && row.bags === values[1],
-          );
-          if (row) {
-            row.bags = values[2];
-            const { header: _header, ...day } = row;
-            rows = [day];
+          if (sql.includes("bricks_read_v1")) {
+            if (fault.readUnavailable) throw new Error("read down");
+            return {
+              rows: [
+                {
+                  result: {
+                    header: state.header,
+                    day: state.day,
+                    receipt: state.receipts[String(values![2])] ?? null,
+                  },
+                },
+              ],
+            };
           }
-        } else if (sql === "ROLLBACK") {
-          if (snapshot) {
-            headers.splice(0, headers.length, ...snapshot.headers);
-            days.splice(0, days.length, ...snapshot.days);
+          if (sql === "COMMIT" && pending) {
+            if (fault.failedCommit) {
+              fault.failedCommit = false;
+              throw new Error("never committed");
+            }
+            state = pending;
+            pending = undefined;
+            release?.();
+            release = undefined;
+            if (fault.lostReply) {
+              fault.lostReply = false;
+              throw new Error("reply lost");
+            }
           }
-          unlock?.();
-          unlock = undefined;
-        } else if (sql === "COMMIT") {
-          unlock?.();
-          unlock = undefined;
-          if (faults.lostCommit) {
-            faults.lostCommit = false;
-            throw new Error("connection lost after commit");
+          if (sql === "ROLLBACK") {
+            pending = undefined;
+            release?.();
+            release = undefined;
           }
-        }
-        return { rows: structuredClone(rows), rowCount: rows.length };
-      };
-      return {
-        query,
-        release() {
-          unlock?.();
+          return { rows: [] };
         },
-      } as unknown as BricksClient;
+        async end() {
+          pending = undefined;
+          release?.();
+          release = undefined;
+        },
+      };
+      return db;
     },
   };
-  return { pool, headers, days, queries, faults };
+  return {
+    context,
+    fault,
+    queries,
+    events,
+    state: () => state,
+    writes: () => writes,
+    connections: () => connections,
+  };
 }
-
-test("30732 safely round-trips the apostrophe and decimal, returns committed IDs, and replay is unchanged", async () => {
-  const f = fixture();
-  const events: Row[] = [];
-  const saved = await saveBricksLog(f.pool, build, owner, (event) =>
-    events.push(event),
-  );
-  assert.equal(saved.set_name, "Alex's Campfire Conflict");
-  assert.equal(saved.review_score, "7.90");
-  assert.equal(saved.header_id, "1");
-  assert.equal(saved.day_id, "1");
-  assert.equal(saved.outcome, "created");
+test("typed input rejects SQL, identities, targets, invalid dates, missing status and ratings", () => {
+  for (const body of [
+    { ...input, sql: "SELECT 1" },
+    { ...input, actorId: "fake" },
+    { ...input, target: "dev" },
+    { ...input, buildDate: "2026-02-30" },
+    { ...input, status: undefined },
+    { ...input, reviewScore: 0 },
+    { ...input, reviewScore: 10.1 },
+    { ...input, bags: " " },
+  ])
+    assert.equal(bricksLogSchema.safeParse(body).success, false);
   assert.equal(
-    (await saveBricksLog(f.pool, build, owner, noAudit)).outcome,
-    "reused",
+    automationEnvelopeSchema.safeParse({ ...envelope(), password: "fake" })
+      .success,
+    false,
   );
-  assert.equal(f.headers.length, 1);
-  assert.equal(f.days.length, 1);
-  assert.equal(f.queries.filter((q) => q.sql.startsWith("UPDATE")).length, 0);
-  assert.ok(f.queries.every((q) => !q.sql.includes(build.setName!)));
-  assert.ok(
-    f.queries.some(
-      (q) => q.values.includes(build.setName!) && q.values.includes(7.9),
-    ),
-  );
-  assert.equal(events[0].actor, "local-owner:1000:giannis");
 });
-
-test("concurrent submissions serialize to one header/day in the fixture", async () => {
-  const f = fixture();
-  const receipts = await Promise.all(
-    Array.from({ length: 5 }, () =>
-      saveBricksLog(f.pool, build, owner, noAudit),
-    ),
+test("stable request identity survives object ordering; changed facts get a different ID", () => {
+  assert.equal(bricksRequestId(input), bricksRequestId({ ...input }));
+  assert.notEqual(
+    bricksRequestId(input),
+    bricksRequestId({ ...input, bags: "2" }),
   );
-  assert.equal(f.headers.length, 1);
-  assert.equal(f.days.length, 1);
+  assert.ok(automationEnvelopeSchema.safeParse(envelope()).success);
+});
+test("save, committed readback and replay retain apostrophe, decimal and actual IDs", async () => {
+  const f = fixture(),
+    a = await executeProtected(f.context, envelope()),
+    b = await executeProtected(f.context, envelope());
+  assert.deepEqual(a, b);
+  const r = a.receipt as Record<string, unknown>;
+  assert.equal(r.set_name, input.setName);
+  assert.equal(r.review_score, "7.90");
+  assert.equal(r.header_id, "11");
+  assert.equal(r.day_id, "12");
+  assert.equal(Object.keys(f.state().receipts).length, 1);
+  assert.ok(f.queries.every((q) => !q.sql.includes(input.setName!)));
+  assert.ok(f.queries.some((q) => q.values?.includes(JSON.stringify(input))));
+  assert.ok(
+    f.queries.filter((q) => /INSERT|UPDATE|DELETE/.test(q.sql)).length === 0,
+  );
+});
+test("a new request for matching facts reuses the rows and preserves curated score", async () => {
+  const f = fixture();
+  await executeProtected(f.context, envelope());
+  const next = envelope({ ...input, reviewScore: 2, status: "in-progress" });
+  const result = await executeProtected(f.context, next);
   assert.equal(
-    receipts.filter((receipt) => receipt.outcome === "created").length,
-    1,
+    (result.receipt as Record<string, unknown>).review_score,
+    "7.90",
   );
+  assert.equal((result.receipt as Record<string, unknown>).outcome, "reused");
 });
-
-test("existing curated score stays intact, partial progress then finish is narrative, prior dates survive", async () => {
+test("conflicting daily total is denied; confirmed compare-and-replace creates a new receipt", async () => {
   const f = fixture();
-  await saveBricksLog(
-    f.pool,
-    { ...build, status: "in-progress", buildDate: "2026-12-12" },
-    owner,
-    noAudit,
+  await executeProtected(f.context, envelope());
+  assert.equal(
+    (await executeProtected(f.context, envelope({ ...input, bags: "2" })))
+      .error,
+    "CONFIRM_DAILY_TOTAL",
   );
-  const later = await saveBricksLog(
-    f.pool,
-    {
-      legoId: build.legoId,
-      buildDate: build.buildDate,
-      bags: "1",
-      status: "finished",
-      reviewScore: 2,
-    },
-    owner,
-    noAudit,
+  const result = await executeProtected(
+    f.context,
+    envelope({ ...input, bags: "2", replace: { expectedBags: "1" } }),
   );
-  assert.equal(later.review_score, "7.90");
-  assert.equal(later.status, "finished");
-  assert.equal(f.days.length, 2);
-  assert.equal(f.days[0].build_date, "2026-12-12");
+  assert.equal((result.receipt as Record<string, unknown>).outcome, "updated");
+});
+test("reusing a request ID with different payload is rejected", async () => {
+  const f = fixture();
+  await executeProtected(f.context, envelope());
+  const result = await executeProtected(f.context, {
+    ...envelope(),
+    input: { ...input, bags: "2" },
+  });
+  assert.equal(result.error, "REQUEST_ID_CONFLICT");
+  assert.equal(f.state().day!.bags, "1");
+});
+test("lost commit reply reconciles the receipt without a second save", async () => {
+  const f = fixture();
+  f.fault.lostReply = true;
+  assert.equal(
+    (await executeProtected(f.context, envelope())).database,
+    "saved",
+  );
+  assert.equal(f.writes(), 1);
+  assert.equal(Object.keys(f.state().receipts).length, 1);
+});
+test("authoritative absence after a failed commit permits one bounded retry", async () => {
+  const f = fixture();
+  f.fault.failedCommit = true;
+  assert.equal(
+    (await executeProtected(f.context, envelope())).database,
+    "saved",
+  );
+  assert.equal(f.writes(), 2);
+  assert.equal(Object.keys(f.state().receipts).length, 1);
+});
+test("unavailable recovery read never blindly retries a save", async () => {
+  const f = fixture();
+  f.fault.lostReply = true;
+  f.fault.readUnavailable = true;
+  await assert.rejects(executeProtected(f.context, envelope()), {
+    code: "COMMIT_UNCERTAIN_READ_UNAVAILABLE",
+  });
+  assert.equal(f.writes(), 1);
+  assert.equal(Object.keys(f.state().receipts).length, 1);
+});
+test("revocation before commit rolls back facts and receipts", async () => {
+  const f = fixture();
+  f.fault.disableBeforeCommit = true;
+  await assert.rejects(executeProtected(f.context, envelope()), {
+    code: "OWNER_DISABLED_OR_REVOKED",
+  });
+  assert.equal(f.state().header, null);
+  assert.equal(Object.keys(f.state().receipts).length, 0);
+});
+test("tamper, wrong target and expired owner prevent writes; credential failure is sanitized", async () => {
+  for (const key of ["tampered", "wrongTarget", "revoked"] as const) {
+    const f = fixture();
+    f.fault[key] = true;
+    await assert.rejects(executeProtected(f.context, envelope()));
+    assert.equal(f.writes(), 0);
+  }
+  const f = fixture();
+  f.fault.rotate = true;
+  try {
+    await executeProtected(f.context, envelope());
+    assert.fail();
+  } catch (e) {
+    assert.deepEqual(safeBricksError(e), { error: "AUTOMATION_UNAVAILABLE" });
+  }
+});
+test("TLS configuration cannot be overridden by URL settings or environment input", () => {
+  const c = {
+    host: "fixture.neon.tech",
+    port: 5432 as const,
+    user: "bricks_runtime_prod",
+    database: "tullyelly_db",
+    password: "fixture-only-not-a-real-credential",
+  };
+  const pins = [hash(c.host)];
+  const config = strictConnection(c, "production", pins);
+  assert.equal(config.connectionString, undefined);
+  assert.deepEqual(config.ssl, {
+    rejectUnauthorized: true,
+    servername: c.host,
+    minVersion: "TLSv1.2",
+  });
+  for (const bad of [
+    { ...c, ssl: { rejectUnauthorized: false } },
+    { ...c, options: "-c role=admin" },
+    { ...c, host: "wrong.neon.tech" },
+    { ...c, user: "tullyelly_admin" },
+  ])
+    assert.throws(() => strictConnection(bad, "production", pins));
+});
+test("preview and missing Chronicle recovery have no privileged side effects", async () => {
+  const result = await invokeBricksOperation("preview", input);
+  assert.equal(result.database, "not-saved");
   assert.ok(
-    !Object.hasOwn(f.headers[0], "status") &&
-      !Object.hasOwn(f.days[0], "status"),
+    bricksMdx({ ...input, setName: "<x>{a}" }).includes(
+      "&#60;x&#62;&#123;a&#125;",
+    ),
   );
 });
-
-test("conflicting daily totals require compare-and-replace confirmation", async () => {
+test("production cannot invoke development mutation probes", async () => {
   const f = fixture();
-  await saveBricksLog(f.pool, build, owner, noAudit);
   await assert.rejects(
-    saveBricksLog(f.pool, { ...build, bags: "2" }, owner, noAudit),
-    { code: "CONFIRM_DAILY_TOTAL", currentBags: "1" },
+    executeProtected(f.context, {
+      version: 1,
+      operation: "development.verify.v1",
+    }),
+    { code: "DEVELOPMENT_ONLY" },
   );
-  await assert.rejects(
-    saveBricksLog(
-      f.pool,
-      { ...build, bags: "2", replace: { expectedBags: "0" } },
-      owner,
-      noAudit,
-    ),
-    { code: "CONFIRM_DAILY_TOTAL" },
+  assert.equal(f.connections(), 0);
+});
+test("SQL exposes only fixed definer routines with private receipts, audits and disabled installation", () => {
+  const sql = readFileSync(
+    "db/migrations/105_bricks_automation_boundary.sql",
+    "utf8",
   );
-  const updated = await saveBricksLog(
-    f.pool,
-    { ...build, bags: "2", replace: { expectedBags: "1" } },
-    owner,
-    noAudit,
-  );
-  assert.equal(updated.outcome, "updated");
-  assert.equal(f.days[0].bags, "2");
   assert.equal(
     (
-      await saveBricksLog(
-        f.pool,
-        { ...build, bags: "2", replace: { expectedBags: "1" } },
-        owner,
-        noAudit,
-      )
-    ).outcome,
-    "reused",
+      sql.match(
+        /LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp/g,
+      ) ?? []
+    ).length,
+    7,
   );
-});
-
-test("reject invalid and SQL-shaped inputs before connecting", async () => {
-  const f = fixture();
-  for (const input of [
-    { ...build, sql: "DROP TABLE" },
-    { ...build, reviewScore: 0 },
-    { ...build, reviewScore: 10.1 },
-    { ...build, buildDate: "2026-02-30" },
-    { ...build, bags: " " },
-    { ...build, status: undefined },
-    { ...build, legoId: "30732'" },
-  ]) {
-    await assert.rejects(saveBricksLog(f.pool, input, owner, noAudit), {
-      code: "INVALID_INPUT",
-    });
-  }
-  assert.equal(f.queries.length, 0);
-});
-
-test("denied owner, changed enablement, wrong target and missing score never persist", async () => {
-  const f = fixture();
-  await assert.rejects(
-    saveBricksLog(
-      f.pool,
-      build,
-      async () => {
-        throw new BricksLogError("DENIED");
-      },
-      noAudit,
-    ),
+  assert.ok(sql.includes("REVOKE ALL ON ALL FUNCTIONS"));
+  assert.ok(sql.includes("request_id uuid PRIMARY KEY"));
+  assert.ok(sql.includes("REQUEST_ID_CONFLICT"));
+  assert.ok(sql.includes("DEFAULT false"));
+  assert.ok(sql.includes("PRIVILEGE_DRIFT"));
+  assert.ok(sql.includes("DATABASE_ACCESS"));
+  assert.ok(sql.includes("OTHER_CALLABLE_ROUTINES"));
+  assert.ok(sql.includes("NOLOGIN NOINHERIT NOSUPERUSER"));
+  const routine = sql.slice(
+    sql.indexOf("CREATE FUNCTION automation_private.issues_v1"),
+    sql.indexOf("-- Definer row locks"),
   );
-  assert.equal(f.queries.length, 0);
-  f.faults.wrongTarget = true;
-  await assert.rejects(saveBricksLog(f.pool, build, owner, noAudit), {
-    code: "WRONG_PRODUCTION_TARGET",
-  });
-  f.faults.wrongTarget = false;
-  await assert.rejects(
-    saveBricksLog(f.pool, { ...build, reviewScore: undefined }, owner, noAudit),
-    { code: "NEW_SET_REQUIRES_NAME_AND_SCORE" },
+  assert.equal(/\bEXECUTE\s+(?:format|')/i.test(routine), false);
+  const hardening = readFileSync(
+    "db/migrations/106_bricks_runtime_enrollment.sql",
+    "utf8",
   );
-  let calls = 0;
-  await assert.rejects(
-    saveBricksLog(
-      f.pool,
-      build,
-      async () => {
-        if (++calls > 1) throw new BricksLogError("DISABLED");
-        return "owner";
-      },
-      noAudit,
-    ),
+  assert.ok(hardening.includes("WITH GRANT OPTION"));
+  assert.ok(hardening.includes("unrelated effective access changed"));
+});
+test("the old admin enrollment path is permanently removed", () => {
+  const child = spawnSync(
+    process.execPath,
+    ["--import", "tsx", "scripts/bricks-configure.ts", "enable"],
+    { encoding: "utf8" },
   );
-  assert.equal(f.headers.length, 0);
-  assert.equal(f.days.length, 0);
+  assert.ifError(child.error);
+  assert.equal(child.status, 1);
+  assert.equal(JSON.parse(child.stdout).error, "ADMIN_ENROLLMENT_REMOVED");
+  const source = readFileSync("scripts/bricks-runtime.ts", "utf8");
+  assert.equal(/DATABASE_URL|readFile|\.env|writeFile/.test(source), false);
 });
-
-test("failure rolls back header and day; lost commit requires read-only reconciliation", async () => {
-  const f = fixture();
-  f.faults.dayInsert = true;
-  await assert.rejects(saveBricksLog(f.pool, build, owner, noAudit));
-  assert.equal(f.headers.length, 0);
-  assert.equal(f.days.length, 0);
-  f.faults.dayInsert = false;
-  f.faults.lostCommit = true;
-  await assert.rejects(saveBricksLog(f.pool, build, owner, noAudit), {
-    code: "COMMIT_UNCERTAIN_READ_BEFORE_RETRY",
-  });
-  assert.equal(f.headers.length, 1);
-  assert.equal(f.days.length, 1);
-  const read = await readBricksLog(f.pool, build);
-  assert.equal(read.header?.set_name, build.setName);
-  assert.equal(read.day?.bags, "1");
-  assert.equal(
-    (await saveBricksLog(f.pool, build, owner, noAudit)).outcome,
-    "reused",
-  );
-});
-
-test("committed readback failure does not replay the write", async () => {
-  const f = fixture();
-  f.faults.readback = true;
-  await assert.rejects(saveBricksLog(f.pool, build, owner, noAudit), {
-    code: "COMMITTED_READBACK_UNAVAILABLE",
-  });
-  assert.equal(f.headers.length, 1);
-  assert.equal(f.days.length, 1);
-  f.faults.readback = false;
-  assert.equal((await readBricksLog(f.pool, build)).day?.bags, "1");
-});
-
-test("metadata conflicts preserve the curated header", async () => {
-  const f = fixture();
-  await saveBricksLog(f.pool, build, owner, noAudit);
-  await assert.rejects(
-    saveBricksLog(f.pool, { ...build, setName: "different" }, owner, noAudit),
-    { code: "CURATED_METADATA_CONFLICT" },
-  );
-  assert.equal(f.headers[0].set_name, build.setName);
-});
-
-test("preview and MDX recovery need no database or writable Chronicle", async () => {
-  const result = await invokeBricksOperation("preview", build);
-  assert.equal(result.database, "not-saved");
-  assert.ok("mdx" in result && result.mdx?.includes('bricks="30732"'));
-  assert.ok(
-    bricksMdx({ ...build, setName: "{unsafe}<tag>&_" }).includes(
-      "&#123;unsafe&#125;&#60;tag&#62;&#38;&#95;",
-    ),
-  );
-  assert.deepEqual(safeBricksError(new Error("postgres://secret")), {
-    error: "BRICKS_OPERATION_FAILED_READ_BEFORE_RETRY",
-  });
-});
-
-test("runtime rejects test/skip/build modes and every unapproved URL before pool creation", () => {
-  const url = new URL("postgresql://localhost");
-  url.hostname = "fixture.neon.tech";
-  url.username = "tullyelly_admin";
-  url.pathname = "/tullyelly_db";
-  const database = url.href;
-  const env = { NODE_ENV: "production", DATABASE_URL: database };
-  assert.doesNotThrow(() => assertBricksRuntimeEnvironment(env));
-  for (const overrides of [
-    { NODE_ENV: "test" },
-    { SKIP_DB: "yes" },
-    { E2E_MODE: "true" },
-    { NEXT_E2E: "1" },
-    { NEXT_PHASE: "phase-production-build" },
-  ]) {
-    assert.throws(
-      () => assertBricksRuntimeEnvironment({ ...env, ...overrides }),
-      { code: "UNSAFE_RUNTIME" },
-    );
-  }
-  for (const value of [
-    undefined,
-    "invalid",
-    database.replace("fixture.neon.tech", "fixture.example.com"),
-    database.replace("tullyelly_admin", "neondb_owner"),
-    database.replace("/tullyelly_db", "/neondb"),
-  ]) {
-    assert.throws(
-      () => assertBricksRuntimeEnvironment({ ...env, DATABASE_URL: value }),
-      { code: "WRONG_PRODUCTION_CONFIGURATION" },
-    );
-  }
-});
-
-test("owner policy is re-read, validates OS ownership, mode, symlinks and exact reviewed operation", async () => {
-  const root = await mkdtemp(join(tmpdir(), "bricks-policy-"));
-  const folder = join(root, "private");
-  await mkdir(folder, { mode: 0o700 });
-  const filename = join(folder, "policy.json");
-  const policy = {
-    enabled: true,
-    ownerUid: process.getuid!(),
-    ownerName: userInfo().username,
-    envFile: "/existing/config",
-    operationDigest: "a".repeat(64),
-  };
-  const options = { filename, digest: async () => "a".repeat(64) };
-  try {
-    await writeFile(filename, JSON.stringify(policy), { mode: 0o600 });
-    assert.equal(
-      (await authorizeBricksOwner(options)).ownerName,
-      policy.ownerName,
-    );
-    await assert.rejects(authorizeBricksOwner({ ...options, uid: 9999 }), {
-      code: "OWNER_ENABLEMENT_REQUIRED",
-    });
-    await assert.rejects(
-      authorizeBricksOwner({ ...options, digest: async () => "b".repeat(64) }),
-      { code: "OPERATION_REVIEW_REQUIRED" },
-    );
-    await chmod(filename, 0o644);
-    await assert.rejects(authorizeBricksOwner(options), {
-      code: "OWNER_ENABLEMENT_REQUIRED",
-    });
-    await chmod(filename, 0o600);
-    await writeFile(filename, JSON.stringify({ ...policy, enabled: false }));
-    await assert.rejects(authorizeBricksOwner(options), {
-      code: "OWNER_ENABLEMENT_REQUIRED",
-    });
-    await rm(filename);
-    await symlink(join(root, "missing"), filename);
-    await assert.rejects(authorizeBricksOwner(options), {
-      code: "OWNER_ENABLEMENT_REQUIRED",
-    });
-  } finally {
-    await rm(root, { recursive: true, force: true });
-  }
-});
-
-test("MCP exposes only typed tools, requires initialization, and reports sanitized errors", async () => {
-  const handle = createBricksMcpHandler();
-  assert.ok(
-    "error" in (await handle({ jsonrpc: "2.0", id: 0, method: "tools/list" }))!,
-  );
-  await handle({
-    jsonrpc: "2.0",
-    id: 1,
-    method: "initialize",
-    params: { protocolVersion: "2025-11-25" },
-  });
-  const list = await handle({ jsonrpc: "2.0", id: 2, method: "tools/list" });
-  assert.ok(JSON.stringify(list).includes("bricks_log_build"));
-  assert.equal(JSON.stringify(list).includes('"sql"'), false);
-  const response = await handle({
-    jsonrpc: "2.0",
-    id: 3,
-    method: "tools/call",
-    params: { name: "bricks_preview_build", arguments: build },
-  });
-  assert.ok(JSON.stringify(response).includes("not-saved"));
-  const invalid = await handle({
-    jsonrpc: "2.0",
-    id: 4,
-    method: "tools/call",
-    params: { name: "bricks_log_build", arguments: { sql: "unsafe" } },
-  });
-  assert.ok(JSON.stringify(invalid).includes("INVALID_INPUT"));
-});
-
-test("the real stdio entrypoint is callable without a dev server and stdout contains only JSON-RPC", () => {
+test("real MCP subprocess lists and previews typed tools without a database", () => {
   const child = spawnSync(
     process.execPath,
     ["--import", "tsx", "scripts/bricks-mcp.ts"],
@@ -511,15 +433,14 @@ test("the real stdio entrypoint is callable without a dev server and stdout cont
             method: "initialize",
             params: { protocolVersion: "2025-11-25" },
           },
-          { jsonrpc: "2.0", method: "notifications/initialized" },
           {
             jsonrpc: "2.0",
             id: 2,
             method: "tools/call",
-            params: { name: "bricks_preview_build", arguments: build },
+            params: { name: "bricks_preview_build", arguments: input },
           },
         ]
-          .map((message) => JSON.stringify(message))
+          .map((x) => JSON.stringify(x))
           .join("\n") + "\n",
       encoding: "utf8",
       timeout: 30000,
@@ -527,53 +448,168 @@ test("the real stdio entrypoint is callable without a dev server and stdout cont
   );
   assert.ifError(child.error);
   assert.equal(child.status, 0, child.stderr);
-  const messages = child.stdout
+  const records = child.stdout
     .trim()
     .split("\n")
-    .map((line) => JSON.parse(line));
-  assert.equal(messages.length, 2);
-  assert.equal(messages[1].result.structuredContent.database, "not-saved");
+    .map((x) => JSON.parse(x));
+  assert.equal(records[1].result.structuredContent.database, "not-saved");
+});
+test("MCP rejects unknown methods and raw SQL arguments", async () => {
+  const handler = createBricksMcpHandler();
+  await handler({ jsonrpc: "2.0", id: 1, method: "initialize" });
+  const result = await handler({
+    jsonrpc: "2.0",
+    id: 2,
+    method: "tools/call",
+    params: { name: "bricks_log_build", arguments: { sql: "SELECT 1" } },
+  });
+  assert.ok(JSON.stringify(result).includes('"isError":true'));
 });
 
-test("configuration preparation prints a reviewable policy without requiring a connection file or enabling writes", () => {
-  const child = spawnSync(
-    process.execPath,
-    [
-      "--import",
-      "tsx",
-      "scripts/bricks-configure.ts",
-      "prepare",
-      "--connection-file",
-      "/not-created/production.env",
-    ],
-    { encoding: "utf8", timeout: 30000 },
+test("effective pg TLS rejects an untrusted chain and a trusted certificate with the wrong hostname", async () => {
+  const { mkdtemp, readFile, rm } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const net = await import("node:net"),
+    tls = await import("node:tls");
+  const { Client } = await import("pg");
+  const directory = await mkdtemp(join(tmpdir(), "bricks-tls-"));
+  try {
+    const generated = spawnSync(
+      "openssl",
+      [
+        "req",
+        "-x509",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-keyout",
+        join(directory, "key.pem"),
+        "-out",
+        join(directory, "cert.pem"),
+        "-days",
+        "1",
+        "-subj",
+        "/CN=localhost",
+        "-addext",
+        "subjectAltName=DNS:localhost",
+      ],
+      { stdio: "ignore", timeout: 15000 },
+    );
+    assert.ifError(generated.error);
+    assert.equal(generated.status, 0);
+    const cert = await readFile(join(directory, "cert.pem")),
+      key = await readFile(join(directory, "key.pem"));
+    const sockets = new Set<import("node:net").Socket>();
+    const server = net.createServer((socket) => {
+      sockets.add(socket);
+      socket.on("close", () => sockets.delete(socket));
+      socket.on("error", () => undefined);
+      socket.once("data", () => {
+        socket.write("S");
+        const secure = new tls.TLSSocket(socket, {
+          isServer: true,
+          secureContext: tls.createSecureContext({ key, cert }),
+        });
+        secure.on("error", () => secure.destroy());
+      });
+    });
+    await new Promise<void>((resolve) =>
+      server.listen(0, "127.0.0.1", resolve),
+    );
+    const port = (server.address() as import("node:net").AddressInfo).port;
+    try {
+      const secret = {
+        host: "fixture.neon.tech",
+        port: 5432 as const,
+        user: "bricks_runtime_prod",
+        database: "tullyelly_db",
+        password: "fixture-only-not-a-real-credential",
+      };
+      const approved = strictConnection(secret, "production", [
+        hash(secret.host),
+      ]);
+      for (const trusted of [false, true]) {
+        // Test-only loopback transport; production accepts only the private pinned host.
+        const db = new Client({
+          ...approved,
+          host: "127.0.0.1",
+          port,
+          ssl: {
+            ...(approved.ssl as import("node:tls").ConnectionOptions),
+            ...(trusted ? { ca: cert } : {}),
+          },
+        });
+        await assert.rejects(db.connect(), (error: unknown) => {
+          const code = (error as { code: string }).code;
+          return trusted
+            ? code === "ERR_TLS_CERT_ALTNAME_INVALID"
+            : [
+                "DEPTH_ZERO_SELF_SIGNED_CERT",
+                "SELF_SIGNED_CERT_IN_CHAIN",
+              ].includes(code);
+        });
+        await db.end();
+      }
+    } finally {
+      for (const socket of sockets) socket.destroy();
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("concurrent logical submissions share one modeled durable receipt", async () => {
+  const f = fixture();
+  const results = await Promise.all(
+    Array.from({ length: 5 }, () => executeProtected(f.context, envelope())),
   );
-  assert.ifError(child.error);
-  assert.equal(child.status, 0, child.stderr);
-  const result = JSON.parse(child.stdout);
-  assert.equal(result.enabled, false);
-  assert.equal(result.database, "not-connected");
-  assert.equal(result.policy.envFile, "/not-created/production.env");
-  assert.match(result.policy.operationDigest, /^[a-f0-9]{64}$/);
+  assert.ok(
+    results.every((r) => JSON.stringify(r) === JSON.stringify(results[0])),
+  );
+  assert.equal(Object.keys(f.state().receipts).length, 1);
 });
-
-test("the actual save adapter honors the disable switch before opening a database", () => {
+test("durable audit failure blocks opening a database connection", async () => {
+  const f = fixture();
+  f.context.audit = () => {
+    throw new BricksLogError("AUDIT_FAILED");
+  };
+  await assert.rejects(executeProtected(f.context, envelope()), {
+    code: "AUDIT_FAILED",
+  });
+  assert.equal(f.connections(), 0);
+});
+test("committed readback failure retains the receipt without automatically writing again", async () => {
+  const f = fixture();
+  f.fault.readUnavailable = true;
+  await assert.rejects(executeProtected(f.context, envelope()), {
+    code: "COMMITTED_READBACK_UNAVAILABLE",
+  });
+  assert.equal(f.writes(), 1);
+  assert.equal(Object.keys(f.state().receipts).length, 1);
+});
+test("a spoofed caller environment cannot run the protected entry as the checkout owner", () => {
   const child = spawnSync(
     process.execPath,
-    ["--import", "tsx", "scripts/bricks-log.ts", "save"],
+    ["--import", "tsx", "scripts/automation/protected-runner.ts"],
     {
-      input: JSON.stringify(build),
+      input: JSON.stringify(envelope()),
       encoding: "utf8",
-      timeout: 30000,
+      timeout: 15000,
       env: {
         ...process.env,
-        NODE_ENV: "production",
-        BRICKS_LOGGING_DISABLED: "true",
+        SUDO_UID: String(process.getuid?.()),
+        SUDO_COMMAND: "/usr/local/sbin/tullyelly-bricks",
       },
     },
   );
   assert.ifError(child.error);
   assert.equal(child.status, 1);
-  assert.deepEqual(JSON.parse(child.stdout), { error: "LOGGING_DISABLED" });
-  assert.equal(child.stderr, "");
+  assert.equal(JSON.parse(child.stdout).error, "PROTECTED_IDENTITY_REQUIRED");
+});
+test("health cannot accept raw SQL or target configuration even when no build is supplied", async () => {
+  await assert.rejects(invokeBricksOperation("ready", { sql: "SELECT 1" }), {
+    code: "INVALID_INPUT",
+  });
 });

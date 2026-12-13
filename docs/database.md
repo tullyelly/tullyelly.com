@@ -71,15 +71,17 @@ implement the old spike's retention proposal.
 
 ## Explicit LEGO logging
 
-The [log-bricks skill](../.agents/skills/log-bricks/SKILL.md) is a narrow exception
-for explicit LEGO log requests using existing authorized write-capable production
-access. It writes only the requested existing-schema header/day facts directly;
-routine logs create no migration or ledger files. No database is changed by
-creating the skill. Previews, audits and all unrelated database work retain the
-existing read-only/manual migration boundaries. The guide defines exact allowed
-operations, identity checks, schema limits and unavailable-tool reporting.
+The [log-bricks skill](../.agents/skills/log-bricks/SKILL.md) permits only the
+reviewed, enabled named operation for explicit requests. The
+[secure operation guide](bricks-logging-operation.md) replaces the earlier
+application/admin connection and same-user file model. The checkout never holds
+the writer credential. A separate protected runner verifies TLS and target and
+uses a PostgreSQL-restricted login to execute typed routines; facts, immutable
+receipts and minimal existing audit entries commit atomically. Direct table SQL,
+admin fallbacks, schema/grant changes and activation are not routine-log authority.
 
-The [local typed Bricks operation](bricks-logging-operation.md) uses the shared
-pool with driver-bound values and one connected transaction client. It is
-disabled until owner authorization and private production configuration are
-complete. Generic Neon SQL tools are not a substitute for its bound-value path.
+Structural packages 105/106 are prepared through the canonical-then-ledger owner
+procedure. They remain unapplied and disabled until verified. PUBLIC/managed
+privileges must be resolved without changing existing roles' effective access;
+readiness blocks excess permissions. No runtime secret is provisioned by SQL or
+exposed in chat. The site pool and existing app identities remain separate.

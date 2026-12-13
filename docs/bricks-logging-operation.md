@@ -1,192 +1,253 @@
-# Cipher Bricks production operation; WU-1409
+# Secure Bricks automation; WU-1409
 
-This implements the rated, existing-schema save path from the
-[log-bricks skill](../.agents/skills/log-bricks/SKILL.md). It is **not enabled or
-accepted in production** until the owner setup and real-log observation below
-succeed. WU-1409 remains open. No migration, grant, new database role, web endpoint,
-Vercel deployment or per-build SQL is required by this implementation.
+Status: prepared and disabled. The revised WU-503/WU-1409 descriptions supersede
+all previous instructions to enroll an application/admin URL or the old digest.
+`bricks:configure` now rejects enrollment. Do not approve or enable the earlier
+same-user implementation. WU-1408's remote clients, optional ratings and completion
+history are not implemented here.
 
-## Callable from the photo environment
+## Boundary and invocation
 
-Cipher in this checkout has an execution tool and can invoke the operation itself;
-James does not run the command for each build. The one-call adapter accepts JSON
-on stdin, never shell-generated SQL, credentials, URLs or actor claims:
+The checkout contains an unprivileged JSON adapter. It can preview MDX locally or
+invoke exactly `/usr/local/sbin/tullyelly-bricks` through a restricted sudo rule.
+It cannot read the runtime secret, write policy, installed program or audit file.
+No SQL, URL, actor, environment or credential is accepted in a request. A complete
+explicit log needs no second technical confirmation after activation. Missing
+facts and conflicting daily totals still require a question.
 
-```sh
-NODE_ENV=production npm run --silent bricks:log -- save <<'JSON'
-{"legoId":"30732","setName":"Alex's Campfire Conflict","tag":"minecraft","pieceCount":31,"reviewScore":7.9,"buildDate":"2026-12-13","bags":"1","status":"finished"}
-JSON
-```
+The separate `tullyelly-bricks` OS identity has a locked shell and no admin group.
+Its root-owned installed bundle, Node binary, dependency lock, launcher and policy
+are outside the checkout. The kernel/sudo-authenticated original UID identifies
+the owner; the database derives the actor from the isolated session login and
+trusted enrollment, never from JSON. Root policy is re-read every call and before
+commit. The installer refuses existing passwordless elevation; its narrow rule
+accepts no arguments and disables cached general elevation. Root is a trusted
+administrator, not an authority available to the adapter. The service group must
+have no caller members. OS policy drift blocks operation.
 
-The example is **not authorization to insert a test row**. After enablement James
-must authorize the real pending build; Cipher owns invocation, post-commit readback,
-safe replay and MDX placement. The implementation also exposes three typed local
-MCP tools: `bricks_log_build`, `bricks_read_build`, `bricks_preview_build`.
-Both adapters share [the transaction](../lib/bricks-logging.ts) and
-[runtime authorization](../scripts/bricks-runtime.ts). The MCP adapter uses the
-[standard stdio transport](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports).
-No HTTP listener or dev server starts.
+| Principal                                    | Allowed                                                                                                | Denied                                                                                                              |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Checkout / model                             | Named JSON operations; draft MDX                                                                       | Secrets, policy editing, SQL, self-approval                                                                         |
+| `bricks_runtime_dev` / `bricks_runtime_prod` | CONNECT to approved DB, API schema USAGE, four typed routines                                          | Direct tables/columns/sequences, DELETE, CREATE/TEMP, role membership, other databases, unrelated callable routines |
+| `bricks_routine_owner`                       | NOLOGIN; narrow domain reads/inserts, bags update, lock columns, receipt insert, existing audit append | Admin flags, inherited memberships, domain table ownership, deletes, audit/receipt edits                            |
+| Root installer / SQL owner                   | Reviewed installation, enrollment, revocation                                                          | Delegating unrestricted commands or exposing secrets to the agent                                                   |
 
-For hosts with local MCP support, the optional owner-installed entry is:
+Standard PostgreSQL catalog reads and safe native primitives support the protocol
+and readiness inspection; they are not a general SQL tool. The approved effective
+native routine set and server version are fingerprinted independently. Unexpected
+native privileges, version changes, function bodies, owners, search paths, public
+execute, target roles, RLS, triggers or direct grants stop the writer. The caller
+never receives a database connection. No generic SQL fallback exists.
 
-```toml
-[mcp_servers.bricks]
-command = "node"
-args = ["--import", "tsx", "/home/giannis/shaolin/tullyelly/scripts/bricks-mcp.ts"]
-cwd = "/home/giannis/shaolin/tullyelly"
+Named APIs are `health_v1`, `bricks_read_v1`, `bricks_save_v1`, and
+`commit_check_v1`. The development role additionally receives a fixed rollback
+probe; the production role cannot execute it. PostgreSQL grants are committed
+atomically, functions have a trusted fixed search path, and runtime roles cannot
+enter the private schema. The function owner locks rows but does not modify
+curated header metadata. All operation data reaches the routine as bound values.
 
-[mcp_servers.bricks.env]
-NODE_ENV = "production"
-```
+## TLS and artifact verification
 
-This entry belongs in the owner's host configuration, not the existing Neon
-read-only entry. Restart/reload that MCP client once and verify `tools/list`
-shows the three Bricks tools. This session's execution-tool adapter needs no MCP
-registration or reload. Remote ChatGPT/Owen sessions without this checkout or a
-local execution/MCP host cannot invoke it; their shared tool path is WU-1408.
-Do not claim this local adapter is available in those environments.
+The runner never uses the application pool. It constructs an explicit `pg.Client`
+configuration from a root-owned structured secret. URL/query options and extra
+fields are rejected. Certificate chain and hostname verification are mandatory,
+with TLS 1.2 minimum and channel-binding support enabled. Ambient PG, Node, loader and CA overrides
+are removed by the fixed launcher. The private host must match a SHA-256 pin for
+the independently inspected endpoint or its approved pooled equivalent. Branch,
+project mapping, database, restricted session login and owner binding are checked
+on the connected client before any domain write and again before commit.
 
-## One-time owner actions
+The artifact includes bundled dependencies, the launch code, a protected copy of
+the existing trusted Node runtime and the lockfile. Its manifest is approved
+outside the checkout; the installer rejects dirty-source artifacts. Installation
+copies to root-controlled staging before checking hashes. A checkout edit, an
+old same-user policy or a locally recomputed digest cannot approve new code.
+Changes to the installed bytes or effective database policy stop execution.
+Dependency/runtime upgrades require a new reviewed artifact; never silently repin.
 
-The initial checkout has a database URL in `.env.local`, but it **does not match**
-the approved production host/database/application role. The release-dispatch
-environment contains no database URL. No credentials were printed or copied, and
-no environment file was changed. Missing production configuration is a real
-acceptance blocker; an MCP registration alone cannot fix it.
+## Durable history and automatic recovery
 
-1. **Approve this concrete implementation and the narrow configuration exception.**
-   Review WU-1409's commit/PR and the operation digest printed by
-   `npm run --silent bricks:log -- digest`. The standing instruction currently
-   prohibits changes to database URLs/environment files. James must explicitly
-   approve the following exception once before anyone configures this adapter:
+Each versioned request has a stable UUID and canonical-payload fingerprint. The
+adapter derives an ID for ordinary requests; an explicit `requestId` can resume
+an existing logical request. The database serializes by request and set, validates
+typed fields again, preserves existing unique keys and inserts the receipt plus
+an append-only entry in existing `dojo.audit_log` in the same transaction as facts.
+Failures roll back all domain/receipt changes and record sanitized failure audit
+separately. Receipts are private and immutable to the caller. Same ID/different
+facts is rejected. Same confirmed facts under a new ID reuse the existing rows.
+Status is narrative only; no completion field or unrated feature was added.
 
-   > For WU-1409's reviewed local Bricks operation only, I authorize owner-controlled
-   > local configuration using the existing production application connection,
-   > without changing existing development, production or release environments.
-   > Cipher may use the enabled typed operation for my explicit log-bricks requests.
-   > Other database writes and credential retrieval remain prohibited.
+Only a missing header/day insert or a confirmed same-day bags replacement is
+allowed. `replace.expectedBags` must match the locked previous value. Never add
+bags automatically. Header name/case, tag, pieces, score and other dates survive.
+An identical request returns its original receipt; verification checks current
+facts too and reports a consequential later change for reconciliation.
 
-   This is a proposed owner authorization, not an already-granted exception.
-   The standing `log-bricks` rule itself needs no per-request change. Protected
-   review/publication/release rules remain in force for any site release.
+One connected transaction uses bounded statement/lock/connect timeouts. If a
+commit reply is lost, the runner opens a fresh authenticated connection and reads
+the exact receipt and facts. A matching receipt finishes recovery without another
+save. A verified absence permits at most one retry with the same request. An
+unavailable or conflicting read stops; it never blindly retries or changes IDs.
+Credentials are reloaded on each connection and no client pool survives the
+request. Current role/enrollment checks also reject revoked pooled sessions.
 
-2. **Make the existing production application connection available privately to
-   the local owner process.** James chooses an existing suitable private env file
-   or configures an owner-only file through his existing secret tooling, outside
-   chat. It contains `DATABASE_URL` for the existing `tullyelly_admin` connection;
-   it must be owned by his Unix UID, mode `0600`, at an absolute, non-symlink path.
-   Do not paste credentials, retrieve them through connectors, create roles,
-   reset passwords, request a new DataGrip connection, reuse analytics test
-   settings or modify `.env.local` to make this work. Cipher must not perform
-   credential provisioning. The owner may reuse existing credentials; the
-   operation requires no newly issued secret. If no such authorized access is
-   available, stop here and keep production acceptance pending.
-3. **Enable the reviewed operation once.** Cipher can prepare the nonsecret
-   policy before approval using `npm run --silent bricks:configure -- prepare
---connection-file /absolute/existing/private/env`. After explicit owner approval,
-   the owner, or Cipher when separately authorized to write this owner config,
-   invokes `npm run --silent bricks:configure -- enable --connection-file
-/absolute/existing/private/env --reviewed-digest <reviewed-digest>`.
-   This writes `~/.config/tullyelly/bricks-logging.json`, mode `0600`, in a `0700`
-   directory. It records the real Unix UID/name, existing private config path,
-   enabled flag and digest of the reviewed operation files. It never reads or
-   transfers credentials and does not connect to a database. It is not automatic
-   installation or authorization merely because this document contains a command.
-4. **Verify and authorize the real log.** Cipher invokes the read operation first
-   for `30732`/`2026-12-13`. It must identify the approved target and return actual
-   rows or a verified absence. James then authorizes the still-pending real build
-   after enablement. Cipher saves, verifies, reads again and replays the identical
-   request once to prove `reused` with the same IDs and no added activity. Capture
-   the actual receipt and MDX result in WU-1409. Keep the story open until this
-   succeeds. The earlier request supplies the facts, but the ticket explicitly
-   requires post-enablement authorization for the real acceptance demonstration.
+A separately protected append-only application interface to a durable local audit
+file records attempts, denials, errors and verified outcomes, including failures
+that cannot reach PostgreSQL. Each append is flushed before success is reported;
+missing/unwritable audit storage blocks writes. The directory denies service-user
+rename/deletion; the fixed runner offers no history-edit operation. Root remains
+the trusted retention administrator. Database audit and receipts remain the source
+of committed changes. Keep receipts while replay is supported; do not automatically
+expire them. Retain minimal failure records for 90 days or until incident review;
+root-operated rotation/retention needs its own reviewed maintenance. Never retain
+photos, OCR, prompts, credentials or unnecessary personal data in audit records.
 
-These actions happen once per local owner installation. No recurring setup or
-manual SQL is part of logging. A change to a digested implementation file requires
-review and renewed enablement. A renewed secret uses the existing private config
-path, then restarts the adapter; never transfer it through chat. An optional MCP
-registration is once per host, not once per build.
+MDX remains separate. The result contains actual IDs, stored score/activity,
+outcome and copy-ready escaped text. The assistant uses the skill's
+`requestDate`/`selectChronicle`, re-reads the matching draft, preserves authored
+sections and places one owned block. Missing/ambiguous/unwritable drafts produce
+pasteable MDX. Resume only editing after a successful save; never replay a write
+to repair MDX. Preview bypasses the runner and has no database/audit side effect.
 
-**Disable immediately:** remove the owner policy file, set its `enabled` to `false`,
-or launch with `BRICKS_LOGGING_DISABLED=true`. Every operation re-reads the policy;
-the save checks it again immediately before commit. Already committed facts remain.
-Disabling an MCP entry alone does not disable the execution-tool adapter; the
-policy/disable switch does. No rollback, delete or production reset is performed.
+## Observed blockers; December 13, 2026
 
-## Authorization and target boundary
+Read-only inspection of both existing targets confirmed migration numbers 105/106
+are unused, the proposed roles/schemas are absent, and 30732 is not recorded at
+inspection. Existing development is `br-crimson-fog-ae22ws22`; production is
+`br-withered-snow-aea0yck6`, project `rough-bush-94516855`, DB `tullyelly_db`.
 
-The authenticated principal is the local OS owner session. A private owner policy
-delegates this one operation to Cipher running under that UID. Each call validates
-current UID/name, directory/file owner and permissions, refuses symlinks and root,
-re-reads enablement and compares the reviewed source digest. Neither a tool
-argument nor an arbitrary environment actor string supplies identity. This is
-local delegated owner authority; it is not a NextAuth session, remote OAuth or a
-way for another Unix user to log builds. Processes already running as the owner
-share that authority; the owner must trust that local agent host.
+Both targets expose PUBLIC CONNECT on managed `postgres`/`template1` and PUBLIC
+mutating native routines. The inspected `neondb_owner` connection has no grant
+option on those managed databases or on the application-owned Bricks/audit
+tables; 105 therefore requires the existing table-owner connection. Revoking a grant from a single new role cannot
+override PUBLIC. NOINHERIT alone is insufficient. This is a concrete provider
+blocker, not permission to weaken readiness, reuse admin credentials, create a
+new database or change unrelated access.
 
-The runtime loads only `DATABASE_URL` internally from the owner-selected private
-file. The URL never enters a tool argument, output, receipt or audit event. It
-requires `NODE_ENV=production`, rejects build/test/skip modes and checks a
-Neon-hosted URL, database and application role before opening the shared pool.
-Full endpoint hostnames stay in the owner's private connection configuration,
-consistent with the repository's secret-scanning policy.
-On the transaction connection it verifies `current_database()`, the Neon branch
-setting and `current_user` before any write. Missing identities fail closed.
-The endpoint was independently verified read-only through Neon metadata on
-December 13, 2026: project `rough-bush-94516855`, branch
-`br-withered-snow-aea0yck6`, endpoint `ep-jolly-flower-ae4bmy06`.
-The actual server's fixed branch/database identity authorizes the target, rather
-than a hostname supplied in a log request. Direct and pooled connections are
-supported. Changing the approved branch/database requires code review and
-re-enablement; no arbitrary target input exists in either adapter.
+105 installs disabled roles/routines and preserves existing effective database
+rights while restricting application-owned defaults. 106 preflights the additional
+managed grant authority, materializes existing roles' effective rights, removes
+PUBLIC exposure and asserts preservation before enrollment. It fails atomically
+without that authority. New/automation roles receive none of the preserved broad
+rights. Structural dynamic DDL uses only quoted catalog identifiers; operational
+routines contain no dynamic SQL. Future role/database creation must explicitly
+review grants and may make readiness fail closed.
 
-The existing pool preserves URL guards and uses one connected client for the
-transaction. Parameters bind all data, including apostrophes and decimal scores.
-A stable `bricks:lego:<public ID>` advisory lock serializes cooperating callers.
-Unique keys and re-reading handle external insert races. Curated metadata and
-scores survive reuse. Supplied contradictory identity metadata stops saving.
-An identical day is a no-op; only a user-confirmed conflicting daily total can
-update `bags`, with `replace.expectedBags` matching the locked observed value.
-Never infer that confirmation from an error or add bags automatically.
+## Approval stages; owner actions only
 
-The only writes are the permitted header/day insert or same-day bags update.
-The existing audit stamp triggers stay active. Structured stderr events use the
-existing console facility for actor, action, set/date, outcome and observed IDs;
-no additional audit table write, receipt table or completion column is introduced.
-These local logs are not durable exactly-once receipts. PostgreSQL integration,
-backup/restore coverage and multi-host shared invocation are not proven by mocks.
+All files below are **prepared, not applied**. No credentials, installation,
+activation, migration or real build are authorized by the ticket itself. Cipher
+owns read-only checks, evidence, resumption and subsequent file preparation.
+No new DataGrip connection is requested.
 
-## Recovery and Chronicle result
+### Stage 1; review and disabled development installation
 
-Use `bricks_read_build` or `NODE_ENV=production npm run --silent bricks:log -- read`
-with `{"legoId":"30732","buildDate":"2026-12-13"}` on stdin after a timeout,
-`COMMIT_UNCERTAIN_READ_BEFORE_RETRY`, `COMMITTED_READBACK_UNAVAILABLE` or other
-unresolved error. Compare persisted state before retrying. A commit error never
-causes an automatic second insert. Identical persisted facts permit a no-op replay;
-conflicts need a fresh confirmed daily value. Never replay a successful write to
-repair MDX. Readback after commit uses a separate read-only transaction.
+1. Review PR #749 and the two-file package. In the existing development DataGrip
+   connection as the existing table-owning `tullyelly_admin`, run
+   `db/migrations/105_bricks_automation_boundary.sql` completely.
+2. Only after success run `db/operations/105_record_applied.sql`. Expected: matching
+   ledger, private schemas, NOLOGIN restricted role, disabled controls, no build
+   inserted. STOP on either failure; do not replay a successful migration to fix
+   its ledger. Cipher verifies catalog definitions, hashes and permissions read-only.
 
-The operation returns actual header/day IDs, metadata, decimal score, date, bags,
-created/reused/updated outcome, and confirmed narrative status. It also returns
-complete escaped MDX separately. There is no stored completion field. An absent
-or unwritable Chronicle cannot break the transaction; the result remains copy-ready.
-The caller follows the skill's `requestDate`/`selectChronicle` exact-date selection,
-re-reads the local draft and adds only the matching section. A preview generates
-draft MDX without loading configuration or connecting to a database. Backdated
-placement in a later Chronicle requires an explicit destination and `bricksDate`.
+### Stage 2; managed grant authority and development enrollment
 
-## Verification and acceptance record
+1. Obtain Neon-owner authorization for the exact scoped hardening in
+   `db/migrations/106_bricks_runtime_enrollment.sql` through the existing provider
+   support/owner channel. The current DataGrip role cannot alter all managed ACLs.
+   Do not request an unrestricted runtime role or a new connection. The provider
+   must supply reviewed execution/grant authority, preserving current roles' rights.
+2. With that authority in the existing development connection, run 106 completely,
+   then only after success `db/operations/106_record_applied.sql`. Expected: zero
+   security issues, existing roles' access preserved, isolated development login
+   enrolled for 90 days. No password or build is written by these files. STOP on
+   missing authority, preservation failure, drift or either file failing.
+3. Privately provision a distinct development credential for that restricted login
+   using the existing trusted provider. Do not reuse an app/admin URL, retrieve a
+   credential through Cipher or paste it into chat. This private provisioning is
+   an owner approval boundary; tracked SQL never contains a password.
 
-Run `npm run test:bricks` for safe stateful fixtures and a real stdio subprocess
-preview. Fixtures cover apostrophe/decimal round-trip, identical and concurrent
-submissions, existing curated scores, partial progress then finish, prior dates,
-conflicting totals, invalid inputs, denied owner, wrong target, rollback, lost
-commit, failed committed readback, MDX recovery, owner configuration modes,
-symlinks, source digest, and MCP discovery/typed calls. No live database is touched.
-Fixture concurrency models lock/unique behavior; it is not a live PostgreSQL
-concurrency proof. `npm run verify:agent` remains the required review baseline.
+### Stage 3; protected local host and development proof
 
-Production acceptance is pending: private connection setup, explicit enablement,
-fresh real-log authorization, committed readback and safe replay from James's
-actual Cipher environment. No live test insertion or Done transition is authorized
-by the fixture, this guide or implementation work alone.
+1. Cipher prepares `.cache/bricks-artifact/` with `npm run bricks:artifact` after
+   the source is committed. Review `review.json`, manifest SHA, installer SHA and
+   source revision. The artifact must say `sourceDirty: false`. The owner copies
+   `install.py` to `/root/tullyelly-bricks-install.py`, verifies its SHA against the
+   reviewed result **before executing it**, then runs:
+   `sudo python3 /root/tullyelly-bricks-install.py /home/giannis/shaolin/tullyelly/.cache/bricks-artifact REVIEWED_MANIFEST_SHA`.
+   This installs a locked service account and fixed sudo command, with both policy
+   switches false. It provisions no secret. Existing broad passwordless elevation
+   or service-group membership is a STOP condition; the installer preserves those
+   rules and refuses isolation rather than altering unrelated access.
+2. Enroll the development secret privately at
+   `/etc/tullyelly-automation/bricks-secret.json`, root-owned mode `0640`, group
+   `tullyelly-bricks`, using `deployment/bricks/secret.example.json` only as shape.
+   Set `/etc/tullyelly-automation/bricks.json` `readEnabled: true`,
+   `developmentProofEnabled: true`, environment `development`; keep write false.
+   The private directory is root-owned `0750`, group service; audit is
+   `/var/log/tullyelly-automation/bricks.jsonl`, service-owned `0600` in a
+   root-owned `0750` directory. No general agent account may read these files.
+3. James runs `npm run --silent bricks:log -- ready`, then
+   `npm run --silent bricks:log -- development-verify`. The latter runs two bounded
+   concurrent development probes. Expected: direct table/column/schema/role
+   attempts denied; apostrophe/decimal round-trip, replay, conflict and replacement
+   pass; fixture rows/receipts fully rolled back; only sanitized proof audits
+   committed. No real existing set is a fixture. Sequence gaps are expected.
+   Cipher reads and verifies committed proof audits and unchanged domain facts.
+   Disable developmentProofEnabled afterwards. These database-writing probes are
+   owner-operated and remain unrun by Cipher.
+
+### Stage 4; production rollout and real acceptance
+
+1. After development evidence and fresh review, approve the production structural
+   change. Run canonical 105 then ledger 105 in the existing production connection;
+   after provider authority is resolved run canonical 106 then ledger 106. Stop on
+   failure, never replay successful SQL, and let Cipher verify read-only. Preserve
+   any required protected release approval; no merge/deploy is implicit.
+2. Privately enroll a distinct production restricted credential and root policy
+   for the production endpoint/role/environment. Renew the approved artifact if
+   needed; never copy an admin credential. Leave write false until read-only
+   readiness and exact 30732/day lookup pass. Root approval changes only the
+   protected policy's write switch; an agent cannot enable itself.
+3. After explicit activation, authorize the real pending **30732, 2026-12-13,
+   finished, one bag, 7.9** once. Cipher saves, verifies committed receipt and both
+   rows, proves safe replay with the same IDs, and places or reconciles the Chronicle
+   section. If already logged, reconcile first. Only this demonstration can close
+   WU-1409. Subsequent complete in-scope logs need one message, not per-build SQL,
+   credential copying or a second technical approval.
+
+## Emergency stop, revocation and renewal
+
+Root sets `readEnabled`/`writeEnabled` false in the protected policy; changes are
+checked per call and before commit. To disable only writes, leave read true for
+recovery. Stop any active service-owned one-shot process if an immediate abort is
+needed; do not kill the site or reset data. Owner/provider revocation of the isolated
+login is independent of app credentials. NOLOGIN is checked even on existing
+pooled sessions. Remove the narrow sudo rule to revoke local client access.
+These administrative actions require the owner's existing authorization procedure;
+Cipher never executes them automatically. Re-enablement requires fresh readiness
+and receipt reconciliation, not a new request ID or replay of applied migrations.
+
+Credential rotation updates only the root-protected secret through the trusted
+provider. New connections load it fresh; failure produces a sanitized error,
+protected audit and unsaved/unverified MDX result. No stale credential or admin
+fallback is attempted. Enrollment expires after 90 days; renewal/revocation are
+owner-controlled lifecycle work, never steps per build. Review policy changes
+and preserve other operations' independently revocable identities.
+
+## Verification and future operations
+
+`npm run test:bricks` exercises safe protocol/transaction fixtures, stable request
+identity, replay, uncertainty recovery, disabled/stale/tampered targets, TLS option
+rejection, redaction, MDX recovery and the real stdio subprocess. Static SQL and
+manual-migration bundle checks run offline. Catalog-dependent function semantics,
+actual grants, OS isolation, TLS handshakes, emergency termination, credential
+rotation, concurrent PostgreSQL behavior and live acceptance remain unproven until
+owner-operated development and approved production observations. A mocked pass or
+schema ledger alone does not establish working production logging.
+
+Use [the next-operation checklist](automation/adding-an-operation.md). Share the
+versioned envelope, protected artifact/TLS checks, audit conventions and receipt
+recovery pattern; keep each domain's SQL, login, grants, namespace and approval
+separate. No CardAttack/TCDB writer, public endpoint, remote client, optional rating
+or persisted completion feature is included. See WU-1408 for those future adapters.
