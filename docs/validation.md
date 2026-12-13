@@ -203,7 +203,7 @@ node-version-file: .nvmrc. External Actions use full commit SHA pins with releas
 version comments, including the shared setup action. Their Node 24 action runtime
 is independent of the application's Node 22 runtime. The reviewed upstream versions
 are [checkout 7.0.1](https://github.com/actions/checkout/releases/tag/v7.0.1),
-[setup-node 7.1.0](https://github.com/actions/setup-node/releases/tag/v7.1.0),
+[setup-node 7.2.0](https://github.com/actions/setup-node/releases/tag/v7.2.0),
 [cache 6.1.0](https://github.com/actions/cache/releases/tag/v6.1.0),
 [upload-artifact 7.0.2](https://github.com/actions/upload-artifact/releases/tag/v7.0.2)
 and [download-artifact 8.0.2](https://github.com/actions/download-artifact/releases/tag/v8.0.2).
