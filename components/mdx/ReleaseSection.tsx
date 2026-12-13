@@ -12,6 +12,7 @@ import {
   PILL_CREAM_CITY,
   pillInteractionClasses,
 } from "@/components/ui/pillStyles";
+import { normalizeBricksDate } from "@/lib/bricks-date";
 import { getBricksSummaryFromDb } from "@/lib/bricks-db";
 import { getReviewSummaryFromDb } from "@/lib/review-db";
 import {
@@ -70,6 +71,7 @@ type ReleaseSectionBaseProps = {
   tournamentId?: string | number;
   tournamentDate?: string;
   lcsDate?: string;
+  bricksDate?: string;
   guestMage?: string;
   /** Assigned by the full chronicle renderer from source order. */
   sectionOrdinal?: number;
@@ -242,7 +244,11 @@ function getBricksReferenceUrl(publicId: string): string {
  * ```
  */
 export default async function ReleaseSection(props: ReleaseSectionProps) {
-  const { review, bricks, usps, lcs, lcsDate } = props;
+  const { review, bricks, usps, lcs, lcsDate, bricksDate } = props;
+  if (bricksDate !== undefined && !bricks)
+    throw new Error("ReleaseSection: bricksDate requires bricks.");
+  const resolvedBricksDate =
+    bricksDate !== undefined ? normalizeBricksDate(bricksDate) : undefined;
   if (lcsDate !== undefined && !lcs) {
     throw new Error("ReleaseSection: lcsDate requires lcs.");
   }
@@ -842,6 +848,7 @@ export default async function ReleaseSection(props: ReleaseSectionProps) {
       data-review-id={review !== undefined ? String(review.id) : undefined}
       data-review-name={resolvedReviewName ?? undefined}
       data-review-rating={resolvedReviewRating ?? undefined}
+      data-bricks-date={resolvedBricksDate}
       data-bricks-id={resolvedBricksPublicId ?? undefined}
       data-bricks-name={resolvedBricksName ?? undefined}
       data-bricks-tag={resolvedBricksTag ?? undefined}

@@ -48,8 +48,12 @@ must be reported; never bypass a read-only tool or retrieve credentials.
    multiple matches also require a file choice. Keep photos as input unless asked.
 7. Use literal `<ReleaseSection alterEgo="unclejimmy" bricks="30689">` with the
    actual set number and closing tag. Omit release, trade, review, USPS and LCS
-   props. Escape extracted text; never invent image paths. Mention the build
-   date because feeds join the public number and Chronicle date.
+   props. If James explicitly selects a later Chronicle for an earlier build,
+   add literal `bricksDate="YYYY-MM-DD"` for the build date, select the destination
+   by its own frontmatter date and preserve its publication date. Omit the
+   override for same-day stories. This narrative association works without a
+   logging write path. Escape extracted text; never invent image paths. Mention
+   the effective build date because the feed joins it with the public set number.
 8. Report database and MDX outcomes separately: set number, date, confirmed
    narrative status, observed header/day IDs and edited path or complete snippet.
    If saving fails/unavailable, label output draft and name the exact blocker.

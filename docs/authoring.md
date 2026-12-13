@@ -212,3 +212,39 @@ Use the [log-bricks skill](../.agents/skills/log-bricks/SKILL.md) for explicit
 build logging and dated Bricks MDX. The [operation guide](log-bricks.md) separates
 existing-schema direct persistence from Chronicle editing, pasteable recovery
 and read-only previews. No photo inclusion or publication is automatic.
+
+## Bricks build dates and advisory checks
+
+A Bricks section normally joins the Chronicle's literal frontmatter date to an
+existing build day. When James explicitly selects a later Chronicle for an earlier
+build, use a literal `bricksDate="YYYY-MM-DD"` with the public set number:
+
+```mdx
+<ReleaseSection alterEgo="unclejimmy" bricks="21266" bricksDate="2025-11-03">
+  Notes about the November 3 build, published in a later Chronicle.
+</ReleaseSection>
+```
+
+The build feed groups this section under November 3 and retains the original
+Chronicle date, source links, section ordinal/anchor and snapshot context.
+Omit the override for same-day stories. Impossible, repeated, dynamic or orphan
+`bricksDate` props are errors. The prop associates narrative with an existing day;
+it never creates or changes database data.
+
+`chronicle:check` now reports a separate `bricks` result. Its existing `--request`
+SELECT batches all LEGO headers and build days for the selected Chronicle date
+and its explicit Bricks dates, alongside the unchanged snapshot payload. Follow
+the same verified read-only production `--response` workflow. The response binds
+all saved Chronicle sources by digest; changes to any source require a new
+request. Coverage includes local drafts and all matching posts, so a matching
+section in another Chronicle satisfies the build day. It ignores fenced examples.
+
+Findings include invalid/missing IDs, unknown headers, sections without build
+days, build days without sections, conflicting explicit theme/tag evidence and
+suspicious repeated IDs backed by another set's narrative/image evidence. Each
+finding includes path, effective date, set number and a suggested review. Multiple
+intentional same-set sections are valid. Evidence warnings are suggestions, never
+automated corrections. `unavailable` means production coverage could not be
+verified; `empty-day` means the verified query found no build days for the scope.
+Offline parsing and image checks remain available. No new publication gate,
+production write or dependency on the logging write path is introduced.

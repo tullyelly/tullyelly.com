@@ -154,9 +154,13 @@ path. Example for a confirmed one-day finish:
 
 For an unfinished set use “The set is still in progress.” Use the actual curated
 name and confirmed activity. Mention the build date because the existing detail
-feed joins set number and Chronicle date; no build-date override is added here.
+feed joins set number and Chronicle date; omit the override for same-day stories.
 A backdated build does not belong in a later-dated Chronicle merely because that
-file is open.
+file is open. If James explicitly selects that later destination, use the same
+build date in a literal `bricksDate="YYYY-MM-DD"` alongside `bricks`. Match the
+destination by its own frontmatter date with `selectChronicle`, preserve its
+publication date and use the override only for the narrative association. This
+works for MDX-only output even when production saving is unavailable.
 
 When requested, or when the file is absent/inaccessible, return complete copy-ready
 MDX. Several matching files require the snippet plus a file-choice question.
