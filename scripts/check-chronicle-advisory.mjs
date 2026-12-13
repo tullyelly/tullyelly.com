@@ -1,0 +1,213 @@
+import { readFile, readdir } from "node:fs/promises";
+import { resolve, relative, sep } from "node:path";
+import { pathToFileURL } from "node:url";
+import { createHash } from "node:crypto";
+import { createProcessor } from "@mdx-js/mdx";
+import {
+  requestDate,
+  selectChronicle,
+  prepareProductionRequest,
+  verifyProductionPayload,
+} from "./generate-snapshots.mjs";
+import { checkChroniclePublication } from "./check-chronicle-publication.ts";
+
+const names = {
+  homie: ["TcdbSnapshot", "tag"],
+  clan: ["ClanSnapshot", "tag"],
+  category: ["CategorySnapshot", "category"],
+  set: ["SetCollector", "set"],
+};
+
+// Parse components, never evaluate authored MDX or count fenced code examples.
+export function missingSnapshots(source, rows, releaseId) {
+  const body = source.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, "");
+  const tree = createProcessor().parse(body);
+  const found = new Set();
+  const attr = (node, name) => {
+    const attrs = node.attributes.filter((a) => a.name === name);
+    if (
+      attrs.length > 1 ||
+      attrs.some((a) => typeof a.value !== "string") ||
+      node.attributes.some((a) => a.type === "mdxJsxExpressionAttribute")
+    )
+      throw new Error("Snapshot comparison requires unambiguous literal props");
+    return attrs[0]?.value;
+  };
+  function visit(node, route) {
+    if (node.name === "ReleaseSection") {
+      route = undefined;
+      if (attr(node, "alterEgo") === "cardattack") {
+        const trade = attr(node, "tcdbTradeId");
+        const release = attr(node, "releaseId");
+        if (trade && release) throw new Error("Ambiguous CardAttack route");
+        route = trade
+          ? `trade:${trade}`
+          : release
+            ? `release:${release}`
+            : undefined;
+      }
+    }
+    for (const [family, [component, prop]] of Object.entries(names)) {
+      if (route && node.name === component)
+        found.add(`${route}:${family}:${attr(node, prop)}`);
+    }
+    node.children?.forEach((child) => visit(child, route));
+  }
+  visit(tree);
+  return [
+    ...new Set(
+      rows.map((row) => {
+        if (
+          !names[row.family] ||
+          typeof row.slug !== "string" ||
+          !row.slug.trim()
+        )
+          throw new Error("Invalid snapshot identity");
+        const route =
+          row.trade_id == null
+            ? `release:${releaseId}`
+            : `trade:${row.trade_id}`;
+        return `${route}:${row.family}:${row.slug}`;
+      }),
+    ),
+  ]
+    .filter((key) => !found.has(key))
+    .sort();
+}
+
+export async function selectAdvisoryTarget(value, root = process.cwd()) {
+  const directory = resolve(root, "content/chronicles");
+  if (!value || /^\d{4}-\d{2}-\d{2}$/.test(value))
+    return selectChronicle(directory, requestDate(value));
+  const path = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)
+    ? resolve(directory, `${value}.mdx`)
+    : resolve(root, value);
+  if (!path.startsWith(directory + sep) || !path.endsWith(".mdx"))
+    throw new Error("Choose a Chronicle path, slug or calendar date");
+  const text = await readFile(path, "utf8");
+  const date = text.match(/^date:\s*["']?(\d{4}-\d{2}-\d{2})["']?\s*$/m)?.[1];
+  return selectChronicle(directory, requestDate(date ?? "invalid"), path);
+}
+
+export async function checkAdvisory(target, payload, root = process.cwd()) {
+  const slug = relative(
+    resolve(root, "content/chronicles"),
+    target.path,
+  ).replace(/\.mdx$/, "");
+  const date = target.text.match(
+    /^date:\s*["']?(\d{4}-\d{2}-\d{2})["']?\s*$/m,
+  )?.[1];
+  const report = {
+    slug,
+    date,
+    unusedImages: [],
+    brokenImages: [],
+    missingSnapshots: [],
+    unavailable: [],
+    snapshotState: "unavailable",
+  };
+  try {
+    const checked = checkChroniclePublication(slug, root, { advisory: true });
+    report.brokenImages = checked.imageErrors;
+    const folder = resolve(root, "public/images/optimus", slug);
+    let files;
+    try {
+      files = await readdir(folder, { recursive: true, withFileTypes: true });
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+      files = [];
+    }
+    report.unusedImages = files
+      .filter(
+        (entry) =>
+          entry.isFile() && /\.(webp|png|jpe?g|gif)$/i.test(entry.name),
+      )
+      .map(
+        (entry) =>
+          "/" +
+          relative(
+            resolve(root, "public"),
+            resolve(entry.parentPath, entry.name),
+          )
+            .split(sep)
+            .join("/"),
+      )
+      .filter((url) => !checked.assets.includes(url))
+      .sort();
+  } catch (error) {
+    report.unavailable.push(`Images: ${error.message}`);
+  }
+  try {
+    if (!payload)
+      throw new Error(
+        "No verified production response supplied; use --request and the read-only production connector",
+      );
+    verifyProductionPayload(payload);
+    if (
+      payload.date !== date ||
+      payload.source_sha256 !==
+        createHash("sha256").update(target.text).digest("hex")
+    )
+      throw new Error(
+        "Production response does not match the selected Chronicle date/source",
+      );
+    report.missingSnapshots = missingSnapshots(
+      target.text,
+      payload.rows,
+      payload.releaseId,
+    );
+    report.snapshotState = payload.rows.length ? "compared" : "empty-day";
+  } catch (error) {
+    report.unavailable.push(`Snapshots: ${error.message}`);
+  }
+  if ((await readFile(target.path, "utf8")) !== target.text)
+    throw new Error(
+      "Chronicle changed during comparison; rerun against the saved file",
+    );
+  return report;
+}
+
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+) {
+  try {
+    const args = process.argv.slice(2);
+    const value = args[0]?.startsWith("--") ? undefined : args.shift();
+    const [mode, file, ...extra] = args;
+    if (
+      extra.length ||
+      (mode && !["--request", "--response"].includes(mode)) ||
+      (mode === "--response" && !file) ||
+      (mode !== "--response" && file)
+    )
+      throw new Error(
+        "Usage: npm run chronicle:check -- [slug|path|date] [--request | --response payload.json]",
+      );
+    const target = await selectAdvisoryTarget(value);
+    if (mode === "--request") {
+      const date = target.text.match(
+        /^date:\s*["']?(\d{4}-\d{2}-\d{2})["']?\s*$/m,
+      )[1];
+      console.log(
+        JSON.stringify(
+          await prepareProductionRequest(date, target.path),
+          null,
+          2,
+        ),
+      );
+    } else {
+      const response = file
+        ? JSON.parse(await readFile(file, "utf8"))
+        : undefined;
+      console.log(
+        JSON.stringify(await checkAdvisory(target, response?.payload), null, 2),
+      );
+    }
+  } catch (error) {
+    console.error(
+      error.code ? "Unable to inspect Chronicle inputs" : error.message,
+    );
+    process.exitCode = 1;
+  }
+}

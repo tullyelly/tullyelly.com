@@ -3,6 +3,16 @@ name: database-migrations
 description: Prepare or review tullyelly database mutations, including schema, data-only changes, backfills, repairs, grants, functions, triggers, constraints and migration-ledger maintenance, with James-operated DataGrip handoffs.
 ---
 
+## Review versus preparation
+
+Reading the procedure and reviewing supplied SQL can be done without a checkout;
+label the limits of that review. Complete preparation/readiness needs current
+migration history, read-only inspection of both live targets and the existing
+offline validation tooling. If any is unavailable, give static findings and
+[the shared handoff](../../../docs/skills.md#when-a-step-is-unavailable); never
+invent applied state, hashes, effects or readiness. Missing tools do not authorize
+runner execution or database writes. James retains both manual SQL files.
+
 Read [database boundaries](../../../docs/database.md), the owning
 [two-file procedure](../../../docs/manual-migrations.md), migration history and
 validation guidance. Inspect implementation and both live targets read-only.

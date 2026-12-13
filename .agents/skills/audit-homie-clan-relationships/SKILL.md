@@ -3,6 +3,16 @@ name: audit-homie-clan-relationships
 description: Audit CardAttack homie and clan identities, sports playing-career and comic character team memberships, research discrepancies, and prepare manual SQL repairs.
 ---
 
+## Capability check
+
+GitHub guidance and supplied inventories permit a labelled partial/offline
+review. A current audit needs authorized read-only access to both targets,
+current evidence and a runtime for the existing helper. Missing one target or
+research coverage cannot produce a clean audit. Hand off the exact inventory,
+subject, source/ref and remaining helper/research step using
+[the shared handoff](../../../docs/skills.md#when-a-step-is-unavailable).
+Never fetch credentials, create connections or execute repair SQL to fill a gap.
+
 Use for “Audit my homie/clan relationships and prepare the fixes.” Default to all
 named homies and clans, including zero-card subjects; optional exact current slugs
 restrict findings. Read AGENTS.md, latest WU-1261 comments and implementation,

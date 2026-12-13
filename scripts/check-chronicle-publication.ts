@@ -11,7 +11,11 @@ import {
 type ImageAttribute = { type: string; name?: string; value?: unknown };
 
 // Read the candidate's source and manifest, never stale Contentlayer output.
-export function checkChroniclePublication(slug: string, root = process.cwd()) {
+export function checkChroniclePublication(
+  slug: string,
+  root = process.cwd(),
+  options: { advisory?: boolean } = {},
+) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))
     throw new Error("Expected one Chronicle slug");
   function readSource() {
@@ -28,9 +32,9 @@ export function checkChroniclePublication(slug: string, root = process.cwd()) {
   }
   const source = readSource();
   const { data, content } = matter(source);
-  if (data.draft !== false)
+  if (!options.advisory && data.draft !== false)
     throw new Error("Intended Chronicle must have draft: false");
-  for (const field of ["title", "summary", "date"])
+  for (const field of options.advisory ? [] : ["title", "summary", "date"])
     if (typeof data[field] !== "string" || !data[field].trim())
       throw new Error(`Missing Chronicle ${field}`);
   const manifest: {
@@ -46,11 +50,23 @@ export function checkChroniclePublication(slug: string, root = process.cwd()) {
   const folders: string[] = [];
   const examples: string[] = [];
   const publicRoot = realpathSync(resolve(root, "public"));
+  const imageErrors: string[] = [];
   function asset(src: string) {
+    try {
+      checkedAsset(src);
+    } catch (error) {
+      if (!options.advisory) throw error;
+      imageErrors.push(
+        error instanceof Error ? error.message : "Unable to inspect image",
+      );
+    }
+  }
+  function checkedAsset(src: string) {
     const url = resolveChronicleImagePath(slug, src);
     if (!url.startsWith("/") || url.startsWith("//"))
       throw new Error("Publication check requires a local image");
     const pathname = decodeURIComponent(url.split(/[?#]/, 1)[0]);
+    if (options.advisory) assets.add(pathname);
     let file: string;
     try {
       file = realpathSync(resolve(publicRoot, `.${pathname}`));
@@ -75,6 +91,7 @@ export function checkChroniclePublication(slug: string, root = process.cwd()) {
       throw new Error(`missing manifest dimensions ${pathname}`);
     assets.add(pathname);
   }
+  if (options.advisory && typeof data.cover === "string") asset(data.cover);
   const tree = createProcessor().parse(content);
   const definitions = new Map<string, string>();
   function definitionsIn(node: typeof tree | (typeof tree.children)[number]) {
@@ -171,6 +188,7 @@ export function checkChroniclePublication(slug: string, root = process.cwd()) {
     date: data.date as string,
     assets: [...assets].sort(),
     folders,
+    ...(options.advisory ? { imageErrors } : {}),
     text: [...new Set([...examples.slice(0, 3), ...examples.slice(-1)])],
   };
 }
