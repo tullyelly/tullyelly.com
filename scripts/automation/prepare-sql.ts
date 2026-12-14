@@ -1,6 +1,7 @@
 /** Offline canonical/ledger preparation. Never loads credentials or executes SQL. */
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { sqlRoutineBodyHashes } from "./sql-source";
 import { prepare } from "../manual-migration.mjs";
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 const source = readFileSync(
@@ -16,7 +17,13 @@ if (definitions.length !== 7)
   throw new Error("Function set changed; review SQL preparation");
 let common = `DO $verify$\nBEGIN\n IF current_database()<>'tullyelly_db' OR current_setting('neon.branch_id',true) IS NULL OR current_setting('neon.branch_id',true) NOT IN ('br-crimson-fog-ae22ws22','br-withered-snow-aea0yck6') THEN RAISE EXCEPTION 'wrong target'; END IF;\n`;
 for (const d of definitions)
-  common += ` IF NOT EXISTS(SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='${d[1]}' AND p.proname='${d[2]}' AND encode(sha256(convert_to(p.prosrc,'UTF8')),'hex')='${sha(d[4])}' AND p.prosecdef AND pg_get_userbyid(p.proowner)='bricks_routine_owner' AND p.proconfig=ARRAY['search_path=pg_catalog, pg_temp']::text[]) THEN RAISE EXCEPTION 'routine definition/policy drift'; END IF;\n`;
+  common += ` IF NOT EXISTS(SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='${d[1]}' AND p.proname='${d[2]}' AND encode(sha256(convert_to(p.prosrc,'UTF8')),'hex') IN (${sqlRoutineBodyHashes(
+    d[4],
+  )
+    .map((hash) => `'${hash}'`)
+    .join(
+      ",",
+    )}) AND p.prosecdef AND pg_get_userbyid(p.proowner)='bricks_routine_owner' AND p.proconfig=ARRAY['search_path=pg_catalog, pg_temp']::text[]) THEN RAISE EXCEPTION 'routine definition/policy drift: ${d[1]}.${d[2]}'; END IF;\n`;
 common += ` IF EXISTS(SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace CROSS JOIN LATERAL aclexplode(p.proacl) a WHERE n.nspname IN ('automation_api','automation_private') AND a.grantee=0) THEN RAISE EXCEPTION 'PUBLIC execute'; END IF;\nEND $verify$;\n`;
 const disabled =
   common +

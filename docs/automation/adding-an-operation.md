@@ -51,3 +51,10 @@ permissions and approvals remain scoped per operation. Avoid a metadata-driven
 SQL builder, universal admin credential or a new service unless the host requires
 one. A new operation uses its own namespaces so an unrelated routine rollout does
 not silently change the Bricks function set or existing approval manifest.
+
+Routine policy fingerprints use reviewed exact LF and CRLF body variants for
+Windows DataGrip transfer. Keep canonical migration byte checksums unchanged.
+Share the variant helper between ledger generation and installed artifact checks;
+never trim or strip code, accept arbitrary whitespace, or silently repin an
+installed definition. Existing unrelated function policies keep their reviewed
+exact encoding unless separately approved.

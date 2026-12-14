@@ -1,3 +1,4 @@
+import { sqlRoutineBodyHashes } from "../scripts/automation/sql-source";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createHash } from "node:crypto";
@@ -419,6 +420,35 @@ test("SQL exposes only fixed definer routines with private receipts, audits and 
   );
   assert.ok(hardening.includes("WITH GRANT OPTION"));
   assert.ok(hardening.includes("unrelated effective access changed"));
+});
+test("routine fingerprints accept only exact LF/CRLF variants and ledger uses the same pins", () => {
+  const source = readFileSync(
+    "db/migrations/105_bricks_automation_boundary.sql",
+    "utf8",
+  );
+  const assertions = readFileSync("db/operations/105_assertions.sql", "utf8");
+  const sha = (value: string) =>
+    createHash("sha256").update(value).digest("hex");
+  const definitions = [
+    ...source.matchAll(
+      /CREATE FUNCTION (automation_api|automation_private)\.(\w+)\([^]*?AS \$(\w+)\$([^]*?)\$\3\$;/g,
+    ),
+  ];
+  assert.equal(definitions.length, 7);
+  for (const definition of definitions) {
+    const body = definition[4];
+    const pins = sqlRoutineBodyHashes(body);
+    assert.equal(pins[0], sha(body));
+    assert.equal(pins[1], sha(body.replace(/\n/g, "\r\n")));
+    assert.deepEqual(sqlRoutineBodyHashes(body.replace(/\n/g, "\r\n")), pins);
+    assert.ok(assertions.includes(`IN ('${pins[0]}','${pins[1]}')`));
+    assert.equal(
+      pins.includes(sha(body.replace("BEGIN", "BEGIN\n NULL;"))),
+      false,
+    );
+    assert.equal(pins.includes(sha(body.replace("\n", "\r\n"))), false);
+    assert.equal(pins.includes(sha(body.trim())), false);
+  }
 });
 test("PL/pgSQL local names cannot collide with SQL relation aliases", () => {
   let checked = 0;

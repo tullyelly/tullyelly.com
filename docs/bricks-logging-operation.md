@@ -1,6 +1,7 @@
 # Secure Bricks automation; WU-1409
 
-Status: prepared and disabled. The revised WU-503/WU-1409 descriptions supersede
+Status: development canonical 105 committed and disabled; its ledger recording
+needs the line-ending repair below. Production and 106 remain unapplied. The revised WU-503/WU-1409 descriptions supersede
 all previous instructions to enroll an application/admin URL or the old digest.
 `bricks:configure` now rejects enrollment. Do not approve or enable the earlier
 same-user implementation. WU-1408's remote clients, optional ratings and completion
@@ -135,7 +136,8 @@ review grants and may make readiness fail closed.
 
 ## Approval stages; owner actions only
 
-All files below are **prepared, not applied**. No credentials, installation,
+Development canonical 105 is **applied**, its ledger entry is **not recorded**;
+106 and all production SQL remain **prepared, not applied**. No credentials, installation,
 activation, migration or real build are authorized by the ticket itself. Cipher
 owns read-only checks, evidence, resumption and subsequent file preparation.
 No new DataGrip connection is requested.
@@ -175,6 +177,30 @@ canonical 105 file from disk, not the old console copy or only its final SELECT.
 Only after complete success run its updated separate ledger file. Stop on a new
 error and leave the ledger unrun; never automatically replay a committed migration.
 DataGrip's editor inspection warnings are distinct from server execution errors.
+
+### 105 ledger failure after successful migration; line endings
+
+The owner subsequently completed canonical 105 in development. Read-only catalog
+inspection confirmed all seven routines exist with expected owners, signatures,
+security-definer policy and search paths. Their bodies exactly match the canonical
+file with whole-body CRLF encoding from Windows DataGrip. The raw LF-only hashes
+caused the ledger effect checks to reject them. The migration is already committed;
+**do not rerun canonical 105** or alter its applied source/checksum.
+
+The ledger generator and reviewed artifact now pin exactly two complete body
+encodings: LF and CRLF. They still reject code changes, trimming, other whitespace
+and mixed line endings; no broad normalization or comparison bypass is used.
+The existing unrelated trigger retains its original single exact hash. Errors name
+the mismatching routine. Regression coverage exercises both approved encodings
+and rejects edits. Read-only execution of all seven corrected match predicates
+passed on development, together with disabled controls, disabled clients, NOLOGIN
+and absence of PUBLIC execution. No ledger row exists yet.
+
+For this ledger failure: select **Stop**, execute `ROLLBACK;` in the same DataGrip
+console, then run only the entire updated `db/operations/105_record_applied.sql`
+from disk. Expected: one applied ledger row with canonical checksum
+`efef0a337369779f6f9fec2fbabd594516757ec11960dcd17382be63b492fec3`.
+Stop on a new error. Cipher verifies the recorded row read-only afterwards.
 
 ### Stage 2; managed grant authority and development enrollment
 

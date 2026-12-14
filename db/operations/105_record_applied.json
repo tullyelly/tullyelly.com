@@ -2,8 +2,8 @@
   "canonicalPath": "db/migrations/105_bricks_automation_boundary.sql",
   "canonicalSha256": "efef0a337369779f6f9fec2fbabd594516757ec11960dcd17382be63b492fec3",
   "assertionsPath": "db/operations/105_assertions.sql",
-  "assertionsSha256": "4d7897254f46541cb0cdee7ba55c3e042924fe8c12a565c01133c4189cabc415",
+  "assertionsSha256": "c79b8785a2bbd3ee9ca3fd000b5d2500910365d0a9f9301e9ab2f314a5d0fa09",
   "ledgerPath": "db/operations/105_record_applied.sql",
-  "ledgerSha256": "0b2cafc5af6fa7902ad8e3c5fd00d92bf5ac00aa4f6ec10a6ae99de4611a2eba",
+  "ledgerSha256": "df6171115ebaf339d094cb4c1363dbfbbfcba16e9b0594d14b93b90e4d5a0e7b",
   "mode": "record-after-success"
 }

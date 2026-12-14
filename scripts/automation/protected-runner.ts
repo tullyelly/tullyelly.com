@@ -60,6 +60,7 @@ const manifestSchema = z
         schema: z.string(),
         name: z.string(),
         bodySha: z.string(),
+        bodyCrlfSha: z.string().optional(),
         args: z.string(),
         returns: z.number(),
         owner: z.string(),
@@ -252,7 +253,8 @@ async function main() {
         );
         if (
           !a ||
-          sha(String(a.body)) !== f.bodySha ||
+          (sha(String(a.body)) !== f.bodySha &&
+            sha(String(a.body)) !== f.bodyCrlfSha) ||
           a.args !== f.args ||
           a.returns !== f.returns ||
           a.owner !== f.owner ||

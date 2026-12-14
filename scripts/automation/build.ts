@@ -1,4 +1,5 @@
 /** Offline bundle preparation only. No secret, database connection or installation. */
+import { sqlRoutineBodyHashes } from "./sql-source";
 import { build } from "esbuild";
 import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -43,7 +44,8 @@ async function main() {
   ].map((m) => ({
     schema: m[1],
     name: m[2],
-    bodySha: sha(m[6]),
+    bodySha: sqlRoutineBodyHashes(m[6])[0],
+    bodyCrlfSha: sqlRoutineBodyHashes(m[6])[1],
     args: m[3].trim()
       ? m[3]
           .split(",")
