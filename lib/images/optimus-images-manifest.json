@@ -382,6 +382,14 @@
     "/images/optimus/brew-crew/peter.webp",
     "/images/optimus/brewer-szn/1075988/1075988-0.webp",
     "/images/optimus/brewer-szn/1075988/1075988-1.webp",
+    "/images/optimus/brickhead/1150519.webp",
+    "/images/optimus/brickhead/1151424.webp",
+    "/images/optimus/brickhead/alex.webp",
+    "/images/optimus/brickhead/binder/binders-0.webp",
+    "/images/optimus/brickhead/binder/binders-1.webp",
+    "/images/optimus/brickhead/donruss/donruss-0.webp",
+    "/images/optimus/brickhead/donruss/donruss-1.webp",
+    "/images/optimus/brickhead/pif5.webp",
     "/images/optimus/bridges/1021328.webp",
     "/images/optimus/bridges/day/day-0.webp",
     "/images/optimus/bridges/day/day-1.webp",
@@ -4347,6 +4355,46 @@
     },
     {
       "src": "/images/optimus/brewer-szn/1075988/1075988-1.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/brickhead/1150519.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/brickhead/1151424.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/brickhead/alex.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/brickhead/binder/binders-0.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/brickhead/binder/binders-1.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/brickhead/donruss/donruss-0.webp",
+      "width": 1920,
+      "height": 1446
+    },
+    {
+      "src": "/images/optimus/brickhead/donruss/donruss-1.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/brickhead/pif5.webp",
       "width": 1920,
       "height": 2550
     },
