@@ -150,6 +150,25 @@ No new DataGrip connection is requested.
    inserted. STOP on either failure; do not replay a successful migration to fix
    its ledger. Cipher verifies catalog definitions, hashes and permissions read-only.
 
+### Failed 105 execution; catalog privilege check
+
+The first development attempt failed with SQLSTATE 42809 because PostgreSQL
+reordered an `AND` predicate and evaluated `has_sequence_privilege` on a TOAST
+relation. The corrected file guards all type-specific sequence/table/column
+privilege calls inside `CASE`; it does not weaken the privilege policy.
+Read-only inspection after that attempt found no committed automation schemas,
+roles or 105/106 ledger entries in either target. Read-only scans of all catalog
+rows with the corrected expressions succeeded on both existing targets using the
+inspection login; this is not proof of restricted-role grants or full migration
+success. Dependent assertions, predecessor checks and ledger checksums are rebuilt.
+
+For this failed attempt, select **Stop** in DataGrip and execute `ROLLBACK;` in
+that same console to clear its failed transaction. Then run the entire updated
+canonical 105 file from disk, not the old console copy or only its final SELECT.
+Only after complete success run its updated separate ledger file. Stop on a new
+error and leave the ledger unrun; never automatically replay a committed migration.
+DataGrip's editor inspection warnings are distinct from server execution errors.
+
 ### Stage 2; managed grant authority and development enrollment
 
 1. Obtain Neon-owner authorization for the exact scoped hardening in

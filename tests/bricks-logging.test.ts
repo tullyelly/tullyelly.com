@@ -395,6 +395,18 @@ test("SQL exposes only fixed definer routines with private receipts, audits and 
   assert.ok(sql.includes("PRIVILEGE_DRIFT"));
   assert.ok(sql.includes("DATABASE_ACCESS"));
   assert.ok(sql.includes("OTHER_CALLABLE_ROUTINES"));
+  // Catalog predicates must guard type-specific calls inside CASE. PostgreSQL
+  // may evaluate WHERE conjuncts in any order, including on TOAST/index rows.
+  assert.match(
+    sql,
+    /CASE WHEN c\.relkind='S' THEN has_sequence_privilege\(p_login,c\.oid,'USAGE,SELECT,UPDATE'\) ELSE false END/,
+  );
+  assert.equal(
+    (sql.match(/CASE WHEN c\.relkind IN \('r','p','v','m','f'\) THEN/g) ?? [])
+      .length,
+    2,
+  );
+  assert.doesNotMatch(sql, /c\.relkind='S' AND has_sequence_privilege/);
   assert.ok(sql.includes("NOLOGIN NOINHERIT NOSUPERUSER"));
   const routine = sql.slice(
     sql.indexOf("CREATE FUNCTION automation_private.issues_v1"),

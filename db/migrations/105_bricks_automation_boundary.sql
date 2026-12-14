@@ -121,6 +121,7 @@ BEGIN
  EXECUTE format('GRANT USAGE ON SCHEMA automation_api TO %I',r);
 END $connect$;
 -- All runtime checks evaluate effective privileges, not just explicit ACL entries.
+-- CASE guards relation-type-specific calls; WHERE/AND evaluation order is undefined.
 CREATE FUNCTION automation_private.issues_v1(p_login name) RETURNS text[]
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $issues$
 DECLARE issues text[]:='{}'; r record;
@@ -129,19 +130,19 @@ BEGIN
  IF NOT FOUND OR r.rolsuper OR r.rolinherit OR r.rolcreatedb OR r.rolcreaterole OR r.rolreplication OR r.rolbypassrls OR r.rolconnlimit<1 OR r.rolconnlimit>2 OR (r.rolvaliduntil IS NOT NULL AND r.rolvaliduntil<=clock_timestamp()) THEN issues:=array_append(issues,'ROLE_FLAGS'); END IF;
  IF EXISTS(SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace CROSS JOIN LATERAL aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a WHERE n.nspname IN ('automation_api','automation_private') AND a.grantee=0) THEN issues:=array_append(issues,'PUBLIC_EXECUTE'); END IF;
  IF EXISTS(SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='automation_api' AND has_function_privilege(p_login,p.oid,'EXECUTE WITH GRANT OPTION')) THEN issues:=array_append(issues,'GRANT_OPTION'); END IF;
- IF EXISTS(SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT LIKE 'pg_%' AND n.nspname<>'information_schema' AND c.relkind IN ('r','p','v','m','f') AND
+ IF EXISTS(SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT LIKE 'pg_%' AND n.nspname<>'information_schema' AND CASE WHEN c.relkind IN ('r','p','v','m','f') THEN
    (has_table_privilege('bricks_routine_owner',c.oid,'DELETE,TRUNCATE,TRIGGER,REFERENCES,MAINTAIN') OR
     (n.nspname NOT IN ('automation_private','dojo','auth') AND has_any_column_privilege('bricks_routine_owner',c.oid,'SELECT,INSERT,UPDATE')) OR
     (n.nspname='dojo' AND c.relname NOT IN ('bricks_header','bricks_day','audit_log') AND has_any_column_privilege('bricks_routine_owner',c.oid,'SELECT,INSERT,UPDATE')) OR
-    (n.nspname='auth' AND c.relname<>'users' AND has_any_column_privilege('bricks_routine_owner',c.oid,'SELECT,INSERT,UPDATE')))) THEN issues:=array_append(issues,'DEFINER_TABLE_DRIFT'); END IF;
+    (n.nspname='auth' AND c.relname<>'users' AND has_any_column_privilege('bricks_routine_owner',c.oid,'SELECT,INSERT,UPDATE'))) ELSE false END) THEN issues:=array_append(issues,'DEFINER_TABLE_DRIFT'); END IF;
  IF EXISTS(SELECT 1 FROM pg_catalog.pg_auth_members m JOIN pg_catalog.pg_roles x ON x.oid=m.member WHERE x.rolname=p_login) THEN issues:=array_append(issues,'ROLE_MEMBERSHIP'); END IF;
  IF EXISTS(SELECT 1 FROM pg_catalog.pg_database d WHERE d.datallowconn AND
   ((d.datname<>current_database() AND has_database_privilege(p_login,d.oid,'CONNECT')) OR has_database_privilege(p_login,d.oid,'TEMP') OR has_database_privilege(p_login,d.oid,'CREATE'))) THEN issues:=array_append(issues,'DATABASE_ACCESS'); END IF;
  IF EXISTS(SELECT 1 FROM pg_catalog.pg_namespace n WHERE n.nspname NOT LIKE 'pg_%' AND n.nspname<>'information_schema' AND
   (has_schema_privilege(p_login,n.oid,'CREATE') OR (n.nspname NOT IN ('public','automation_api') AND has_schema_privilege(p_login,n.oid,'USAGE')))) THEN issues:=array_append(issues,'SCHEMA_ACCESS'); END IF;
- IF EXISTS(SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT LIKE 'pg_%' AND n.nspname<>'information_schema' AND c.relkind IN ('r','p','v','m','f') AND
-  (has_table_privilege(p_login,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER,MAINTAIN') OR has_any_column_privilege(p_login,c.oid,'SELECT,INSERT,UPDATE,REFERENCES'))) THEN issues:=array_append(issues,'DIRECT_TABLE_ACCESS'); END IF;
- IF EXISTS(SELECT 1 FROM pg_catalog.pg_class c WHERE c.relkind='S' AND has_sequence_privilege(p_login,c.oid,'USAGE,SELECT,UPDATE')) THEN issues:=array_append(issues,'DIRECT_SEQUENCE_ACCESS'); END IF;
+ IF EXISTS(SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT LIKE 'pg_%' AND n.nspname<>'information_schema' AND CASE WHEN c.relkind IN ('r','p','v','m','f') THEN
+  (has_table_privilege(p_login,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER,MAINTAIN') OR has_any_column_privilege(p_login,c.oid,'SELECT,INSERT,UPDATE,REFERENCES')) ELSE false END) THEN issues:=array_append(issues,'DIRECT_TABLE_ACCESS'); END IF;
+ IF EXISTS(SELECT 1 FROM pg_catalog.pg_class c WHERE CASE WHEN c.relkind='S' THEN has_sequence_privilege(p_login,c.oid,'USAGE,SELECT,UPDATE') ELSE false END) THEN issues:=array_append(issues,'DIRECT_SEQUENCE_ACCESS'); END IF;
  IF EXISTS(SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace WHERE has_schema_privilege(p_login,n.oid,'USAGE') AND has_function_privilege(p_login,p.oid,'EXECUTE') AND
   ((n.nspname NOT IN ('pg_catalog','information_schema') AND NOT(n.nspname='automation_api' AND (p.proname IN ('health_v1','bricks_read_v1','bricks_save_v1','commit_check_v1') OR (p.proname='development_verify_v1' AND p_login='bricks_runtime_dev')))) OR
    (n.nspname='pg_catalog' AND p.proname IN ('lo_create','lo_creat','lo_from_bytea','lo_put','lo_unlink','lo_import','lo_export','pg_notify','pg_logical_emit_message')))) THEN issues:=array_append(issues,'OTHER_CALLABLE_ROUTINES'); END IF;
