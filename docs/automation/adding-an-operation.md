@@ -12,7 +12,13 @@ context; it does not authorize implementation of another writer now.
    and RLS. Use a separate NOINHERIT login per environment and non-login function
    owner, minimum grants, private storage, fixed search paths, no dynamic operation
    SQL and no PUBLIC execute. Preserve existing roles' effective access atomically.
-   Never solve PUBLIC exposure by pretending a per-role revoke denies it.
+   Separate exact supported platform defaults from application grants. Inventory
+   both executable and denied native routines, managed database capabilities,
+   schema/catalog ACLs and required definer dependencies. Pin the full reviewed
+   sets and detect direct grants, changed code, grant options and memberships.
+   Do not rewrite branch-wide PUBLIC/managed ACLs, depend on provider support,
+   pretend a per-role revoke overrides PUBLIC, or blanket-ignore native categories.
+   Prefer an application-scoped forward correction over changing applied history.
 3. Prepare canonical SQL and its separate checksum/effect ledger. New operation
    namespaces and credentials must not expand an existing operation's rights.
    Use the same disabled-first rollout and owner-operated development proof.
@@ -58,3 +64,14 @@ Share the variant helper between ledger generation and installed artifact checks
 never trim or strip code, accept arbitrary whitespace, or silently repin an
 installed definition. Existing unrelated function policies keep their reviewed
 exact encoding unless separately approved.
+
+Keep policy repair disabled and enroll only at the separately approved stage.
+Check actual environment binding, including a development database copied from
+production. Preserve all other client/role state, domain rows and immutable
+receipts. Verify each new predicate read-only against both targets before handing
+off SQL. Actual write/denial/concurrency proofs remain owner-operated. Account
+for grantor-specific role memberships when temporarily replacing narrowly owned
+routines; preserve managed grants and restore operator options exactly.
+
+Do not silently remove a delegated expiry to claim maintenance-free operation.
+Document any renewal requirement and obtain explicit review for standing access.

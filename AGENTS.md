@@ -120,6 +120,14 @@ WU-1408's remote clients, optional ratings and completion history remain future
 work. Previews, MDX-only requests, audits and unrelated database work stay
 read-only. Logging never authorizes commit, publication, merge or deployment.
 
+For application automation, distinguish exact reviewed Neon platform defaults
+from application privileges. Use the supported application-scoped policy in
+[the Bricks guide](docs/bricks-logging-operation.md): no provider-support dependency,
+managed ACL rewrites, pg_catalog grants or branch-wide PUBLIC changes. Pin native
+and definer dependency inventories; reject unexpected rights and code drift.
+Preserve applied 105 history. Policy repair stays disabled; private enrollment,
+expiry changes and production activation keep their own approval boundaries.
+
 ## Mandatory database preparation handoff
 
 Except for the explicit existing-schema log-bricks operation above, for every

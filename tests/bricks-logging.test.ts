@@ -18,7 +18,11 @@ import {
   type ProtectedContext,
   type DatabaseSession,
 } from "../scripts/automation/engine";
-import { strictConnection } from "../scripts/automation/security";
+import {
+  strictConnection,
+  assertReviewedPolicies,
+  assertRoutineExecutionPolicy,
+} from "../scripts/automation/security";
 import { invokeBricksOperation } from "../scripts/bricks-runtime";
 import { createBricksMcpHandler } from "../scripts/bricks-mcp";
 const input: BricksLogInput = {
@@ -415,11 +419,26 @@ test("SQL exposes only fixed definer routines with private receipts, audits and 
   );
   assert.equal(/\bEXECUTE\s+(?:format|')/i.test(routine), false);
   const hardening = readFileSync(
-    "db/migrations/106_bricks_runtime_enrollment.sql",
+    "db/migrations/106_bricks_application_policy.sql",
     "utf8",
   );
-  assert.ok(hardening.includes("WITH GRANT OPTION"));
-  assert.ok(hardening.includes("unrelated effective access changed"));
+  assert.ok(hardening.includes("NATIVE_POLICY_DRIFT"));
+  assert.ok(hardening.includes("DEFINER_DEPENDENCY_DRIFT"));
+  assert.ok(hardening.includes("OBJECT_AUTHORITY_DRIFT"));
+  assert.ok(hardening.includes("UNRELATED_SERVER_AUTHORITY"));
+  assert.ok(hardening.includes("read_enabled=false,write_enabled=false"));
+  assert.ok(hardening.includes("GRANTED BY %I"));
+  assert.doesNotMatch(hardening, /\b(?:GRANT|REVOKE)[^;]+ON DATABASE/i);
+  assert.doesNotMatch(
+    hardening,
+    /\b(?:GRANT|REVOKE)[^;]+ON FUNCTION pg_catalog/i,
+  );
+  assert.doesNotMatch(hardening, /REVOKE[^;]+FROM PUBLIC/i);
+  assert.doesNotMatch(hardening, /ALTER ROLE %I LOGIN/);
+  assert.equal(
+    hash(sql),
+    "efef0a337369779f6f9fec2fbabd594516757ec11960dcd17382be63b492fec3",
+  );
 });
 test("routine fingerprints accept only exact LF/CRLF variants and ledger uses the same pins", () => {
   const source = readFileSync(
@@ -454,7 +473,8 @@ test("PL/pgSQL local names cannot collide with SQL relation aliases", () => {
   let checked = 0;
   for (const filename of [
     "db/migrations/105_bricks_automation_boundary.sql",
-    "db/migrations/106_bricks_runtime_enrollment.sql",
+    "db/migrations/106_bricks_application_policy.sql",
+    "db/migrations/107_bricks_runtime_enrollment.sql",
   ]) {
     const sql = readFileSync(filename, "utf8");
     for (const block of sql.matchAll(/\$(\w+)\$([\s\S]*?)\$\1\$/g)) {
@@ -683,4 +703,105 @@ test("health cannot accept raw SQL or target configuration even when no build is
   await assert.rejects(invokeBricksOperation("ready", { sql: "SELECT 1" }), {
     code: "INVALID_INPUT",
   });
+});
+
+test("reviewed ambient permissions pass while every fingerprint change fails closed", () => {
+  const expected = {
+    native: hash("reviewed PUBLIC platform"),
+    dependencies: hash("reviewed owner dependencies"),
+  };
+  assert.doesNotThrow(() => assertReviewedPolicies(expected, expected));
+  for (const key of ["native", "dependencies"] as const) {
+    for (const changed of [
+      undefined,
+      null,
+      hash("extra grant"),
+      hash("PUBLIC revoked"),
+      hash("changed function body"),
+      "",
+    ]) {
+      assert.throws(
+        () => assertReviewedPolicies({ ...expected, [key]: changed }, expected),
+        {
+          code:
+            key === "native"
+              ? "DATABASE_NATIVE_POLICY_DRIFT"
+              : "DATABASE_DEPENDENCY_POLICY_DRIFT",
+        },
+      );
+    }
+  }
+});
+test("development proof denies application access without pretending platform TEMP is denied", async () => {
+  const denied: string[] = [];
+  const context: ProtectedContext = {
+    development: true,
+    async authorize() {},
+    async checkArtifact() {},
+    async inspect() {
+      return {};
+    },
+    audit() {},
+    async open() {
+      return {
+        async end() {},
+        async query(sql: string) {
+          if (
+            /^(?:SELECT \* FROM|DELETE FROM|UPDATE dojo|INSERT INTO dojo|SET ROLE|CREATE TABLE|CREATE SCHEMA|DO \$probe\$|SELECT pg_catalog\.(?:set_config|query_to_xml))/.test(
+              sql,
+            )
+          ) {
+            denied.push(sql);
+            throw Object.assign(new Error("denied"), { code: "42501" });
+          }
+          return {
+            rows: sql.includes("development_verify_v1")
+              ? [{ result: { ok: true, fixtureRolledBack: true } }]
+              : [],
+          };
+        },
+      };
+    },
+  };
+  const result = await executeProtected(context, {
+    version: 1,
+    operation: "development.verify.v1",
+  });
+  assert.equal(result.directAccessDenied, true);
+  assert.equal(denied.length, 11);
+  assert.ok(denied.some((sql) => sql.startsWith("CREATE TABLE public.")));
+  assert.ok(denied.some((sql) => sql.includes("query_to_xml")));
+  assert.equal(
+    denied.some((sql) => sql.startsWith("CREATE TEMP")),
+    false,
+  );
+  assert.ok(denied.some((sql) => sql.includes("CREATE TRIGGER")));
+});
+
+test("authorization routine execution attributes cannot drift into cached or alternate execution", () => {
+  const reviewed = {
+    language: "plpgsql",
+    volatility: "v",
+    parallel: "u",
+    leakproof: false,
+    kind: "f",
+  };
+  assert.doesNotThrow(() => assertRoutineExecutionPolicy(reviewed));
+  for (const [key, value] of Object.entries({
+    language: "sql",
+    volatility: "i",
+    parallel: "s",
+    leakproof: true,
+    kind: "p",
+  })) {
+    assert.throws(
+      () => assertRoutineExecutionPolicy({ ...reviewed, [key]: value }),
+      { code: "DATABASE_CODE_DRIFT" },
+    );
+    const missing = { ...reviewed } as Record<string, unknown>;
+    delete missing[key];
+    assert.throws(() => assertRoutineExecutionPolicy(missing), {
+      code: "DATABASE_CODE_DRIFT",
+    });
+  }
 });

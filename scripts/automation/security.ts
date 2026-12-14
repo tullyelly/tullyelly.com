@@ -46,3 +46,34 @@ export function strictConnection(
     enableChannelBinding: true,
   };
 }
+
+/** Same fail-closed policy comparison used by the installed runner and fixtures. */
+export function assertReviewedPolicies(
+  observed: { native: unknown; dependencies: unknown },
+  expected: { native: string; dependencies: string },
+) {
+  for (const key of ["native", "dependencies"] as const) {
+    if (
+      typeof expected[key] !== "string" ||
+      !/^[a-f0-9]{64}$/.test(expected[key]) ||
+      observed[key] !== expected[key]
+    )
+      throw new BricksLogError(
+        key === "native"
+          ? "DATABASE_NATIVE_POLICY_DRIFT"
+          : "DATABASE_DEPENDENCY_POLICY_DRIFT",
+      );
+  }
+}
+
+/** Authorization must never become a planner-cached immutable/stable result. */
+export function assertRoutineExecutionPolicy(actual: Record<string, unknown>) {
+  if (
+    actual.language !== "plpgsql" ||
+    actual.volatility !== "v" ||
+    actual.parallel !== "u" ||
+    actual.leakproof !== false ||
+    actual.kind !== "f"
+  )
+    throw new BricksLogError("DATABASE_CODE_DRIFT");
+}

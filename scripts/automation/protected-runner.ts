@@ -14,8 +14,12 @@ import { createHash } from "node:crypto";
 import { userInfo } from "node:os";
 import { Client } from "pg";
 import { execFileSync } from "node:child_process";
-import { strictConnection } from "./security";
-import { nativePolicySql } from "./catalog";
+import {
+  strictConnection,
+  assertReviewedPolicies,
+  assertRoutineExecutionPolicy,
+} from "./security";
+import { nativePolicySql, definerDependencySql } from "./catalog";
 import { z } from "zod";
 import {
   automationEnvelopeSchema,
@@ -69,6 +73,7 @@ const manifestSchema = z
       }),
     ),
     guardSha: z.string(),
+    definerPins: z.record(z.string(), z.string()),
     nativePins: z.record(z.string(), z.string()),
     hostPins: z.record(z.string(), z.array(z.string())),
   })
@@ -104,8 +109,8 @@ function protectedBytes(file: string, kind: "config" | "artifact") {
     closeSync(fd);
   }
 }
-const catalogSql = `SELECT n.nspname AS schema,p.proname AS name,p.prosrc AS body,p.proargtypes::text AS args,p.prorettype::integer AS returns,p.prosecdef AS definer,p.proconfig AS config,pg_catalog.pg_get_userbyid(p.proowner) AS owner
- FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname IN ('automation_api','automation_private') OR (n.nspname='dojo' AND p.proname='audit_stamp_generic') ORDER BY n.nspname,p.proname`;
+const catalogSql = `SELECT n.nspname AS schema,p.proname AS name,p.prosrc AS body,p.proargtypes::text AS args,p.prorettype::integer AS returns,p.prosecdef AS definer,p.proconfig AS config,pg_catalog.pg_get_userbyid(p.proowner) AS owner,l.lanname AS language,p.provolatile AS volatility,p.proparallel AS parallel,p.proleakproof AS leakproof,p.prokind AS kind
+ FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace JOIN pg_catalog.pg_language l ON l.oid=p.prolang WHERE n.nspname IN ('automation_api','automation_private') OR (n.nspname='dojo' AND p.proname='audit_stamp_generic') ORDER BY n.nspname,p.proname`;
 async function main() {
   if (
     userInfo().username !== "tullyelly-bricks" ||
@@ -239,6 +244,7 @@ async function main() {
         ),
       );
       await db.connect();
+      await db.query("SET search_path=pg_catalog,pg_temp");
       return db as unknown as DatabaseSession;
     },
     async inspect(db) {
@@ -262,10 +268,17 @@ async function main() {
           JSON.stringify(a.config) !== JSON.stringify(f.config)
         )
           throw new BricksLogError("DATABASE_CODE_DRIFT");
+        assertRoutineExecutionPolicy(a);
       }
       const native = (await db.query(nativePolicySql)).rows[0]?.hash;
-      if (native !== manifest.nativePins[original.environment])
-        throw new BricksLogError("DATABASE_NATIVE_POLICY_DRIFT");
+      const dependencies = (await db.query(definerDependencySql)).rows[0]?.hash;
+      assertReviewedPolicies(
+        { native, dependencies },
+        {
+          native: manifest.nativePins[original.environment],
+          dependencies: manifest.definerPins[original.environment],
+        },
+      );
       const health = (
         await db.query("SELECT automation_api.health_v1() AS result")
       ).rows[0]?.result as Record<string, unknown>;

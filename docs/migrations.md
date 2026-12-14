@@ -21,20 +21,18 @@ The focused [analytics migration-file handoff](analytics-migration-handoff.md)
 provides exact DataGrip files, checksums, independent target observations and
 existing-development-first manual instructions. It records only individually justified 076/077 execution.
 
-## Prepared Bricks automation boundary; WU-1409
+## Bricks automation application policy; WU-1409
 
-[105](../db/migrations/105_bricks_automation_boundary.sql) and its
-[ledger](../db/operations/105_record_applied.sql) install disabled, isolated roles,
-private receipts and typed routines. [106](../db/migrations/106_bricks_runtime_enrollment.sql)
-and its [ledger](../db/operations/106_record_applied.sql) require managed grant
-authority, preserve existing effective access and enroll the restricted identity.
-Both packages are prepared, not applied. No password is included. Follow the
-[staged owner handoff](bricks-logging-operation.md#approval-stages-owner-actions-only).
-Current Neon-managed PUBLIC grants are a verified activation blocker; never
-weaken the checks or reuse an app/admin role to get around them. Unchanged
-header/day columns retain application compatibility, but static reasoning is not
-live SQL validation or release compatibility approval. Cipher must reconcile
-actual application, ledger and guarded diff evidence before any release.
+[105](../db/migrations/105_bricks_automation_boundary.sql) is applied in both
+targets with disabled controls/logins; never edit or replay it. The earlier
+unapplied provider-hardening 106 is retired. Its replacement,
+[106 application policy](../db/migrations/106_bricks_application_policy.sql),
+corrects effective privilege checks and environment binding without activation,
+managed ACL changes or PUBLIC rewrites. [Its ledger](../db/operations/106_record_applied.sql)
+records only successful application. A separately approved
+[107 enrollment](../db/migrations/107_bricks_runtime_enrollment.sql) and
+[ledger](../db/operations/107_record_applied.sql) precede private credential and
+host setup. See [the staged owner guide](bricks-logging-operation.md#approval-stages-owner-actions-only).
 
 ## Ledger
 

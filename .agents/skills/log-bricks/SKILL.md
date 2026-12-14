@@ -36,6 +36,11 @@ must be reported; never bypass a read-only tool or retrieve credentials.
    install/activate a runner or use a generic SQL write tool to complete a log.
    Structural preparation is WU-1409; actual SQL and private enrollment are owned
    by James. Keep saving disabled until all approvals and evidence exist.
+   The supported policy distinguishes exact pinned platform defaults from direct
+   application permissions. No Neon support or managed/PUBLIC ACL rewrite is an
+   enablement step. Applied 105 is immutable; forward policy repair and separate
+   enrollment remain disabled until owner execution/approval. Never treat native
+   PUBLIC permissions as either application write access or a blanket exemption.
    Once enabled, a complete explicit log needs no second technical confirmation.
    Invoke `bricks_log_build` or the typed `bricks:log save` adapter through the
    execution tool. The adapter holds no secret. It supplies a stable request ID;

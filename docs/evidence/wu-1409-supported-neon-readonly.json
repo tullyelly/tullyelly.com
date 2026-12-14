@@ -1,0 +1,70 @@
+{
+  "observedAt": "2026-12-14T05:09:50.231214+00:00",
+  "project": "rough-bush-94516855",
+  "database": "tullyelly_db",
+  "readOnly": true,
+  "applied105Sha256": "efef0a337369779f6f9fec2fbabd594516757ec11960dcd17382be63b492fec3",
+  "applied105Preserved": true,
+  "106And107Applied": false,
+  "controlsEnabled": false,
+  "runtimeLoginsEnabled": false,
+  "developmentExistingBinding": "production metadata; forward repair planned",
+  "platformFingerprint": "793a79a611960fa551d8656758b301abc72585a663c1b19162a33fe9a4a6b319",
+  "definerDependenciesFingerprint": "0918be939fc44c10fcf2f2ab454e78cd8672d941f8152193d80a7da22ae60286",
+  "nativeRoutineCount": 3330,
+  "publicExecutableNativeRoutineCount": 3268,
+  "definerDependencyCount": 73,
+  "targets": ["br-crimson-fog-ae22ws22", "br-withered-snow-aea0yck6"],
+  "readOnlyPredicateFindings": {
+    "definerColumnMismatches": 0,
+    "schemaAccess": false,
+    "directApplicationTables": false,
+    "directApplicationSequences": false,
+    "definerTables": false,
+    "unexpectedCallableApplicationRoutines": false,
+    "unexpectedObjectAuthority": false,
+    "parameterOrForeignServerAuthority": false
+  },
+  "existingOperatorAuthority": {
+    "createRole": true,
+    "apiSchemaCreate": true,
+    "privateSchemaCreate": true,
+    "controlUpdate": true,
+    "clientInsert": true,
+    "clientUpdate": true,
+    "routineOwnerAdmin": true
+  },
+  "limitations": [
+    "Predicates inspected using existing disabled production-role attributes on both targets; missing development identity is prepared but not created",
+    "No migration DDL or write-producing proof executed",
+    "No runtime credential, host installation, activation or production acceptance",
+    "Native TEMP/large-object/resource capabilities remain; protection is application-scoped",
+    "Existing 90-day expiry remains; removal was rejected by automatic approval review pending explicit approval"
+  ],
+  "separateNeonAppConsent": {
+    "oauthScopes": ["read", "write", "*"],
+    "currentSetting": "Use default: Allow low-risk actions",
+    "proposedOwnerRestriction": "Allow read actions; ask before generic writes",
+    "changed": false,
+    "existingReadOnlyMcpAvailable": true
+  },
+  "productionAcceptanceExample": {
+    "legoId": "30732",
+    "buildDate": "2026-12-13",
+    "headerId": 11,
+    "dayId": 12,
+    "bags": "1",
+    "reviewScore": 7.9,
+    "protectedReceipts": 0,
+    "interpretation": "Already recorded manually; protected save/readback/replay and Chronicle acceptance remain unproven"
+  },
+  "reviewedRoutineExecutionAttributes": {
+    "bothTargets": true,
+    "routineCountPerTarget": 8,
+    "language": "plpgsql",
+    "volatility": "v",
+    "parallel": "u",
+    "leakproof": false,
+    "kind": "f"
+  }
+}

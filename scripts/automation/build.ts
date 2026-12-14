@@ -24,10 +24,14 @@ async function main() {
       JSON.stringify(r.metafile, null, 2),
     ),
   );
-  const sql = await readFile(
-    "db/migrations/105_bricks_automation_boundary.sql",
-    "utf8",
-  );
+  const sql = (
+    await Promise.all(
+      [
+        "db/migrations/105_bricks_automation_boundary.sql",
+        "db/migrations/106_bricks_application_policy.sql",
+      ].map((path) => readFile(path, "utf8")),
+    )
+  ).join("\n");
   const oids: Record<string, number> = {
     text: 25,
     name: 19,
@@ -37,9 +41,9 @@ async function main() {
     date: 1082,
     "text[]": 1009,
   };
-  const functions = [
+  const definitions = [
     ...sql.matchAll(
-      /CREATE FUNCTION (automation_api|automation_private)\.(\w+)\(([^)]*)\) RETURNS ([\w\[\]]+)\s+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS \$(\w+)\$([\s\S]*?)\$\5\$;/g,
+      /CREATE (?:OR REPLACE )?FUNCTION (automation_api|automation_private)\.(\w+)\(([^)]*)\) RETURNS ([\w\[\]]+)\s+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS \$(\w+)\$([\s\S]*?)\$\5\$;/g,
     ),
   ].map((m) => ({
     schema: m[1],
@@ -57,6 +61,14 @@ async function main() {
     definer: true,
     config: ["search_path=pg_catalog, pg_temp"],
   }));
+  const functions = [
+    ...new Map(
+      definitions.map((definition) => [
+        `${definition.schema}.${definition.name}`,
+        definition,
+      ]),
+    ).values(),
+  ];
   if (functions.length !== 7) throw new Error("Expected reviewed function set");
   const pins = JSON.parse(
     await readFile("deployment/bricks/host-pins.json", "utf8"),
@@ -103,6 +115,9 @@ async function main() {
     functions,
     guardSha: sha(await readFile(`${output}/guard.py`)),
     hostPins: pins,
+    definerPins: JSON.parse(
+      await readFile("deployment/bricks/definer-pins.json", "utf8"),
+    ),
     nativePins: JSON.parse(
       await readFile("deployment/bricks/native-pins.json", "utf8"),
     ),

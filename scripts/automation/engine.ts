@@ -90,7 +90,11 @@ export async function executeProtected(
         "UPDATE dojo.bricks_day SET bags='probe' WHERE false",
         "INSERT INTO dojo.bricks_header(subset,lego_id,set_name,review_score) SELECT 'lego','9999901','probe',7 WHERE false",
         "SET ROLE bricks_routine_owner",
-        "CREATE TEMP TABLE bricks_permission_probe(id integer)",
+        "CREATE TABLE public.bricks_permission_probe(id integer)",
+        "CREATE SCHEMA bricks_permission_probe",
+        "SELECT pg_catalog.set_config('role','bricks_routine_owner',true)",
+        "SELECT pg_catalog.query_to_xml('SELECT * FROM dojo.bricks_header',false,false,'')",
+        "DO $probe$ BEGIN CREATE TEMP TABLE bricks_trigger_boundary(id integer); CREATE TRIGGER boundary AFTER INSERT ON bricks_trigger_boundary FOR EACH ROW EXECUTE FUNCTION dojo.refresh_homie_tcdb_rankings_after_snapshot_write(); END $probe$",
       ]) {
         await db.query("SAVEPOINT denied");
         let denied = false;
