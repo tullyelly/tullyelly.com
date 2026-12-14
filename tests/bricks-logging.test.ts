@@ -420,6 +420,35 @@ test("SQL exposes only fixed definer routines with private receipts, audits and 
   assert.ok(hardening.includes("WITH GRANT OPTION"));
   assert.ok(hardening.includes("unrelated effective access changed"));
 });
+test("PL/pgSQL local names cannot collide with SQL relation aliases", () => {
+  let checked = 0;
+  for (const filename of [
+    "db/migrations/105_bricks_automation_boundary.sql",
+    "db/migrations/106_bricks_runtime_enrollment.sql",
+  ]) {
+    const sql = readFileSync(filename, "utf8");
+    for (const block of sql.matchAll(/\$(\w+)\$([\s\S]*?)\$\1\$/g)) {
+      const declarations = /\bDECLARE([\s\S]*?)\bBEGIN/i.exec(block[2]);
+      if (!declarations) continue;
+      checked++;
+      const locals = declarations[1].split(";").flatMap((declaration) => {
+        const name = /^\s*(\w+)\s+/.exec(declaration)?.[1];
+        return name ? [name.toLowerCase()] : [];
+      });
+      const aliases = [
+        ...block[2].matchAll(
+          /\b(?:FROM|JOIN)\s+[\w.]+(?:\([^;]*?\))?\s+(?:AS\s+)?(\w+)/gi,
+        ),
+      ].map((match) => match[1].toLowerCase());
+      assert.deepEqual(
+        locals.filter((name) => aliases.includes(name)),
+        [],
+        `${filename}: ${block[1]} local variable shadows a SQL alias`,
+      );
+    }
+  }
+  assert.ok(checked >= 10);
+});
 test("the old admin enrollment path is permanently removed", () => {
   const child = spawnSync(
     process.execPath,

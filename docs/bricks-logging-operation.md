@@ -162,7 +162,14 @@ rows with the corrected expressions succeeded on both existing targets using the
 inspection login; this is not proof of restricted-role grants or full migration
 success. Dependent assertions, predecessor checks and ledger checksums are rebuilt.
 
-For this failed attempt, select **Stop** in DataGrip and execute `ROLLBACK;` in
+A subsequent attempt reached the final definer-role check and failed with
+SQLSTATE 42702: the local `r` record collided with a SQL relation alias. The
+runtime-role record now has a distinct `v_runtime_role` name. All SQL blocks were
+reviewed for local/alias collisions, with a regression check across both packages.
+Read-only inspection again found no committed automation objects or ledger rows.
+Full PostgreSQL routine execution remains unverified until the owner retry.
+
+For either failed attempt, select **Stop** in DataGrip and execute `ROLLBACK;` in
 that same console to clear its failed transaction. Then run the entire updated
 canonical 105 file from disk, not the old console copy or only its final SELECT.
 Only after complete success run its updated separate ledger file. Stop on a new

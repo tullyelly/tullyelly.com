@@ -1,9 +1,9 @@
 {
   "canonicalPath": "db/migrations/106_bricks_runtime_enrollment.sql",
-  "canonicalSha256": "8a00f6608589b2dcac645e0963475f022c416adaf0b19da0fb03992faa97eeac",
+  "canonicalSha256": "02f1229382d59115afce664cd92b504957f093bdc680c3ac5b39e7fd7e244eee",
   "assertionsPath": "db/operations/106_assertions.sql",
-  "assertionsSha256": "f2f359764ef1ee86bea3accaa9d4bae291814a23ba8b2a4ae96debd2ecaf5fdb",
+  "assertionsSha256": "0bca8edbc31fa8087c0a45543d07d20a7bc1ffc95fac76dfbaec29e23914840b",
   "ledgerPath": "db/operations/106_record_applied.sql",
-  "ledgerSha256": "757984034e4dc770c91cac02ffd9b8668e22ac44ccb7323a74d91c0c0f116a43",
+  "ledgerSha256": "3e267659804059ca462890d45e17361944cb72ee3feeaa526d6c171efb471dd6",
   "mode": "record-after-success"
 }

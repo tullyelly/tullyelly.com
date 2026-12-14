@@ -124,10 +124,10 @@ END $connect$;
 -- CASE guards relation-type-specific calls; WHERE/AND evaluation order is undefined.
 CREATE FUNCTION automation_private.issues_v1(p_login name) RETURNS text[]
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $issues$
-DECLARE issues text[]:='{}'; r record;
+DECLARE issues text[]:='{}'; v_runtime_role record;
 BEGIN
- SELECT * INTO r FROM pg_catalog.pg_roles WHERE rolname=p_login;
- IF NOT FOUND OR r.rolsuper OR r.rolinherit OR r.rolcreatedb OR r.rolcreaterole OR r.rolreplication OR r.rolbypassrls OR r.rolconnlimit<1 OR r.rolconnlimit>2 OR (r.rolvaliduntil IS NOT NULL AND r.rolvaliduntil<=clock_timestamp()) THEN issues:=array_append(issues,'ROLE_FLAGS'); END IF;
+ SELECT * INTO v_runtime_role FROM pg_catalog.pg_roles WHERE rolname=p_login;
+ IF NOT FOUND OR v_runtime_role.rolsuper OR v_runtime_role.rolinherit OR v_runtime_role.rolcreatedb OR v_runtime_role.rolcreaterole OR v_runtime_role.rolreplication OR v_runtime_role.rolbypassrls OR v_runtime_role.rolconnlimit<1 OR v_runtime_role.rolconnlimit>2 OR (v_runtime_role.rolvaliduntil IS NOT NULL AND v_runtime_role.rolvaliduntil<=clock_timestamp()) THEN issues:=array_append(issues,'ROLE_FLAGS'); END IF;
  IF EXISTS(SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace CROSS JOIN LATERAL aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a WHERE n.nspname IN ('automation_api','automation_private') AND a.grantee=0) THEN issues:=array_append(issues,'PUBLIC_EXECUTE'); END IF;
  IF EXISTS(SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='automation_api' AND has_function_privilege(p_login,p.oid,'EXECUTE WITH GRANT OPTION')) THEN issues:=array_append(issues,'GRANT_OPTION'); END IF;
  IF EXISTS(SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT LIKE 'pg_%' AND n.nspname<>'information_schema' AND CASE WHEN c.relkind IN ('r','p','v','m','f') THEN
@@ -148,7 +148,7 @@ BEGIN
    (n.nspname='pg_catalog' AND p.proname IN ('lo_create','lo_creat','lo_from_bytea','lo_put','lo_unlink','lo_import','lo_export','pg_notify','pg_logical_emit_message')))) THEN issues:=array_append(issues,'OTHER_CALLABLE_ROUTINES'); END IF;
  IF (SELECT count(*) FROM pg_catalog.pg_trigger WHERE tgrelid IN ('dojo.bricks_header'::regclass,'dojo.bricks_day'::regclass) AND NOT tgisinternal AND tgenabled='O' AND tgfoid='dojo.audit_stamp_generic()'::regprocedure)<>2 OR (SELECT count(*) FROM pg_catalog.pg_trigger WHERE tgrelid IN ('dojo.bricks_header'::regclass,'dojo.bricks_day'::regclass) AND NOT tgisinternal)<>2 THEN issues:=array_append(issues,'TRIGGER_DRIFT'); END IF;
  IF EXISTS(SELECT 1 FROM pg_catalog.pg_class WHERE oid IN ('dojo.bricks_header'::regclass,'dojo.bricks_day'::regclass) AND (relrowsecurity OR relforcerowsecurity)) THEN issues:=array_append(issues,'RLS_CHANGED'); END IF;
- IF EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='bricks_routine_owner' AND (rolcanlogin OR rolsuper OR rolinherit OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls)) OR EXISTS(SELECT 1 FROM pg_catalog.pg_auth_members m JOIN pg_catalog.pg_roles r ON r.oid=m.member WHERE r.rolname='bricks_routine_owner') THEN issues:=array_append(issues,'DEFINER_DRIFT'); END IF;
+ IF EXISTS(SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='bricks_routine_owner' AND (rolcanlogin OR rolsuper OR rolinherit OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls)) OR EXISTS(SELECT 1 FROM pg_catalog.pg_auth_members m JOIN pg_catalog.pg_roles definer_role ON definer_role.oid=m.member WHERE definer_role.rolname='bricks_routine_owner') THEN issues:=array_append(issues,'DEFINER_DRIFT'); END IF;
  RETURN issues;
 END $issues$;
 CREATE FUNCTION automation_private.authorize_v1(p_write boolean) RETURNS uuid
