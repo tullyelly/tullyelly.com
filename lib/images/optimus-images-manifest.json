@@ -815,6 +815,13 @@
     "/images/optimus/hard-sell/fern.webp",
     "/images/optimus/hard-sell/new-guy.webp",
     "/images/optimus/hard-sell/toni.webp",
+    "/images/optimus/have-box-will-travel/antique.webp",
+    "/images/optimus/have-box-will-travel/pooh/pooh-0.webp",
+    "/images/optimus/have-box-will-travel/pooh/pooh-1.webp",
+    "/images/optimus/have-box-will-travel/pooh/pooh-2.webp",
+    "/images/optimus/have-box-will-travel/pooh/pooh-3.webp",
+    "/images/optimus/have-box-will-travel/pooh/pooh-4.webp",
+    "/images/optimus/have-box-will-travel/travel.webp",
     "/images/optimus/hello-darkness/bowman/bowman-0.webp",
     "/images/optimus/hello-darkness/bowman/bowman-1.webp",
     "/images/optimus/hello-darkness/capture/capture-0.webp",
@@ -6520,6 +6527,41 @@
     },
     {
       "src": "/images/optimus/hard-sell/toni.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/have-box-will-travel/antique.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/have-box-will-travel/pooh/pooh-0.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/have-box-will-travel/pooh/pooh-1.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/have-box-will-travel/pooh/pooh-2.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/have-box-will-travel/pooh/pooh-3.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/have-box-will-travel/pooh/pooh-4.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/have-box-will-travel/travel.webp",
       "width": 1920,
       "height": 2550
     },
