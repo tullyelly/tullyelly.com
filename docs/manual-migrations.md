@@ -1,6 +1,10 @@
 # Manual database changes
 
-The normal DataGrip workflow is two complete files, in order:
+Explicit existing-schema [log-bricks](log-bricks.md) requests use the approved
+skill exception and write header/day facts directly; they create no migration or
+ledger files. This does not permit schema/access changes or unrelated writes.
+
+The normal DataGrip workflow for other database changes is two complete files, in order:
 
 1. Run the canonical `db/migrations/NNN_name.sql`.
 2. Only after it succeeds, run `db/operations/NNN_record_applied.sql`.

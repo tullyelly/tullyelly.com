@@ -1,5 +1,9 @@
 # SQL Migrations
 
+Explicit existing-schema [log-bricks](log-bricks.md) requests are the approved
+direct-data-write exception. Routine header/day logging creates no migration or
+ledger files; schema, access and unrelated database work retain this procedure.
+
 The [November 29 reference refresh](homie-clan-audit-2026-11-29.md) records
 migration 104 applied and ledgered in both existing targets. All 147 direct
 memberships and exact evidence passed independent read-only checks. All 18
@@ -16,6 +20,19 @@ app to Prisma migrations.
 The focused [analytics migration-file handoff](analytics-migration-handoff.md)
 provides exact DataGrip files, checksums, independent target observations and
 existing-development-first manual instructions. It records only individually justified 076/077 execution.
+
+## Bricks automation application policy; WU-1409
+
+[105](../db/migrations/105_bricks_automation_boundary.sql) is applied in both
+targets with disabled controls/logins; never edit or replay it. The earlier
+unapplied provider-hardening 106 is retired. Its replacement,
+[106 application policy](../db/migrations/106_bricks_application_policy.sql),
+corrects effective privilege checks and environment binding without activation,
+managed ACL changes or PUBLIC rewrites. [Its ledger](../db/operations/106_record_applied.sql)
+records only successful application. A separately approved
+[107 enrollment](../db/migrations/107_bricks_runtime_enrollment.sql) and
+[ledger](../db/operations/107_record_applied.sql) precede private credential and
+host setup. See [the staged owner guide](bricks-logging-operation.md#approval-stages-owner-actions-only).
 
 ## Ledger
 

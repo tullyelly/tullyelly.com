@@ -1,5 +1,7 @@
 import "server-only";
 
+import { bricksDateFromOpeningTag } from "@/lib/bricks-date";
+
 import { allPosts } from "contentlayer/generated";
 
 import {
@@ -9,10 +11,7 @@ import {
   type BricksDay,
   type BricksSummary,
 } from "@/lib/bricks-db";
-import {
-  normalizeBricksPublicId,
-  type BricksSubset,
-} from "@/lib/bricks-types";
+import { normalizeBricksPublicId, type BricksSubset } from "@/lib/bricks-types";
 
 type PostSource = {
   body: { raw: string };
@@ -30,6 +29,7 @@ type ExtractBricksOptions = {
 type BricksCore = {
   subset: BricksSubset;
   publicId: string;
+  bricksDate?: string;
 };
 
 type BricksSectionWithOffset = BricksSection & { offset: number };
@@ -67,12 +67,14 @@ export type BricksPageData = BricksSummary & {
 
 const RELEASE_SECTION_OPEN = "<ReleaseSection";
 const RELEASE_SECTION_CLOSE = "</ReleaseSection>";
-const BRICKS_STRING_ATTR = /bricks\s*=\s*["']([^"']+)["']/;
+const BRICKS_STRING_ATTR = /(?:^|\s)bricks\s*=\s*["']([^"']+)["']/;
 const FENCED_CODE_BLOCK_PATTERN =
-  /(^|\n)[ \t]*```[\s\S]*?^[ \t]*```[ \t]*(?=\n|$)/gm;
+  /^[ \t]*(`{3,}|~{3,})[^\n]*\r?\n[\s\S]*?^[ \t]*\1[ \t]*(?=\r?$)/gm;
 
 const stripFencedCodeBlocks = (source: string): string =>
-  source.replace(FENCED_CODE_BLOCK_PATTERN, "\n");
+  source.replace(FENCED_CODE_BLOCK_PATTERN, (block) =>
+    block.replace(/[^\r\n]/g, " "),
+  );
 
 function extractBricksFromOpeningTag(openingTag: string): BricksCore | null {
   const stringMatch = openingTag.match(BRICKS_STRING_ATTR);
@@ -174,6 +176,8 @@ export function extractBricksSectionsWithOffsets(
 
     const openingTag = searchableRaw.slice(openIndex, tagEnd + 1);
     const bricks = extractBricksFromOpeningTag(openingTag);
+    const bricksDate = bricksDateFromOpeningTag(openingTag, bricks?.publicId);
+    if (bricks && bricksDate) bricks.bricksDate = bricksDate;
     const isSelfClosing = /\/\s*>$/.test(openingTag);
 
     if (!bricks) {
@@ -277,7 +281,7 @@ export async function getBricksNarrativeDays(
   const sourcePostsByDay = new Map<string, BricksSourcePost[]>();
 
   for (const section of sections) {
-    const buildDate = section.postDate;
+    const buildDate = section.bricksDate ?? section.postDate;
     const daySections = sectionsByDay.get(buildDate);
 
     if (daySections) {

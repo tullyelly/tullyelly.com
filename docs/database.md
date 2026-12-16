@@ -68,3 +68,25 @@ columns; ts defaults in the database. The schema is
 [migration 066](../db/migrations/066_create_audit_log.sql).
 The helper does not populate target_user_id, request_id, or ip and does not
 implement the old spike's retention proposal.
+
+## Explicit LEGO logging
+
+The [log-bricks skill](../.agents/skills/log-bricks/SKILL.md) permits only the
+reviewed, enabled named operation for explicit requests. The
+[secure operation guide](bricks-logging-operation.md) replaces the earlier
+application/admin connection and same-user file model. The checkout never holds
+the writer credential. A separate protected runner verifies TLS and target and
+uses a PostgreSQL-restricted login to execute typed routines; facts, immutable
+receipts and minimal existing audit entries commit atomically. Direct table SQL,
+admin fallbacks, schema/grant changes and activation are not routine-log authority.
+
+105 is applied and disabled in both targets; its source/history are immutable.
+The forward-only [106 application policy](../db/migrations/106_bricks_application_policy.sql)
+replaces the unsupported native/PUBLIC hardening design and repairs environment
+binding while staying disabled. Separate 107 enrollment requires owner approval.
+Both use canonical-then-ledger DataGrip execution. Exact reviewed Neon platform
+permissions and NOLOGIN definer dependencies are fingerprinted separately from
+application privileges; unexpected grants/code drift stop readiness. No provider
+support, managed ACL or pg_catalog permission change is required. Runtime secrets
+and activation remain private owner actions. See the staged guide for residual
+platform capabilities, the current 90-day expiry and unrun live proofs.

@@ -1,0 +1,239 @@
+# Bricks application-scoped automation; WU-1409
+
+Status: 105 is applied in development and production with SHA-256
+`efef0a337369779f6f9fec2fbabd594516757ec11960dcd17382be63b492fec3`.
+Both logins, clients and controls remain disabled. Do not replay or edit 105 or
+its applied history. The earlier provider-hardening 106 is retired and unapplied.
+No Neon support, managed database ACL change, pg_catalog grant or branch-wide
+PUBLIC rewrite is required. No database mutation or activation was performed by
+Cipher. WU-1409 remains In Progress; WU-1408 features are deferred.
+
+## Application boundary and reviewed platform permissions
+
+The caller submits only versioned typed JSON through `bricks:log` or the stdio
+MCP adapter. Unknown fields, SQL, targets, credentials and claimed identities are
+rejected. Preview never opens the runner. The adapter cannot read the writer
+credential or change policy. It launches one fixed, argument-free sudo command
+as the separate locked `tullyelly-bricks` OS identity. No unrestricted SQL tool,
+application/admin credential or alternate pool is a logging fallback.
+
+| Principal              | Application privileges                                                                                                                            | Boundary                                                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Checkout / assistant   | Named operations, preview and separate MDX editing                                                                                                | No runtime secret, root policy, installation or self-enrollment                                                        |
+| Environment login      | API schema USAGE and four fixed typed routines; development additionally receives one fixed proof routine                                         | No direct application table/column/sequence rights, application CREATE, role escalation or unrelated application calls |
+| `bricks_routine_owner` | NOLOGIN; minimum Bricks reads/inserts, bags update, lock columns, receipt insert and existing audit append; auth owner lookup reads only id/email | Owns no application table, cannot delete or edit receipts/audit, has no outgoing membership or admin role flags        |
+| Owner / operator       | Reviewed structural SQL, private credentials, root installation and activation                                                                    | Independent approvals; existing admin authority is not delegated to the caller                                         |
+
+Neon retains PUBLIC database CONNECT/TEMP and native routines that a customer
+cannot remove. These are platform capabilities, not permission to read or modify
+application tables. They are inventoried and pinned, not blanket-ignored:
+
+- [Exact native inventory](../deployment/bricks/native-permissions.txt): 3,330
+  pg_catalog/information_schema signatures, 3,268 PUBLIC-executable. The fingerprint
+  includes executable and denied entries, owners, bodies, signatures, return
+  types, security mode, PostgreSQL major version, grant options and unexpected direct grants.
+- Minor provider patch versions alone do not require re-enrollment; exact routine
+  definitions and effective privileges remain pinned. A changed capability or
+  major version fails closed.
+- The same snapshot pins exact CONNECT/TEMP/CREATE bits for every connectable
+  database, the three native/public schema permission sets, catalog relation and
+  column ACLs. A duplicate explicit CONNECT to the approved application database
+  is the one reviewed direct database grant. Any other direct native grant fails. Shared object-dependency checks also reject
+  explicit authority on unapproved object classes, including types, default ACLs,
+  tablespaces and parameters; unrelated foreign-server access is denied.
+- `postgres` has PUBLIC CONNECT/TEMP, `template1` CONNECT, and `tullyelly_db`
+  CONNECT/TEMP on the inspected targets. None has PUBLIC CREATE. The fixed runner
+  cannot choose another database or submit TEMP/native SQL.
+- Only the current backend temporary namespace inherits CREATE from the reviewed
+  TEMP permission. Explicit grants or unexpected owned objects are still rejected;
+  other temporary namespaces are not blanket-exempt.
+- Inherited capabilities include large-object creation, notifications, advisory
+  locks, session settings and SQL-accepting XML/text-search helpers. They are not
+  exposed by any JSON operation. PostgreSQL's object/role checks still apply.
+  The runtime cannot use them to bypass application table or role denial.
+- [Separate definer dependency inventory](../deployment/bricks/definer-dependencies.txt)
+  pins all 73 existing dojo/auth helpers the NOLOGIN owner can reach because it
+  needs those schemas for its narrow table grants. Invoker helpers confer no
+  extra table rights. The only two elevated helpers return `trigger`, which
+  PostgreSQL will not call as ordinary functions. Every signature/body/security
+  mode is pinned; a new helper or changed dependency fails readiness. An arbitrary-SQL compromise of the function-owner context could attach a
+  helper to a temporary trigger; trigger-only is not a universal sandbox. That
+  owner cannot log in, runtime cannot SET it, and its fixed routines execute no
+  caller SQL. The owner-operated proof checks that runtime cannot attach the
+  helper even though native TEMP is available. Runtime logins cannot enter
+  dojo/auth at all. This is an application dependency review,
+  separate from the native baseline.
+
+The documented provider behavior is in [Neon database access](https://neon.com/docs/manage/database-access#built-in-function-privileges).
+The complete read-only predicates were run independently on both live targets:
+no direct application rights, no extra schema/sequence rights, no definer column
+or table drift, no unexpected callable application routine. Native and definer
+fingerprints match both environments. This proves feasibility of the proposed
+policy on existing Neon defaults; it does not prove unexecuted migration DDL or
+future runtime credential/host behavior.
+
+## Destination, credentials and authorization
+
+The root-owned installed artifact includes the bundled driver, trusted Node,
+launcher, dependency lock and ACL guard. Root approves its manifest outside the
+checkout; dirty-source artifacts are rejected. Files, ancestors, groups, modes,
+symlinks and ACLs are checked. The caller must not share the service group or have
+passwordless general elevation. Only the fixed command may act as the service.
+
+Protected paths are `/opt/tullyelly-automation/bricks`,
+`/etc/tullyelly-automation/bricks.json`,
+`/etc/tullyelly-automation/bricks-secret.json` and
+`/var/log/tullyelly-automation/bricks.jsonl`. No secret is stored in Git, chat,
+arguments, fixtures or logs. The runtime constructs a strict pg configuration;
+certificate chain and hostname verification, TLS 1.2 minimum, channel binding,
+endpoint pins and connection timeouts are mandatory. It clears ambient overrides
+and fixes search_path before inspection. It never uses the application pool.
+
+Each connection checks manifest-pinned routine code before invoking a definer,
+including language, volatility, parallel and leakproof settings so authorization
+cannot become a cached immutable result; then native and definer-dependency
+fingerprints, actual branch/database/login,
+actor binding and application permissions. Fresh root authorization and database
+revocation are checked per call and before commit. The owner identity derives
+from kernel/sudo UID and the trusted database login enrollment, never JSON.
+
+Known observed correction: development currently contains production enrollment
+metadata and a disabled production login. 106 creates the missing disabled
+`bricks_runtime_dev`, binds control/client to the actual development branch and
+leaves the stale production client disabled. Production keeps its own login.
+No role rename/delete, endpoint change, credential provisioning or data reset is
+required. Any unexpected applied history, code, actor or privilege stops the file.
+
+## Integrity, audit and recovery
+
+Facts, immutable request receipt and minimal existing `dojo.audit_log` append use
+one transaction. Requests carry a stable UUID and canonical payload fingerprint;
+same identity/different facts is rejected. Locks serialize requests and sets.
+Existing curated metadata and other dates survive. Same-day bags replacements
+require the locked expected old value; bags are never added automatically.
+Completion remains narrative; no optional-rating/completion feature is added.
+
+After a lost COMMIT reply, a fresh authorized connection reconciles receipt and
+facts. A matching receipt finishes without another save; authoritative absence
+allows one same-request retry. Unavailable/conflicting reads stop. Credentials
+reload per connection, allowing rotation without a pool or stale fallback.
+Protected fsynced attempt/error/outcome logs cover failures outside PostgreSQL;
+missing durable audit blocks writes. Caller operations cannot erase history.
+Root-operated retention/rotation is separate maintenance; keep receipts while
+replay is supported and minimal failure evidence for 90 days or incident review.
+
+MDX remains separate: exact public set/date, matching Chronicle, preserved author
+text and one owned section, or pasteable output. Never repeat a successful save
+to repair editing. If 30732 was manually recorded already, reconcile it before
+acceptance; do not claim a manual insert proves the protected writer works.
+
+## Approval stages; owner actions only
+
+### Stage 1; disabled development policy repair
+
+1. Review PR #749. In the existing development table-owner DataGrip connection,
+   run `db/migrations/106_bricks_application_policy.sql` completely.
+2. Only after success run `db/operations/106_record_applied.sql`. Expected: matching
+   105 preserved, 106 ledger recorded, development identity/binding corrected,
+   zero revised policy issues, all logins/clients/controls still disabled. STOP on
+   failure; never replay successful canonical SQL to repair its ledger. Cipher
+   checks exact routine hashes, effective rights and preserved data read-only.
+
+106 replaces only issues_v1 and authorize_v1 and grants the existing typed API to
+the correct login. It briefly uses an operator-granted function-owner membership,
+uses only a transaction-local metadata snapshot, restores all original grantor/options exactly, and never touches managed or PUBLIC
+ACLs. Scope is additive application policy repair; no domain facts/receipts change.
+
+### Stage 2; separately approved development enrollment and proof
+
+Before activation, restrict the separate ChatGPT Neon app's generic write path.
+Permission inspection found read/write/* OAuth scope with the inherited
+"Allow low-risk actions" setting; that is not read-only authorization. Use
+ChatGPT Settings > Apps > Neon > permissions > **Allow read actions** to require
+explicit approval for generic writes, or authorize Cipher to apply that exact
+plugin override. This does not change global app settings or Neon ACLs. Keep the
+existing read-only Neon MCP connection for engineering inspection. Never approve
+a generic write as a fallback for logging; only the protected typed route is the
+standing Bricks write authority. No connector setting was changed during preparation.
+
+1. After 106 verification, explicitly approve database enrollment. Run
+   `db/migrations/107_bricks_runtime_enrollment.sql`, then only after success
+   `db/operations/107_record_applied.sql` in the existing development connection.
+   Expected: only its development login/client enrolled for 90 days; existing
+   protected OS writer remains disabled. No password/build is created.
+2. Privately provision a distinct password for the SQL-created restricted login
+   through the trusted owner/provider route. Do not create a new role through the
+   Console's privileged role-creation flow, reuse an admin URL or share the secret.
+3. Review `.cache/bricks-artifact/review.json`: exact source revision,
+   sourceDirty=false, manifest and installer SHA-256. Copy the reviewed installer
+   to `/root/tullyelly-bricks-install.py`, verify its checksum there before running
+   it, then use `sudo python3 /root/tullyelly-bricks-install.py
+/home/giannis/shaolin/tullyelly/.cache/bricks-artifact REVIEWED_MANIFEST_SHA`.
+   The installer creates the locked OS identity and fixed sudo rule with all
+   policy switches false. It refuses broad passwordless elevation or an existing
+   installation; do not bypass a refusal or change unrelated sudo rules.
+4. Privately fill `/etc/tullyelly-automation/bricks-secret.json` using
+   `deployment/bricks/secret.example.json` as shape. File owner root, mode 0640,
+   group tullyelly-bricks; directory root/service group mode 0750. Set protected
+   policy environment development, readEnabled=true, developmentProofEnabled=true,
+   writeEnabled=false. Keep the installer-approved manifest hash and owner mapping.
+5. James runs `npm run --silent bricks:log -- ready`, then
+   `npm run --silent bricks:log -- development-verify`. Two concurrent bounded
+   proofs deny direct tables, app CREATE, role switching and SQL-wrapper reads;
+   round-trip/apostrophe/decimal/replay/conflict/replacement fixtures roll back;
+   only sanitized proof audits commit. PUBLIC TEMP is a reviewed platform capability,
+   not a false denial assertion. Cipher verifies audits/unchanged data read-only.
+   Disable developmentProofEnabled afterwards. These write-producing proofs
+   remain owner-operated and unrun by Cipher.
+
+### Stage 3; approved production and acceptance
+
+1. After development proof and fresh review, approve production structural SQL.
+   **105 is already applied in production; do not rerun it.** Execute production
+   canonical 106 then ledger 106, verify read-only, and separately approve canonical
+   107 then ledger 107. Preserve PR review and protected release gates; no merge or
+   deployment is implicit in this guide.
+2. Privately enroll a separate production restricted credential and protected
+   production policy, leaving write false. Cipher verifies actual target/permissions,
+   read readiness and the exact pending 30732/day/receipt. Refresh artifact approval
+   for any source or policy change; no admin fallback.
+3. Owner explicitly activates only this protected writer and authorizes the real
+   LEGO 30732 / 2026-12-13 / finished / one bag / 7.9 request. Cipher saves or
+   reconciles existing records, verifies both IDs and durable receipt, proves same
+   request replay and confirms Chronicle placement. Only demonstrated protected
+   operation closes WU-1409. Normal complete logs thereafter need one message.
+
+## Residual risks, expiry and revocation
+
+Native PUBLIC capabilities cannot be removed per role on this managed platform.
+If the isolated credential or root/service runtime or a trusted definer routine were compromised, native
+resource use, owned large objects, temporary objects and managed-database sessions
+would remain possible. Direct application ACL denial still holds. Root is trusted;
+operator administration is separate authority. Assistant-facing database reads use the existing read-only MCP connection.
+The separate write-capable app still needs the explicit generic-write consent
+restriction above; code alone cannot revoke its independent OAuth authority.
+Neither connector receives the isolated runner credential or acts as a logging
+fallback.
+The supported control is secret isolation plus fixed typed code, pinned platform
+and application policy, connection/time limits, audit and independent revocation;
+no claim of a universal SQL sandbox is made.
+
+The existing 90-day root/database enrollment expiry is retained. This means a
+periodic owner renewal is still required; the requested no-recurring-intervention
+experience is not fully satisfied under that existing bound. Automatic approval
+review rejected changing it to indefinite delegation without explicit approval.
+Do not auto-renew, silently remove expiry or claim this limitation is resolved.
+
+Root can set writeEnabled=false while retaining reads for recovery, disable read
+as well, remove the narrow sudo rule, or stop the one-shot process for immediate
+abort. Independently, the owner can disable the DB client/control or set the
+isolated login NOLOGIN without touching app credentials. Existing sessions check
+revocation before commit; a commit already completed is reconciled, not undone.
+Rotation replaces only the protected secret; failures stop without stale/admin
+fallback. Re-enablement requires fresh readiness and receipt reconciliation.
+
+Application mocks, SQL grammar/bundle checks and live read-only policy predicates
+are engineering evidence. Actual migration execution, restricted-login writes,
+OS isolation, certificate handshake to Neon, emergency termination, credential
+rotation, PostgreSQL concurrency and live acceptance remain unproven until the
+owner stages run. See [the reusable checklist](automation/adding-an-operation.md).
