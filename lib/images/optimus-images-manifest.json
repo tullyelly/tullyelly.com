@@ -794,6 +794,8 @@
     "/images/optimus/grant-heel/fern/fern-4.webp",
     "/images/optimus/grant-heel/fern/fern-5.webp",
     "/images/optimus/grant-heel/fern/fern-6.webp",
+    "/images/optimus/greenland/fern.webp",
+    "/images/optimus/greenland/pooh.webp",
     "/images/optimus/gta-vi-released/gta-vi.webp",
     "/images/optimus/gta-vi-released/gta.webp",
     "/images/optimus/gully-days/1036316.webp",
@@ -6422,6 +6424,16 @@
     },
     {
       "src": "/images/optimus/grant-heel/fern/fern-6.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/greenland/fern.webp",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "src": "/images/optimus/greenland/pooh.webp",
       "width": 1920,
       "height": 2560
     },
