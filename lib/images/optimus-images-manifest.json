@@ -2343,6 +2343,8 @@
     "/images/optimus/vercel/fern.webp",
     "/images/optimus/vercel/freak.webp",
     "/images/optimus/vercel/gully.webp",
+    "/images/optimus/victorias/1149003.webp",
+    "/images/optimus/victorias/pooh.webp",
     "/images/optimus/vomitspit/fern.webp",
     "/images/optimus/vomitspit/shaolin.webp",
     "/images/optimus/vomitspit/today.webp",
@@ -14171,6 +14173,16 @@
       "src": "/images/optimus/vercel/gully.webp",
       "width": 480,
       "height": 853
+    },
+    {
+      "src": "/images/optimus/victorias/1149003.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/victorias/pooh.webp",
+      "width": 1920,
+      "height": 1446
     },
     {
       "src": "/images/optimus/vomitspit/fern.webp",
