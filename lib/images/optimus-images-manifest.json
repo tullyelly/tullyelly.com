@@ -780,6 +780,7 @@
     "/images/optimus/gloomy/gloomy.webp",
     "/images/optimus/gloomy/glove.webp",
     "/images/optimus/gloomy/meff.webp",
+    "/images/optimus/golf-shots/noah.webp",
     "/images/optimus/good-morning/box.webp",
     "/images/optimus/good-morning/fern.webp",
     "/images/optimus/good-morning/trade.webp",
@@ -6358,6 +6359,11 @@
       "src": "/images/optimus/gloomy/meff.webp",
       "width": 1920,
       "height": 2550
+    },
+    {
+      "src": "/images/optimus/golf-shots/noah.webp",
+      "width": 1920,
+      "height": 2560
     },
     {
       "src": "/images/optimus/good-morning/box.webp",
