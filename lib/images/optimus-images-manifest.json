@@ -1170,6 +1170,7 @@
     "/images/optimus/long-live-asap/supplies/supplies-2.webp",
     "/images/optimus/long-live-asap/supplies/supplies-3.webp",
     "/images/optimus/long-live-asap/supplies/supplies-4.webp",
+    "/images/optimus/lost-for-words/gully.webp",
     "/images/optimus/lotta-nadda/tattoo.webp",
     "/images/optimus/lulu-demands/deadpool-wolverine.webp",
     "/images/optimus/lulu-demands/fans.webp",
@@ -8307,6 +8308,11 @@
     },
     {
       "src": "/images/optimus/long-live-asap/supplies/supplies-4.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/lost-for-words/gully.webp",
       "width": 1920,
       "height": 2550
     },
