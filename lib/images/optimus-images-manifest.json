@@ -2157,6 +2157,8 @@
     "/images/optimus/the-spot/complete.webp",
     "/images/optimus/the-spot/courtside.webp",
     "/images/optimus/the-spot/scared.webp",
+    "/images/optimus/the-sting/burries.webp",
+    "/images/optimus/the-sting/fern.webp",
     "/images/optimus/the-venetian/session.webp",
     "/images/optimus/the-venetian/sphere.webp",
     "/images/optimus/the-venetian/venetian.webp",
@@ -13245,6 +13247,16 @@
       "src": "/images/optimus/the-spot/scared.webp",
       "width": 1920,
       "height": 2550
+    },
+    {
+      "src": "/images/optimus/the-sting/burries.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/the-sting/fern.webp",
+      "width": 1920,
+      "height": 2560
     },
     {
       "src": "/images/optimus/the-venetian/session.webp",
