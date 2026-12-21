@@ -20,6 +20,15 @@ install them, run their scripts or expose local drafts.
 | Commit, open/update PR or deploy                    | [Delivery](../.agents/skills/delivery-requests/SKILL.md); [App review publication](release-app-setup.md#publish-an-ordinary-review-branch)              | Live GitHub and owning checkout/scripts, Jira context, checks and verified App identity; merge/release need their own authorization and human gates                                                          |
 | Change authorization features/grants                | [Authorization](../.agents/skills/authorization-features/SKILL.md); [contract](authz/AUTHZ-CONTRACT.md)                                                 | Guidance for review; implementation needs checkout/tests; database writes remain James's manual handoff                                                                                                      |
 
+## Merged branch cleanup without personal SSH
+
+For remote branch cleanup, use the existing [App cleanup procedure](release-app-setup.md#app-authenticated-merged-branch-cleanup).
+Plan first, preserve unmerged and active work, and use explicit branch/SHA deletion
+only within James's requested cleanup scope. Do not ask James to unlock personal
+SSH for this App-supported operation. App availability, network approval and local
+Git metadata permissions are distinct checks. Missing App access is a blocker,
+not permission to provision another identity or bypass branch protection.
+
 ## Reading through GitHub
 
 Use `tullyelly/tullyelly.com`'s current default branch, presently main, unless
