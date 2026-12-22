@@ -1300,6 +1300,7 @@
     "/images/optimus/mojo-so-dope/fern.webp",
     "/images/optimus/mojo-so-dope/joey.webp",
     "/images/optimus/mojo-so-dope/puzzle.webp",
+    "/images/optimus/mondays/burries.webp",
     "/images/optimus/monotony/sunshine.webp",
     "/images/optimus/mood/arthur.webp",
     "/images/optimus/more-bucks/961193/961193.webp",
@@ -8961,6 +8962,11 @@
     },
     {
       "src": "/images/optimus/mojo-so-dope/puzzle.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/mondays/burries.webp",
       "width": 1920,
       "height": 2550
     },
