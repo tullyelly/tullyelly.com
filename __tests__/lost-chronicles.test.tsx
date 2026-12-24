@@ -2,13 +2,15 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import type { Post } from "contentlayer/generated";
+import LostPage from "@/app/unclejimmy/lost/page";
 import Chronicles from "@/app/unclejimmy/lost/Chronicles";
 import {
   chronicleSlugs,
   selectExcerpts,
 } from "@/app/unclejimmy/lost/chronicle-excerpts";
 
-const sources = chronicleSlugs.map(
+jest.mock("contentlayer/generated", () => ({ allPosts: mockSources }));
+const mockSources = chronicleSlugs.map(
   (slug) =>
     JSON.parse(
       readFileSync(
@@ -21,9 +23,28 @@ const sources = chronicleSlugs.map(
       ),
     ) as Post,
 );
-const entries = selectExcerpts([...sources].reverse());
+const entries = selectExcerpts([...mockSources].reverse());
 
 describe("lost in the Chronicles", () => {
+  it("selects only the requested reading on the server", async () => {
+    const { container, rerender } = render(
+      await LostPage({
+        searchParams: Promise.resolve({ thread: "chronicles" }),
+      }),
+    );
+    expect(container.querySelectorAll("h2[id^=chronicle-]")).toHaveLength(12);
+    expect(
+      container.querySelector("#unwrapping,[data-script],iframe"),
+    ).toBeNull();
+    rerender(
+      await LostPage({
+        searchParams: Promise.resolve({ thread: ["photos", "play"] }),
+      }),
+    );
+    expect(container.querySelector("#unwrapping")).toBeInTheDocument();
+    expect(container.querySelectorAll("h2[id^=act-]")).toHaveLength(7);
+    expect(container.querySelector("h2[id^=chronicle-]")).toBeNull();
+  });
   it("links the twelve published titles in Chicago calendar order", () => {
     render(<Chronicles entries={entries} />);
     const articles = screen.getAllByRole("article");
@@ -121,7 +142,7 @@ describe("lost in the Chronicles", () => {
   });
 
   it("uses only published, selected sources and follows edits to their original prose", () => {
-    const promise = sources.find(({ slug }) => slug === "mamas-big-ones")!;
+    const promise = mockSources.find(({ slug }) => slug === "mamas-big-ones")!;
     const revision = {
       ...promise,
       body: {

@@ -1,6 +1,7 @@
 import { renderFamProfiles } from "./lost-fam";
 import { test, expect, type Page } from "@playwright/test";
 import path from "node:path";
+import { writeFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
 import { selectExcerpts } from "../../app/unclejimmy/lost/chronicle-excerpts";
 const excerpts = selectExcerpts(
@@ -713,4 +714,130 @@ test("chronicles follow all twelve publication dates and return from a linked ar
     .toBeCloseTo(top, 0);
   await page.getByRole("link", { name: "the whole thing" }).click();
   await expect(page.locator("#lost-title")).toBeInViewport();
+});
+
+test("all five threads are readable without scripts and reflow with enlarged text", async ({
+  browser,
+}, info) => {
+  const page = await browser.newPage({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
+  try {
+    await mount(page);
+    for (const thread of ["whole", "play", "reddit", "photos", "chronicles"]) {
+      if (thread !== "whole")
+        await page.goto("http://lost.test/unclejimmy/lost?thread=" + thread);
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+      const links = page
+        .getByRole("navigation", { name: "Read lost" })
+        .getByRole("link");
+      await expect(links).toHaveText([
+        "the whole thing",
+        "play & paintings",
+        "reddit",
+        "photos",
+        "chronicles",
+      ]);
+      await expect(
+        page.locator("#read-lost a[aria-current=page]"),
+      ).toHaveAttribute(
+        "href",
+        "/unclejimmy/lost" +
+          (thread === "whole" ? "" : "?thread=" + thread) +
+          "#read-lost",
+      );
+      await expect(page.locator("#unwrapping")).toHaveCount(
+        thread === "whole" ? 1 : 0,
+      );
+      await expect(page.locator("article[id^=reddit-]:visible")).toHaveCount(
+        ["whole", "reddit"].includes(thread) ? 6 : 0,
+      );
+      await expect(page.locator("h2[id^=act-]")).toHaveCount(
+        ["whole", "play"].includes(thread) ? 7 : 0,
+      );
+      await expect(page.locator("h2[id^=chronicle-]")).toHaveCount(
+        thread === "chronicles" ? 12 : 0,
+      );
+      const ids = await page
+        .locator("[id]")
+        .evaluateAll((els) => els.map((el) => el.id));
+      expect(new Set(ids).size).toBe(ids.length);
+      if (process.env.LOST_PRIVATE_PROOF === "1") {
+        await writeFile(
+          info.outputPath(thread + ".html"),
+          await page.content(),
+        );
+        await writeFile(
+          info.outputPath(thread + ".txt"),
+          await page.locator("body").ariaSnapshot(),
+        );
+      }
+      await page.setViewportSize({ width: 320, height: 900 });
+      await page.evaluate(
+        () => (document.documentElement.style.fontSize = "32px"),
+      );
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        thread,
+      ).toBeLessThanOrEqual(320);
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
+    if (process.env.LOST_PRIVATE_PROOF === "1")
+      await writeFile(info.outputPath("fixture.js"), script);
+  } finally {
+    await page.close();
+  }
+});
+
+test("the row follows the performance, switches one reading and keeps native history", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mount(page);
+  await expect(page.locator("#unwrapping + #read-lost")).toHaveCount(1);
+  await expect(
+    page.getByText("hi, i’m nikkigirl.", { exact: true }),
+  ).toBeInViewport();
+  const row = page.getByRole("navigation", { name: "Read lost" });
+  await page.keyboard.press("Tab");
+  await expect(
+    row.getByRole("link", { name: "the whole thing" }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  const previous = await row.boundingBox();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\?thread=play#read-lost$/);
+  await expect(row).toBeFocused();
+  await page.goBack();
+  await expect(page).toHaveURL("http://lost.test/unclejimmy/lost");
+  await expect
+    .poll(async () => (await row.boundingBox())!.y)
+    .toBeCloseTo(previous!.y, 0);
+  await page.goForward();
+  await expect(row.locator("[aria-current]")).toHaveText("play & paintings");
+  for (const name of ["reddit", "photos", "chronicles", "the whole thing"]) {
+    await row.getByRole("link", { name }).click();
+    await expect(row).toBeInViewport();
+    await expect(row.locator("[aria-current]")).toHaveText(name);
+    await expect(page.locator("#unwrapping")).toHaveCount(
+      name === "the whole thing" ? 1 : 0,
+    );
+    await expect(page.locator("iframe")).toHaveCount(name === "reddit" ? 6 : 0);
+    await page.getByRole("link", { name: "change thread" }).click();
+    await expect(row).toBeInViewport();
+  }
+  await expect(page.locator("#lost-title")).toBeInViewport();
+  await page.goto(
+    "http://lost.test/unclejimmy/lost?thread=unknown#reddit-painter",
+  );
+  await expect(page.locator("#reddit-painter-title")).toBeInViewport();
+  await page.reload();
+  await expect(page.locator("#reddit-painter-title")).toBeInViewport();
+  await page.goto("http://lost.test/unclejimmy/lost");
+  await expect(
+    page.getByText("hi, i’m nikkigirl.", { exact: true }),
+  ).toBeInViewport();
 });
