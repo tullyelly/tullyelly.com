@@ -58,4 +58,30 @@ describe("lost's original running order", () => {
     expect(container.querySelector("iframe")).toBeNull();
     expect(container.querySelector("a")).toBeNull();
   });
+
+  it("returns from the birthday memory to one wallet joke and stops at the borrowed shirt", () => {
+    const { container } = render(<LostReading />);
+    const text = container.textContent!;
+    expect(text.indexOf("February 16, 2026")).toBeLessThan(
+      text.indexOf("February 17, 2026"),
+    );
+    expect(text.indexOf("February 17, 2026")).toBeLessThan(
+      text.indexOf("Speaking of good teammates"),
+    );
+    expect(text.match(/We’re working on wallets right now/g)).toHaveLength(1);
+    expect(text).toContain("He’d already left for his mom’s");
+    expect(text).not.toContain("I can tolerate this blue");
+    expect(text).not.toContain("Mod Podge");
+    expect(screen.getAllByRole("img")).toHaveLength(4);
+    expect(
+      screen.getByAltText(/Noah smiling in the back seat/),
+    ).toHaveAttribute("height", "2560");
+    expect(
+      screen.getByAltText(/Rent Free, Dad’s red and blue canvas/),
+    ).toHaveAttribute("width", "1280");
+    expect(
+      container.querySelector("article")?.lastElementChild?.lastElementChild
+        ?.tagName,
+    ).toBe("FIGURE");
+  });
 });

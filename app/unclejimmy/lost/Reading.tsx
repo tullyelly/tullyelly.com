@@ -166,7 +166,63 @@ export default function LostReading() {
           }
         />
       </div>
-      <Act number={5} />
+      <div className={styles.memory}>
+        <Words speaker="unclejimmy · February 16, 2026">
+          <p>We started our travel day with birthday boi in tow.</p>
+          <p>
+            A few hours later, it was time for a potty break, and we stopped at
+            a Barnes &amp; Noble. Why? Because nikkigirl didn’t like the cut of
+            the local gas station jib, I guess. Turns out, she was way right:
+          </p>
+        </Words>
+        <Photograph
+          src="/images/optimus/jeff-meff/chromakopia.webp"
+          alt="Dad in the foreground and Noah smiling in the back seat, holding his new Chromakopia record."
+          width={1920}
+          height={2560}
+        />
+        <Words>
+          <p>
+            He doesn’t have this one yet and this is a fitting album to randomly
+            find, today of all days.
+          </p>
+        </Words>
+        <Words speaker="February 17, 2026">
+          <p>
+            Anywho, I added Noah’s QR. He’d already left for his mom’s. Luckily,
+            there’s less than a zero percent chance he shows up here to be
+            spoiled before he returns next week.
+          </p>
+        </Words>
+      </div>
+      <Act number={5}>
+        <Words speaker="Uncle Jimmy · Christmas 2024">
+          <p>
+            Speaking of good teammates, Noah come help me show eeeeemma her
+            painting. But hold onto this Noahkopia painting real quick first.
+          </p>
+          <p>
+            If you look closely, I think this is the face that dad makes
+            whenever Noah loses a phone. We’re working on wallets right now.
+            Quick show of hands from everyone older than 5, how many of you
+            brought your wallets with you today? Noah? No?
+          </p>
+          <p className={styles.beat}>LMAO</p>
+          <Direction>swap paintings</Direction>
+          <p>
+            Our next painting is titled, Rent Free. Earlier this year eeeeeemma
+            got jiggy wit it in a school performance of the musical Rent and
+            needed a shirt to fit the musical’s vibes. What you see here is the
+            remains of the shirt she borrowed from me to rock the bells with.
+          </p>
+        </Words>
+        <Photograph
+          src="/images/optimus/sturtevant/wu-tang.webp"
+          alt="Rent Free, Dad’s red and blue canvas with the yellow Wu-Tang logo and fabric from the shirt Emma borrowed for Rent."
+          width={1280}
+          height={964}
+        />
+      </Act>
     </article>
   );
 }

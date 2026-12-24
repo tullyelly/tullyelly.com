@@ -38,3 +38,42 @@ fragment history, reduced motion, enlarged type and delayed image loads.
 The fixture supplies reading-pane padding; it does not verify the live Next
 layout, signed-out middleware, route hydration, rendered metadata or initial
 server HTML fragment resolution. The ordinary app E2E seed is not authorized.
+
+## First-passage source record
+
+The complete WU-1427 hierarchy and dependency links were inspected live on
+December 23, 2026. WU-1428 is first; it blocks WU-1432 and WU-1435. All later
+stories remain outside this implementation.
+
+| Passage               | Source and treatment                                                                                                                                  |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Emma’s Noahkopia      | Original Act IV script, read through connected Drive; dialogue and directions retained in order                                                       |
+| Christmas Eve promise | Exact Reddit sentence transcribed in WU-1427; Reddit itself was unavailable to the web reader                                                         |
+| Milwaukee             | Higher-resolution `bonnibel/chromakopia.webp`, shown once; event date independently checked against Fiserv Forum                                      |
+| Birthday ride         | `content/chronicles/jeff-meff.mdx`, February 16, 2026; shortened first-person memory with its distinct back-seat photograph                           |
+| QR aside              | `content/chronicles/blank-canvas.mdx`, February 17, 2026; adapted memory, no handoff claimed                                                          |
+| Return to Act V       | Original Rent Free script, read through connected Drive; one teammate cue, wallet joke and swap, ending at the borrowed shirt and its real photograph |
+
+The running order and all seven original scripts were read for context. Later
+acts, the original dedication and new ending have not been adapted here.
+The `bonnibel` Chronicle supplies editorial memory context; no extra explanation
+was placed after the concert photograph. Existing optimized assets were reused
+without modification; their intrinsic dimensions were inspected from the bytes.
+
+James’s first review is pacing, type, image scale and the adapted QR aside.
+Full app-shell/signed-out routing and rendered SEO, real assistive-technology
+testing, physical phone testing and an unbriefed reader remain unrun.
+Before later publication, James still selects X-MAN imagery, sensitive public
+names/passages, credits, adaptation wording, family image permissions and the
+gift reveal. The missing X-MAN original does not block this IV–V review.
+
+Local review evidence: workflow/content/lint/docs/type/Prisma stages and full
+thresholded Jest passed with `SKIP_DB=true`: 294 suites and 2,268 tests passed;
+two suites and six opt-in tests were skipped. Coverage: statements 89.34%,
+branches 82.40%, functions 86.79%, lines 90.76%. Four isolated Chromium checks
+passed. Metadata, formatting and punctuation checks passed. The production build
+passed through `build:validated` after replacing an external dependency symlink
+with local dependencies; the successful source checks were not repeated.
+No server was started. Database-writing integration and rendered app/SEO checks
+remain unrun. Phone screenshots are in `.cache/lost-review/`; they show the
+reading fixture, not the running app shell.
