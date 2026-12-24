@@ -208,4 +208,17 @@ describe("lost's original running order", () => {
       /03:17:17 AM CST.*accompanied dramedy.*a bit of help/,
     );
   });
+  it("keeps the full Tyler post beside the concert and labels the Wu self-reply", () => {
+    render(<LostReading />);
+    const tyler = screen.getByRole("article", { name: "Chromakopia" });
+    expect(tyler).toHaveTextContent(
+      /03:38:24 AM CST.*shipping container.*through Milwaukee.*part of the overall show/,
+    );
+    expect(tyler.nextElementSibling?.tagName).toBe("FIGURE");
+    expect(
+      screen.getByRole("article", { name: "Wu-Tang Forever" }),
+    ).toHaveTextContent(
+      /04:10:10 AM CST.*holiday cheer.*unclejimmy · author.*Boy these Bots/,
+    );
+  });
 });

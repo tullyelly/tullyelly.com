@@ -364,15 +364,7 @@ export default function LostReading() {
           <h2 id="intermission">intermission.</h2>
           <p className={styles.speaker}>unclejimmy · a later telling</p>
         </header>
-        <div className={styles.post}>
-          <p className={styles.dateline}>Reddit · r/tylerthecreator</p>
-          <p className={styles.byline}>
-            unclejimmy · December 24, 2024 · 03:38:24 CST
-          </p>
-          <p>
-            yes, I am taking him to the tour when it comes through Milwaukee.
-          </p>
-        </div>
+        <RedditPost name="tyler" />
         <Photograph
           src="/images/optimus/bonnibel/chromakopia.webp"
           alt="Noah, Dad and Bonnibel in matching green Chromakopia hoodies, with the green shipping container onstage behind them at Fiserv Forum."
@@ -474,6 +466,7 @@ export default function LostReading() {
             Forever.
           </p>
         </Words>
+        <RedditPost name="wu" />
         <Memory slug="sturtevant" date="2026-12-12">
           <p>
             Let’s end the night with eeeeeeeemma’s birthday gift, which is

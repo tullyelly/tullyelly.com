@@ -57,6 +57,38 @@ export const posts = {
     ],
     replies: [],
   },
+  tyler: {
+    title: "Chromakopia",
+    datetime: "2024-12-24T03:38:24-06:00",
+    href: "https://www.reddit.com/r/tylerthecreator/comments/1hla7n7/chromakopia/",
+    sub: "r/tylerthecreator",
+    score: 4,
+    comments: 2,
+    body: [
+      "As part of a silly Xmas project for the kids, I painted this for my youngest son. It's inspired by the shipping container that Chromakopia merch arrives in.",
+      "I'm also using this to let him know that yes, I am taking him to the tour when it comes through Milwaukee. I'm pretty good at playing dumb, but I'm excited to finally let him know that I listened to his plea.",
+      "Anywho, if you are feeling any holiday spirit, please drop a comment to say hi to Noah. This post is all part of the overall show.",
+    ],
+    replies: [],
+  },
+  wu: {
+    title: "Wu-Tang Forever",
+    datetime: "2024-12-24T04:10:10-06:00",
+    href: "https://www.reddit.com/r/wutang/comments/1hlan4n/wutang_forever/",
+    sub: "r/wutang",
+    score: 46,
+    comments: 2,
+    body: [
+      "Created this for my youngest daughter as part of a larger holiday project. Drop Emma a comment if you are feeling a bit of Wu-Tang holiday cheer. All part of the fun.",
+    ],
+    replies: [
+      {
+        href: "https://www.reddit.com/r/wutang/comments/1hlan4n/comment/m3koygy/",
+        role: "author",
+        text: "Boy these Bots are hard to get past. Not selling anything, promise! 🤣🤣",
+      },
+    ],
+  },
 } satisfies Record<string, Post>;
 
 export function RedditPost({ name }: { name: keyof typeof posts }) {
