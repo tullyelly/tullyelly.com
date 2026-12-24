@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { fmtDate } from "@/lib/datetime";
+import { RedditPost } from "./RedditPost";
 import { lostActs } from "./acts";
 import styles from "./reading.module.css";
 
@@ -140,6 +141,7 @@ export default function LostReading() {
   return (
     <article className={styles.reading} aria-labelledby="lost-title">
       <Opening />
+      <RedditPost name="painter" />
       <Memory slug="hunter" date="2026-06-26">
         <p>
           I was four months into unemployment. I was going through the kids’ old
@@ -300,6 +302,7 @@ export default function LostReading() {
           </p>
           <Direction>Tell dad it’s time for the next one</Direction>
         </Words>
+        <RedditPost name="xmas" />
       </Act>
       <Act number={4}>
         <Words>

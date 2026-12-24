@@ -188,4 +188,24 @@ describe("lost's original running order", () => {
     expect(screen.getAllByText("bow, you did great")).toHaveLength(1);
     expect(scene.querySelector("img")).toHaveAttribute("width", "1252");
   });
+  it("reads the question, the reply exchange and the finished gallery locally", () => {
+    render(<LostReading />);
+    const painter = screen.getByRole("article", {
+      name: "I'm a terrible painter",
+    });
+    expect(painter).toHaveTextContent(
+      /Reddit · r\/painting.*03:34:37 PM CST.*Colored pencils.*out of a mess.*a reader.*unclejimmy · author.*hang it up kids!!!.*score \+4.*32 comments/,
+    );
+    const gallery = screen.getByRole("article", { name: "Xmas 2024" });
+    expect(gallery.closest("section")).toHaveAttribute(
+      "aria-labelledby",
+      "act-iii-x-man",
+    );
+    expect(
+      gallery.querySelector('a[href="#reddit-painter"]'),
+    ).toHaveTextContent("terrible painter");
+    expect(gallery).toHaveTextContent(
+      /03:17:17 AM CST.*accompanied dramedy.*a bit of help/,
+    );
+  });
 });
