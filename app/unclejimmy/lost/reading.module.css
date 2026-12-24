@@ -379,3 +379,89 @@
 .post footer span:last-child {
   color: var(--quiet);
 }
+
+.dump {
+  container-type: inline-size;
+}
+.dump table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0 1rem;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.dump caption,
+.dump tbody time,
+.dump thead,
+.dump td {
+  font: 500 0.81rem/1.55 var(--font-jbmono);
+}
+.dump caption {
+  padding-bottom: 0.75rem;
+  color: var(--quiet);
+  text-align: left;
+}
+.dump thead {
+  background: var(--green);
+  color: var(--white);
+}
+.dump :is(th, td) {
+  text-align: right;
+  vertical-align: top;
+  padding: 0.8rem 0.5rem;
+  border-bottom: 1px solid var(--hairline);
+}
+.dump th:first-child {
+  text-align: left;
+}
+.dump tbody th {
+  font-weight: 500;
+}
+.dump tbody time {
+  display: block;
+  color: var(--quiet);
+  margin-top: 0.2rem;
+}
+.dump tfoot {
+  background: color-mix(in srgb, var(--cream) 40%, var(--white));
+  color: var(--green);
+}
+.dump tfoot tr:last-child {
+  background: var(--cream);
+}
+.dump tfoot td {
+  font-weight: 700;
+}
+.note {
+  font-size: 0.91rem;
+  line-height: 1.55;
+  color: var(--quiet);
+}
+@container (width < 24rem) {
+  .dump :is(th, td) {
+    padding: 0.65rem 0.3rem;
+  }
+  .dump :is(th, td):nth-child(2) {
+    width: 4em;
+  }
+  .dump :is(th, td):nth-child(3) {
+    width: 6.1em;
+  }
+  .dump thead,
+  .dump td,
+  .dump tbody time {
+    font-size: 0.75rem;
+  }
+}
+@container (width < 15rem) {
+  .dump :is(th, td):nth-child(n) {
+    width: auto;
+    padding: 0.5rem 0.1rem;
+  }
+  .dump table {
+    table-layout: fixed;
+  }
+  .dump tr th:first-child {
+    width: 45%;
+  }
+}

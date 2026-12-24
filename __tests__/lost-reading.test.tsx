@@ -1,3 +1,4 @@
+import { DataDump } from "@/app/unclejimmy/lost/Playbill";
 import { posts } from "@/app/unclejimmy/lost/RedditPost";
 import { render, screen } from "@testing-library/react";
 import LostReading from "@/app/unclejimmy/lost/Reading";
@@ -255,5 +256,37 @@ describe("lost's original running order", () => {
     expect(rendered[4].querySelector("blockquote")).toBeNull();
     expect(rendered[4]).not.toHaveTextContent("1 comments");
     expect(rendered[5]).toHaveTextContent(/a reader.*Run on and roll out!/);
+  });
+  it("scopes displayed scores and all comment entries by date and links to the local posts", () => {
+    const { container } = render(
+      <>
+        <LostReading />
+        <DataDump />
+      </>,
+    );
+    const table = screen.getByRole("table", {
+      name: /Reddit · 5 communities.*December 24, 2026/,
+    });
+    expect(
+      screen.getAllByRole("columnheader").map((h) => h.textContent),
+    ).toEqual(["Post · Chicago", "Score", "Comments"]);
+    expect(
+      [...table.querySelectorAll("tfoot tr")].map((tr) =>
+        [...tr.children].map((td) => td.textContent),
+      ),
+    ).toEqual([
+      ["Christmas Eve · 5 posts", "+122", "10"],
+      ["All · 6 posts", "+126", "42"],
+    ]);
+    expect(
+      [...table.querySelectorAll("tbody time")]
+        .slice(1)
+        .map((t) => t.textContent?.slice(-8)),
+    ).toEqual(["03:17:17", "03:38:24", "04:10:10", "04:18:59", "04:27:14"]);
+    expect(container).toHaveTextContent("69 minutes and 57 seconds");
+    for (const link of table.querySelectorAll("a"))
+      expect(document.getElementById(link.hash.slice(1))).toHaveTextContent(
+        link.textContent!,
+      );
   });
 });
