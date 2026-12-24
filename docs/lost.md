@@ -26,4 +26,39 @@ fixture with site fonts, CSS, pane gutters and local images. All requests are
 intercepted. This needs no development server, database or seed. It exercises
 native fragment navigation, Back, reverse scroll, reduced motion, enlarged text
 and delayed media. Use `--output=.cache/lost-review/after` for private evidence.
-This fixture does not exercise the live Next middleware or shell hydration.
+The fixture uses the server pane from AppShell. The interactive chrome, account
+state and data providers are absent. Check signed-out entry, middleware, any
+redirects, hydration and metadata separately on an authorized running target.
+
+## Review before publication
+
+Keep the reference files, exact editorial decisions and screenshots in the
+ignored `.cache/lost-review/` directory, outside `public/`. Neither the reading
+nor the tests load that directory. Check the complete reading in one sitting.
+
+- James reviews the personal context, the invitation in III, public names,
+  identity passages, quotations and permission for each family photograph.
+  Confirm the speaking parts, prop help, cameo and acknowledgments in the
+  playbill against his recollection.
+- Review the adapted intermission, new closing, last line and gift reveal.
+  The labelled leftover paint is a different artifact. Use an approved,
+  straight-on original of X-MAN for the opening detail and the uncropped final
+  canvas. Verify the small 32, edges, description and actual dimensions.
+  Pass that one asset as `xMan` to `LostReading` and repeat the photo checks.
+- Read aloud. Check a physical phone and screen reader. With an unbriefed
+  reader, observe the start, Milwaukee, the return to Noahkopia, resuming and
+  reaching the end without help. Afterwards ask “What stayed with you?”
+  Leave the interpretation to the reader.
+
+## Paper proof after an approved release
+
+1. Compare `https://www.tullyelly.com/unclejimmy/lost` to the live canonical
+   and verify the redirect chain signed out. Confirm a fresh visit starts at
+   the opening. Resolve any mismatch before encoding the permanent destination.
+2. Leave the four existing codes unchanged. Verify the printed squad paths for
+   bonnibel, jeff-meff and lulu and the direct Fam path for eeeeeeeemma.
+   Check the profile links to the acts and Back, plus nikkigirl’s opening link.
+3. Use the confirmed permanent URL without a fragment. Exclude preview and
+   temporary addresses. James scans a paper proof at intended size with a
+   signed-out phone and checks the opening before affixing anything to X-MAN.
+   James owns delivery, final acceptance and Jira closure.
