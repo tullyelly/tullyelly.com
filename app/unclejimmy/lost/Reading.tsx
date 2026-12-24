@@ -498,6 +498,69 @@ export default function LostReading() {
           <p>Your turn eeeeeeeemma.</p>
         </Words>
       </Act>
+      <Act number={6}>
+        <Words>
+          <p>
+            Wowzers, what a guy. Amirite!?!? Before we get to Lulu, I wanted to
+            let you know that as a teenage girl I’m kind of a bully to Noah and
+            pretty disrespectful to my mom.
+          </p>
+          <p>HAHAHAHAHAHA!</p>
+          <p>
+            I needed to be dropped down a peg for the real star of the
+            show………Lulu and her painting titled Lululemon.
+          </p>
+          <p>
+            This painting is laugh out loud funny to uncle jimmy. If that blue
+            was on the nose, this painting is its polar opposite. It couldn’t be
+            any further away from the original idea if it tried. It’s also a
+            critical piece of the inspiration puzzle as well.
+          </p>
+          <p>
+            During our artist’s unemployment adventure, he’s been bringing new
+            life to old ideas, including finally going through a bunch of old
+            kids clothes to wash them in preparation for donation and found two
+            Justin Bieber shirts he just couldn’t let go.
+          </p>
+          <p>What if we just kept gluing shit together he thought!!</p>
+        </Words>
+        <Photograph
+          src="/images/optimus/lululemon/lululemon.webp"
+          width={1920}
+          height={2550}
+          alt="Lululemon, two Justin Bieber portraits cut from Lulu’s shirts on a purple canvas."
+          kind="portrait"
+          caption="Lululemon · lulu"
+        />
+        <Memory slug="lululemon" date="2026-06-18">
+          <p>
+            Well, if lulu reads this at her normal 6am hour, she’ll know there’s
+            a present waiting for her.
+          </p>
+        </Memory>
+        <Words speaker="The play · Emma">
+          <p>
+            Much like the Beebs, Lulu is a true superstar………….in her own mind.
+            While just about everyone in Uncle Jimmy’s life tiptoes around what
+            they REALLY want to say to him, this superstar never has and never
+            will. She’s pulled her dad right out of the grinch more times than
+            he can count.
+          </p>
+          <p className={styles.beat}>
+            Also, please let her tell you when she’s done hugging you. You can’t
+            stop until she says so. Please and thank you.
+          </p>
+          <p>
+            Our princess’s kindness is unmatched. She’s one in a F-1 Trillion.
+          </p>
+          <p>
+            Oh, and if you’d like to know how to score $100 from your dad’s
+            wallet: please purchase her self help seminar titled: Lie, Cheat,
+            Steal. We’ll drop a link in the show notes.
+          </p>
+          <Direction>let dad swap paintings</Direction>
+        </Words>
+      </Act>
     </article>
   );
 }

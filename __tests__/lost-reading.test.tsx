@@ -168,4 +168,12 @@ describe("lost's original running order", () => {
       "/shaolin/sturtevant",
     );
   });
+  it("lets Emma tell the two-shirt story, then gives Lulu the last word on hugs", () => {
+    render(<LostReading />);
+    const scene = screen.getByRole("region", { name: "Lululemon" });
+    expect(scene).toHaveTextContent(
+      /polar opposite.*two Justin Bieber shirts.*6am.*The play · Emma.*grinch.*done hugging.*Lie, Cheat, Steal.*let dad swap paintings/,
+    );
+    expect(scene.querySelector("img")).toHaveAttribute("height", "2550");
+  });
 });
