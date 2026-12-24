@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -10,6 +11,35 @@ const nextConfig = readFileSync(path.join(root, "next.config.mjs"), "utf8");
 const fallback = readFileSync(path.join(root, "lib/menu/fallback.ts"), "utf8");
 
 describe("identity experience routes", () => {
+  test("keeps the printed painting URLs on Fam and leaves team paths alone", () => {
+    const rules: { source: string; destination: string; permanent: boolean }[] =
+      JSON.parse(
+        execFileSync(
+          process.execPath,
+          [
+            "--input-type=module",
+            "-e",
+            "import config from './next.config.mjs'; console.log(JSON.stringify(await config.redirects()))",
+          ],
+          { encoding: "utf8" },
+        ),
+      );
+    for (const slug of ["jeff-meff", "bonnibel", "lulu"]) {
+      expect(rules).toContainEqual({
+        source: "/unclejimmy/squad/" + slug,
+        destination: "/unclejimmy/fam/" + slug,
+        permanent: true,
+      });
+    }
+    expect(
+      rules.some(
+        (r) =>
+          r.source === "/unclejimmy/fam/eeeeeeeemma" ||
+          r.source === "/unclejimmy/squad/volleyball" ||
+          r.destination.startsWith("/unclejimmy/lost"),
+      ),
+    ).toBe(false);
+  });
   test.each([
     "theabbott/crates",
     "theabbott/homies",

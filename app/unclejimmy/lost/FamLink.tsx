@@ -3,14 +3,16 @@ import { homeward } from "./paintings";
 
 export default function FamLink({ slug }: { slug: string }) {
   const painting = Object.values(homeward).find((p) => p.fam === slug);
-  if (!painting) return null;
-  const act = lostActs[painting.number - 1];
+  if (!painting && slug !== "nikkigirl") return null;
+  const act = painting && lostActs[painting.number - 1];
   return (
     <a
       className="link-blue underline underline-offset-4 focus-visible:outline-2"
-      href={`/unclejimmy/lost#${act.id}`}
+      href={act ? `/unclejimmy/lost#${act.id}` : "/unclejimmy/lost"}
     >
-      lost. · Act {act.numeral} · {act.title}
+      {act
+        ? `lost. · Act ${act.numeral} · ${act.title}`
+        : "lost. for nikkigirl"}
     </a>
   );
 }

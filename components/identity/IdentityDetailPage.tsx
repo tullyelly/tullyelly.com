@@ -35,6 +35,7 @@ export default async function IdentityDetailPage({
   directoryLabel,
   returnTo,
   music,
+  story,
 }: {
   slug: string;
   context: IdentityContext;
@@ -44,6 +45,7 @@ export default async function IdentityDetailPage({
   directoryLabel: string;
   returnTo?: string;
   music?: ReactNode;
+  story?: ReactNode;
 }) {
   const identity = await getIdentityBySlug(slug);
   if (!identity || identity.metadata.kind !== kind) notFound();
@@ -117,6 +119,7 @@ export default async function IdentityDetailPage({
           </div>
         }
       />
+      {story}
       <nav aria-label="On this page" className="flex flex-wrap gap-3">
         <a className="link-blue" href="#identity-memberships">
           Memberships

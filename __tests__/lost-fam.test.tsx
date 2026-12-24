@@ -1,3 +1,5 @@
+import type { ComponentProps } from "react";
+import IdentityDetailPage from "@/components/identity/IdentityDetailPage";
 import { render, screen } from "@testing-library/react";
 import FamPage, { generateMetadata } from "@/app/unclejimmy/fam/[slug]/page";
 import Bonnibel from "@/app/unclejimmy/squad/bonnibel/page";
@@ -60,4 +62,41 @@ describe("reading from Fam", () => {
       );
     },
   );
+});
+
+it.each([
+  ["lulu", "#act-vi-lululemon"],
+  ["eeeeeeeemma", "#act-v-rent-free"],
+  ["nikkigirl", ""],
+  ["unrelated", null],
+])("scopes the shared Fam link and return path for %s", async (slug, hash) => {
+  const params = Promise.resolve({ slug: slug! });
+  const returnTo = "/unclejimmy/fam?q=lulu";
+  window.history.replaceState(
+    {},
+    "",
+    "/unclejimmy/fam/" + slug + "?returnTo=" + encodeURIComponent(returnTo),
+  );
+  const page = await FamPage({
+    params,
+    searchParams: Promise.resolve({ returnTo }),
+  });
+  expect(page.type).toBe(IdentityDetailPage);
+  const { container } = render(
+    await IdentityDetailPage(
+      page.props as ComponentProps<typeof IdentityDetailPage>,
+    ),
+  );
+  const links = container.querySelectorAll('a[href^="/unclejimmy/lost"]');
+  expect(links).toHaveLength(hash === null ? 0 : 1);
+  if (hash !== null)
+    expect(links[0]).toHaveAttribute("href", "/unclejimmy/lost" + hash);
+  expect(screen.getByRole("link", { name: "Back to Fam" })).toHaveAttribute(
+    "href",
+    returnTo,
+  );
+  expect((await generateMetadata({ params })).alternates?.canonical).toBe(
+    "https://tullyelly.com/unclejimmy/fam/" + slug,
+  );
+  window.history.replaceState({}, "", "/");
 });

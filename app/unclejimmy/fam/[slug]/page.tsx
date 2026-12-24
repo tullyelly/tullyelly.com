@@ -1,3 +1,4 @@
+import FamLink from "@/app/unclejimmy/lost/FamLink";
 import { makeIdentityGenerateMetadata } from "@/lib/seo/identity-metadata";
 import IdentityDetailPage from "@/components/identity/IdentityDetailPage";
 import BonnibelPage, {
@@ -29,6 +30,7 @@ export default async function Page({
       noun="Fam"
       directoryHref="/unclejimmy/fam"
       directoryLabel="Fam"
+      story={<FamLink slug={slug} />}
     />
   );
 }
