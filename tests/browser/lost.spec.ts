@@ -1,3 +1,4 @@
+import { renderFamProfiles } from "./lost-fam";
 import { test, expect, type Page } from "@playwright/test";
 import path from "node:path";
 import { readFileSync } from "node:fs";
@@ -65,7 +66,7 @@ test.beforeAll(async ({ browser }) => {
     readings = await renderer.evaluate(
       `Lost.renderReadings(${JSON.stringify(excerpts)})`,
     );
-    profiles = await renderer.evaluate("Lost.profiles");
+    profiles = await renderFamProfiles(browser);
   } finally {
     await renderer.close();
   }
@@ -283,7 +284,7 @@ test("all initial act fragments land above their first lines without scripting",
 
 test("each Fam invitation enters its scene, returns by Back and connects through the playbill", async ({
   page,
-}) => {
+}, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mount(page);
   for (const [slug, anchor] of Object.entries({
@@ -295,8 +296,42 @@ test("each Fam invitation enters its scene, returns by Back and connects through
   })) {
     const profile = "http://lost.test/unclejimmy/fam/" + slug;
     await page.goto(profile);
-    await page.keyboard.press("Tab");
-    await expect(page.getByRole("link", { name: /lost\./ })).toBeFocused();
+
+    await expect(page.locator("link[rel=canonical]")).toHaveAttribute(
+      "href",
+      "https://tullyelly.com/unclejimmy/fam/" + slug,
+    );
+    const scene = page.locator('a[href^="/unclejimmy/lost"]');
+    await expect(scene).toHaveCount(1);
+    if (slug === "jeff-meff" || slug === "bonnibel") {
+      await expect(page.locator("#family-chronicles")).toBeAttached();
+      await expect(page.locator("#family-collections")).toBeAttached();
+      await expect(
+        page.getByRole("link", {
+          name: slug === "jeff-meff" ? "Chromakopia" : "Live From the Garden",
+          exact: true,
+        }),
+      ).toHaveAttribute("href", /^https:\/\/www.reddit.com\/r\//);
+      await expect(
+        page.locator('[src*="docs.google"],[href*="docs.google"]'),
+      ).toHaveCount(0);
+      await expect(page.getByText(/stay tuned/i)).toHaveCount(0);
+      if (slug === "jeff-meff") {
+        await expect(page.getByAltText(/at the concert/)).toHaveCount(1);
+        await expect(
+          page.getByRole("heading", { name: /volleyball tournaments/i }),
+        ).toBeVisible();
+      }
+    }
+    for (
+      let tabs = 0;
+      tabs < 20 && !(await scene.evaluate((a) => a === document.activeElement));
+      tabs++
+    ) {
+      await page.keyboard.press("Tab");
+    }
+    await expect(scene).toBeFocused();
+    await page.screenshot({ path: info.outputPath(slug + ".png") });
     await page.keyboard.press("Enter");
     await expect(page.locator("#" + anchor)).toBeInViewport();
     await page.goBack();
