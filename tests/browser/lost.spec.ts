@@ -3,14 +3,26 @@ import path from "node:path";
 
 let markup: string;
 let css: string;
+let profiles: Record<string, string>;
 
 test.beforeAll(async ({ browser }) => {
   const { build } = await import("vite");
   const { default: tailwind } = await import("@tailwindcss/postcss");
   const result = await build({
     configFile: false,
+    envDir: false,
     css: { postcss: { plugins: [tailwind()] } },
-    resolve: { alias: { "@": process.cwd() } },
+    resolve: {
+      alias: [
+        // Keep the actual server pane. The interactive site chrome and data
+        // providers have separate tests and are not loaded by this fixture.
+        {
+          find: /^(?:\.\/ClientAppShell|@\/lib\/breadcrumb-disable.server|@\/components\/(?:e2e\/E2EOnlyNav|breadcrumbs\/Breadcrumbs|PersistentBannerHost)|@\/app\/_components\/Footer)$/,
+          replacement: path.resolve("tests/browser/fixtures/lost-shell.tsx"),
+        },
+        { find: "@", replacement: process.cwd() },
+      ],
+    },
     esbuild: { jsx: "automatic" },
     define: {
       "process.env.NODE_ENV": JSON.stringify("production"),
@@ -37,6 +49,7 @@ test.beforeAll(async ({ browser }) => {
   try {
     await renderer.addScriptTag({ content: script });
     markup = await renderer.evaluate("Lost.markup");
+    profiles = await renderer.evaluate("Lost.profiles");
   } finally {
     await renderer.close();
   }
@@ -62,12 +75,17 @@ async function mount(page: Page, hash = "", delayImages = false) {
         await new Promise((resolve) => setTimeout(resolve, 500));
       return route.fulfill({ path: path.resolve("public", `.${resource}`) });
     }
+    const slug = url.pathname.split("/").pop()!;
+    const content = url.pathname.startsWith("/unclejimmy/fam/")
+      ? profiles[slug]
+      : markup;
+    if (!content) return route.abort();
     return route.fulfill({
       contentType: "text/html",
       body: `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>lost. for nikkigirl</title><style>${css}
-      @font-face{font-family:Inter;src:url('/fonts/inter/inter-latin-wght-normal.woff2')}@font-face{font-family:Inter;src:url('/fonts/inter/inter-latin-wght-italic.woff2');font-style:italic}
-      @font-face{font-family:JBMono;src:url('/fonts/jetbrains-mono/jetbrains-mono-latin-wght-normal.woff2')}
-      :root{--font-inter:Inter,sans-serif;--font-jbmono:JBMono,monospace}body{margin:0;background:var(--surface-page)}main{max-width:var(--content-max);margin:auto;padding:3rem;background:var(--surface-card)}@media(min-width:768px){main{padding-inline:4rem}}@media(min-width:1024px){main{padding-inline:5rem}}</style><main>${markup}</main></html>`,
+      @font-face{font-family:Inter;font-weight:100 900;src:url('/fonts/inter/inter-latin-wght-normal.woff2')}@font-face{font-family:Inter;font-weight:100 900;src:url('/fonts/inter/inter-latin-wght-italic.woff2');font-style:italic}
+      @font-face{font-family:JBMono;font-weight:100 800;src:url('/fonts/jetbrains-mono/jetbrains-mono-latin-wght-normal.woff2')}
+      :root{--font-inter:Inter,sans-serif;--font-jbmono:JBMono,monospace}</style><main>${content}</main></html>`,
     });
   });
   await page.goto(`http://lost.test/unclejimmy/lost${hash}`);
@@ -91,11 +109,10 @@ test("phone reading preserves the full concert frame, source order and reverse s
   expect(await photo.evaluate((el) => getComputedStyle(el).objectFit)).toBe(
     "contain",
   );
+  await photo.evaluate((image: HTMLImageElement) => image.decode());
+  await expect(photo).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: testInfo.outputPath("milwaukee-mobile.png") });
-  await page.screenshot({
-    path: testInfo.outputPath("passage-mobile.png"),
-    fullPage: true,
-  });
+
   await page
     .getByRole("heading", { name: "Rent Free", exact: true })
     .scrollIntoViewIfNeeded();
@@ -122,17 +139,21 @@ test("narrow, desktop and motion-off readers retain the same acts and accents", 
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await mount(page);
-  for (const width of [320, 1440]) {
+  for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const [id, colour] of [
+      ["act-i-nikkigirl", "rgb(255, 0, 0)"],
+      ["act-ii-unclejimmy", "rgb(255, 127, 0)"],
+      ["act-iii-x-man", "rgb(255, 255, 0)"],
       ["act-iv-noahkopia", "rgb(0, 255, 0)"],
       ["act-v-rent-free", "rgb(0, 0, 255)"],
+      ["act-vi-lululemon", "rgb(75, 0, 130)"],
+      ["act-vii-transformer", "rgb(143, 0, 255)"],
     ]) {
       const act = page.locator(`section[aria-labelledby="${id}"]`);
-      await expect(act.locator('header span[aria-hidden="true"]')).toHaveCSS(
-        "background-color",
-        colour,
-      );
+      await expect(
+        act.locator(':scope > header span[aria-hidden="true"]'),
+      ).toHaveCSS("background-color", colour);
     }
     expect(
       await page.evaluate(
@@ -180,4 +201,172 @@ test("slow photos reserve space and enlarged type reflows", async ({
     .toBeGreaterThan(0);
   const after = await photo.boundingBox();
   expect(after!.height).toBeCloseTo(before!.height, 1);
+});
+
+test("all initial act fragments land above their first lines without scripting", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  try {
+    await mount(page, "#act-i-nikkigirl");
+    const ids = await page
+      .locator('h2[id^="act-"]')
+      .evaluateAll((nodes) => nodes.map((n) => n.id));
+    expect(ids).toHaveLength(7);
+    for (const id of ids) {
+      await page.goto("http://lost.test/unclejimmy/lost#" + id);
+      await page.reload();
+      const heading = page.locator("#" + id);
+      await expect(heading).toBeInViewport({ ratio: 1 });
+      const y = (await heading.boundingBox())!.y;
+      expect(y).toBeGreaterThanOrEqual(56);
+      expect(y).toBeLessThan(250);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test("each Fam invitation enters its scene, returns by Back and connects through the playbill", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mount(page);
+  for (const [slug, anchor] of Object.entries({
+    "jeff-meff": "act-iv-noahkopia",
+    eeeeeeeemma: "act-v-rent-free",
+    lulu: "act-vi-lululemon",
+    bonnibel: "act-vii-transformer",
+    nikkigirl: "lost-title",
+  })) {
+    const profile = "http://lost.test/unclejimmy/fam/" + slug;
+    await page.goto(profile);
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: /lost\./ })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#" + anchor)).toBeInViewport();
+    await page.goBack();
+    await expect(page).toHaveURL(profile);
+    await page.goForward();
+    await page.locator('a[href="/unclejimmy/fam/' + slug + '"]').click();
+    await expect(page).toHaveURL(profile);
+    await page.goBack();
+    await expect(page.locator("#playbill")).toBeVisible();
+  }
+});
+
+test("the gift, cast, six linked sources and visible data follow the script", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mount(page);
+  await expect(
+    page.locator("#reddit-painter > div > p").first(),
+  ).toBeInViewport();
+  await expect(page.locator("article[id^=reddit-]")).toHaveCount(6);
+  await expect(page.locator("table tfoot td")).toHaveText([
+    "+122",
+    "10",
+    "+126",
+    "42",
+  ]);
+  await expect(page.locator("h2[id^=act-]")).toHaveText([
+    "nikkigirl",
+    "unclejimmy",
+    "X-MAN",
+    "Noahkopia",
+    "Rent Free",
+    "Lululemon",
+    "Transformer",
+  ]);
+  const last = page.getByText("this time you get to keep it.", { exact: true });
+  const gap =
+    (await page.locator("#playbill").boundingBox())!.y -
+    (await last.boundingBox())!.y -
+    (await last.boundingBox())!.height;
+  expect(gap).toBeGreaterThan(100);
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#reddit-painter h2 a")).toBeFocused();
+  const anchors = await page
+    .locator("[id]")
+    .evaluateAll((els) => els.map((el) => el.id));
+  expect(new Set(anchors).size).toBe(anchors.length);
+  for (const href of await page
+    .locator('a[href^="#"]')
+    .evaluateAll((els) => els.map((el) => el.getAttribute("href")!))) {
+    expect(anchors).toContain(href.slice(1));
+  }
+  await page.locator('table a[href="#reddit-tyler"]').click();
+  await expect(page.locator("#reddit-tyler-title")).toBeInViewport();
+  await page.goBack();
+  await expect(page.locator("table")).toBeInViewport();
+
+  // Only position the camera for evidence after navigation assertions.
+  await page.evaluate(async () => {
+    await Promise.all(
+      [...document.images].map((img) => {
+        img.loading = "eager";
+        return img.decode();
+      }),
+    );
+  });
+  for (const [name, selector] of Object.entries({
+    opening: "#lost-title",
+    wave: "#act-i-nikkigirl",
+    invitation:
+      "section[aria-labelledby=act-iii-x-man] p:has-text('Come home')",
+    noahkopia: "img[alt^=Noahkopia]",
+    promise: "#reddit-tyler",
+    record: "img[alt^='Dad in the foreground']",
+    back: "#act-v-rent-free",
+    shirt: "img[alt^='Rent Free']",
+    lulu: "img[alt^=Lululemon]",
+    transformer: "img[alt^=Transformer]",
+    gift: "section[aria-label=Closing]",
+    cast: "#playbill",
+    data: "table",
+    home: "#homeward",
+    paint: "#paint",
+    groot: "#act-ii-unclejimmy",
+    returnHome: "#act-iii-x-man",
+    intermission: "#intermission",
+  })) {
+    const top = (await page.locator(selector).boundingBox())!.y;
+    await page.evaluate(
+      (delta) => window.scrollBy(0, delta),
+      top - (name === "invitation" ? 240 : 120),
+    );
+    if (name === "opening") await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: info.outputPath(name + ".png") });
+  }
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page
+    .locator("table")
+    .screenshot({ path: info.outputPath("table-320.png") });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  // Resizing selects a new srcset candidate. Wait for that frame, too.
+  await page.evaluate(async () => {
+    await new Promise(requestAnimationFrame);
+    await Promise.all([...document.images].map((img) => img.decode()));
+    await new Promise(requestAnimationFrame);
+  });
+  const concert = page.locator("#reddit-tyler + figure");
+  await concert.scrollIntoViewIfNeeded();
+  await concert
+    .locator("img")
+    .evaluate((img: HTMLImageElement) => img.decode());
+  const wide = await concert.screenshot({
+    path: info.outputPath("concert-wide.png"),
+  });
+  expect(wide.length).toBeGreaterThan(100000);
+  await page.locator("#lost-title").scrollIntoViewIfNeeded();
+  await page
+    .locator("header img")
+    .evaluate((img: HTMLImageElement) => img.decode());
+  await page
+    .locator('article[aria-labelledby="lost-title"] > header')
+    .screenshot({ path: info.outputPath("opening-wide.png") });
 });

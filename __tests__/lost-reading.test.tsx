@@ -365,4 +365,15 @@ describe("lost's original running order", () => {
       5,
     );
   });
+  it("retains all 91 script lines, with embedded directions on their spoken lines", () => {
+    const { container } = render(<LostReading />);
+    const counts = lostActs.map(({ id }) => {
+      const section = container.querySelector(`[aria-labelledby="${id}"]`)!;
+      const lines = [...section.querySelectorAll("[data-script] p")].filter(
+        (p) => !p.textContent?.startsWith("The play ·"),
+      );
+      return lines.length;
+    });
+    expect(counts).toEqual([10, 17, 12, 14, 16, 11, 11]);
+  });
 });

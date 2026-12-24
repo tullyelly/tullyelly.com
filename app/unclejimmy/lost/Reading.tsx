@@ -45,7 +45,7 @@ export function Words({
   children: ReactNode;
 }) {
   return (
-    <div className={styles.words}>
+    <div className={styles.words} data-script="">
       {speaker && <p className={styles.speaker}>{speaker}</p>}
       {children}
     </div>
@@ -350,7 +350,7 @@ export default function LostReading({ xMan }: ReadingProps) {
           kind="concert"
           caption={
             <>
-              <strong>Milwaukee</strong> ·{" "}
+              <strong>Milwaukee</strong>
               <time dateTime={concertDate}>February 6, 2025</time>
             </>
           }

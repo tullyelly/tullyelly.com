@@ -23,7 +23,13 @@ export function Photograph({
         alt={alt}
         width={width}
         height={height}
-        sizes="(max-width: 768px) 100vw, 960px"
+        sizes={
+          kind === "portrait"
+            ? "(max-width: 464px) 100vw, 464px"
+            : kind === "concert"
+              ? "(max-width: 992px) 100vw, 992px"
+              : "(max-width: 784px) 100vw, 784px"
+        }
         className={styles.image}
       />
       {caption && <figcaption>{caption}</figcaption>}
