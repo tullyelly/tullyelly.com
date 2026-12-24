@@ -3,6 +3,7 @@ import styles from "./threads.module.css";
 export const threads = [
   { value: "whole", label: "the whole thing" },
   { value: "play", label: "play & paintings" },
+  { value: "reddit", label: "reddit" },
 ] as const;
 
 export type Thread = (typeof threads)[number]["value"];

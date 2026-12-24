@@ -1,4 +1,5 @@
 import { Threads, ReturnToThreads, resolveThread } from "./Threads";
+import RedditThread from "./RedditThread";
 import Unwrapping from "./Unwrapping";
 import { Playbill } from "./Playbill";
 import { photos } from "./photos";
@@ -123,7 +124,11 @@ export default function LostReading({
           lost. for nikkigirl
         </h1>
       )}
-      <Story playOnly={active === "play"} />
+      {active === "reddit" ? (
+        <RedditThread />
+      ) : (
+        <Story playOnly={active === "play"} />
+      )}
       <ReturnToThreads />
     </div>
   );

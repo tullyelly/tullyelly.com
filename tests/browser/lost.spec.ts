@@ -10,6 +10,7 @@ const font = (name: string) =>
 
 let readings: Record<string, string>;
 let css: string;
+let script: string;
 let profiles: Record<string, string>;
 
 test.beforeAll(async ({ browser }) => {
@@ -46,7 +47,7 @@ test.beforeAll(async ({ browser }) => {
   });
   const bundle = Array.isArray(result) ? result[0] : result;
   if (!("output" in bundle)) throw new Error("Missing reading fixture bundle");
-  const script = bundle.output
+  script = bundle.output
     .filter((x) => x.type === "chunk")
     .map((x) => x.code)
     .join("\n");
@@ -55,7 +56,7 @@ test.beforeAll(async ({ browser }) => {
   const renderer = await browser.newPage();
   try {
     await renderer.addScriptTag({ content: script });
-    readings = await renderer.evaluate("Lost.readings");
+    readings = await renderer.evaluate("Lost.renderReadings()");
     profiles = await renderer.evaluate("Lost.profiles");
   } finally {
     await renderer.close();
@@ -69,10 +70,28 @@ test.beforeAll(async ({ browser }) => {
     .join("\n");
 });
 
-async function mount(page: Page, hash = "", delayImages = false) {
+async function mount(
+  page: Page,
+  hash = "",
+  delayImages = false,
+  widgets: "all" | "first" | "blocked" = "blocked",
+) {
+  let requests = 0;
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
+    if (url.hostname === "embed.reddit.com") {
+      requests++;
+      if (widgets === "blocked" || (widgets === "first" && requests > 1))
+        return route.abort();
+      // Signal readiness from the widget origin, without imitating its content.
+      return route.fulfill({
+        contentType: "text/html",
+        body: `<script>parent.postMessage(JSON.stringify({type:"resize.embed",data:480}), "http://lost.test")</script>`,
+      });
+    }
     if (url.hostname !== "lost.test") return route.abort();
+    if (url.pathname === "/fixture.js")
+      return route.fulfill({ contentType: "text/javascript", body: script });
     const resource =
       url.pathname === "/_next/image"
         ? url.searchParams.get("url")!
@@ -90,12 +109,16 @@ async function mount(page: Page, hash = "", delayImages = false) {
         ? readings[thread]
         : readings.whole;
     if (!content) return route.abort();
+    const interactive = content === readings.reddit;
+    const client = interactive
+      ? `<script src="/fixture.js"></script><script>Lost.hydrate(${JSON.stringify(thread)})</script>`
+      : "";
     return route.fulfill({
       contentType: "text/html",
       body: `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>lost. for nikkigirl</title><style>${css}
       @font-face{font-family:Inter;font-weight:100 900;src:url('${font("inter/inter-latin-wght-normal")}')}@font-face{font-family:Inter;font-weight:100 900;src:url('${font("inter/inter-latin-wght-italic")}');font-style:italic}
       @font-face{font-family:JBMono;font-weight:100 800;src:url('${font("jetbrains-mono/jetbrains-mono-latin-wght-normal")}')}
-      :root{--font-inter:Inter,sans-serif;--font-jbmono:JBMono,monospace}</style><main>${content}</main></html>`,
+      :root{--font-inter:Inter,sans-serif;--font-jbmono:JBMono,monospace}</style><main>${content}</main>${client}</html>`,
     });
   });
   await page.goto(`http://lost.test/unclejimmy/lost${hash}`);
@@ -442,3 +465,38 @@ test("the gift, cast, six linked sources and visible data follow the script", as
     .locator('article[aria-labelledby="lost-title"] > header')
     .screenshot({ path: info.outputPath("opening-wide.png") });
 });
+
+for (const mode of ["blocked", "first", "all"] as const) {
+  test(`reddit uses only confirmed widgets with ${mode} responding`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize({ width: 320, height: 820 });
+    await mount(page, "?thread=reddit", false, mode);
+    const count = mode === "blocked" ? 0 : mode === "first" ? 1 : 6;
+    const frames = page.locator('iframe[src^="https://embed.reddit.com/"]');
+    await expect(frames).toHaveCount(6);
+    await expect(page.locator("iframe:visible")).toHaveCount(count);
+    await expect(page.locator("article[id^=reddit-]:visible")).toHaveCount(
+      6 - count,
+    );
+    await expect(page.locator("details[open]")).toHaveCount(6 - count);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    if (mode === "blocked")
+      await page.screenshot({ path: info.outputPath("reddit-offline.png") });
+    if (count) {
+      const summary = page.locator("summary:visible").first();
+      await summary.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.locator("details[open]")).toHaveCount(7 - count);
+    }
+    await page.getByRole("link", { name: "the whole thing" }).click();
+    await expect(page.locator("iframe")).toHaveCount(0);
+    await expect(page.locator("article[id^=reddit-]")).toHaveCount(6);
+    await page.goBack();
+    await expect(frames).toHaveCount(6);
+  });
+}

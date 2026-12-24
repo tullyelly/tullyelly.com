@@ -1,4 +1,5 @@
-import { renderToStaticMarkup } from "react-dom/server";
+import { hydrateRoot } from "react-dom/client";
+import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import AppShell from "@/components/app-shell/AppShell";
 import { threads } from "@/app/unclejimmy/lost/Threads";
 import LostReading from "@/app/unclejimmy/lost/Reading";
@@ -28,9 +29,21 @@ async function renderThread(thread: string) {
       mark2: [],
       theabbott: [],
     },
-    children: <LostReading thread={thread} />,
-  }).then((view) => renderToStaticMarkup(view));
+    children: <div id="lost-client">__READING__</div>,
+  }).then((view) =>
+    renderToStaticMarkup(view).replace("__READING__", () =>
+      renderToString(<LostReading thread={thread} />),
+    ),
+  );
 }
-export const readings = Promise.all(
-  threads.map(async ({ value }) => [value, await renderThread(value)]),
-).then(Object.fromEntries);
+export function hydrate(thread: string) {
+  hydrateRoot(
+    document.getElementById("lost-client")!,
+    <LostReading thread={thread} />,
+  );
+}
+
+export const renderReadings = () =>
+  Promise.all(
+    threads.map(async ({ value }) => [value, await renderThread(value)]),
+  ).then(Object.fromEntries);
