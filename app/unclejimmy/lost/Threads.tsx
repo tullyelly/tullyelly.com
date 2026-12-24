@@ -1,6 +1,9 @@
 import styles from "./threads.module.css";
 
-export const threads = [{ value: "whole", label: "the whole thing" }] as const;
+export const threads = [
+  { value: "whole", label: "the whole thing" },
+  { value: "play", label: "play & paintings" },
+] as const;
 
 export type Thread = (typeof threads)[number]["value"];
 

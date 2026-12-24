@@ -8,7 +8,7 @@ const font = (name: string) =>
   "data:font/woff2;base64," +
   readFileSync(path.join("public/fonts", name + ".woff2")).toString("base64");
 
-let markup: string;
+let readings: Record<string, string>;
 let css: string;
 let profiles: Record<string, string>;
 
@@ -55,7 +55,7 @@ test.beforeAll(async ({ browser }) => {
   const renderer = await browser.newPage();
   try {
     await renderer.addScriptTag({ content: script });
-    markup = await renderer.evaluate("Lost.markup");
+    readings = await renderer.evaluate("Lost.readings");
     profiles = await renderer.evaluate("Lost.profiles");
   } finally {
     await renderer.close();
@@ -83,9 +83,12 @@ async function mount(page: Page, hash = "", delayImages = false) {
       return route.fulfill({ path: path.resolve("public", `.${resource}`) });
     }
     const slug = url.pathname.split("/").pop()!;
+    const [thread, extra] = url.searchParams.getAll("thread");
     const content = url.pathname.startsWith("/unclejimmy/fam/")
       ? profiles[slug]
-      : markup;
+      : extra === undefined && Object.hasOwn(readings, thread)
+        ? readings[thread]
+        : readings.whole;
     if (!content) return route.abort();
     return route.fulfill({
       contentType: "text/html",
@@ -266,6 +269,36 @@ test("each Fam invitation enters its scene, returns by Back and connects through
     await page.goBack();
     await expect(page.locator("#playbill")).toBeVisible();
   }
+});
+
+test("play & paintings reads the five canvases alone with native history", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mount(page, "?thread=play");
+  await expect(
+    page.getByRole("heading", { name: "nikkigirl", exact: true }),
+  ).toBeInViewport();
+  await expect(
+    page.locator("#unwrapping, [id^=reddit-], #playbill, table"),
+  ).toHaveCount(0);
+  await expect(page.locator("img")).toHaveCount(5);
+  await page.reload();
+  await expect(page.locator("h2[id^=act-]")).toHaveCount(7);
+  await page.screenshot({ path: info.outputPath("play.png") });
+  await page.getByRole("link", { name: "the whole thing" }).click();
+  await expect(page.locator("#lost-title")).toBeInViewport();
+  await expect(
+    page.getByText("hi, i’m nikkigirl.", { exact: true }),
+  ).not.toBeInViewport();
+  await page.goBack();
+  await expect(page.locator("#act-i-nikkigirl")).toBeInViewport();
+  await page.goto("http://lost.test/unclejimmy/lost?thread=play#act-iii-x-man");
+  await expect(page.locator("#act-iii-x-man")).toBeInViewport();
+  const painting = page.getByAltText(/^X-MAN,/);
+  await painting.scrollIntoViewIfNeeded();
+  await painting.evaluate((img: HTMLImageElement) => img.decode());
+  await page.screenshot({ path: info.outputPath("act-iii.png") });
 });
 
 test("the gift, cast, six linked sources and visible data follow the script", async ({

@@ -36,6 +36,3 @@ export function Photograph({
     </figure>
   );
 }
-
-export const palette =
-  "/images/optimus/rip-biggie-smalls/starter-kit/starter-kit-0.webp";

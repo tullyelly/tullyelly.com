@@ -1,7 +1,8 @@
 import { FlowersInline } from "@/components/flowers/FlowersInline";
 import Link from "next/link";
 import { lostActs } from "./acts";
-import { Photograph, palette } from "./Photograph";
+import { photos } from "./photos";
+import { Photograph } from "./Photograph";
 import { homeward, concertDate } from "./paintings";
 import { fmtDate, parseDateish } from "@/lib/datetime";
 import { observed, posts } from "./RedditPost";
@@ -130,10 +131,7 @@ function Homeward() {
       </section>
       <section className={styles.artifact} aria-labelledby="paint">
         <Photograph
-          src={palette}
-          width={1920}
-          height={2550}
-          alt="Paint left over from lost on a sheet draped over a black stool."
+          {...photos.palette}
           kind="portrait"
           caption="N + J · March 9, 2026"
         />

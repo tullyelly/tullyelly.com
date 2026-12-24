@@ -37,6 +37,43 @@ describe("lost's original running order", () => {
     ]);
   });
 
+  it("uses the same 91 original passages in the script with just five canvases", () => {
+    const { container, rerender } = render(<LostReading />);
+    const acts = () =>
+      lostActs.map(({ id }) => {
+        const act = container.querySelector(`[aria-labelledby="${id}"]`)!;
+        expect(
+          act.querySelectorAll('header span[aria-hidden="true"]'),
+        ).toHaveLength(1);
+        return [...act.querySelectorAll("[data-script] p")]
+          .map((p) => p.textContent)
+          .filter((s) => !s?.startsWith("The play ·"));
+      });
+    const whole = acts();
+    rerender(<LostReading thread="play" />);
+    expect(acts()).toEqual(whole);
+    expect(whole.flat()).toHaveLength(91);
+    expect(
+      screen
+        .getAllByRole("img")
+        .map((i) => i.closest("section")?.getAttribute("aria-labelledby")),
+    ).toEqual(lostActs.slice(2).map((a) => a.id));
+    expect(
+      new Set(screen.getAllByRole("img").map((i) => i.getAttribute("src")))
+        .size,
+    ).toBe(5);
+    expect(
+      container.querySelector(
+        "#unwrapping, #playbill, table, iframe, [id^=reddit-]",
+      ),
+    ).toBeNull();
+    expect(container).not.toHaveTextContent(
+      /The play · Emma|The play · Uncle Jimmy|this time you get to keep it\.|Chronicle ·/,
+    );
+    expect(container).toHaveTextContent(
+      /Intermission · Uncle Jimmy.*Speaking of good teammates.*Closing · Uncle Jimmy/,
+    );
+  });
   it("keeps the live exchange before the cover and echoes only the last line", () => {
     render(<LostReading />);
     const live = screen.getByRole("region", { name: "At the unwrapping" });

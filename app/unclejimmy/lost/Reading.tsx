@@ -1,6 +1,7 @@
 import { Threads, ReturnToThreads, resolveThread } from "./Threads";
 import Unwrapping from "./Unwrapping";
 import { Playbill } from "./Playbill";
+import { photos } from "./photos";
 import { Photograph } from "./Photograph";
 import { homeward, concertDate } from "./paintings";
 import type { ReactNode } from "react";
@@ -83,12 +84,6 @@ export function Memory({
   );
 }
 
-const xManPhoto = {
-  src: "/images/optimus/unclejimmy/lost/x-man.webp",
-  width: 1920,
-  height: 2550,
-};
-
 function Opening() {
   return (
     <header className={styles.titleBlock}>
@@ -101,7 +96,7 @@ function Opening() {
         </div>
         <figure className={styles.detail}>
           <Image
-            {...xManPhoto}
+            {...photos.xMan}
             alt="Little painted rainbows crossing the diagonal stripes of X-MAN."
             sizes="(max-width: 992px) 100vw, 992px"
             preload
@@ -123,34 +118,46 @@ export default function LostReading({
     <div className={styles.reading}>
       {active === "whole" && <Unwrapping />}
       <Threads active={active} />
-      <WholeThing />
+      {active !== "whole" && (
+        <h1 id="lost-title" className="sr-only">
+          lost. for nikkigirl
+        </h1>
+      )}
+      <Story playOnly={active === "play"} />
       <ReturnToThreads />
     </div>
   );
 }
 
-function WholeThing() {
+function Story({ playOnly }: { playOnly: boolean }) {
   return (
-    <article aria-labelledby="lost-title">
-      <Opening />
-      <RedditPost name="painter" />
-      <Memory slug="hunter" date="2026-06-26">
-        <p>
-          I was four months into unemployment. I was going through the kids’ old
-          clothes, washing everything so I could give it away.
-        </p>
-        <p>I couldn’t give away two Justin Bieber shirts.</p>
-        <p>
-          Anywho, I finished the first painting and had a bit of an emotional
-          breakdown.
-        </p>
-        <p>Okay, a massive emotional breakdown.</p>
-        <p>
-          And then along came Björk. I don’t think it’s exaggeration to say I
-          listened to <i>Hunter</i> three dozen times. I only painted listening
-          to <i>Homogenic</i> from that point forward.
-        </p>
-      </Memory>
+    <article
+      aria-labelledby="lost-title"
+      className={playOnly ? styles.script : undefined}
+    >
+      {!playOnly && (
+        <>
+          <Opening />
+          <RedditPost name="painter" />
+          <Memory slug="hunter" date="2026-06-26">
+            <p>
+              I was four months into unemployment. I was going through the kids’
+              old clothes, washing everything so I could give it away.
+            </p>
+            <p>I couldn’t give away two Justin Bieber shirts.</p>
+            <p>
+              Anywho, I finished the first painting and had a bit of an
+              emotional breakdown.
+            </p>
+            <p>Okay, a massive emotional breakdown.</p>
+            <p>
+              And then along came Björk. I don’t think it’s exaggeration to say
+              I listened to <i>Hunter</i> three dozen times. I only painted
+              listening to <i>Homogenic</i> from that point forward.
+            </p>
+          </Memory>
+        </>
+      )}
       <Act number={1}>
         <Words>
           <p>
@@ -287,6 +294,9 @@ function WholeThing() {
             to beginning what follows. All of the colors used here were his
             palette from which he was to create.
           </p>
+          {playOnly && (
+            <Photograph {...photos.xMan} kind="portrait" caption="X-MAN" />
+          )}
           <p>He mostly hates what was created.</p>
           <p>
             Everything you will see here today, and in the days that follow,
@@ -294,7 +304,7 @@ function WholeThing() {
           </p>
           <Direction>Tell dad it’s time for the next one</Direction>
         </Words>
-        <RedditPost name="xmas" />
+        {!playOnly && <RedditPost name="xmas" />}
       </Act>
       <Act number={4}>
         <Words>
@@ -302,14 +312,8 @@ function WholeThing() {
             First item up for bid is Noahkopia. JK, there is no bidding. Yet.
           </p>
         </Words>
-        <Photograph
-          src="/images/optimus/blank-canvas/noahkopia.webp"
-          alt="Noahkopia, Dad’s green canvas with black and yellow details inspired by a shipping container."
-          width={1920}
-          height={1446}
-          caption="Noahkopia · jeff meff"
-        />
-        <Words speaker="The play · Emma">
+        <Photograph {...photos.noahkopia} caption="Noahkopia · jeff meff" />
+        <Words speaker={playOnly ? undefined : "The play · Emma"}>
           <p>
             On October 28th of this year (2024), Tyler the Creator released his
             eighth studio album, Chromakopia. Long story short, it fucking slaps
@@ -351,58 +355,56 @@ function WholeThing() {
           <p>Uncle Jimmy, you are up……</p>
         </Words>
       </Act>
-      <section aria-labelledby="intermission" className={styles.intermission}>
-        <header className={styles.words}>
-          <h2 id="intermission">intermission.</h2>
-          <p className={styles.speaker}>unclejimmy · a later telling</p>
-        </header>
-        <RedditPost name="tyler" />
-        <Photograph
-          src="/images/optimus/bonnibel/chromakopia.webp"
-          alt="Noah, Dad and Bonnibel in matching green Chromakopia hoodies, with the green shipping container onstage behind them at Fiserv Forum."
-          width={1920}
-          height={1446}
-          kind="concert"
-          caption={
-            <>
-              <strong>Milwaukee</strong>
-              <time dateTime={concertDate}>February 6, 2025</time>
-            </>
-          }
-        />
-        <div className={styles.memory}>
-          <Memory slug="jeff-meff" date="2026-02-16">
-            <p>
-              We started our travel day with birthday boi in tow, and hit up a
-              local breakfast spot, Rosie’s Place.
-            </p>
-            <p>
-              A few hours later, it was time for a potty break, and we stopped
-              at a Barnes &amp; Noble. Why? Because nikkigirl didn’t like the
-              cut of the local gas station jib, I guess. Turns out, she was way
-              right.
-            </p>
-            <Photograph
-              src="/images/optimus/jeff-meff/chromakopia.webp"
-              alt="Dad in the foreground and Noah smiling in the back seat, holding his new Chromakopia record."
-              width={1920}
-              height={2560}
-              kind="portrait"
-            />
-            <p>
-              He doesn’t have this one yet and this is a fitting album to
-              randomly find, today of all days.
-            </p>
-          </Memory>
-          <Memory {...homeward.noahkopia}>
-            <p>
-              Anywho, I added Noah’s QR (Lulu’s favorite thing). He’d already
-              left for his mom’s. Luckily, there’s less than a zero percent
-              chance he shows up here to be spoiled before he returns next week.
-            </p>
-          </Memory>
-        </div>
-      </section>
+      {playOnly ? (
+        <p className={styles.breakCue}>
+          <i>Intermission · Uncle Jimmy</i>
+        </p>
+      ) : (
+        <section aria-labelledby="intermission" className={styles.intermission}>
+          <header className={styles.words}>
+            <h2 id="intermission">intermission.</h2>
+            <p className={styles.speaker}>unclejimmy · a later telling</p>
+          </header>
+          <RedditPost name="tyler" />
+          <Photograph
+            {...photos.milwaukee}
+            kind="concert"
+            caption={
+              <>
+                <strong>Milwaukee</strong>
+                <time dateTime={concertDate}>February 6, 2025</time>
+              </>
+            }
+          />
+          <div className={styles.memory}>
+            <Memory slug="jeff-meff" date="2026-02-16">
+              <p>
+                We started our travel day with birthday boi in tow, and hit up a
+                local breakfast spot, Rosie’s Place.
+              </p>
+              <p>
+                A few hours later, it was time for a potty break, and we stopped
+                at a Barnes &amp; Noble. Why? Because nikkigirl didn’t like the
+                cut of the local gas station jib, I guess. Turns out, she was
+                way right.
+              </p>
+              <Photograph {...photos.record} kind="portrait" />
+              <p>
+                He doesn’t have this one yet and this is a fitting album to
+                randomly find, today of all days.
+              </p>
+            </Memory>
+            <Memory {...homeward.noahkopia}>
+              <p>
+                Anywho, I added Noah’s QR (Lulu’s favorite thing). He’d already
+                left for his mom’s. Luckily, there’s less than a zero percent
+                chance he shows up here to be spoiled before he returns next
+                week.
+              </p>
+            </Memory>
+          </div>
+        </section>
+      )}
       <Act number={5}>
         <Words>
           <p>
@@ -424,14 +426,8 @@ function WholeThing() {
             remains of the shirt she borrowed from me to rock the bells with.
           </p>
         </Words>
-        <Photograph
-          src="/images/optimus/sturtevant/wu-tang.webp"
-          alt="Rent Free, Dad’s red and blue canvas with the yellow Wu-Tang logo and fabric from the shirt Emma borrowed for Rent."
-          width={1280}
-          height={964}
-          caption="Rent Free · eeeeeeeemma"
-        />
-        <Words speaker="The play · Uncle Jimmy">
+        <Photograph {...photos.rentFree} caption="Rent Free · eeeeeeeemma" />
+        <Words speaker={playOnly ? undefined : "The play · Uncle Jimmy"}>
           <p>
             In the aforementioned puzzle portion of the proceeds I learned a
             very important new thing about myself. I love Mod Podge. I love Mod
@@ -458,15 +454,21 @@ function WholeThing() {
             Forever.
           </p>
         </Words>
-        <RedditPost name="wu" />
-        <Memory {...homeward.rentfree}>
-          <p>
-            Let’s end the night with eeeeeeeemma’s birthday gift, which is
-            really just a rehash of an old xmas gift.
-          </p>
-          <p>There’s a whole story here, but geez, it is super duper late.</p>
-        </Memory>
-        <Words speaker="The play · Uncle Jimmy">
+        {!playOnly && (
+          <>
+            <RedditPost name="wu" />
+            <Memory {...homeward.rentfree}>
+              <p>
+                Let’s end the night with eeeeeeeemma’s birthday gift, which is
+                really just a rehash of an old xmas gift.
+              </p>
+              <p>
+                There’s a whole story here, but geez, it is super duper late.
+              </p>
+            </Memory>
+          </>
+        )}
+        <Words speaker={playOnly ? undefined : "The play · Uncle Jimmy"}>
           <p>
             Having said that, you may now be inclined to agree with eeeeemmma
             that she is my favorite. Let’s be honest though, we all know that
@@ -513,21 +515,22 @@ function WholeThing() {
           <p>What if we just kept gluing shit together he thought!!</p>
         </Words>
         <Photograph
-          src="/images/optimus/lululemon/lululemon.webp"
-          width={1920}
-          height={2550}
-          alt="Lululemon, two Justin Bieber portraits cut from Lulu’s shirts on a purple canvas."
+          {...photos.lululemon}
           kind="portrait"
           caption="Lululemon · lulu"
         />
-        <RedditPost name="bieber" />
-        <Memory {...homeward.lululemon}>
-          <p>
-            Well, if lulu reads this at her normal 6am hour, she’ll know there’s
-            a present waiting for her.
-          </p>
-        </Memory>
-        <Words speaker="The play · Emma">
+        {!playOnly && (
+          <>
+            <RedditPost name="bieber" />
+            <Memory {...homeward.lululemon}>
+              <p>
+                Well, if lulu reads this at her normal 6am hour, she’ll know
+                there’s a present waiting for her.
+              </p>
+            </Memory>
+          </>
+        )}
+        <Words speaker={playOnly ? undefined : "The play · Emma"}>
           <p>
             Much like the Beebs, Lulu is a true superstar………….in her own mind.
             While just about everyone in Uncle Jimmy’s life tiptoes around what
@@ -571,28 +574,29 @@ function WholeThing() {
           </p>
         </Words>
         <Photograph
-          src="/images/optimus/water/love-rtj.webp"
-          width={1252}
-          height={1663}
-          alt="Transformer, a black heart on yellow and red with two hands from an RTJ shirt meeting above Love, RTJ."
+          {...photos.transformer}
           kind="portrait"
           caption="Transformer · bonnibel"
         />
-        <RedditPost name="rtj" />
-        <Memory {...homeward.transformer}>
-          <p>
-            bonnibel stopped over for a brief visit yesterday before heading out
-            to a birthday dinner. She’s the first one to actually get to take
-            her painting home.
-          </p>
-          <p>
-            I was considering writing poetry for each of the kids, and adding it
-            to the back of the painting......alas, the moment never spoke to me
-            along the way.
-          </p>
-          <p>I added a QR code.</p>
-        </Memory>
-        <Words speaker="The play · Emma">
+        {!playOnly && (
+          <>
+            <RedditPost name="rtj" />
+            <Memory {...homeward.transformer}>
+              <p>
+                bonnibel stopped over for a brief visit yesterday before heading
+                out to a birthday dinner. She’s the first one to actually get to
+                take her painting home.
+              </p>
+              <p>
+                I was considering writing poetry for each of the kids, and
+                adding it to the back of the painting......alas, the moment
+                never spoke to me along the way.
+              </p>
+              <p>I added a QR code.</p>
+            </Memory>
+          </>
+        )}
+        <Words speaker={playOnly ? undefined : "The play · Emma"}>
           <p>
             Our family, and this home, has always been a collector of wayward
             souls trying to find the right path forward - hell, starting with
@@ -620,16 +624,20 @@ function WholeThing() {
           <p>And to officially close our show, once again, Uncle Jimmy.</p>
         </Words>
       </Act>
-      <section className={styles.closing} aria-label="Closing">
-        <p className={styles.byline}>unclejimmy · two christmases later</p>
-        <Photograph
-          {...xManPhoto}
-          kind="portrait"
-          alt="X-MAN, seven little rainbows down a striped canvas. A Wu-Tang W at the top, a QR code at the left and a little yellow 32 at the bottom."
-        />
-        <p className={styles.gift}>this time you get to keep it.</p>
-      </section>
-      <Playbill />
+      {playOnly ? (
+        <p className={styles.breakCue}>
+          <i>Closing · Uncle Jimmy</i>
+        </p>
+      ) : (
+        <>
+          <section className={styles.closing} aria-label="Closing">
+            <p className={styles.byline}>unclejimmy · two christmases later</p>
+            <Photograph {...photos.xMan} kind="portrait" />
+            <p className={styles.gift}>this time you get to keep it.</p>
+          </section>
+          <Playbill />
+        </>
+      )}
     </article>
   );
 }

@@ -612,3 +612,36 @@
     outline-color: Highlight;
   }
 }
+
+.script .act:first-child {
+  margin-top: 2.5rem;
+}
+.script .actHead {
+  border-inline-start: 2px solid var(--cream);
+  padding-inline-start: 1.3rem;
+}
+.script .words {
+  max-width: 32rem;
+}
+.script .photograph {
+  margin-block: clamp(3rem, 7vw, 5rem);
+}
+.script .photograph figcaption {
+  text-align: center;
+  color: var(--green);
+}
+.breakCue {
+  display: flex;
+  gap: 1.1rem;
+  align-items: center;
+  max-width: var(--rail);
+  margin: var(--air) auto;
+  color: var(--green);
+}
+.breakCue::before,
+.breakCue::after {
+  content: "";
+  height: 1px;
+  background: var(--hairline);
+  flex: 1;
+}
