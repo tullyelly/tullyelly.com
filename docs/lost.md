@@ -29,9 +29,24 @@ view has a return link. Review a fresh visit, switch threads, reload, and
 check Back, Forward and the existing Fam and Reddit fragments. The canonical
 stays on the unqualified route.
 
+| Thread           | URL                  | What to review                                                                       |
+| ---------------- | -------------------- | ------------------------------------------------------------------------------------ |
+| the whole thing  | `/unclejimmy/lost`   | Live opening, cover, all seven acts, six local posts, memories, closing and playbill |
+| play & paintings | `?thread=play`       | Same 91 passages and original speakers, five full canvases and the two silent cues   |
+| reddit           | `?thread=reddit`     | Six official frames in Chicago time order, each with its own dated local copy        |
+| photos           | `?thread=photos`     | Eight uncropped photographs in one viewer, starting with X-MAN                       |
+| chronicles       | `?thread=chronicles` | Twelve published excerpts, oldest first, from the promise to sturtevant              |
+
+Edit the script once in `Reading.tsx`. The companion views share `photos.ts`,
+`acts.ts`, the source records in `RedditPost.tsx` and the site image viewer.
+When editing the original Chronicles, check the paragraph openings in
+`chronicle-excerpts.ts` against Contentlayer’s raw MDX. Preserve the Chicago
+publication dates. The show on February 6 and the December 26 recollection
+are separate dates in 2025.
+
 ## Local checks
 
-`SKIP_DB=true npm run test:prepared -- --runInBand __tests__/lost-reading.test.tsx`
+`SKIP_DB=true npm run test:prepared -- --runInBand __tests__/lost-`
 checks order, metadata, source boundaries and the Milwaukee sequence.
 
 `PLAYWRIGHT_BROWSERS_PATH=.pw-browsers npx playwright test --config playwright.lost.config.ts`
@@ -40,9 +55,16 @@ fixture with site fonts, CSS, pane gutters and local images. All requests are
 intercepted. This needs no development server, database or seed. It exercises
 native fragment navigation, Back, reverse scroll, reduced motion, enlarged text
 and delayed media. Use `--output=.cache/lost-review/after` for private evidence.
-The fixture uses the server pane from AppShell. The interactive chrome, account
-state and data providers are absent. Check signed-out entry, middleware, any
-redirects, hydration and metadata separately on an authorized running target.
+For a private HTML capture of each reading and its accessibility tree, add
+`LOST_PRIVATE_PROOF=1` to the Playwright environment. Keep this output local.
+
+The fixture renders the AppShell pane and both Fam templates with empty
+signed-out data. It follows destinations from the Next redirect configuration
+using local navigations. It hydrates the viewer and Reddit components, accepting
+simulated readiness messages from the intercepted widget origin. On an
+authorized running target check real HTTP redirects, site chrome, signed-out
+metadata, hydration, Back and both a live gallery and a music post on Reddit.
+Check that each saved copy remains readable when a frame fails.
 
 ## Review before publication
 
@@ -54,14 +76,16 @@ nor the tests load that directory. Check the complete reading in one sitting.
   identity passages, quotations and permission for each family photograph.
   Confirm the speaking parts, prop help, cameo and acknowledgments in the
   playbill against his recollection.
-- Review the adapted intermission, closing, last line and gift reveal.
+- Rehearse the phone handoff, James’s unscripted pause, his supplied reading,
+  the adapted intermission, closing, repeated last line and gift reveal.
   The opening detail and uncropped closing share the 1920 × 2550
   `/images/optimus/unclejimmy/lost/x-man.webp` photograph. Only the opening
   uses a CSS crop. Check the little rainbows against the final frame, including
   the QR label and yellow 32. The leftover paint belongs in the playbill.
 - Read aloud. Check a physical phone and screen reader. With an unbriefed
-  reader, observe the start, Milwaukee, the return to Noahkopia, resuming and
-  reaching the end without help. Afterwards ask “What stayed with you?”
+  reader, say “Here’s the phone. Take your time.” Observe the handoff,
+  Milwaukee, the return to Act V and the ending without coaching them to
+  change threads. Afterwards ask “What stayed with you?”
   Leave the interpretation to the reader.
 
 ## Paper proof after an approved release
