@@ -176,4 +176,16 @@ describe("lost's original running order", () => {
     );
     expect(scene.querySelector("img")).toHaveAttribute("height", "2550");
   });
+  it("runs all seven scripts in order and keeps the last exchange together", () => {
+    const { container } = render(<LostReading />);
+    expect(
+      [...container.querySelectorAll('h2[id^="act-"]')].map((h) => h.id),
+    ).toEqual(lostActs.map((a) => a.id));
+    const scene = screen.getByRole("region", { name: "Transformer" });
+    expect(scene).toHaveTextContent(
+      /And last, but first.*KISS.*21 minute.*Dr. Uncle Ryan.*first one to actually get to take her painting home.*The play · Emma.*start the idea with love.*deep breath and focus.*pajama pants.*bow, you did great.*officially close/,
+    );
+    expect(screen.getAllByText("bow, you did great")).toHaveLength(1);
+    expect(scene.querySelector("img")).toHaveAttribute("width", "1252");
+  });
 });

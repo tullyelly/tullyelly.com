@@ -561,6 +561,75 @@ export default function LostReading() {
           <Direction>let dad swap paintings</Direction>
         </Words>
       </Act>
+      <Act number={7}>
+        <Words>
+          <p>And last, but first, Bonnibel and her painting, Transformer.</p>
+          <p>
+            By the time Uncle Jimmy started with the base coat of this painting,
+            he had wised up and decided to follow the tried and true KISS
+            method. Keep. It. Simple. Stupid.
+          </p>
+          <p>
+            He only half hates this one. It could be considered his favorite as
+            long as you have time for a 21 minute explanation of the caveats
+            around how one considers a favorite.
+          </p>
+          <p>
+            Before we get on with closing the show, here’s a minor shout out to
+            Dr. Uncle Ryan. This RTJ shirt and the band that brought it to us
+            will forever be linked with our artist, his brother, and oldest
+            child. Frenz! How many of us have them?
+          </p>
+        </Words>
+        <Photograph
+          src="/images/optimus/water/love-rtj.webp"
+          width={1252}
+          height={1663}
+          alt="Transformer, a black heart on yellow and red with two hands from an RTJ shirt meeting above Love, RTJ."
+          kind="portrait"
+          caption="Transformer · bonnibel"
+        />
+        <Memory slug="water" date="2025-12-27">
+          <p>
+            bonnibel stopped over for a brief visit yesterday before heading out
+            to a birthday dinner. She’s the first one to actually get to take
+            her painting home.
+          </p>
+          <p>
+            I was considering writing poetry for each of the kids, and adding it
+            to the back of the painting......alas, the moment never spoke to me
+            along the way.
+          </p>
+          <p>I added a QR code.</p>
+        </Memory>
+        <Words speaker="The play · Emma">
+          <p>
+            Our family, and this home, has always been a collector of wayward
+            souls trying to find the right path forward - hell, starting with
+            Nikki Girl and Uncle Jimmy themselves and including a few people in
+            this room right now.
+          </p>
+          <p>
+            Well, here comes Bonnibel to test the extreme limits of that
+            foundation by exploring the oldest of biblical ideas. Adam and Eve?
+            What if I’m neither? What if I’m both? From Tully Bear to Aubrey to
+            Bonnibel, the same beautiful soul all the same.
+          </p>
+          <p className={styles.pause}>
+            I think my pal Jesus and his homie Uncle Jimmy would agree - if you
+            start the idea with love, the rest will take care of itself.
+          </p>
+          <Direction>deep breath and focus</Direction>
+          <p>
+            Okay this transformer name is kinda corny, but those pajama pants
+            with pieces included here were cute. Plus imagine if they actually
+            did invent the Transformers so that we could change our boys into
+            girls. It totally worked!!! Genius.
+          </p>
+          <Direction>bow, you did great</Direction>
+          <p>And to officially close our show, once again, Uncle Jimmy.</p>
+        </Words>
+      </Act>
     </article>
   );
 }
