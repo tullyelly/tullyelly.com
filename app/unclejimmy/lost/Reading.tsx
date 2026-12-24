@@ -80,7 +80,10 @@ export function Memory({
   );
 }
 
-function Opening() {
+type Canvas = { src: string; alt: string; width: number; height: number };
+type ReadingProps = { xMan?: Canvas };
+
+function Opening({ xMan }: ReadingProps) {
   return (
     <header className={styles.titleBlock}>
       <div className={styles.cover}>
@@ -92,24 +95,28 @@ function Opening() {
         </div>
         <figure className={styles.detail}>
           <Image
-            alt="Dabs of the paint I saved on the palette."
-            src={palette}
-            width={1920}
-            height={2550}
+            {...(xMan ?? {
+              alt: "Dabs of the paint I saved on the palette.",
+              src: palette,
+              width: 1920,
+              height: 2550,
+            })}
             sizes="(max-width: 768px) 40vw, 400px"
             preload
           />
-          <figcaption>leftover paint · 2026</figcaption>
+          <figcaption>
+            {xMan ? "X-MAN · detail" : "leftover paint · 2026"}
+          </figcaption>
         </figure>
       </div>
     </header>
   );
 }
 
-export default function LostReading() {
+export default function LostReading({ xMan }: ReadingProps) {
   return (
     <article className={styles.reading} aria-labelledby="lost-title">
-      <Opening />
+      <Opening xMan={xMan} />
       <RedditPost name="painter" />
       <Memory slug="hunter" date="2026-06-26">
         <p>
@@ -597,6 +604,11 @@ export default function LostReading() {
           <p>And to officially close our show, once again, Uncle Jimmy.</p>
         </Words>
       </Act>
+      <section className={styles.closing} aria-label="Closing">
+        <p className={styles.byline}>unclejimmy · two christmases later</p>
+        {xMan && <Photograph {...xMan} />}
+        <p className={styles.gift}>this time you get to keep it.</p>
+      </section>
     </article>
   );
 }

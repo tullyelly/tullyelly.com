@@ -502,3 +502,28 @@
     margin-inline: auto;
   }
 }
+
+.closing {
+  margin: var(--air) auto 0;
+  padding: clamp(4rem, 10vw, 8rem) 1.25rem;
+  background: var(--green);
+  color: var(--white);
+  text-align: center;
+}
+.closing .byline {
+  color: var(--cream);
+}
+.closing .gift {
+  margin: clamp(3rem, 7vw, 5rem) auto 0;
+  font-size: clamp(2.1rem, 6.8vw, 4.8rem);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.055em;
+  max-width: 13ch;
+  text-wrap: balance;
+}
+@media (max-width: 767px) {
+  .closing {
+    margin-inline: -1.5rem;
+  }
+}

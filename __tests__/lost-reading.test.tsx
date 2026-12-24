@@ -329,4 +329,25 @@ describe("lost's original running order", () => {
       "/shaolin/this-is-gay",
     );
   });
+  it("leaves the gift alone after Emma’s handoff, with the approved image optional", () => {
+    const { rerender } = render(<LostReading />);
+    const closing = screen.getByRole("region", { name: "Closing" });
+    expect(closing.previousElementSibling).toHaveAttribute(
+      "aria-labelledby",
+      "act-vii-transformer",
+    );
+    expect(closing.lastElementChild?.textContent).toBe(
+      "this time you get to keep it.",
+    );
+    expect(closing.querySelector("img, a, table")).toBeNull();
+    const fixture = {
+      src: "/test-canvas.webp",
+      width: 600,
+      height: 800,
+      alt: "Canvas test",
+    };
+    rerender(<LostReading xMan={fixture} />);
+    expect(screen.getAllByAltText(fixture.alt)).toHaveLength(2);
+    expect(closing.querySelector("img")).toHaveAttribute("height", "800");
+  });
 });
