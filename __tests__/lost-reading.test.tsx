@@ -156,4 +156,16 @@ describe("lost's original running order", () => {
     );
     expect(emma.querySelector("img")).toBeNull();
   });
+  it("finishes Rent Free once, from the shirt through Dad's blue and the handoff", () => {
+    render(<LostReading />);
+    const scene = screen.getByRole("region", { name: "Rent Free" });
+    expect(scene).toHaveTextContent(
+      /shirt she borrowed.*Subscribe and Save.*family has a bit of Mod Podge.*creative spark.*birthday gift.*hype man.*I can tolerate this blue.*grab next painting.*Your turn/,
+    );
+    expect(screen.getAllByText("swap paintings")).toHaveLength(1);
+    expect(screen.getByText("sturtevant")).toHaveAttribute(
+      "href",
+      "/shaolin/sturtevant",
+    );
+  });
 });

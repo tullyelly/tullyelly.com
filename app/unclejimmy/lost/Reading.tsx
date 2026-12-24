@@ -444,6 +444,59 @@ export default function LostReading() {
           height={964}
           caption="Rent Free · eeeeeeeemma"
         />
+        <Words speaker="The play · Uncle Jimmy">
+          <p>
+            In the aforementioned puzzle portion of the proceeds I learned a
+            very important new thing about myself. I love Mod Podge. I love Mod
+            Podge so much I have Mod Podge on Amazon Subscribe and Save. I’d
+            glue everything to everything if I could, starting with this shirt
+            and this painting.
+          </p>
+          <p>
+            Our family has a bit of Mod Podge to it. Spread us around, doesn’t
+            even have to be that much, and watch us magically just hold
+            everything in place. Offers just the right amount of protection for
+            your cutest little creations to boot.
+          </p>
+          <p>
+            Ever since I was Noah’s age, or maybe just a bit younger, loving the
+            Wu-Tang Clan has been a core piece of my being. And pardon my humble
+            brag here, but I’ve always been pretty good at a broad array of
+            things (not painting!) and eeeeemma’s natural talents across the
+            spectrum remind me of myself just a bit. I doubt I create these
+            without her creative spark being there first.
+          </p>
+          <p>
+            Combine this word salad together in my brain and it’s, Wu-Tang
+            Forever.
+          </p>
+        </Words>
+        <Memory slug="sturtevant" date="2026-12-12">
+          <p>
+            Let’s end the night with eeeeeeeemma’s birthday gift, which is
+            really just a rehash of an old xmas gift.
+          </p>
+          <p>There’s a whole story here, but geez, it is super duper late.</p>
+        </Memory>
+        <Words speaker="The play · Uncle Jimmy">
+          <p>
+            Having said that, you may now be inclined to agree with eeeeemmma
+            that she is my favorite. Let’s be honest though, we all know that
+            it’s Noah. We also know it’s definitely and absolutely not Lulu.
+            Bonnie was first though, so I hate to break it to you…..hard to
+            beat. It’s all very complicated.
+          </p>
+          <p>Two quick things before we turn it back over to eeeeemmma:</p>
+          <p>If you need a good hype man, holla at ya girl eeeeeemmma</p>
+          <p>See: this performance</p>
+          <p className={styles.beat}>
+            This lighter blue is probably the single best instance of idea
+            matching results across all of the paintings. I can tolerate this
+            blue
+          </p>
+          <Direction>grab next painting</Direction>
+          <p>Your turn eeeeeeeemma.</p>
+        </Words>
       </Act>
     </article>
   );
