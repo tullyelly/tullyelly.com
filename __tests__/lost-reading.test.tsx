@@ -123,4 +123,12 @@ describe("lost's original running order", () => {
     ).toHaveTextContent("tour when it comes through Milwaukee");
     expect(intermission.querySelectorAll("img")).toHaveLength(2);
   });
+  it("opens on Dad’s actual materials without substituting a canvas for X-MAN", () => {
+    render(<LostReading />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "lost. for nikkigirl",
+    );
+    expect(screen.getByText(/leftover paint · 2026/)).toBeVisible();
+    expect(screen.getByText("Homogenic")).toBeVisible();
+  });
 });

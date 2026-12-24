@@ -107,14 +107,56 @@ export function Photograph({
   );
 }
 
+const palette =
+  "/images/optimus/rip-biggie-smalls/starter-kit/starter-kit-0.webp";
+
+function Opening() {
+  return (
+    <header className={styles.titleBlock}>
+      <div className={styles.cover}>
+        <div className={styles.inscription}>
+          <p className={styles.byline}>a dramedy by unclejimmy</p>
+          <h1 id="lost-title">
+            lost. <span>for nikkigirl</span>
+          </h1>
+        </div>
+        <figure className={styles.detail}>
+          <Image
+            alt="Dabs of the paint I saved on the palette."
+            src={palette}
+            width={1920}
+            height={2550}
+            sizes="(max-width: 768px) 40vw, 400px"
+            preload
+          />
+          <figcaption>leftover paint · 2026</figcaption>
+        </figure>
+      </div>
+    </header>
+  );
+}
+
 export default function LostReading() {
   return (
     <article className={styles.reading} aria-labelledby="lost-title">
-      <header className={styles.titleBlock}>
-        <h1 id="lost-title">
-          lost.<span>for nikkigirl</span>
-        </h1>
-      </header>
+      <Opening />
+      <Memory slug="hunter" date="2026-06-26">
+        <p>
+          I was four months into unemployment. I was going through the kids’ old
+          clothes, washing everything so I could give it away.
+        </p>
+        <p>I couldn’t give away two Justin Bieber shirts.</p>
+        <p>
+          Anywho, I finished the first painting and had a bit of an emotional
+          breakdown.
+        </p>
+        <p>Okay, a massive emotional breakdown.</p>
+        <p>
+          And then along came Björk. I don’t think it’s exaggeration to say I
+          listened to <i>Hunter</i> three dozen times. I only painted listening
+          to <i>Homogenic</i> from that point forward.
+        </p>
+      </Memory>
       <Act number={4}>
         <Words>
           <p>

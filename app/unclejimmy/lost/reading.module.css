@@ -246,3 +246,78 @@
     margin-bottom: 2rem;
   }
 }
+
+.reading .titleBlock {
+  max-width: none;
+}
+.cover {
+  display: grid;
+  grid-template-columns: 55% 45%;
+  background: var(--green);
+  color: var(--white);
+}
+.inscription {
+  align-self: center;
+  padding: clamp(1.4rem, 5vw, 4rem);
+}
+.inscription .byline {
+  color: var(--cream);
+  margin-bottom: clamp(1.5rem, 4vw, 3rem);
+}
+.inscription h1 {
+  font-weight: 780;
+  color: inherit;
+  font-size: clamp(3.7rem, 18vw, 10rem);
+  letter-spacing: -0.09em;
+  margin-left: -0.045em;
+}
+.inscription h1 span {
+  font-size: clamp(1.1rem, 3vw, 2rem);
+  margin-left: 0.22em;
+  color: var(--cream);
+}
+.detail {
+  position: relative;
+  overflow: hidden;
+}
+.detail img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 75% 53%;
+  transform: scale(1.69);
+  transform-origin: 74% 53%;
+}
+.detail figcaption {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  padding: 0.35rem 0.65rem;
+  background: var(--cream);
+  color: var(--ink);
+  font: 500 0.72rem/1.4 var(--font-jbmono);
+}
+@media (max-width: 767px) {
+  .cover {
+    margin: -1rem -1.5rem 0;
+  }
+  .inscription {
+    padding: 1.6rem 1rem 2rem 1.5rem;
+  }
+  .inscription .byline {
+    font-size: 0.75rem;
+  }
+  .titleBlock + .post {
+    margin-top: 0;
+  }
+}
+@media (max-width: 18rem) {
+  .cover {
+    display: block;
+  }
+  .detail {
+    height: 6rem;
+  }
+}
