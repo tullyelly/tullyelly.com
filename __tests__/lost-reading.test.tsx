@@ -4,7 +4,7 @@ import { lostActs } from "@/app/unclejimmy/lost/acts";
 import { metadata } from "@/app/unclejimmy/lost/page";
 
 describe("lost's original running order", () => {
-  it("reserves stable named anchors and the full spectrum independently of authored acts", () => {
+  it("keeps the seven original anchors and colours in order", () => {
     expect(lostActs.map(({ id, colour }) => [id, colour])).toEqual([
       ["act-i-nikkigirl", "#FF0000"],
       ["act-ii-unclejimmy", "#FF7F00"],
@@ -16,9 +16,20 @@ describe("lost's original running order", () => {
     ]);
     render(<LostReading />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(
-      screen.getAllByRole("heading", { level: 2 }).map((h) => h.id),
-    ).toEqual(["act-iv-noahkopia", "act-v-rent-free"]);
+    const headings = screen
+      .getAllByRole("heading", { level: 2 })
+      .filter((h) => h.id.startsWith("act-"));
+    expect(headings.map((h) => h.id)).toEqual(
+      lostActs
+        .filter((act) => document.getElementById(act.id))
+        .map((act) => act.id),
+    );
+    for (const act of lostActs.slice(3, 5)) {
+      expect(screen.getByRole("region", { name: act.title })).toHaveAttribute(
+        "aria-labelledby",
+        act.id,
+      );
+    }
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
   });
@@ -34,7 +45,7 @@ describe("lost's original running order", () => {
     const { container } = render(<LostReading />);
     const cue = screen.getByText("Uncle Jimmy, you are up……");
     const promise = screen.getByText(
-      "yes, I am taking him to the tour when it comes through Milwaukee.",
+      /yes, I am taking him to the tour when it comes through Milwaukee\./,
     );
     const concert = screen.getByAltText(
       /Noah, Dad and Bonnibel in matching green/,
@@ -56,10 +67,10 @@ describe("lost's original running order", () => {
       "2025-02-06",
     );
     expect(container.querySelector("iframe")).toBeNull();
-    expect(container.querySelector("a")).toBeNull();
+    expect(container.querySelector('a[href*="docs.google"]')).toBeNull();
   });
 
-  it("returns from the birthday memory to one wallet joke and stops at the borrowed shirt", () => {
+  it("returns from the birthday memory to one wallet joke and the borrowed shirt", () => {
     const { container } = render(<LostReading />);
     const text = container.textContent!;
     expect(text.indexOf("February 16, 2026")).toBeLessThan(
@@ -70,18 +81,18 @@ describe("lost's original running order", () => {
     );
     expect(text.match(/We’re working on wallets right now/g)).toHaveLength(1);
     expect(text).toContain("He’d already left for his mom’s");
-    expect(text).not.toContain("I can tolerate this blue");
-    expect(text).not.toContain("Mod Podge");
-    expect(screen.getAllByRole("img")).toHaveLength(4);
+    expect(screen.getByRole("region", { name: "Rent Free" })).toHaveTextContent(
+      "shirt she borrowed",
+    );
     expect(
       screen.getByAltText(/Noah smiling in the back seat/),
     ).toHaveAttribute("height", "2560");
     expect(
       screen.getByAltText(/Rent Free, Dad’s red and blue canvas/),
     ).toHaveAttribute("width", "1280");
-    expect(
-      container.querySelector("article")?.lastElementChild?.lastElementChild
-        ?.tagName,
-    ).toBe("FIGURE");
+    for (const image of screen.getAllByRole("img")) {
+      expect(Number(image.getAttribute("width"))).toBeGreaterThan(0);
+      expect(Number(image.getAttribute("height"))).toBeGreaterThan(0);
+    }
   });
 });

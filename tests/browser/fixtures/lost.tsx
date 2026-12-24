@@ -1,6 +1,5 @@
-import React from "react";
-import { createRoot } from "react-dom/client";
+import { renderToStaticMarkup } from "react-dom/server";
 import LostReading from "@/app/unclejimmy/lost/Reading";
 import "@/app/globals.css";
 
-createRoot(document.getElementById("root")!).render(<LostReading />);
+export const markup = renderToStaticMarkup(<LostReading />);
