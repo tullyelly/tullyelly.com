@@ -89,6 +89,38 @@ export const posts = {
       },
     ],
   },
+  bieber: {
+    title: "Belieber",
+    datetime: "2024-12-24T04:18:59-06:00",
+    href: "https://www.reddit.com/r/JUSTINBIEBER/comments/1hlareb/belieber/",
+    sub: "r/JUSTINBIEBER",
+    score: 20,
+    comments: 1,
+    body: [
+      "This painting was created as part of a project for my kids this holiday season. My daughter used to torture me with Justin Bieber CDs back in the day and I found some old clothes of hers I turned into art.",
+      "Drop Ellyot some holiday cheer, it's all part of the fun!",
+    ],
+    replies: [],
+  },
+  rtj: {
+    title: "Live From the Garden",
+    datetime: "2024-12-24T04:27:14-06:00",
+    href: "https://www.reddit.com/r/runthejewels/comments/1hlavdr/live_from_the_garden/",
+    sub: "r/runthejewels",
+    score: 43,
+    comments: 2,
+    body: [
+      "Look what I created for my daughter as part of a holiday art project! I used bits of some old clothes to celebrate all of the RTJ concerts we've attended over the years (still sad that Rage tour was cancelled).",
+      "Please take a moment to drop some love for Bonnibel if you are feeling that Xmas Miracle spirit. All part of the fun.",
+    ],
+    replies: [
+      {
+        href: "https://www.reddit.com/r/runthejewels/comments/1hlavdr/comment/m3kviri/",
+        role: "reader",
+        text: "Run on and roll out! 👉 🤛",
+      },
+    ],
+  },
 } satisfies Record<string, Post>;
 
 export function RedditPost({ name }: { name: keyof typeof posts }) {

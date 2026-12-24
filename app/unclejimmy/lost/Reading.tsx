@@ -528,6 +528,7 @@ export default function LostReading() {
           kind="portrait"
           caption="Lululemon · lulu"
         />
+        <RedditPost name="bieber" />
         <Memory slug="lululemon" date="2026-06-18">
           <p>
             Well, if lulu reads this at her normal 6am hour, she’ll know there’s
@@ -585,6 +586,7 @@ export default function LostReading() {
           kind="portrait"
           caption="Transformer · bonnibel"
         />
+        <RedditPost name="rtj" />
         <Memory slug="water" date="2025-12-27">
           <p>
             bonnibel stopped over for a brief visit yesterday before heading out

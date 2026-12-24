@@ -1,3 +1,4 @@
+import { posts } from "@/app/unclejimmy/lost/RedditPost";
 import { render, screen } from "@testing-library/react";
 import LostReading from "@/app/unclejimmy/lost/Reading";
 import { lostActs } from "@/app/unclejimmy/lost/acts";
@@ -220,5 +221,39 @@ describe("lost's original running order", () => {
     ).toHaveTextContent(
       /04:10:10 AM CST.*holiday cheer.*unclejimmy · author.*Boy these Bots/,
     );
+  });
+  it("prints all six posts with the dated counts, exact original copy and permalinks", () => {
+    const { container } = render(<LostReading />);
+    const sources = Object.values(posts);
+    const rendered = [...container.querySelectorAll("article[id^=reddit-]")];
+    expect(rendered).toHaveLength(6);
+    expect(sources.map((p) => p.title)).toEqual([
+      "I'm a terrible painter",
+      "Xmas 2024",
+      "Chromakopia",
+      "Wu-Tang Forever",
+      "Belieber",
+      "Live From the Garden",
+    ]);
+    sources.forEach((post, index) => {
+      const article = rendered[index];
+      expect(article).toHaveTextContent("Reddit · " + post.sub);
+      expect(article.querySelector("a")).toHaveAttribute("href", post.href);
+      expect(article.querySelector("time")).toHaveAttribute(
+        "datetime",
+        post.datetime,
+      );
+      expect(
+        [...article.querySelectorAll(":scope > div > p")].map(
+          (p) => p.textContent,
+        ),
+      ).toEqual(post.body);
+      expect(article.querySelector("footer")).toHaveTextContent(
+        `score +${post.score} ${post.comments} ${post.comments === 1 ? "comment" : "comments"}`,
+      );
+    });
+    expect(rendered[4].querySelector("blockquote")).toBeNull();
+    expect(rendered[4]).not.toHaveTextContent("1 comments");
+    expect(rendered[5]).toHaveTextContent(/a reader.*Run on and roll out!/);
   });
 });
