@@ -23,3 +23,18 @@ dates. James reviews public names, sensitive passages and wording before release
 
 The first review does not authorize the other acts, printed QR changes, profile
 changes, database writes, publication or issue transitions.
+
+## Local checks
+
+`SKIP_DB=true npm run test:prepared -- --runInBand __tests__/lost-reading.test.tsx`
+checks the running order, original act colors, metadata and surviving cue order.
+
+`PLAYWRIGHT_BROWSERS_PATH=.pw-browsers npx playwright test --config
+playwright.lost.config.ts` mounts the real reading with site CSS, fonts and local
+photographs in an isolated Chromium document. It starts no server, opens no
+database or environment files, and blocks external hosts. Screenshots are saved
+under `test-results/`. It checks narrow/desktop layout, reverse scrolling,
+fragment history, reduced motion, enlarged type and delayed image loads.
+The fixture supplies reading-pane padding; it does not verify the live Next
+layout, signed-out middleware, route hydration, rendered metadata or initial
+server HTML fragment resolution. The ordinary app E2E seed is not authorized.

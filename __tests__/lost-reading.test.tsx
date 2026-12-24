@@ -29,4 +29,33 @@ describe("lost's original running order", () => {
       "https://tullyelly.com/unclejimmy/lost",
     );
   });
+
+  it("puts the surviving cue and promise before the single complete concert frame", () => {
+    const { container } = render(<LostReading />);
+    const cue = screen.getByText("Uncle Jimmy, you are up……");
+    const promise = screen.getByText(
+      "yes, I am taking him to the tour when it comes through Milwaukee.",
+    );
+    const concert = screen.getByAltText(
+      /Noah, Dad and Bonnibel in matching green/,
+    );
+    expect(
+      cue.compareDocumentPosition(promise) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      promise.compareDocumentPosition(concert) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      container.querySelectorAll('img[alt^="Noah, Dad and Bonnibel"]'),
+    ).toHaveLength(1);
+    expect(concert).toHaveAttribute("width", "1920");
+    expect(concert).toHaveAttribute("height", "1446");
+    expect(screen.getByText("February 6, 2025")).toHaveAttribute(
+      "datetime",
+      "2025-02-06",
+    );
+    expect(container.querySelector("iframe")).toBeNull();
+    expect(container.querySelector("a")).toBeNull();
+  });
 });
