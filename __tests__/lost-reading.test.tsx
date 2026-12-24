@@ -114,7 +114,7 @@ describe("lost's original running order", () => {
       name: "Noahkopia",
     }).textContent!;
     expect(words).toMatch(
-      /up for bid.*Sticky.*Corbin.*deep breath.*shipping container.*What a chill bro.*best teammate.*Uncle Jimmy, you are up/s,
+      /up for bid.*Sticky.*Corbin.*deep breath.*shipping container.*What a chill bro.*best teammate.*Uncle Jimmy, you are up/,
     );
     const intermission = screen.getByRole("region", { name: "intermission." });
     expect(intermission).toHaveTextContent("unclejimmy · a later telling");
@@ -130,5 +130,30 @@ describe("lost's original running order", () => {
     );
     expect(screen.getByText(/leftover paint · 2026/)).toBeVisible();
     expect(screen.getByText("Homogenic")).toBeVisible();
+  });
+  it("keeps the paper instructions in the script and gives the dedication its own paragraph", () => {
+    render(<LostReading />);
+    const opening = screen.getByRole("region", { name: "nikkigirl" });
+    expect(
+      [...opening.querySelectorAll("i")].map((i) => i.textContent),
+    ).toEqual([
+      "wave now",
+      "wave now",
+      "Breathe and relax",
+      "Breathe and relax",
+    ]);
+    expect(opening).toHaveTextContent(
+      /Director here.*exact combination.*hold something/,
+    );
+    expect(
+      screen.getByRole("region", { name: "unclejimmy" }),
+    ).toHaveTextContent(
+      /hand it to Nikki Girl.*find her first.*I Am Groot because you.*Without you.*sit down.*Go Get X-MAN/,
+    );
+    const emma = screen.getByRole("region", { name: "X-MAN" });
+    expect(emma).toHaveTextContent(
+      /Spain.*lock screen.*dramatic pause.*promotional use only.*Come home.*Lost/,
+    );
+    expect(emma.querySelector("img")).toBeNull();
   });
 });

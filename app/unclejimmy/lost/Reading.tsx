@@ -157,6 +157,150 @@ export default function LostReading() {
           to <i>Homogenic</i> from that point forward.
         </p>
       </Memory>
+      <Act number={1}>
+        <Words>
+          <p>
+            nikki girl (hi, i’m nikki girl, the opening act <i>wave now</i>
+            )..........nikki girl and uncle jimmy thank you for sharing our home
+            today. It is going to make me incredibly uncomfortable saying what
+            comes next, but I have sworn to read this as written.
+          </p>
+          <p>
+            Without me, none of this is possible. If invited into our home, you
+            are family. If you spend anything more than 5 minutes here, you feel
+            like family. A good many have walked through these doors, slept on
+            these floors, and ultimately found safety in these halls. Without
+            me, none of this is possible. Uncle jimmy would never.
+          </p>
+          <p>
+            But Nikki girl (hi, I’m nikki girl) <i>wave now</i> holds the keys
+            to uncle jimmy’s heart. He loves me with all of it and he would do
+            anything to make me smile one more time. Including this.
+          </p>
+          <Direction>Breathe and relax</Direction>
+          <p>
+            Director here (&lt;-- read this too silly goose →): stop crying
+            nikki girl, we can do jokes for a little bit. If I didn’t cry just
+            now, this might get awkward.
+          </p>
+          <Direction>Breathe and relax</Direction>
+          <p>
+            What comes next will largely be performed by eeeeeemma and uncle
+            jimmy, with a small role for Noah (yeah, dude, deal with it), and a
+            brief cameo from Bonnibel. Lulu is not expected to have a speaking
+            role, but let’s be honest, all of this is about her anyways.
+          </p>
+          <p className={styles.pause}>
+            For those of you here today, please, no photos or videos during the
+            dramedy that follows. We are here for each other. This exact
+            combination of human beings will never be in this room together
+            again. Embrace the universal timestamp we are all a part of today.
+          </p>
+          <p>Without further ado, uncle jimmy…….</p>
+          <p className={styles.beat}>
+            I’m being told by this piece of paper to stay right here so I can
+            hold something.
+          </p>
+        </Words>
+      </Act>
+      <Act number={2}>
+        <Words>
+          <Direction>Get Groot and hand it to Nikki Girl</Direction>
+          <p>
+            Uncle jimmy here and I Am Groot. I didn’t have time to memorize my
+            lines, so please bear with me while I read off this piece of paper
+            like the rest of these amateurs.
+          </p>
+          <p>
+            Before we go any further, Lulu and I would like to make fun of Nikki
+            girl for roughly 32-36 minutes. Just kidding, she’s perfect.
+          </p>
+          <p>
+            Anywho, If you ever need to find me, find her first. I all but
+            guarantee that I am with her. She literally won’t leave me alone and
+            is 100% obsessed with me.
+          </p>
+          <p>Actually obsessed.</p>
+          <p>Always has been.</p>
+          <p>
+            In return, I’m mostly a grumpy and sad clown (shout out to The
+            Grinch). Always have been. Here’s the thing though, I’m obsessed
+            too. I chase her laugh, her smile, her kiss, and her love. I even
+            ruined her life, just so I could sweep her off her feet a second
+            time.
+          </p>
+          <p>
+            She’s taught me how to love, she’s taught me how to believe in
+            myself, and she often says when I’m making a complete fool of myself
+            for her…….if only people got to see you like I get to see you. Well
+            sweetie, I wrote this number for you…….and you took care of the rest
+            so I have an audience to embarrass myself with.
+          </p>
+          <div className={styles.refrain}>
+            <p>I Am Groot with you,</p>
+            <p>I Am Groot for you,</p>
+            <p>I Am Groot because you,</p>
+            <p>I Am Groot</p>
+          </div>
+          <p className={styles.beat}>
+            Without you, none of this is possible. With you, everything is
+            possible.
+          </p>
+          <p>Eeeeemma, please come save me.</p>
+          <p>You can sit down nikki girl.</p>
+          <Direction>Go Get X-MAN</Direction>
+          <p>
+            PS….I made this Groot puzzle and others as part of this project. I
+            have a puzzle portfolio somewhere around here if you are a curious
+            sort. What a loser.
+          </p>
+        </Words>
+      </Act>
+      <Act number={3}>
+        <Words>
+          <p>Hey folks, it’s me eeeeemma.</p>
+          <p>
+            Before I start the art show, there’s one big thing I’d like to clear
+            up. I’m up here because I am the art student in the family. It has
+            nothing to do with being dad’s favorite, I swear. Sure, he’s never
+            sent any of you to Spain and you aren’t even on his phone’s lock
+            screen, but that doesn’t mean…….
+          </p>
+          <Direction>dramatic pause</Direction>
+          <p>
+            You should totally be jealous of me!!! I win lots of awards. Pretty
+            constantly. He can’t help himself.
+          </p>
+          <p>
+            Today’s show is centered on 4 paintings - one for each of uncle
+            jimmy’s beautiful kids. The painting you see that idiot holding now,
+            was released for promotional use only. I, the artist’s favorite, was
+            the only one to see this prior to the show.
+          </p>
+          <p>
+            Side note guys, I wanted to talk to him about this painting so bad
+            and he was a jerk. He told me to shut up and play my role.
+          </p>
+          <p className={styles.pause}>
+            This painting is also a symbolic placeholder for Kaitlyn and Owen.
+            No words…..there were no words he could find. You are loved. Come
+            home to us when you are ready.
+          </p>
+          <Direction>deep breath, refocus</Direction>
+          <p>
+            The artist formerly known as Jamie, having never painted to this
+            degree before, started and completed this piece, titled X-MAN, prior
+            to beginning what follows. All of the colors used here were his
+            palette from which he was to create.
+          </p>
+          <p>He mostly hates what was created.</p>
+          <p>
+            Everything you will see here today, and in the days that follow,
+            originated from the project folder simply titled - Lost.
+          </p>
+          <Direction>Tell dad it’s time for the next one</Direction>
+        </Words>
+      </Act>
       <Act number={4}>
         <Words>
           <p>

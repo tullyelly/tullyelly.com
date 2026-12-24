@@ -321,3 +321,17 @@
     height: 6rem;
   }
 }
+
+.words .pause {
+  margin-block: var(--air);
+  font-size: 1.12em;
+  line-height: 1.68;
+}
+.words .refrain {
+  margin: 3rem auto;
+  font-size: 1.18em;
+  letter-spacing: -0.02em;
+}
+.refrain p + p {
+  margin-top: 0.15em;
+}
