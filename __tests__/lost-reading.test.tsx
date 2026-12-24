@@ -95,4 +95,17 @@ describe("lost's original running order", () => {
       expect(Number(image.getAttribute("height"))).toBeGreaterThan(0);
     }
   });
+  it("labels original speakers, cues and dated Chronicle memories", () => {
+    render(<LostReading />);
+    const scene = screen.getByRole("region", { name: "Noahkopia" });
+    expect(scene).toHaveTextContent("The play · Act IV");
+    expect(scene).toHaveTextContent("Emma · Christmas 2024");
+    expect(scene.querySelector("i")).toHaveTextContent(
+      "look at your pretty boyfriend",
+    );
+    expect(screen.getByRole("link", { name: "jeff meff" })).toHaveAttribute(
+      "href",
+      "/shaolin/jeff-meff",
+    );
+  });
 });

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
+import { fmtDate } from "@/lib/datetime";
 import { lostActs } from "./acts";
 import styles from "./reading.module.css";
 
@@ -7,24 +8,25 @@ export function Act({
   number,
   children,
 }: {
-  number: number;
+  number: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   children?: ReactNode;
 }) {
   const act = lostActs[number - 1];
   return (
     <section aria-labelledby={act.id} className={styles.act}>
-      <header className={styles.measure}>
+      <header className={styles.actHead}>
         <p className={styles.actLabel}>
           <span
             aria-hidden="true"
             className={styles.stroke}
             style={{ backgroundColor: act.colour }}
           />
-          Act {act.numeral}
+          The play · Act {act.numeral}
         </p>
         <h2 id={act.id} tabIndex={-1} className={styles.actTitle}>
           {act.title}
         </h2>
+        <p className={styles.speaker}>{act.speaker} · Christmas 2024</p>
       </header>
       {children}
     </section>
@@ -54,30 +56,50 @@ export function Direction({ children }: { children: ReactNode }) {
   );
 }
 
+export function Memory({
+  slug,
+  date,
+  children,
+}: {
+  slug: string;
+  date: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={styles.chronicle}>
+      <p className={styles.dateline}>
+        <strong aria-hidden="true">#</strong> Chronicle ·{" "}
+        <a href={`/shaolin/${slug}`}>{slug.replaceAll("-", " ")}</a>
+        <time dateTime={date}>{fmtDate(date, "America/Chicago", "long")}</time>
+      </p>
+      {children}
+    </div>
+  );
+}
+
 export function Photograph({
   src,
   alt,
   width,
   height,
   caption,
-  first = false,
+  kind = "canvas",
 }: {
   src: string;
   alt: string;
   width: number;
   height: number;
   caption?: ReactNode;
-  first?: boolean;
+  kind?: "canvas" | "portrait" | "concert";
 }) {
   return (
-    <figure className={styles.photograph}>
+    <figure className={`${styles.photograph} ${styles[kind]}`}>
       <Image
         src={src}
         alt={alt}
         width={width}
         height={height}
         sizes="(max-width: 768px) 100vw, 960px"
-        preload={first}
         className={styles.image}
       />
       {caption && <figcaption>{caption}</figcaption>}
@@ -94,7 +116,7 @@ export default function LostReading() {
         </h1>
       </header>
       <Act number={4}>
-        <Words speaker="Emma · Christmas 2024">
+        <Words>
           <p>
             First item up for bid is Noahkopia. JK, there is no bidding. Yet.
           </p>
@@ -104,9 +126,9 @@ export default function LostReading() {
           alt="Noahkopia, Dad’s green canvas with black and yellow details inspired by a shipping container."
           width={1920}
           height={1446}
-          first
+          caption="Noahkopia · jeff meff"
         />
-        <Words>
+        <Words speaker="The play · Emma">
           <p>
             On October 28th of this year (2024), Tyler the Creator released his
             eighth studio album, Chromakopia. Long story short, it fucking slaps
@@ -149,16 +171,21 @@ export default function LostReading() {
         </Words>
       </Act>
       <div className={styles.memory}>
-        <Words speaker="unclejimmy · December 24, 2024">
+        <div className={styles.post}>
+          <p className={styles.dateline}>Reddit · r/tylerthecreator</p>
+          <p className={styles.byline}>
+            unclejimmy · December 24, 2024 · 03:38:24 CST
+          </p>
           <p>
             yes, I am taking him to the tour when it comes through Milwaukee.
           </p>
-        </Words>
+        </div>
         <Photograph
           src="/images/optimus/bonnibel/chromakopia.webp"
           alt="Noah, Dad and Bonnibel in matching green Chromakopia hoodies, with the green shipping container onstage behind them at Fiserv Forum."
           width={1920}
           height={1446}
+          kind="concert"
           caption={
             <>
               Milwaukee · <time dateTime="2025-02-06">February 6, 2025</time>
@@ -167,36 +194,35 @@ export default function LostReading() {
         />
       </div>
       <div className={styles.memory}>
-        <Words speaker="unclejimmy · February 16, 2026">
+        <Memory slug="jeff-meff" date="2026-02-16">
           <p>We started our travel day with birthday boi in tow.</p>
           <p>
             A few hours later, it was time for a potty break, and we stopped at
             a Barnes &amp; Noble. Why? Because nikkigirl didn’t like the cut of
-            the local gas station jib, I guess. Turns out, she was way right:
+            the local gas station jib, I guess. Turns out, she was way right.
           </p>
-        </Words>
-        <Photograph
-          src="/images/optimus/jeff-meff/chromakopia.webp"
-          alt="Dad in the foreground and Noah smiling in the back seat, holding his new Chromakopia record."
-          width={1920}
-          height={2560}
-        />
-        <Words>
+          <Photograph
+            src="/images/optimus/jeff-meff/chromakopia.webp"
+            alt="Dad in the foreground and Noah smiling in the back seat, holding his new Chromakopia record."
+            width={1920}
+            height={2560}
+            kind="portrait"
+          />
           <p>
             He doesn’t have this one yet and this is a fitting album to randomly
             find, today of all days.
           </p>
-        </Words>
-        <Words speaker="February 17, 2026">
+        </Memory>
+        <Memory slug="blank-canvas" date="2026-02-17">
           <p>
             Anywho, I added Noah’s QR. He’d already left for his mom’s. Luckily,
             there’s less than a zero percent chance he shows up here to be
             spoiled before he returns next week.
           </p>
-        </Words>
+        </Memory>
       </div>
       <Act number={5}>
-        <Words speaker="Uncle Jimmy · Christmas 2024">
+        <Words>
           <p>
             Speaking of good teammates, Noah come help me show eeeeemma her
             painting. But hold onto this Noahkopia painting real quick first.
@@ -221,6 +247,7 @@ export default function LostReading() {
           alt="Rent Free, Dad’s red and blue canvas with the yellow Wu-Tang logo and fabric from the shirt Emma borrowed for Rent."
           width={1280}
           height={964}
+          caption="Rent Free · eeeeeeeemma"
         />
       </Act>
     </article>
