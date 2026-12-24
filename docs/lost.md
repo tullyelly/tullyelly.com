@@ -40,11 +40,11 @@ nor the tests load that directory. Check the complete reading in one sitting.
   identity passages, quotations and permission for each family photograph.
   Confirm the speaking parts, prop help, cameo and acknowledgments in the
   playbill against his recollection.
-- Review the adapted intermission, new closing, last line and gift reveal.
-  The labelled leftover paint is a different artifact. Use an approved,
-  straight-on original of X-MAN for the opening detail and the uncropped final
-  canvas. Verify the small 32, edges, description and actual dimensions.
-  Pass that one asset as `xMan` to `LostReading` and repeat the photo checks.
+- Review the adapted intermission, closing, last line and gift reveal.
+  The opening detail and uncropped closing share the 1920 × 2550
+  `/images/optimus/unclejimmy/lost/x-man.webp` photograph. Only the opening
+  uses a CSS crop. Check the little rainbows against the final frame, including
+  the QR label and yellow 32. The leftover paint belongs in the playbill.
 - Read aloud. Check a physical phone and screen reader. With an unbriefed
   reader, observe the start, Milwaukee, the return to Noahkopia, resuming and
   reaching the end without help. Afterwards ask “What stayed with you?”
@@ -52,9 +52,10 @@ nor the tests load that directory. Check the complete reading in one sitting.
 
 ## Paper proof after an approved release
 
-1. Compare `https://www.tullyelly.com/unclejimmy/lost` to the live canonical
+1. Compare the address on the photographed X-MAN label,
+   `https://www.tullyelly.com/unclejimmy/lost`, to the live canonical
    and verify the redirect chain signed out. Confirm a fresh visit starts at
-   the opening. Resolve any mismatch before encoding the permanent destination.
+   the opening. Resolve any mismatch before relying on the label.
 2. Leave the four existing codes unchanged. Verify the printed squad paths for
    bonnibel, jeff-meff and lulu and the direct Fam path for eeeeeeeemma.
    Check the profile links to the acts and Back, plus nikkigirl’s opening link.

@@ -513,7 +513,7 @@
 
 .closing {
   margin: var(--air) auto 0;
-  padding: clamp(4rem, 10vw, 8rem) 1.25rem;
+  padding: clamp(2.5rem, 5vw, 4rem) 1.25rem var(--air);
   background: var(--green);
   color: var(--white);
   text-align: center;
@@ -521,9 +521,12 @@
 .closing .byline {
   color: var(--cream);
 }
+.closing .photograph {
+  margin-block: 2rem 0;
+}
 .closing .gift {
-  margin: clamp(3rem, 7vw, 5rem) auto 0;
-  font-size: clamp(2.1rem, 6.8vw, 4.8rem);
+  margin: clamp(2rem, 4vw, 3.5rem) auto 0;
+  font-size: clamp(2.1rem, 5vw, 3.75rem);
   font-weight: 600;
   line-height: 1.14;
   letter-spacing: -0.055em;

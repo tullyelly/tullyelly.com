@@ -283,6 +283,12 @@ test("the gift, cast, six linked sources and visible data follow the script", as
     "Transformer",
   ]);
   const last = page.getByText("this time you get to keep it.", { exact: true });
+  const closing = page.getByRole("region", { name: "Closing" });
+  const canvas = closing.getByRole("img", { name: /little yellow 32/ });
+  await expect(canvas).toHaveCSS("object-fit", "contain");
+  await expect(canvas).toHaveCSS("transform", "none");
+  const frame = (await canvas.boundingBox())!;
+  expect(frame.width / frame.height).toBeCloseTo(1920 / 2550, 3);
   const gap =
     (await page.locator("#playbill").boundingBox())!.y -
     (await last.boundingBox())!.y -
@@ -342,7 +348,22 @@ test("the gift, cast, six linked sources and visible data follow the script", as
     if (name === "opening") await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: info.outputPath(name + ".png") });
   }
+  async function captureGift(name: string) {
+    await canvas.scrollIntoViewIfNeeded();
+    await canvas.evaluate(async (img: HTMLImageElement) => {
+      await img.decode();
+      await new Promise(requestAnimationFrame);
+    });
+    // A new responsive image can finish decoding before Chromium paints it.
+    await expect
+      .poll(async () => {
+        const photo = await closing.screenshot({ path: info.outputPath(name) });
+        return photo.length;
+      })
+      .toBeGreaterThan(100000);
+  }
   await page.setViewportSize({ width: 320, height: 900 });
+  await captureGift("gift-320.png");
   await page
     .locator("table")
     .screenshot({ path: info.outputPath("table-320.png") });
@@ -353,6 +374,7 @@ test("the gift, cast, six linked sources and visible data follow the script", as
     await Promise.all([...document.images].map((img) => img.decode()));
     await new Promise(requestAnimationFrame);
   });
+  await captureGift("gift-wide.png");
   const concert = page.locator("#reddit-tyler + figure");
   await concert.scrollIntoViewIfNeeded();
   await concert

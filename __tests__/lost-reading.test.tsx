@@ -330,8 +330,8 @@ describe("lost's original running order", () => {
       "/shaolin/this-is-gay",
     );
   });
-  it("leaves the gift alone after Emma’s handoff, with the approved image optional", () => {
-    const { rerender } = render(<LostReading />);
+  it("returns to the full X-MAN photograph between Emma’s handoff and the last line", () => {
+    render(<LostReading />);
     const closing = screen.getByRole("region", { name: "Closing" });
     expect(closing.previousElementSibling).toHaveAttribute(
       "aria-labelledby",
@@ -340,16 +340,16 @@ describe("lost's original running order", () => {
     expect(closing.lastElementChild?.textContent).toBe(
       "this time you get to keep it.",
     );
-    expect(closing.querySelector("img, a, table")).toBeNull();
-    const fixture = {
-      src: "/test-canvas.webp",
-      width: 600,
-      height: 800,
-      alt: "Canvas test",
-    };
-    rerender(<LostReading xMan={fixture} />);
-    expect(screen.getAllByAltText(fixture.alt)).toHaveLength(2);
-    expect(closing.querySelector("img")).toHaveAttribute("height", "800");
+    expect(closing.querySelector("a, table")).toBeNull();
+    const canvas = screen.getByAltText(/^X-MAN, seven little rainbows/);
+    expect(canvas.closest("figure")).toBe(
+      closing.lastElementChild?.previousElementSibling,
+    );
+    expect(canvas).toHaveAttribute("width", "1920");
+    expect(canvas).toHaveAttribute("height", "2550");
+    expect(canvas.getAttribute("src")).toBe(
+      screen.getByAltText(/Little painted rainbows/).getAttribute("src"),
+    );
   });
   it("puts a single quiet playbill after the closing and credits the parts actually written", () => {
     const { container } = render(<LostReading />);
