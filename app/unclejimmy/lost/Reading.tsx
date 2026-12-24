@@ -170,7 +170,11 @@ export default function LostReading() {
           <p>Uncle Jimmy, you are up……</p>
         </Words>
       </Act>
-      <div className={styles.memory}>
+      <section aria-labelledby="intermission" className={styles.intermission}>
+        <header className={styles.words}>
+          <h2 id="intermission">intermission.</h2>
+          <p className={styles.speaker}>unclejimmy · a later telling</p>
+        </header>
         <div className={styles.post}>
           <p className={styles.dateline}>Reddit · r/tylerthecreator</p>
           <p className={styles.byline}>
@@ -188,39 +192,44 @@ export default function LostReading() {
           kind="concert"
           caption={
             <>
-              Milwaukee · <time dateTime="2025-02-06">February 6, 2025</time>
+              <strong>Milwaukee</strong> ·{" "}
+              <time dateTime="2025-02-06">February 6, 2025</time>
             </>
           }
         />
-      </div>
-      <div className={styles.memory}>
-        <Memory slug="jeff-meff" date="2026-02-16">
-          <p>We started our travel day with birthday boi in tow.</p>
-          <p>
-            A few hours later, it was time for a potty break, and we stopped at
-            a Barnes &amp; Noble. Why? Because nikkigirl didn’t like the cut of
-            the local gas station jib, I guess. Turns out, she was way right.
-          </p>
-          <Photograph
-            src="/images/optimus/jeff-meff/chromakopia.webp"
-            alt="Dad in the foreground and Noah smiling in the back seat, holding his new Chromakopia record."
-            width={1920}
-            height={2560}
-            kind="portrait"
-          />
-          <p>
-            He doesn’t have this one yet and this is a fitting album to randomly
-            find, today of all days.
-          </p>
-        </Memory>
-        <Memory slug="blank-canvas" date="2026-02-17">
-          <p>
-            Anywho, I added Noah’s QR. He’d already left for his mom’s. Luckily,
-            there’s less than a zero percent chance he shows up here to be
-            spoiled before he returns next week.
-          </p>
-        </Memory>
-      </div>
+        <div className={styles.memory}>
+          <Memory slug="jeff-meff" date="2026-02-16">
+            <p>
+              We started our travel day with birthday boi in tow, and hit up a
+              local breakfast spot, Rosie’s Place.
+            </p>
+            <p>
+              A few hours later, it was time for a potty break, and we stopped
+              at a Barnes &amp; Noble. Why? Because nikkigirl didn’t like the
+              cut of the local gas station jib, I guess. Turns out, she was way
+              right.
+            </p>
+            <Photograph
+              src="/images/optimus/jeff-meff/chromakopia.webp"
+              alt="Dad in the foreground and Noah smiling in the back seat, holding his new Chromakopia record."
+              width={1920}
+              height={2560}
+              kind="portrait"
+            />
+            <p>
+              He doesn’t have this one yet and this is a fitting album to
+              randomly find, today of all days.
+            </p>
+          </Memory>
+          <Memory slug="blank-canvas" date="2026-02-17">
+            <p>
+              Anywho, I added Noah’s QR (Lulu’s favorite thing). He’d already
+              left for his mom’s. Luckily, there’s less than a zero percent
+              chance he shows up here to be spoiled before he returns next week.
+            </p>
+          </Memory>
+        </div>
+      </section>
       <Act number={5}>
         <Words>
           <p>

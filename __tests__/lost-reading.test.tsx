@@ -108,4 +108,19 @@ describe("lost's original running order", () => {
       "/shaolin/jeff-meff",
     );
   });
+  it("keeps Emma’s auction, Corbin and teammate lines in order before Dad’s adaptation", () => {
+    render(<LostReading />);
+    const words = screen.getByRole("region", {
+      name: "Noahkopia",
+    }).textContent!;
+    expect(words).toMatch(
+      /up for bid.*Sticky.*Corbin.*deep breath.*shipping container.*What a chill bro.*best teammate.*Uncle Jimmy, you are up/s,
+    );
+    const intermission = screen.getByRole("region", { name: "intermission." });
+    expect(intermission).toHaveTextContent("unclejimmy · a later telling");
+    expect(
+      intermission.querySelector("figure")?.previousElementSibling,
+    ).toHaveTextContent("tour when it comes through Milwaukee");
+    expect(intermission.querySelectorAll("img")).toHaveLength(2);
+  });
 });

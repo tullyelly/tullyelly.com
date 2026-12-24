@@ -211,3 +211,38 @@
     padding-inline: 1.5rem;
   }
 }
+
+.intermission {
+  margin-top: var(--air);
+}
+.intermission h2 {
+  font-weight: 650;
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  letter-spacing: -0.055em;
+  line-height: 1.2;
+  color: var(--green);
+}
+.intermission .post {
+  margin-bottom: 0;
+}
+.concert {
+  background: var(--ink);
+  padding-block: clamp(0.65rem, 2vw, 1.5rem) 0;
+}
+.concert figcaption {
+  color: var(--cream);
+  margin: 0;
+  padding: 1.3rem clamp(1rem, 5vw, 3rem) 1.6rem;
+  text-align: center;
+}
+.concert strong {
+  color: var(--white);
+}
+.concert time {
+  display: inline-block;
+}
+@media (min-width: 768px) {
+  .intermission .post {
+    margin-bottom: 2rem;
+  }
+}
