@@ -465,3 +465,40 @@
     width: 45%;
   }
 }
+
+.homeward {
+  margin-block: 1.4rem;
+  border-top: 1px solid var(--hairline);
+}
+.homeward li {
+  display: grid;
+  grid-template-columns: 8rem 1fr auto;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  padding: 0.95rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.homeward time {
+  font: 500 0.8rem/1.6 var(--font-jbmono);
+  color: var(--quiet);
+}
+.artifact {
+  margin-top: 4rem;
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  align-items: center;
+  gap: 2rem;
+}
+.artifact figure {
+  margin: 0;
+}
+@media (max-width: 44rem) {
+  .homeward li,
+  .artifact {
+    grid-template-columns: 1fr;
+  }
+  .artifact figure {
+    max-width: 18rem;
+    margin-inline: auto;
+  }
+}

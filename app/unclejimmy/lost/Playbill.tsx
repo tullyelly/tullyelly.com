@@ -1,3 +1,7 @@
+import Link from "next/link";
+import { lostActs } from "./acts";
+import { Photograph, palette } from "./Photograph";
+import { homeward, concertDate } from "./paintings";
 import { fmtDate, parseDateish } from "@/lib/datetime";
 import { observed, posts } from "./RedditPost";
 import styles from "./reading.module.css";
@@ -74,5 +78,90 @@ export function DataDump() {
         from other people.
       </p>
     </section>
+  );
+}
+
+const daysToShow =
+  (parseDateish(concertDate)!.getTime() -
+    parseDateish(posts.tyler.datetime.slice(0, 10))!.getTime()) /
+  86400000;
+
+export function Homeward() {
+  return (
+    <>
+      <section aria-labelledby="homeward">
+        <h3 id="homeward">the long way home.</h3>
+        <p>In the order I wrote about them. These are the Chronicle dates.</p>
+        <ol className={styles.homeward}>
+          {Object.values(homeward).map(({ number, slug, fam, date }) => {
+            const act = lostActs[number - 1];
+            return (
+              <li key={fam}>
+                <time dateTime={date}>{fmtDate(date)}</time>
+                <span>
+                  <a href={`#${act.id}`}>{act.title}</a> ·{" "}
+                  <a href={`/unclejimmy/fam/${fam}`}>
+                    {fam.replaceAll("-", " ")}
+                  </a>
+                </span>
+                <a href={`/shaolin/${slug}`}>{slug.replaceAll("-", " ")}</a>
+              </li>
+            );
+          })}
+        </ol>
+        <p className={styles.note}>
+          bonnibel came over December 26. Noah was already at his mom’s when I
+          got his code on.
+        </p>
+        <h3>{daysToShow} days later.</h3>
+        <p>
+          From <a href="#reddit-tyler">the promise</a> to Milwaukee.{" "}
+          <Link prefetch={false} href="/shaolin/bonnibel">
+            bonnibel
+          </Link>
+          , jeff meff and tyler the creator gave me one of my fondest memories
+          of 2025. Then{" "}
+          <Link prefetch={false} href="/shaolin/jeff-meff">
+            the birthday record
+          </Link>
+          .
+        </p>
+      </section>
+      <section className={styles.artifact} aria-labelledby="paint">
+        <Photograph
+          src={palette}
+          width={1920}
+          height={2550}
+          alt="Paint left over from lost on a sheet draped over a black stool."
+          kind="portrait"
+          caption="N + J · March 9, 2026"
+        />
+        <div>
+          <h3 id="paint">one of these days.</h3>
+          <p>
+            “One of these days I’ll get around to documenting my one and only
+            series of paintings, simply titled <i>lost</i>.”
+          </p>
+          <p>
+            <Link prefetch={false} href="/shaolin/mamas-big-ones">
+              mama’s big ones
+            </Link>{" "}
+            · December 2, 2025
+          </p>
+          <p>
+            I saved the paint. It showed up again on nikkigirl’s birthday in{" "}
+            <Link prefetch={false} href="/shaolin/rip-biggie-smalls">
+              rip biggie smalls
+            </Link>
+            .
+          </p>
+          <p>
+            <Link prefetch={false} href="/shaolin/this-is-gay">
+              random structure
+            </Link>
+          </p>
+        </div>
+      </section>
+    </>
   );
 }

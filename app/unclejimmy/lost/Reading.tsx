@@ -1,3 +1,5 @@
+import { Photograph, palette } from "./Photograph";
+import { homeward, concertDate } from "./paintings";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { fmtDate } from "@/lib/datetime";
@@ -77,39 +79,6 @@ export function Memory({
     </div>
   );
 }
-
-export function Photograph({
-  src,
-  alt,
-  width,
-  height,
-  caption,
-  kind = "canvas",
-}: {
-  src: string;
-  alt: string;
-  width: number;
-  height: number;
-  caption?: ReactNode;
-  kind?: "canvas" | "portrait" | "concert";
-}) {
-  return (
-    <figure className={`${styles.photograph} ${styles[kind]}`}>
-      <Image
-        src={src}
-        alt={alt}
-        width={width}
-        height={height}
-        sizes="(max-width: 768px) 100vw, 960px"
-        className={styles.image}
-      />
-      {caption && <figcaption>{caption}</figcaption>}
-    </figure>
-  );
-}
-
-const palette =
-  "/images/optimus/rip-biggie-smalls/starter-kit/starter-kit-0.webp";
 
 function Opening() {
   return (
@@ -374,7 +343,7 @@ export default function LostReading() {
           caption={
             <>
               <strong>Milwaukee</strong> ·{" "}
-              <time dateTime="2025-02-06">February 6, 2025</time>
+              <time dateTime={concertDate}>February 6, 2025</time>
             </>
           }
         />
@@ -402,7 +371,7 @@ export default function LostReading() {
               randomly find, today of all days.
             </p>
           </Memory>
-          <Memory slug="blank-canvas" date="2026-02-17">
+          <Memory {...homeward.noahkopia}>
             <p>
               Anywho, I added Noah’s QR (Lulu’s favorite thing). He’d already
               left for his mom’s. Luckily, there’s less than a zero percent
@@ -467,7 +436,7 @@ export default function LostReading() {
           </p>
         </Words>
         <RedditPost name="wu" />
-        <Memory slug="sturtevant" date="2026-12-12">
+        <Memory {...homeward.rentfree}>
           <p>
             Let’s end the night with eeeeeeeemma’s birthday gift, which is
             really just a rehash of an old xmas gift.
@@ -529,7 +498,7 @@ export default function LostReading() {
           caption="Lululemon · lulu"
         />
         <RedditPost name="bieber" />
-        <Memory slug="lululemon" date="2026-06-18">
+        <Memory {...homeward.lululemon}>
           <p>
             Well, if lulu reads this at her normal 6am hour, she’ll know there’s
             a present waiting for her.
@@ -587,7 +556,7 @@ export default function LostReading() {
           caption="Transformer · bonnibel"
         />
         <RedditPost name="rtj" />
-        <Memory slug="water" date="2025-12-27">
+        <Memory {...homeward.transformer}>
           <p>
             bonnibel stopped over for a brief visit yesterday before heading out
             to a birthday dinner. She’s the first one to actually get to take

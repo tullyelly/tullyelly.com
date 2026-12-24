@@ -1,4 +1,4 @@
-import { DataDump } from "@/app/unclejimmy/lost/Playbill";
+import { DataDump, Homeward } from "@/app/unclejimmy/lost/Playbill";
 import { posts } from "@/app/unclejimmy/lost/RedditPost";
 import { render, screen } from "@testing-library/react";
 import LostReading from "@/app/unclejimmy/lost/Reading";
@@ -288,5 +288,45 @@ describe("lost's original running order", () => {
       expect(document.getElementById(link.hash.slice(1))).toHaveTextContent(
         link.textContent!,
       );
+  });
+  it("connects four publication dates to their Fam, painting and Chronicle in homeward order", () => {
+    const { container } = render(<Homeward />);
+    const rows = [...container.querySelectorAll("li")];
+    expect(
+      rows.map((row) => [
+        row.querySelector("time")?.dateTime,
+        ...[...row.querySelectorAll("a")].map((a) => a.getAttribute("href")),
+      ]),
+    ).toEqual([
+      [
+        "2025-12-27",
+        "#act-vii-transformer",
+        "/unclejimmy/fam/bonnibel",
+        "/shaolin/water",
+      ],
+      [
+        "2026-02-17",
+        "#act-iv-noahkopia",
+        "/unclejimmy/fam/jeff-meff",
+        "/shaolin/blank-canvas",
+      ],
+      [
+        "2026-06-18",
+        "#act-vi-lululemon",
+        "/unclejimmy/fam/lulu",
+        "/shaolin/lululemon",
+      ],
+      [
+        "2026-12-12",
+        "#act-v-rent-free",
+        "/unclejimmy/fam/eeeeeeeemma",
+        "/shaolin/sturtevant",
+      ],
+    ]);
+    expect(container).toHaveTextContent("44 days later");
+    expect(screen.getByText("random structure")).toHaveAttribute(
+      "href",
+      "/shaolin/this-is-gay",
+    );
   });
 });
