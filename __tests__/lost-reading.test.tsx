@@ -1,3 +1,4 @@
+import { photos } from "@/app/unclejimmy/lost/photos";
 import { posts } from "@/app/unclejimmy/lost/RedditPost";
 import { render, screen } from "@testing-library/react";
 import LostReading from "@/app/unclejimmy/lost/Reading";
@@ -35,6 +36,22 @@ describe("lost's original running order", () => {
     expect(screen.getAllByRole("navigation")).toEqual([
       screen.getByRole("navigation", { name: "Read lost" }),
     ]);
+  });
+
+  it("presents exactly the eight original photographs in order, with full dimensions", () => {
+    const { container } = render(<LostReading thread="photos" />);
+    const images = [...container.querySelectorAll("button img")];
+    expect(new Set(images.map((el) => el.getAttribute("src"))).size).toBe(8);
+    expect(
+      images.map((el) => [
+        el.getAttribute("alt"),
+        Number(el.getAttribute("width")),
+        Number(el.getAttribute("height")),
+      ]),
+    ).toEqual(Object.values(photos).map((p) => [p.alt, p.width, p.height]));
+    expect(
+      container.querySelector("article,table,iframe,[data-script]"),
+    ).toBeNull();
   });
 
   it("uses the same 91 original passages in the script with just five canvases", () => {

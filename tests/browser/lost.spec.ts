@@ -28,6 +28,8 @@ test.beforeAll(async ({ browser }) => {
           find: /^(?:\.\/ClientAppShell|@\/lib\/breadcrumb-disable.server|@\/components\/(?:e2e\/E2EOnlyNav|breadcrumbs\/Breadcrumbs|PersistentBannerHost)|@\/app\/_components\/Footer)$/,
           replacement: path.resolve("tests/browser/fixtures/lost-shell.tsx"),
         },
+        { find: "@/lib/cn", replacement: path.resolve("app/lib/cn") },
+        { find: "@ui", replacement: path.resolve("components/ui") },
         { find: "@", replacement: process.cwd() },
       ],
     },
@@ -109,7 +111,8 @@ async function mount(
         ? readings[thread]
         : readings.whole;
     if (!content) return route.abort();
-    const interactive = content === readings.reddit;
+    const interactive =
+      content === readings.reddit || content === readings.photos;
     const client = interactive
       ? `<script src="/fixture.js"></script><script>Lost.hydrate(${JSON.stringify(thread)})</script>`
       : "";
@@ -500,3 +503,83 @@ for (const mode of ["blocked", "first", "all"] as const) {
     await expect(frames).toHaveCount(6);
   });
 }
+
+test("photos open the ordered viewer, restore focus and clear the dialog on exit", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await mount(page, "?thread=photos", true);
+  const prints = page.getByRole("button");
+  await expect(prints).toHaveCount(8);
+  await expect(
+    page.locator("article, iframe, table, [data-script]"),
+  ).toHaveCount(0);
+  const dialog = page.getByRole("dialog");
+  const counter = page.getByTestId("image-lightbox-counter");
+  for (const index of [0, 4, 7]) {
+    const print = prints.nth(index);
+    const img = print.locator("img");
+    await print.scrollIntoViewIfNeeded();
+    const before = (await img.boundingBox())!;
+    await img.evaluate((el: HTMLImageElement) => el.decode());
+    expect((await img.boundingBox())!.height).toBeCloseTo(before.height, 0);
+    if (!index) await page.screenshot({ path: info.outputPath("photos.png") });
+    const alt = await img.getAttribute("alt");
+    await print.focus();
+    await page.keyboard.press("Enter");
+    await expect(counter).toHaveText(`${index + 1} / 8`);
+    await expect(
+      dialog.locator(".yarl__slide_current img").first(),
+    ).toHaveAttribute("alt", alt!);
+    if (index === 4) {
+      await page.keyboard.press("ArrowRight");
+      await expect(counter).toHaveText("6 / 8");
+      await page.setViewportSize({ width: 844, height: 390 });
+      const concert = dialog.getByAltText(/^Noah, Dad and Bonnibel/);
+      await concert.evaluate((el: HTMLImageElement) => el.decode());
+      await expect(concert).toBeInViewport({ ratio: 1 });
+      await page.screenshot({ path: info.outputPath("viewer.png") });
+      await dialog.getByRole("button", { name: "Zoom in" }).click();
+      await expect(
+        dialog.getByRole("button", { name: "Zoom out" }),
+      ).toBeEnabled();
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
+    await page.keyboard.press("Escape");
+    await expect(print).toBeFocused();
+    await expect(print).toBeInViewport();
+  }
+  await page.getByRole("link", { name: "the whole thing" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator("[data-scroll-locked]")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("the photo viewer accepts a touch swipe", async ({ browser }) => {
+  const context = await browser.newContext({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 844 },
+  });
+  try {
+    const page = await context.newPage();
+    await mount(page, "?thread=photos");
+    await page.getByRole("button").first().tap();
+    const counter = page.getByTestId("image-lightbox-counter");
+    await expect(counter).toHaveText("1 / 8");
+    const session = await context.newCDPSession(page);
+    for (const x of [340, 270, 200, 120, 60, 0]) {
+      await session.send("Input.dispatchTouchEvent", {
+        type: x === 340 ? "touchStart" : x ? "touchMove" : "touchEnd",
+        touchPoints: x ? [{ x, y: 410 }] : [],
+      });
+    }
+    await expect(counter).toHaveText("2 / 8");
+    await page.getByRole("button", { name: "Close image viewer" }).tap();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+});

@@ -4,6 +4,7 @@ export const threads = [
   { value: "whole", label: "the whole thing" },
   { value: "play", label: "play & paintings" },
   { value: "reddit", label: "reddit" },
+  { value: "photos", label: "photos" },
 ] as const;
 
 export type Thread = (typeof threads)[number]["value"];
