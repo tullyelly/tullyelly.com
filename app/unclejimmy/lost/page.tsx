@@ -9,6 +9,11 @@ export const metadata = buildPageMetadata({
   canonical: canonicalUrl("/unclejimmy/lost"),
 });
 
-export default function LostPage() {
-  return <LostReading />;
+export default async function LostPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ thread?: string | string[] }>;
+}) {
+  const { thread } = await searchParams;
+  return <LostReading thread={thread} />;
 }

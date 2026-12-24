@@ -32,15 +32,20 @@ describe("lost's original running order", () => {
       );
     }
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
-    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("navigation")).toEqual([
+      screen.getByRole("navigation", { name: "Read lost" }),
+    ]);
   });
 
   it("keeps the live exchange before the cover and echoes only the last line", () => {
     render(<LostReading />);
     const live = screen.getByRole("region", { name: "At the unwrapping" });
-    expect(live.nextElementSibling?.querySelector("h1")).toHaveTextContent(
-      "lost. for nikkigirl",
+    expect(live.nextElementSibling).toBe(
+      screen.getByRole("navigation", { name: "Read lost" }),
     );
+    expect(
+      live.nextElementSibling?.nextElementSibling?.querySelector("h1"),
+    ).toHaveTextContent("lost. for nikkigirl");
     expect(live.querySelector("img, a, [data-script]")).toBeNull();
     expect([...live.querySelectorAll("p")].map((p) => p.textContent)).toEqual([
       "nikkigirl",
@@ -69,6 +74,28 @@ describe("lost's original running order", () => {
     expect(screen.getAllByText("this time you get to keep it.")).toHaveLength(
       2,
     );
+  });
+
+  it.each([
+    { thread: undefined },
+    { thread: "unknown" },
+    { thread: ["reddit", "photos"] },
+  ])("defaults to a single whole reading for $thread", ({ thread }) => {
+    render(<LostReading thread={thread} />);
+    const nav = screen.getByRole("navigation", { name: "Read lost" });
+    expect(nav.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
+    expect(nav.querySelector('[aria-current="page"]')).toHaveTextContent(
+      "the whole thing",
+    );
+    expect(screen.getByRole("link", { name: "change thread" })).toHaveAttribute(
+      "href",
+      "#read-lost",
+    );
+    expect(
+      screen
+        .getByRole("article", { name: "lost. for nikkigirl" })
+        .querySelector("nav"),
+    ).toBeNull();
   });
 
   it("uses the permanent canonical and gift title", () => {

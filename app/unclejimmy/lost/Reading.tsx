@@ -1,3 +1,4 @@
+import { Threads, ReturnToThreads, resolveThread } from "./Threads";
 import Unwrapping from "./Unwrapping";
 import { Playbill } from "./Playbill";
 import { Photograph } from "./Photograph";
@@ -112,10 +113,25 @@ function Opening() {
   );
 }
 
-export default function LostReading() {
+export default function LostReading({
+  thread,
+}: {
+  thread?: string | string[];
+}) {
+  const active = resolveThread(thread);
   return (
-    <article className={styles.reading} aria-labelledby="lost-title">
-      <Unwrapping />
+    <div className={styles.reading}>
+      {active === "whole" && <Unwrapping />}
+      <Threads active={active} />
+      <WholeThing />
+      <ReturnToThreads />
+    </div>
+  );
+}
+
+function WholeThing() {
+  return (
+    <article aria-labelledby="lost-title">
       <Opening />
       <RedditPost name="painter" />
       <Memory slug="hunter" date="2026-06-26">

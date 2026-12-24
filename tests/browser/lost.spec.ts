@@ -307,7 +307,9 @@ test("the gift, cast, six linked sources and visible data follow the script", as
     (await last.boundingBox())!.height;
   expect(gap).toBeGreaterThan(100);
   await page.keyboard.press("Tab");
-  await expect(page.locator("#reddit-painter h2 a")).toBeFocused();
+  await expect(
+    page.getByRole("link", { name: "the whole thing", exact: true }),
+  ).toBeFocused();
   const anchors = await page
     .locator("[id]")
     .evaluateAll((els) => els.map((el) => el.id));
@@ -334,6 +336,7 @@ test("the gift, cast, six linked sources and visible data follow the script", as
   for (const [name, selector] of Object.entries({
     unwrapping: "#unwrapping",
     speech: "#unwrapping strong:first-of-type >> nth=0",
+    switcher: "#read-lost",
     opening: "#lost-title",
     wave: "#act-i-nikkigirl",
     invitation:

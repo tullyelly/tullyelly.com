@@ -15,6 +15,20 @@ script. Identify both as adaptations. No performance images or recordings exist.
 Keep private inputs and review evidence outside public assets and Git. James
 reviews the whole reading and sensitive wording before any publication.
 
+## Opening and threads
+
+A fresh visit starts with the separately editable parts in `Unwrapping.tsx`.
+The italic live aside is a cue for James. The last line of his new reading
+returns under X-MAN. This performance is outside the original 91 passages.
+
+The **Read lost** links select the content below them. The default is
+`/unclejimmy/lost`. Missing, unknown and repeated thread values use the same
+whole reading. Ordinary links target the focusable `#read-lost` row to skip
+replaying the opening, clear old fragments and keep native history. Each
+view has a return link. Review a fresh visit, switch threads, reload, and
+check Back, Forward and the existing Fam and Reddit fragments. The canonical
+stays on the unqualified route.
+
 ## Local checks
 
 `SKIP_DB=true npm run test:prepared -- --runInBand __tests__/lost-reading.test.tsx`
