@@ -1,4 +1,6 @@
 import { Threads, ReturnToThreads, resolveThread } from "./Threads";
+import Chronicles from "./Chronicles";
+import type { ChronicleExcerpt } from "./chronicle-excerpts";
 import Photos from "./Photos";
 import RedditThread from "./RedditThread";
 import Unwrapping from "./Unwrapping";
@@ -112,10 +114,19 @@ function Opening() {
 
 export default function LostReading({
   thread,
+  entries = [],
 }: {
+  entries?: ChronicleExcerpt[];
   thread?: string | string[];
 }) {
   const active = resolveThread(thread);
+  const views = {
+    whole: <Story playOnly={false} />,
+    play: <Story playOnly />,
+    reddit: <RedditThread />,
+    photos: <Photos />,
+    chronicles: <Chronicles entries={entries} />,
+  };
   return (
     <div className={styles.reading}>
       {active === "whole" && <Unwrapping />}
@@ -125,13 +136,7 @@ export default function LostReading({
           lost. for nikkigirl
         </h1>
       )}
-      {active === "photos" ? (
-        <Photos />
-      ) : active === "reddit" ? (
-        <RedditThread />
-      ) : (
-        <Story playOnly={active === "play"} />
-      )}
+      {views[active]}
       <ReturnToThreads />
     </div>
   );

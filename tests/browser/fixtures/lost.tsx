@@ -2,6 +2,7 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import AppShell from "@/components/app-shell/AppShell";
 import { threads } from "@/app/unclejimmy/lost/Threads";
+import type { ChronicleExcerpt } from "@/app/unclejimmy/lost/chronicle-excerpts";
 import LostReading from "@/app/unclejimmy/lost/Reading";
 import FamLink from "@/app/unclejimmy/lost/FamLink";
 import { homeward } from "@/app/unclejimmy/lost/paintings";
@@ -14,7 +15,7 @@ export const profiles = Object.fromEntries(
   ]),
 );
 
-async function renderThread(thread: string) {
+async function renderThread(thread: string, entries: ChronicleExcerpt[]) {
   return AppShell({
     pathname: "/unclejimmy/lost",
     siteTitle: "tullyelly",
@@ -32,7 +33,7 @@ async function renderThread(thread: string) {
     children: <div id="lost-client">__READING__</div>,
   }).then((view) =>
     renderToStaticMarkup(view).replace("__READING__", () =>
-      renderToString(<LostReading thread={thread} />),
+      renderToString(<LostReading thread={thread} entries={entries} />),
     ),
   );
 }
@@ -43,7 +44,10 @@ export function hydrate(thread: string) {
   );
 }
 
-export const renderReadings = () =>
+export const renderReadings = (entries: ChronicleExcerpt[]) =>
   Promise.all(
-    threads.map(async ({ value }) => [value, await renderThread(value)]),
+    threads.map(async ({ value }) => [
+      value,
+      await renderThread(value, entries),
+    ]),
   ).then(Object.fromEntries);

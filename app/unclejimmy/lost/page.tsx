@@ -1,5 +1,7 @@
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { canonicalUrl } from "@/lib/share/canonicalUrl";
+import { selectExcerpts } from "./chronicle-excerpts";
+import { resolveThread } from "./Threads";
 import LostReading from "./Reading";
 
 export const metadata = buildPageMetadata({
@@ -15,5 +17,9 @@ export default async function LostPage({
   searchParams: Promise<{ thread?: string | string[] }>;
 }) {
   const { thread } = await searchParams;
-  return <LostReading thread={thread} />;
+  const entries =
+    resolveThread(thread) === "chronicles"
+      ? selectExcerpts((await import("contentlayer/generated")).allPosts)
+      : undefined;
+  return <LostReading thread={thread} entries={entries} />;
 }

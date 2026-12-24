@@ -48,3 +48,10 @@ export const photos = {
     height: 2550,
   },
 } as const;
+
+export const nPlusJ = {
+  src: "/images/optimus/rip-biggie-smalls/final.webp",
+  width: 1920,
+  height: 2550,
+  alt: "N + J inside a red heart edged with Giannis address labels, with a QR code at the bottom right.",
+} as const;

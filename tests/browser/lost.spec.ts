@@ -1,6 +1,10 @@
 import { test, expect, type Page } from "@playwright/test";
 import path from "node:path";
 import { readFileSync } from "node:fs";
+import { selectExcerpts } from "../../app/unclejimmy/lost/chronicle-excerpts";
+const excerpts = selectExcerpts(
+  JSON.parse(readFileSync(".contentlayer/generated/Post/_index.json", "utf8")),
+);
 
 // Playwright routing disables caching. Supply the same local fonts on reload
 // so the fallback typeface cannot move a restored fragment.
@@ -58,7 +62,9 @@ test.beforeAll(async ({ browser }) => {
   const renderer = await browser.newPage();
   try {
     await renderer.addScriptTag({ content: script });
-    readings = await renderer.evaluate("Lost.renderReadings()");
+    readings = await renderer.evaluate(
+      `Lost.renderReadings(${JSON.stringify(excerpts)})`,
+    );
     profiles = await renderer.evaluate("Lost.profiles");
   } finally {
     await renderer.close();
@@ -102,6 +108,12 @@ async function mount(
       if (delayImages && resource.startsWith("/images/"))
         await new Promise((resolve) => setTimeout(resolve, 500));
       return route.fulfill({ path: path.resolve("public", `.${resource}`) });
+    }
+    if (url.pathname.startsWith("/shaolin/")) {
+      const entry = excerpts.find(({ url: href }) => url.pathname === href);
+      return entry
+        ? route.fulfill({ contentType: "text/plain", body: entry.title })
+        : route.abort();
     }
     const slug = url.pathname.split("/").pop()!;
     const [thread, extra] = url.searchParams.getAll("thread");
@@ -582,4 +594,35 @@ test("the photo viewer accepts a touch swipe", async ({ browser }) => {
   } finally {
     await context.close();
   }
+});
+
+test("chronicles follow all twelve publication dates and return from a linked article", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mount(page, "?thread=chronicles");
+  const titles = page.locator("article h2 a");
+  await expect(titles).toHaveCount(12);
+  await expect(titles).toHaveText(excerpts.map((post) => post.title));
+  await expect(page.locator("article header time")).toHaveCount(12);
+  await expect(page.locator("article figcaption time")).toHaveAttribute(
+    "datetime",
+    "2025-02-06",
+  );
+  await expect(
+    page.locator("[data-script],iframe,table,article[id^=reddit-]"),
+  ).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath("chronicles.png") });
+  const water = page.locator("#chronicle-water a");
+  await water.scrollIntoViewIfNeeded();
+  const top = (await water.boundingBox())!.y;
+  await water.click();
+  await expect(page).toHaveURL("http://lost.test/shaolin/water");
+  await page.goBack();
+  await expect(water).toBeInViewport();
+  await expect
+    .poll(async () => (await water.boundingBox())!.y)
+    .toBeCloseTo(top, 0);
+  await page.getByRole("link", { name: "the whole thing" }).click();
+  await expect(page.locator("#lost-title")).toBeInViewport();
 });
