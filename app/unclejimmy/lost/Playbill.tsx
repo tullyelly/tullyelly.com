@@ -1,3 +1,4 @@
+import { FlowersInline } from "@/components/flowers/FlowersInline";
 import Link from "next/link";
 import { lostActs } from "./acts";
 import { Photograph, palette } from "./Photograph";
@@ -28,7 +29,7 @@ function Totals({ label, entries }: { label: string; entries: typeof rows }) {
     </tr>
   );
 }
-export function DataDump() {
+function DataDump() {
   return (
     <section className={styles.dump} aria-labelledby="data-dump">
       <h3 id="data-dump"># data dump</h3>
@@ -86,7 +87,7 @@ const daysToShow =
     parseDateish(posts.tyler.datetime.slice(0, 10))!.getTime()) /
   86400000;
 
-export function Homeward() {
+function Homeward() {
   return (
     <>
       <section aria-labelledby="homeward">
@@ -149,7 +150,8 @@ export function Homeward() {
             · December 2, 2025
           </p>
           <p>
-            I saved the paint. It showed up again on nikkigirl’s birthday in{" "}
+            X-MAN was the first one I painted. It’s the last one I have to give
+            away. The leftover paint showed up again on nikkigirl’s birthday in{" "}
             <Link prefetch={false} href="/shaolin/rip-biggie-smalls">
               rip biggie smalls
             </Link>
@@ -163,5 +165,73 @@ export function Homeward() {
         </div>
       </section>
     </>
+  );
+}
+
+export function Playbill() {
+  return (
+    <footer className={styles.playbill} aria-labelledby="playbill">
+      <h2 id="playbill">playbill.</h2>
+      <p className={styles.byline}>Christmas 2024 · seven acts</p>
+      <dl className={styles.cast}>
+        <dt>
+          <Link prefetch={false} href="/unclejimmy/fam/nikkigirl">
+            nikkigirl
+          </Link>
+        </dt>
+        <dd>Opened the house. Held Groot.</dd>
+        <dt>unclejimmy</dt>
+        <dd>
+          Dad. Paint, script, the occasional speaking part and a whole lot of
+          fetching paintings.
+        </dd>
+        <dt>Emma</dt>
+        <dd>The art student. X-MAN, Noahkopia, Lululemon and Transformer.</dd>
+        <dt>Noah</dt>
+        <dd>Dad’s teammate on the canvas swap.</dd>
+        <dt>bonnibel</dt>
+        <dd>A brief cameo. Last, but first.</dd>
+        <dt>lulu</dt>
+        <dd>No speaking role expected. See Act I.</dd>
+      </dl>
+      <p className={styles.note}>
+        The seven scripts are from Christmas 2024. I put the intermission and
+        closing together for this reading. The photos are of the paintings and
+        what came after. The Chronicles are excerpts and recollections.
+      </p>
+      <DataDump />
+      <blockquote className={styles.echo}>
+        <a
+          className={styles.byline}
+          href="https://www.reddit.com/r/painting/comments/1hl9xo0/comment/m3lcmlv/"
+        >
+          a reader · r/painting · December 24, 2024 · 07:51 CST
+        </a>
+        <p>“These are all time gifts!”</p>
+      </blockquote>
+      <Homeward />
+      <h3>the art student.</h3>
+      <p>She has a PORTFOLIO, son.</p>
+      <p>
+        “I learn I am creative from her creativity.”{" "}
+        <Link prefetch={false} href="/shaolin/strange-fruit">
+          strange fruit
+        </Link>
+      </p>
+      <p>
+        More Björk in{" "}
+        <Link prefetch={false} href="/shaolin/lulu-found-it">
+          lulu found it
+        </Link>{" "}
+        and{" "}
+        <Link prefetch={false} href="/shaolin/hunter">
+          hunter
+        </Link>
+        .
+      </p>
+      <p>
+        <FlowersInline>nikkigirl and lulu</FlowersInline>
+      </p>
+    </footer>
   );
 }

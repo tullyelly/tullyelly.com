@@ -527,3 +527,54 @@
     margin-inline: -1.5rem;
   }
 }
+
+.playbill {
+  max-width: 41rem;
+  margin: var(--air) auto 0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.playbill h2,
+.playbill h3 {
+  color: var(--green);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+.playbill h2 {
+  font-size: clamp(2.5rem, 6vw, 3.75rem);
+  margin-bottom: 0.6rem;
+}
+.playbill h3 {
+  font-size: 1.65rem;
+  margin: 3.5rem 0 1rem;
+}
+.artifact h3 {
+  margin-top: 0;
+}
+.cast {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  margin: 1.75rem 0 1rem;
+  border-bottom: 1px solid var(--hairline);
+}
+.cast dt,
+.cast dd {
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--hairline);
+}
+.cast dt {
+  font: 500 0.86rem/1.7 var(--font-jbmono);
+  padding-right: 0.5rem;
+  color: var(--green);
+}
+.echo {
+  margin-block: 3rem;
+}
+.echo p {
+  font-weight: 550;
+  font-size: 1.6rem;
+  line-height: 1.25;
+  margin-top: 0.6rem;
+  letter-spacing: -0.035em;
+}

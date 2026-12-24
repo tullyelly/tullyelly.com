@@ -1,3 +1,4 @@
+import { Playbill } from "./Playbill";
 import { Photograph, palette } from "./Photograph";
 import { homeward, concertDate } from "./paintings";
 import type { ReactNode } from "react";
@@ -609,6 +610,7 @@ export default function LostReading({ xMan }: ReadingProps) {
         {xMan && <Photograph {...xMan} />}
         <p className={styles.gift}>this time you get to keep it.</p>
       </section>
+      <Playbill />
     </article>
   );
 }

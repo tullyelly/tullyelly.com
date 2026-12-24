@@ -1,4 +1,3 @@
-import { DataDump, Homeward } from "@/app/unclejimmy/lost/Playbill";
 import { posts } from "@/app/unclejimmy/lost/RedditPost";
 import { render, screen } from "@testing-library/react";
 import LostReading from "@/app/unclejimmy/lost/Reading";
@@ -105,10 +104,11 @@ describe("lost's original running order", () => {
     expect(scene.querySelector("i")).toHaveTextContent(
       "look at your pretty boyfriend",
     );
-    expect(screen.getByRole("link", { name: "jeff meff" })).toHaveAttribute(
-      "href",
-      "/shaolin/jeff-meff",
-    );
+    expect(
+      screen
+        .getByRole("region", { name: "intermission." })
+        .querySelector('a[href="/shaolin/jeff-meff"]'),
+    ).toHaveAttribute("href", "/shaolin/jeff-meff");
   });
   it("keeps Emma’s auction, Corbin and teammate lines in order before Dad’s adaptation", () => {
     render(<LostReading />);
@@ -165,10 +165,9 @@ describe("lost's original running order", () => {
       /shirt she borrowed.*Subscribe and Save.*family has a bit of Mod Podge.*creative spark.*birthday gift.*hype man.*I can tolerate this blue.*grab next painting.*Your turn/,
     );
     expect(screen.getAllByText("swap paintings")).toHaveLength(1);
-    expect(screen.getByText("sturtevant")).toHaveAttribute(
-      "href",
-      "/shaolin/sturtevant",
-    );
+    expect(
+      scene.querySelector('a[href="/shaolin/sturtevant"]'),
+    ).toHaveAttribute("href", "/shaolin/sturtevant");
   });
   it("lets Emma tell the two-shirt story, then gives Lulu the last word on hugs", () => {
     render(<LostReading />);
@@ -258,12 +257,7 @@ describe("lost's original running order", () => {
     expect(rendered[5]).toHaveTextContent(/a reader.*Run on and roll out!/);
   });
   it("scopes displayed scores and all comment entries by date and links to the local posts", () => {
-    const { container } = render(
-      <>
-        <LostReading />
-        <DataDump />
-      </>,
-    );
+    const { container } = render(<LostReading />);
     const table = screen.getByRole("table", {
       name: /Reddit · 5 communities.*December 24, 2026/,
     });
@@ -290,7 +284,7 @@ describe("lost's original running order", () => {
       );
   });
   it("connects four publication dates to their Fam, painting and Chronicle in homeward order", () => {
-    const { container } = render(<Homeward />);
+    const { container } = render(<LostReading />);
     const rows = [...container.querySelectorAll("li")];
     expect(
       rows.map((row) => [
@@ -349,5 +343,26 @@ describe("lost's original running order", () => {
     rerender(<LostReading xMan={fixture} />);
     expect(screen.getAllByAltText(fixture.alt)).toHaveLength(2);
     expect(closing.querySelector("img")).toHaveAttribute("height", "800");
+  });
+  it("puts a single quiet playbill after the closing and credits the parts actually written", () => {
+    const { container } = render(<LostReading />);
+    const bill = screen.getByRole("region", {
+      name: "Closing",
+    }).nextElementSibling!;
+    expect(bill.tagName).toBe("FOOTER");
+    expect(
+      [...bill.querySelectorAll("dt")].map((el) => el.textContent),
+    ).toEqual(["nikkigirl", "unclejimmy", "Emma", "Noah", "bonnibel", "lulu"]);
+    expect(bill).toHaveTextContent(
+      /teammate.*brief cameo.*No speaking role.*intermission and closing/,
+    );
+    expect(
+      container.querySelectorAll("[data-testid=flowers-ack]"),
+    ).toHaveLength(1);
+    expect(screen.getAllByText(/These are all time gifts!/)).toHaveLength(1);
+    expect(bill.querySelectorAll("table")).toHaveLength(1);
+    expect(bill.querySelectorAll('a[href^="/unclejimmy/fam/"]')).toHaveLength(
+      5,
+    );
   });
 });
