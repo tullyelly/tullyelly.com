@@ -125,12 +125,19 @@ describe("lost's original running order", () => {
     ).toHaveTextContent("tour when it comes through Milwaukee");
     expect(intermission.querySelectorAll("img")).toHaveLength(2);
   });
-  it("opens on Dad’s actual materials without substituting a canvas for X-MAN", () => {
+  it("opens on a detail of X-MAN and saves the leftover paint for the playbill", () => {
     render(<LostReading />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "lost. for nikkigirl",
     );
-    expect(screen.getByText(/leftover paint · 2026/)).toBeVisible();
+    const detail = screen.getByAltText(/Little painted rainbows/);
+    expect(detail.closest("figure")).toHaveTextContent("X-MAN · detail");
+    expect(decodeURIComponent(detail.getAttribute("src")!)).toContain(
+      "/images/optimus/unclejimmy/lost/x-man.webp",
+    );
+    expect(
+      screen.getByAltText(/Paint left over/).closest("footer"),
+    ).toHaveAttribute("aria-labelledby", "playbill");
     expect(screen.getByText("Homogenic")).toBeVisible();
   });
   it("keeps the paper instructions in the script and gives the dedication its own paragraph", () => {

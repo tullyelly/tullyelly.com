@@ -2298,6 +2298,7 @@
     "/images/optimus/ugh/besties.webp",
     "/images/optimus/unclejimmy/hug-ball/THE-hug-ball.webp",
     "/images/optimus/unclejimmy/hug-ball/hug-ball.webp",
+    "/images/optimus/unclejimmy/lost/x-man.webp",
     "/images/optimus/unclejimmy/squad/jeff-meff/chromakopia.webp",
     "/images/optimus/uncomfortable/fern/fern-0.webp",
     "/images/optimus/uncomfortable/fern/fern-1.webp",
@@ -13954,6 +13955,11 @@
       "src": "/images/optimus/unclejimmy/hug-ball/hug-ball.webp",
       "width": 960,
       "height": 1200
+    },
+    {
+      "src": "/images/optimus/unclejimmy/lost/x-man.webp",
+      "width": 1920,
+      "height": 2550
     },
     {
       "src": "/images/optimus/unclejimmy/squad/jeff-meff/chromakopia.webp",

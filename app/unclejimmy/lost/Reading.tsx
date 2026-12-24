@@ -1,5 +1,5 @@
 import { Playbill } from "./Playbill";
-import { Photograph, palette } from "./Photograph";
+import { Photograph } from "./Photograph";
 import { homeward, concertDate } from "./paintings";
 import type { ReactNode } from "react";
 import Image from "next/image";
@@ -84,13 +84,13 @@ export function Memory({
 type Canvas = { src: string; alt: string; width: number; height: number };
 type ReadingProps = { xMan?: Canvas };
 
+const xManPhoto = {
+  src: "/images/optimus/unclejimmy/lost/x-man.webp",
+  width: 1920,
+  height: 2550,
+};
+
 function Opening({ xMan }: ReadingProps) {
-  const detail = xMan ?? {
-    alt: "Dabs of the paint I saved on the palette.",
-    src: palette,
-    width: 1920,
-    height: 2550,
-  };
   return (
     <header className={styles.titleBlock}>
       <div className={styles.cover}>
@@ -102,16 +102,15 @@ function Opening({ xMan }: ReadingProps) {
         </div>
         <figure className={styles.detail}>
           <Image
-            src={detail.src}
-            alt={detail.alt}
-            width={detail.width}
-            height={detail.height}
-            sizes="(max-width: 768px) 40vw, 400px"
+            {...(xMan ?? xManPhoto)}
+            alt={
+              xMan?.alt ??
+              "Little painted rainbows crossing the diagonal stripes of X-MAN."
+            }
+            sizes="(max-width: 992px) 100vw, 992px"
             preload
           />
-          <figcaption>
-            {xMan ? "X-MAN · detail" : "leftover paint · 2026"}
-          </figcaption>
+          <figcaption>X-MAN · detail</figcaption>
         </figure>
       </div>
     </header>
