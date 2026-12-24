@@ -85,6 +85,12 @@ type Canvas = { src: string; alt: string; width: number; height: number };
 type ReadingProps = { xMan?: Canvas };
 
 function Opening({ xMan }: ReadingProps) {
+  const detail = xMan ?? {
+    alt: "Dabs of the paint I saved on the palette.",
+    src: palette,
+    width: 1920,
+    height: 2550,
+  };
   return (
     <header className={styles.titleBlock}>
       <div className={styles.cover}>
@@ -96,12 +102,10 @@ function Opening({ xMan }: ReadingProps) {
         </div>
         <figure className={styles.detail}>
           <Image
-            {...(xMan ?? {
-              alt: "Dabs of the paint I saved on the palette.",
-              src: palette,
-              width: 1920,
-              height: 2550,
-            })}
+            src={detail.src}
+            alt={detail.alt}
+            width={detail.width}
+            height={detail.height}
             sizes="(max-width: 768px) 40vw, 400px"
             preload
           />
