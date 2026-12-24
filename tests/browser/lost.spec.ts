@@ -17,8 +17,11 @@ let readings: Record<string, string>;
 let css: string;
 let script: string;
 let profiles: Record<string, string>;
+let redirects: { source: string; destination: string; permanent: boolean }[];
 
 test.beforeAll(async ({ browser }) => {
+  const config = await import(path.resolve("next.config.mjs"));
+  redirects = await config.default.redirects();
   const { build } = await import("vite");
   const { default: tailwind } = await import("@tailwindcss/postcss");
   const result = await build({
@@ -101,6 +104,16 @@ async function mount(
     if (url.hostname !== "lost.test") return route.abort();
     if (url.pathname === "/fixture.js")
       return route.fulfill({ contentType: "text/javascript", body: script });
+    const redirect = redirects.find((rule) => rule.source === url.pathname);
+    if (redirect) {
+      // Playwright only intercepts the first request in an HTTP redirect
+      // chain. Follow the configured destination as a new local navigation.
+      expect(redirect.permanent).toBe(true);
+      return route.fulfill({
+        contentType: "text/html",
+        body: `<meta http-equiv="refresh" content="0;url=${redirect.destination}">`,
+      });
+    }
     const resource =
       url.pathname === "/_next/image"
         ? url.searchParams.get("url")!
@@ -131,10 +144,15 @@ async function mount(
       : "";
     return route.fulfill({
       contentType: "text/html",
-      body: `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>lost. for nikkigirl</title><style>${css}
+      body: `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>lost. for nikkigirl</title>
+      ${["inter/inter-latin-wght-normal", "inter/inter-latin-wght-italic", "jetbrains-mono/jetbrains-mono-latin-wght-normal"].map((name) => `<link rel="preload" href="${font(name)}" as="font" crossorigin>`).join("")}
+      <style>${css}
       @font-face{font-family:Inter;font-weight:100 900;src:url('${font("inter/inter-latin-wght-normal")}')}@font-face{font-family:Inter;font-weight:100 900;src:url('${font("inter/inter-latin-wght-italic")}');font-style:italic}
       @font-face{font-family:JBMono;font-weight:100 800;src:url('${font("jetbrains-mono/jetbrains-mono-latin-wght-normal")}')}
-      :root{--font-inter:Inter,sans-serif;--font-jbmono:JBMono,monospace}</style><main>${content}</main>${client}</html>`,
+      /* Match next/font/local’s metric adjustments in the production build. */
+      @font-face{font-family:InterFallback;src:local(Arial),local("Liberation Sans");ascent-override:89.79%;descent-override:22.36%;line-gap-override:0%;size-adjust:107.89%}
+      @font-face{font-family:MonoFallback;src:local(Arial),local("Liberation Sans");ascent-override:77.57%;descent-override:22.82%;line-gap-override:0%;size-adjust:131.49%}
+      :root{--font-inter:Inter,InterFallback,sans-serif;--font-jbmono:JBMono,MonoFallback,monospace}</style><main>${content}</main>${client}</html>`,
     });
   });
   await page.goto(`http://lost.test/unclejimmy/lost${hash}`);
@@ -295,7 +313,18 @@ test("each Fam invitation enters its scene, returns by Back and connects through
     nikkigirl: "unwrapping",
   })) {
     const profile = "http://lost.test/unclejimmy/fam/" + slug;
-    await page.goto(profile);
+    const printedSquad = ["jeff-meff", "bonnibel", "lulu"].includes(slug);
+    await page.goto(
+      printedSquad ? profile.replace("/fam/", "/squad/") : profile,
+    );
+    await expect(page).toHaveURL(profile);
+
+    await expect(
+      page.getByRole("heading", { name: /Collections inspired by/i }),
+    ).toBeAttached();
+    await expect(
+      page.getByRole("heading", { name: /recent chronicles for/i }),
+    ).toBeAttached();
 
     await expect(page.locator("link[rel=canonical]")).toHaveAttribute(
       "href",
@@ -333,10 +362,34 @@ test("each Fam invitation enters its scene, returns by Back and connects through
     await expect(scene).toBeFocused();
     await page.screenshot({ path: info.outputPath(slug + ".png") });
     await page.keyboard.press("Enter");
+    await page.waitForURL(
+      "http://lost.test/unclejimmy/lost" +
+        (slug === "nikkigirl" ? "" : "#" + anchor),
+    );
+    await page.evaluate(() => document.fonts.ready);
     await expect(page.locator("#" + anchor)).toBeInViewport();
+    if (slug !== "nikkigirl")
+      await expect(page.locator("#" + anchor)).toBeFocused();
     await page.goBack();
     await expect(page).toHaveURL(profile);
     await page.goForward();
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator("#" + anchor)).toBeInViewport();
+    await page.reload();
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator("#" + anchor)).toBeInViewport();
+    const post = (
+      {
+        "jeff-meff": "tyler",
+        eeeeeeeemma: "wu",
+        lulu: "bieber",
+        bonnibel: "rtj",
+        nikkigirl: "painter",
+      } as Record<string, string>
+    )[slug];
+    await expect(
+      page.locator("#reddit-" + post + " footer time"),
+    ).toHaveAttribute("datetime", "2026-12-24");
     await page.locator('a[href="/unclejimmy/fam/' + slug + '"]').click();
     await expect(page).toHaveURL(profile);
     await page.goBack();
