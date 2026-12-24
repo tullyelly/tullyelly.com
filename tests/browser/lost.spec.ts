@@ -1,5 +1,12 @@
 import { test, expect, type Page } from "@playwright/test";
 import path from "node:path";
+import { readFileSync } from "node:fs";
+
+// Playwright routing disables caching. Supply the same local fonts on reload
+// so the fallback typeface cannot move a restored fragment.
+const font = (name: string) =>
+  "data:font/woff2;base64," +
+  readFileSync(path.join("public/fonts", name + ".woff2")).toString("base64");
 
 let markup: string;
 let css: string;
@@ -83,8 +90,8 @@ async function mount(page: Page, hash = "", delayImages = false) {
     return route.fulfill({
       contentType: "text/html",
       body: `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>lost. for nikkigirl</title><style>${css}
-      @font-face{font-family:Inter;font-weight:100 900;src:url('/fonts/inter/inter-latin-wght-normal.woff2')}@font-face{font-family:Inter;font-weight:100 900;src:url('/fonts/inter/inter-latin-wght-italic.woff2');font-style:italic}
-      @font-face{font-family:JBMono;font-weight:100 800;src:url('/fonts/jetbrains-mono/jetbrains-mono-latin-wght-normal.woff2')}
+      @font-face{font-family:Inter;font-weight:100 900;src:url('${font("inter/inter-latin-wght-normal")}')}@font-face{font-family:Inter;font-weight:100 900;src:url('${font("inter/inter-latin-wght-italic")}');font-style:italic}
+      @font-face{font-family:JBMono;font-weight:100 800;src:url('${font("jetbrains-mono/jetbrains-mono-latin-wght-normal")}')}
       :root{--font-inter:Inter,sans-serif;--font-jbmono:JBMono,monospace}</style><main>${content}</main></html>`,
     });
   });
@@ -217,13 +224,16 @@ test("all initial act fragments land above their first lines without scripting",
       .evaluateAll((nodes) => nodes.map((n) => n.id));
     expect(ids).toHaveLength(7);
     for (const id of ids) {
+      await page.goto("about:blank");
       await page.goto("http://lost.test/unclejimmy/lost#" + id);
+      await expect(page.locator("#" + id)).toBeInViewport({ ratio: 1 });
       await page.reload();
+      await page.evaluate(() => document.fonts.ready);
       const heading = page.locator("#" + id);
       await expect(heading).toBeInViewport({ ratio: 1 });
       const y = (await heading.boundingBox())!.y;
       expect(y).toBeGreaterThanOrEqual(56);
-      expect(y).toBeLessThan(250);
+      expect(y, id).toBeLessThan(250);
     }
   } finally {
     await page.close();
@@ -240,7 +250,7 @@ test("each Fam invitation enters its scene, returns by Back and connects through
     eeeeeeeemma: "act-v-rent-free",
     lulu: "act-vi-lululemon",
     bonnibel: "act-vii-transformer",
-    nikkigirl: "lost-title",
+    nikkigirl: "unwrapping",
   })) {
     const profile = "http://lost.test/unclejimmy/fam/" + slug;
     await page.goto(profile);
@@ -264,7 +274,7 @@ test("the gift, cast, six linked sources and visible data follow the script", as
   await page.setViewportSize({ width: 390, height: 844 });
   await mount(page);
   await expect(
-    page.locator("#reddit-painter > div > p").first(),
+    page.getByText("hi, i’m nikkigirl.", { exact: true }),
   ).toBeInViewport();
   await expect(page.locator("article[id^=reddit-]")).toHaveCount(6);
   await expect(page.locator("table tfoot td")).toHaveText([
@@ -282,8 +292,10 @@ test("the gift, cast, six linked sources and visible data follow the script", as
     "Lululemon",
     "Transformer",
   ]);
-  const last = page.getByText("this time you get to keep it.", { exact: true });
   const closing = page.getByRole("region", { name: "Closing" });
+  const last = closing.getByText("this time you get to keep it.", {
+    exact: true,
+  });
   const canvas = closing.getByRole("img", { name: /little yellow 32/ });
   await expect(canvas).toHaveCSS("object-fit", "contain");
   await expect(canvas).toHaveCSS("transform", "none");
@@ -320,6 +332,8 @@ test("the gift, cast, six linked sources and visible data follow the script", as
     );
   });
   for (const [name, selector] of Object.entries({
+    unwrapping: "#unwrapping",
+    speech: "#unwrapping strong:first-of-type >> nth=0",
     opening: "#lost-title",
     wave: "#act-i-nikkigirl",
     invitation:
@@ -345,7 +359,7 @@ test("the gift, cast, six linked sources and visible data follow the script", as
       (delta) => window.scrollBy(0, delta),
       top - (name === "invitation" ? 240 : 120),
     );
-    if (name === "opening") await page.evaluate(() => window.scrollTo(0, 0));
+    if (name === "unwrapping") await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: info.outputPath(name + ".png") });
   }
   async function captureGift(name: string) {

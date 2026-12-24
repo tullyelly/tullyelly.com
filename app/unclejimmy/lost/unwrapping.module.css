@@ -1,0 +1,80 @@
+.performance {
+  max-width: 44rem;
+  margin: 0 auto var(--air);
+  padding-block-start: clamp(1.25rem, 4vw, 3.75rem);
+  font-size: clamp(1.16rem, 2.3vw, 1.45rem);
+  line-height: 1.55;
+  letter-spacing: -0.022em;
+}
+.part + .part {
+  margin-top: clamp(3.25rem, 8vw, 6rem);
+}
+.speaker {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  font: 600 0.875rem/1.5 var(--font-jbmono);
+  color: var(--green);
+  letter-spacing: 0;
+  margin-bottom: 1.75rem;
+}
+.speaker::after {
+  content: "";
+  height: 1px;
+  background: var(--hairline);
+  flex: 1;
+}
+.intro > p:first-child {
+  color: var(--bucks-green);
+  font-size: clamp(2.45rem, 9.8vw, 5.15rem);
+  font-weight: 730;
+  letter-spacing: -0.065em;
+  line-height: 1.08;
+}
+.performance i {
+  display: block;
+  font-size: 0.9em;
+  color: var(--green);
+}
+.performance i::before {
+  content: "[\00a0";
+}
+.performance i::after {
+  content: "\00a0]";
+}
+.aside {
+  padding: 1.1rem clamp(1rem, 3vw, 1.7rem);
+  background: color-mix(in srgb, var(--cream) 36%, var(--white));
+  border-inline-start: 3px solid var(--cream);
+  margin-bottom: clamp(2.5rem, 6vw, 4rem);
+}
+.speech strong {
+  font-size: clamp(1.7rem, 5.2vw, 2.85rem);
+  letter-spacing: -0.048em;
+  line-height: 1.17;
+  color: var(--bucks-green);
+  text-wrap: balance;
+  display: block;
+}
+.speech p:nth-child(3),
+.speech p:nth-child(7),
+.speech p:nth-child(9) {
+  margin-top: 0.3em;
+}
+.speech p:nth-child(10) {
+  margin-top: 2.2em;
+}
+@media (min-width: 860px) {
+  .performance {
+    max-width: 52rem;
+  }
+  .part {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 2.3rem;
+    align-items: start;
+  }
+  .speaker {
+    padding-top: 0.8rem;
+  }
+}

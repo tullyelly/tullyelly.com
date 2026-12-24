@@ -35,6 +35,42 @@ describe("lost's original running order", () => {
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
   });
 
+  it("keeps the live exchange before the cover and echoes only the last line", () => {
+    render(<LostReading />);
+    const live = screen.getByRole("region", { name: "At the unwrapping" });
+    expect(live.nextElementSibling?.querySelector("h1")).toHaveTextContent(
+      "lost. for nikkigirl",
+    );
+    expect(live.querySelector("img, a, [data-script]")).toBeNull();
+    expect([...live.querySelectorAll("p")].map((p) => p.textContent)).toEqual([
+      "nikkigirl",
+      "hi, i’m nikkigirl.",
+      "wave now",
+      "apparently, i’m still the opening act.",
+      "hand the phone to uncle jimmy",
+      "James",
+      "James, take a minute here. Tell them what they’re about to scroll through.",
+      ...[
+        "two christmases later.",
+        "four paintings have made their way home.",
+        "one stayed behind.",
+        "remember when i made you stand up in front of everyone and read a piece of paper telling you to stay right there so you could hold something?",
+        "well, here we go again.",
+        "i painted this one first.",
+        "i'm giving it away last.",
+        "without you, none of this is possible.",
+        "with you, everything is possible.",
+        "merry xmas, nikkigirl.",
+        "this time you get to keep it.",
+      ],
+    ]);
+    expect(live.querySelectorAll("i")).toHaveLength(3);
+    expect(live.querySelectorAll("strong")).toHaveLength(2);
+    expect(screen.getAllByText("this time you get to keep it.")).toHaveLength(
+      2,
+    );
+  });
+
   it("uses the permanent canonical and gift title", () => {
     expect(metadata.title).toBe("lost. for nikkigirl");
     expect(metadata.alternates?.canonical).toBe(

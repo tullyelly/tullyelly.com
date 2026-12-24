@@ -1,3 +1,4 @@
+import Unwrapping from "./Unwrapping";
 import { Playbill } from "./Playbill";
 import { Photograph } from "./Photograph";
 import { homeward, concertDate } from "./paintings";
@@ -114,6 +115,7 @@ function Opening() {
 export default function LostReading() {
   return (
     <article className={styles.reading} aria-labelledby="lost-title">
+      <Unwrapping />
       <Opening />
       <RedditPost name="painter" />
       <Memory slug="hunter" date="2026-06-26">
