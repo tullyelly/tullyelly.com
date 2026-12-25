@@ -1,0 +1,47 @@
+.threads {
+  scroll-margin-block-start: 5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 clamp(1rem, 3vw, 2.25rem);
+  border-block: 1px solid var(--hairline);
+  padding-block: 0.45rem;
+  margin: 0 auto 2rem;
+}
+.threads a {
+  padding-block: 0.55rem;
+  border-bottom: 0.16rem solid transparent;
+  font: 540 1rem/1.55 var(--font-inter);
+  letter-spacing: -0.025em;
+  text-decoration: underline;
+  text-decoration-color: color-mix(
+    in srgb,
+    var(--blue-contrast) 35%,
+    transparent
+  );
+}
+.threads a[aria-current] {
+  color: var(--green);
+  font-weight: 700;
+  text-decoration: none;
+  border-color: currentColor;
+}
+.threads a:hover {
+  color: var(--green);
+  text-decoration-color: currentColor;
+}
+.return {
+  margin: var(--air) auto 1rem;
+  text-align: center;
+  font: 500 0.88rem/1.6 var(--font-jbmono);
+}
+.return a {
+  padding-block: 0.75rem;
+}
+@media (max-width: 767px) {
+  .threads {
+    justify-content: flex-start;
+    margin-bottom: 2.75rem;
+  }
+}

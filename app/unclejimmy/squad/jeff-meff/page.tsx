@@ -1,3 +1,4 @@
+import FamLink from "@/app/unclejimmy/lost/FamLink";
 import CollectionRelationships from "@/components/identity/CollectionRelationships";
 import DataPageShell from "@/components/layout/DataPageShell";
 import PageIntro from "@/components/layout/PageIntro";
@@ -93,7 +94,14 @@ export default async function UncleJimmySquadJeffMeffPage() {
           For xmas 2024, I made a special series of paintings for the kiddos,
           titled <i>lost</i>, and we&rsquo;re going to share some content around{" "}
           <i>jeff meff</i>
-          &rsquo;s painting next. Let&rsquo;s start with the OG reddit post:
+          &rsquo;s painting next. Let&rsquo;s start with the OG reddit post,{" "}
+          <a
+            href="https://www.reddit.com/r/tylerthecreator/comments/1hla7n7/chromakopia/"
+            className="link-blue"
+          >
+            Chromakopia
+          </a>
+          .
         </p>
         <div className="rounded-lg border border-border bg-white p-2 shadow-sm">
           <RedditEmbed
@@ -108,25 +116,8 @@ export default async function UncleJimmySquadJeffMeffPage() {
           account, create a burner at least. 😉
         </p>
         <p className="text-[16px] md:text-[18px] text-muted-foreground">
-          Next up, I wrote a performance piece to go along with the painting
-          that I performed during last year&rsquo;s xmas party. Here's mr.
-          meff's specific script:
-        </p>
-        <div className="rounded-lg border border-border bg-white p-2 shadow-sm">
-          <iframe
-            src="https://docs.google.com/document/d/166haCo0TDXosPOp4qVVr6EoE0phSTCBOQ__DayjUTLU/preview"
-            title="jeff meff document"
-            className="h-[640px] w-full rounded-md border border-border"
-            allow="autoplay"
-          />
-        </div>
-        <p className="text-[16px] md:text-[18px] text-muted-foreground">
-          This is written in third person because <i>eeeeeeeemma</i> performed
-          what I wrote. Eventually, I&rsquo;ll build the rest of this
-          performance into the site as we keep iterating.
-        </p>
-        <p className="text-[16px] md:text-[18px] text-muted-foreground">
-          Stay tuned for more <i>lost</i> content coming soon!
+          I wrote this part of the Christmas 2024 dramedy in third person
+          because <i>eeeeeeeemma</i> performed it. <FamLink slug="jeff-meff" />
         </p>
         <p className="text-[16px] md:text-[18px] text-muted-foreground">
           Here's us at the concert a few months later!

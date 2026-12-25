@@ -1,79 +1,103 @@
 # lost. for nikkigirl
 
-WU-1427 owns the continuous reading experience at `/unclejimmy/lost`.
-WU-1428 establishes the first review passage: Act IV, the later Milwaukee and
-birthday memories, and the opening of Act V. Later acts and profile integration
-remain separate work. No source links or editorial instructions appear in the
-passage.
+WU-1427 owns the signed-out, continuous reading at `/unclejimmy/lost`.
+Its original order is nikkigirl, unclejimmy, X-MAN, Noahkopia, intermission,
+Rent Free, Lululemon, Transformer and closing. Keep the seven IDs in
+`app/unclejimmy/lost/acts.ts` stable. Only the original acts receive a mark
+from `buildRainbowColourList(7)`, by ordinal. Photographs use their own
+dimensions. The route opts out of the first-load scroll guard.
 
-`app/unclejimmy/lost/acts.ts` reserves stable IDs for the original seven acts.
-Only authored acts render. Colors come from `buildRainbowColourList(7)` by
-original ordinal; memories never consume a color. Keep these IDs for future Fam
-links. Text and photographs stay in document order with ordinary vertical scroll.
-The route skips the shared first-load scroll guard to preserve native scrolling.
+The running order and seven individually titled Google Docs linked in WU-1427
+are editorial sources. All 91 nonblank lines including directions matched the
+private transcription on December 24, 2026, treating soft breaks as new lines.
+The running order names an intermission and closing. Neither has a surviving
+script. Identify both as adaptations. No performance images or recordings exist.
+Keep private inputs and review evidence outside public assets and Git. James
+reviews the whole reading and sensitive wording before any publication.
 
-The reading uses existing Inter and JetBrains Mono fonts, site surface/text
-tokens, a narrower text measure and wider uncropped figures. Dimensions reserve
-image space. Directions remain italic script text, never visitor controls.
+## Opening and threads
 
-The original scripts and running order are editorial references in Jira.
-New first-person memory adaptations must stay distinguishable from Christmas
-2024 dialogue. Do not invent performance photographs, missing dialogue or handoff
-dates. James reviews public names, sensitive passages and wording before release.
+A fresh visit starts with the separately editable parts in `Unwrapping.tsx`.
+The italic live aside is a cue for James. The last line of his new reading
+returns under X-MAN. This performance is outside the original 91 passages.
 
-The first review does not authorize the other acts, printed QR changes, profile
-changes, database writes, publication or issue transitions.
+The **Read lost** links select the content below them. The default is
+`/unclejimmy/lost`. Missing, unknown and repeated thread values use the same
+whole reading. Ordinary links target the focusable `#read-lost` row to skip
+replaying the opening, clear old fragments and keep native history. Each
+view has a return link. Review a fresh visit, switch threads, reload, and
+check Back, Forward and the existing Fam and Reddit fragments. The canonical
+stays on the unqualified route.
+
+| Thread           | URL                  | What to review                                                                       |
+| ---------------- | -------------------- | ------------------------------------------------------------------------------------ |
+| the whole thing  | `/unclejimmy/lost`   | Live opening, cover, all seven acts, six local posts, memories, closing and playbill |
+| play & paintings | `?thread=play`       | Same 91 passages and original speakers, five full canvases and the two silent cues   |
+| reddit           | `?thread=reddit`     | Six official frames in Chicago time order, each with its own dated local copy        |
+| photos           | `?thread=photos`     | Eight uncropped photographs in one viewer, starting with X-MAN                       |
+| chronicles       | `?thread=chronicles` | Twelve published excerpts, oldest first, from the promise to sturtevant              |
+
+Edit the script once in `Reading.tsx`. The companion views share `photos.ts`,
+`acts.ts`, the source records in `RedditPost.tsx` and the site image viewer.
+When editing the original Chronicles, check the paragraph openings in
+`chronicle-excerpts.ts` against Contentlayer’s raw MDX. Preserve the Chicago
+publication dates. The show on February 6 and the December 26 recollection
+are separate dates in 2025.
 
 ## Local checks
 
-`SKIP_DB=true npm run test:prepared -- --runInBand __tests__/lost-reading.test.tsx`
-checks the running order, original act colors, metadata and surviving cue order.
+`SKIP_DB=true npm run test:prepared -- --runInBand __tests__/lost-`
+checks order, metadata, source boundaries and the Milwaukee sequence.
 
-`PLAYWRIGHT_BROWSERS_PATH=.pw-browsers npx playwright test --config
-playwright.lost.config.ts` mounts the real reading with site CSS, fonts and local
-photographs in an isolated Chromium document. It starts no server, opens no
-database or environment files, and blocks external hosts. Screenshots are saved
-under `test-results/`. It checks narrow/desktop layout, reverse scrolling,
-fragment history, reduced motion, enlarged type and delayed image loads.
-The fixture supplies reading-pane padding; it does not verify the live Next
-layout, signed-out middleware, route hydration, rendered metadata or initial
-server HTML fragment resolution. The ordinary app E2E seed is not authorized.
+`PLAYWRIGHT_BROWSERS_PATH=.pw-browsers npx playwright test --config playwright.lost.config.ts`
+builds the reading once and serves its initial HTML inside an isolated Chromium
+fixture with site fonts, CSS, pane gutters and local images. All requests are
+intercepted. This needs no development server, database or seed. It exercises
+native fragment navigation, Back, reverse scroll, reduced motion, enlarged text
+and delayed media. Use `--output=.cache/lost-review/after` for private evidence.
+For a private HTML capture of each reading and its accessibility tree, add
+`LOST_PRIVATE_PROOF=1` to the Playwright environment. Keep this output local.
 
-## First-passage source record
+The fixture renders the AppShell pane and both Fam templates with empty
+signed-out data. It follows destinations from the Next redirect configuration
+using local navigations. It hydrates the viewer and Reddit components, accepting
+simulated readiness messages from the intercepted widget origin. On an
+authorized running target check real HTTP redirects, site chrome, signed-out
+metadata, hydration, Back and both a live gallery and a music post on Reddit.
+Check that each saved copy remains readable when a frame fails.
 
-The complete WU-1427 hierarchy and dependency links were inspected live on
-December 23, 2026. WU-1428 is first; it blocks WU-1432 and WU-1435. All later
-stories remain outside this implementation.
+## Review before publication
 
-| Passage               | Source and treatment                                                                                                                                  |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Emma’s Noahkopia      | Original Act IV script, read through connected Drive; dialogue and directions retained in order                                                       |
-| Christmas Eve promise | Exact Reddit sentence transcribed in WU-1427; Reddit itself was unavailable to the web reader                                                         |
-| Milwaukee             | Higher-resolution `bonnibel/chromakopia.webp`, shown once; event date independently checked against Fiserv Forum                                      |
-| Birthday ride         | `content/chronicles/jeff-meff.mdx`, February 16, 2026; shortened first-person memory with its distinct back-seat photograph                           |
-| QR aside              | `content/chronicles/blank-canvas.mdx`, February 17, 2026; adapted memory, no handoff claimed                                                          |
-| Return to Act V       | Original Rent Free script, read through connected Drive; one teammate cue, wallet joke and swap, ending at the borrowed shirt and its real photograph |
+Keep the reference files, exact editorial decisions and screenshots in the
+ignored `.cache/lost-review/` directory, outside `public/`. Neither the reading
+nor the tests load that directory. Check the complete reading in one sitting.
 
-The running order and all seven original scripts were read for context. Later
-acts, the original dedication and new ending have not been adapted here.
-The `bonnibel` Chronicle supplies editorial memory context; no extra explanation
-was placed after the concert photograph. Existing optimized assets were reused
-without modification; their intrinsic dimensions were inspected from the bytes.
+- James reviews the personal context, the invitation in III, public names,
+  identity passages, quotations and permission for each family photograph.
+  Confirm the speaking parts, prop help, cameo and acknowledgments in the
+  playbill against his recollection.
+- Rehearse the phone handoff, James’s unscripted pause, his supplied reading,
+  the adapted intermission, closing, repeated last line and gift reveal.
+  The opening detail and uncropped closing share the 1920 × 2550
+  `/images/optimus/unclejimmy/lost/x-man.webp` photograph. Only the opening
+  uses a CSS crop. Check the little rainbows against the final frame, including
+  the QR label and yellow 32. The leftover paint belongs in the playbill.
+- Read aloud. Check a physical phone and screen reader. With an unbriefed
+  reader, say “Here’s the phone. Take your time.” Observe the handoff,
+  Milwaukee, the return to Act V and the ending without coaching them to
+  change threads. Afterwards ask “What stayed with you?”
+  Leave the interpretation to the reader.
 
-James’s first review is pacing, type, image scale and the adapted QR aside.
-Full app-shell/signed-out routing and rendered SEO, real assistive-technology
-testing, physical phone testing and an unbriefed reader remain unrun.
-Before later publication, James still selects X-MAN imagery, sensitive public
-names/passages, credits, adaptation wording, family image permissions and the
-gift reveal. The missing X-MAN original does not block this IV–V review.
+## Paper proof after an approved release
 
-Local review evidence: workflow/content/lint/docs/type/Prisma stages and full
-thresholded Jest passed with `SKIP_DB=true`: 294 suites and 2,268 tests passed;
-two suites and six opt-in tests were skipped. Coverage: statements 89.34%,
-branches 82.40%, functions 86.79%, lines 90.76%. Four isolated Chromium checks
-passed. Metadata, formatting and punctuation checks passed. The production build
-passed through `build:validated` after replacing an external dependency symlink
-with local dependencies; the successful source checks were not repeated.
-No server was started. Database-writing integration and rendered app/SEO checks
-remain unrun. Phone screenshots are in `.cache/lost-review/`; they show the
-reading fixture, not the running app shell.
+1. Compare the address on the photographed X-MAN label,
+   `https://www.tullyelly.com/unclejimmy/lost`, to the live canonical
+   and verify the redirect chain signed out. Confirm a fresh visit starts at
+   the opening. Resolve any mismatch before relying on the label.
+2. Leave the four existing codes unchanged. Verify the printed squad paths for
+   bonnibel, jeff-meff and lulu and the direct Fam path for eeeeeeeemma.
+   Check the profile links to the acts and Back, plus nikkigirl’s opening link.
+3. Use the confirmed permanent URL without a fragment. Exclude preview and
+   temporary addresses. James scans a paper proof at intended size with a
+   signed-out phone and checks the opening before affixing anything to X-MAN.
+   James owns delivery, final acceptance and Jira closure.
