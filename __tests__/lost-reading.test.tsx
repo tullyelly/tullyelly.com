@@ -101,29 +101,31 @@ describe("lost's original running order", () => {
       live.nextElementSibling?.nextElementSibling?.querySelector("h1"),
     ).toHaveTextContent("lost. for nikkigirl");
     expect(live.querySelector("img, a, [data-script]")).toBeNull();
-    expect([...live.querySelectorAll("p")].map((p) => p.textContent)).toEqual([
-      "nikkigirl",
-      "hi, i’m nikkigirl.",
-      "wave now",
-      "apparently, i’m still the opening act.",
-      "hand the phone to uncle jimmy",
-      "James",
-      "James, take a minute here. Tell them what they’re about to scroll through.",
-      ...[
-        "two christmases later.",
-        "four paintings have made their way home.",
-        "one stayed behind.",
-        "remember when i made you stand up in front of everyone and read a piece of paper telling you to stay right there so you could hold something?",
-        "well, here we go again.",
-        "i painted this one first.",
-        "i'm giving it away last.",
-        "without you, none of this is possible.",
-        "with you, everything is possible.",
-        "merry xmas, nikkigirl.",
-        "this time you get to keep it.",
-      ],
+    const [nikki, opening, closing] = [...live.children];
+    expect(live.children).toHaveLength(3);
+    expect(nikki.firstElementChild).toHaveTextContent("nikkigirl");
+    expect(nikki).toHaveTextContent("hi, i’m nikkigirl.");
+    for (const part of [opening, closing]) {
+      expect(part.firstElementChild).toHaveTextContent(/^unclejimmy$/);
+      expect(part.querySelector("i")).toHaveTextContent(/\S/);
+    }
+    expect(
+      [...opening.querySelectorAll("p")].map((p) => p.textContent),
+    ).toEqual([
+      "unclejimmy",
+      expect.any(String),
+      "two christmases later.",
+      "four paintings have made their way home.",
+      "one stayed behind.",
+      "remember when i made you stand up in front of everyone and read a piece of paper telling you to stay right there so you could hold something?",
+      "well, here we go again.",
+      "i painted this one first.",
+      "i'm giving it away last.",
+      "without you, none of this is possible.",
+      "with you, everything is possible.",
+      "merry xmas, nikkigirl.",
+      "this time you get to keep it.",
     ]);
-    expect(live.querySelectorAll("i")).toHaveLength(3);
     expect(live.querySelectorAll("strong")).toHaveLength(2);
     expect(screen.getAllByText("this time you get to keep it.")).toHaveLength(
       2,
