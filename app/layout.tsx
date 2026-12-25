@@ -88,7 +88,9 @@ export default async function RootLayout({
       <body className="font-sans text-foreground">
         {/* Keep overlay provider first so it sits above all UI */}
         <GlobalProgressProvider />
-        <Script id="boot-scroll-guard" strategy="beforeInteractive">{`
+        {pathname !== "/unclejimmy/lost" && (
+          <>
+            <Script id="boot-scroll-guard" strategy="beforeInteractive">{`
   (function () {
     try { history.scrollRestoration = 'manual'; } catch (e) {}
     var lock = !location.hash;
@@ -111,7 +113,9 @@ export default async function RootLayout({
     }
   })();
 `}</Script>
-        <InitialScrollGuard />
+            <InitialScrollGuard />
+          </>
+        )}
         <MenuProvider value={menuTree}>
           <CommandMenuProvider items={menu.tree}>
             <Providers>

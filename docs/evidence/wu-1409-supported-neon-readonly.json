@@ -1,5 +1,5 @@
 {
-  "observedAt": "2026-12-14T05:09:50.231214+00:00",
+  "observedAt": "2026-12-25T23:43:43.004009+00:00",
   "project": "rough-bush-94516855",
   "database": "tullyelly_db",
   "readOnly": true,
@@ -39,7 +39,7 @@
     "No migration DDL or write-producing proof executed",
     "No runtime credential, host installation, activation or production acceptance",
     "Native TEMP/large-object/resource capabilities remain; protection is application-scoped",
-    "Existing 90-day expiry remains; removal was rejected by automatic approval review pending explicit approval"
+    "Existing 90-day expiry remains as explicitly directed on December 25; renewal is separate from routine logs"
   ],
   "separateNeonAppConsent": {
     "oauthScopes": ["read", "write", "*"],
@@ -66,5 +66,58 @@
     "parallel": "u",
     "leakproof": false,
     "kind": "f"
+  },
+  "resume": {
+    "date": "2026-12-25",
+    "reconciledMain": "2ebc0e9229056a95a81592795fde74a75cfa2f3c",
+    "immutableRoutineAssertionsBothTargets": true,
+    "membershipDrift": false,
+    "operatorAuthorityBothTargets": true,
+    "endpointPinsBothTargets": true,
+    "policyProjectionsBothTargets": "11 exact checks; all findings false or zero using existing disabled production role",
+    "hostInstallation": "No service identity or public installation paths found; no protected secret was read",
+    "chronicle": {
+      "path": "content/chronicles/brickhead.mdx",
+      "date": "2026-12-13",
+      "set": "30732",
+      "sourceSection": true,
+      "publicUrl": "https://tullyelly.com/shaolin/brickhead",
+      "publicHttpContentVerified": true,
+      "protectedAcceptanceStillPending": true
+    },
+    "futureScope": "WU-1469 blocked by WU-1409; neither WU-1469 nor WU-1408 implemented",
+    "closure": "James owns final acceptance and closure",
+    "dependencyAudit": {
+      "productionAudit": {
+        "info": 0,
+        "low": 0,
+        "moderate": 20,
+        "high": 10,
+        "critical": 1,
+        "total": 31
+      },
+      "bundledAdvisoryPaths": [],
+      "inputCount": 142,
+      "existingMainLockUnchanged": true
+    }
+  },
+  "releasePreparation": {
+    "publicAliases": ["tullyelly.com", "www.tullyelly.com"],
+    "readyDeployment": "dpl_DuXCm4Y8oWqxBqCxxqKsQeN9zbqk",
+    "verifiedProductionSha": "2ebc0e9229056a95a81592795fde74a75cfa2f3c",
+    "guardedFiles": [
+      "db/migrations/105_bricks_automation_boundary.sql",
+      "db/migrations/106_bricks_application_policy.sql",
+      "db/migrations/107_bricks_runtime_enrollment.sql"
+    ],
+    "proposedCompatibilityRecord": {
+      "version": 1,
+      "scope": "application-only",
+      "baselineSha": "2ebc0e9229056a95a81592795fde74a75cfa2f3c",
+      "schemaDiffSha256": "ca59b47d4716379b87bff9d7849376a09080794b51c1e59a91aa5713fabd3826",
+      "rationale": "105 is already applied in both targets and remains immutable. 106 repairs the disabled application-scoped policy and binding; separate 107 enrollment remains owner-gated. Existing site readers use unchanged Bricks columns. Application build and deployment do not execute these SQL files or activate the protected runner. This record addresses application compatibility only; it authorizes no SQL, enrollment, credential, activation or release."
+    },
+    "protectedRecordUpdated": false,
+    "approval": "Exact proposed record requires owner approval before changing releases/deferred-schema.json; refresh if production baseline or guarded SQL changes"
   }
 }

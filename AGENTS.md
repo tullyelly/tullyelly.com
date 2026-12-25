@@ -75,8 +75,7 @@ James executes reviewed migration, repair, grant and migration-ledger SQL manual
 through his existing DataGrip connections: existing development first, then
 existing production after development validation and fresh checks embedded in
 the production execution files.
-Except for the approved log-bricks case below, Cipher and every delegated agent
-have read-only access to both databases through
+Cipher and every delegated agent have read-only access to both databases through
 all routes, including scripts, tests, APIs, browser actions and workflows. They
 must not trigger migration executors, seeds, cleanup, rollback fixtures,
 authentication/session writes, collection or import. Runner status/verify can
@@ -98,40 +97,21 @@ executor is not authorized by this policy. No new recovery environment or
 mandatory isolated restore proof is required; document actual backup coverage,
 unrun recovery checks and accepted limitations before production approval.
 
-## Approved skill exception; Bricks logging
+## Bricks automation preparation; WU-1409
 
-For an explicit LEGO log request only, agents may use the enabled, reviewed
-named Bricks operation following [log-bricks](.agents/skills/log-bricks/SKILL.md)
-and [the secure operation guide](docs/bricks-logging-operation.md). Routine logs
-need no manual SQL. The PostgreSQL-enforced scope permits missing header/day
-inserts, confirmed same-day bags replacement, immutable request receipts and
-minimal durable audit. No header corrections, deletes, generic SQL, app/admin
-credential, unrelated data or unsolicited collection is authorized.
-
-WU-1409 replaces the old same-user/admin enablement instructions. Secrets, write
-policy and reviewed artifacts must stay outside the editable checkout and agent
-execution identity. Only the protected adapter may access the isolated runtime
-credential. Never self-approve, repin an artifact/policy, weaken TLS, restore a
-legacy path or use a broad write tool as fallback. Missing authorization or
-excess privileges blocks saving. Readiness and emergency stops fail closed.
-Structural SQL/grants and credential provisioning remain owner-controlled;
-preparing or reading these files never authorizes application or activation.
-WU-1408's remote clients, optional ratings and completion history remain future
-work. Previews, MDX-only requests, audits and unrelated database work stay
-read-only. Logging never authorizes commit, publication, merge or deployment.
-
-For application automation, distinguish exact reviewed Neon platform defaults
-from application privileges. Use the supported application-scoped policy in
-[the Bricks guide](docs/bricks-logging-operation.md): no provider-support dependency,
-managed ACL rewrites, pg_catalog grants or branch-wide PUBLIC changes. Pin native
-and definer dependency inventories; reject unexpected rights and code drift.
-Preserve applied 105 history. Policy repair stays disabled; private enrollment,
-expiry changes and production activation keep their own approval boundaries.
+Prepare the application-scoped protected operation using
+[the owner guide](docs/bricks-logging-operation.md). Preserve applied 105 and its
+history. Use exact reviewed native permissions and definer dependencies; do not
+reopen provider support or rewrite managed, pg_catalog or branch-wide PUBLIC ACLs.
+Agent database access stays read-only during preparation. Any future protected
+logging exception requires James's explicit scoped authorization and activation;
+a skill, PR or successful readiness check does not grant that exception.
+Preserve credential isolation, 90-day enrollment expiry and release approvals.
+WU-1408 and WU-1469 are future consumers, not implementation scope here.
 
 ## Mandatory database preparation handoff
 
-Except for the explicit existing-schema log-bricks operation above, for every
-database mutation or ledger change follow the existing
+For every database mutation or ledger change, follow the existing
 [database-migrations skill](.agents/skills/database-migrations/SKILL.md) and
 [manual procedure](docs/manual-migrations.md). Cipher prepares; James executes.
 Use two complete DataGrip files: canonical migration first, separate ledger SQL

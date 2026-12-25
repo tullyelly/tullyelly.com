@@ -3,10 +3,9 @@ name: database-migrations
 description: Prepare or review tullyelly database mutations, including schema, data-only changes, backfills, repairs, grants, functions, triggers, constraints and migration-ledger maintenance, with James-operated DataGrip handoffs.
 ---
 
-Explicit existing-schema [log-bricks](../log-bricks/SKILL.md) requests are the
-approved direct-data-write exception; routine build logging creates no migration
-or ledger files. That exception does not cover schema, grants, access changes or
-unrelated data. For every other covered database change, use this procedure.
+Bricks automation preparation follows this manual boundary. A future named
+logging exception requires explicit owner authorization and activation; the skill
+or proposed implementation alone grants no database write authority.
 
 ## Review versus preparation
 

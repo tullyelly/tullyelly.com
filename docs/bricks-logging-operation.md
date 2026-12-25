@@ -8,6 +8,26 @@ No Neon support, managed database ACL change, pg_catalog grant or branch-wide
 PUBLIC rewrite is required. No database mutation or activation was performed by
 Cipher. WU-1409 remains In Progress; WU-1408 features are deferred.
 
+## December 25 resume evidence
+
+Read-only inspection reconfirms 105 applied with matching checksums in both
+targets, no 106/107 ledger rows, disabled controls/clients/logins, and the copied
+production binding in development. The seven immutable routine assertions and
+operator authority pass in both targets; memberships and endpoint pins match.
+Native/definer fingerprints are unchanged. Eleven exact application policy
+projections report no unexpected privileges using the existing disabled role;
+the missing development role remains uncreated until owner execution.
+
+Production 30732 is already header 11 / day 12 for December 13, one bag, 7.9/10,
+with zero protected receipts. The existing `content/chronicles/brickhead.mdx`
+section and public HTTP content at `/shaolin/brickhead` both reference that set
+and date. Acceptance must reuse these facts and preserve the authored narrative;
+no duplicate log or new Chronicle section is needed. Protected readback/replay
+remain pending authorized activation. James retains final acceptance/closure.
+
+WU-1469 will reuse the protected runner conventions; it remains blocked by this
+story. Do not implement that operation or WU-1408 as part of Bricks enablement.
+
 ## Application boundary and reviewed platform permissions
 
 The caller submits only versioned typed JSON through `bricks:log` or the stdio
@@ -197,11 +217,31 @@ standing Bricks write authority. No connector setting was changed during prepara
    production policy, leaving write false. Cipher verifies actual target/permissions,
    read readiness and the exact pending 30732/day/receipt. Refresh artifact approval
    for any source or policy change; no admin fallback.
-3. Owner explicitly activates only this protected writer and authorizes the real
+3. Owner explicitly authorizes the narrow named-operation exception to the current
+   read-only agent boundary, activates only this protected writer, and authorizes the real
    LEGO 30732 / 2026-12-13 / finished / one bag / 7.9 request. Cipher saves or
    reconciles existing records, verifies both IDs and durable receipt, proves same
-   request replay and confirms Chronicle placement. Only demonstrated protected
-   operation closes WU-1409. Normal complete logs thereafter need one message.
+   request replay and confirms Chronicle placement. Record the demonstrated protected operation and Chronicle result as acceptance
+   evidence. James owns final acceptance and closure. Normal complete logs
+   thereafter need one message.
+
+## Release preparation
+
+Both public aliases were independently observed at READY deployment
+`dpl_DuXCm4Y8oWqxBqCxxqKsQeN9zbqk`, source
+`2ebc0e9229056a95a81592795fde74a75cfa2f3c`, on December 25. The complete guarded
+schema diff contains only added 105, 106 and 107; no existing migration, schema
+mirror or Prisma schema changes. The live 105 application and unchanged site
+columns support an application-only compatibility proposal. SQL execution and
+the protected local artifact remain separate from a site deployment.
+
+The exact candidate record and guarded diff digest are prepared in
+[evidence](evidence/wu-1409-supported-neon-readonly.json), under
+`releasePreparation.proposedCompatibilityRecord`. The protected
+`releases/deferred-schema.json` is unchanged. Its current binding does not cover
+this diff; owner approval of the candidate is required before updating that
+record for an actual release. Refresh aliases, source and digest if any advances.
+This review is not merge, deployment, SQL or activation authorization.
 
 ## Residual risks, expiry and revocation
 
@@ -218,11 +258,9 @@ The supported control is secret isolation plus fixed typed code, pinned platform
 and application policy, connection/time limits, audit and independent revocation;
 no claim of a universal SQL sandbox is made.
 
-The existing 90-day root/database enrollment expiry is retained. This means a
-periodic owner renewal is still required; the requested no-recurring-intervention
-experience is not fully satisfied under that existing bound. Automatic approval
-review rejected changing it to indefinite delegation without explicit approval.
-Do not auto-renew, silently remove expiry or claim this limitation is resolved.
+The existing 90-day root/database enrollment expiry is retained, as directed on
+December 25. Periodic owner renewal is separate from routine builds; normal logs
+require no recurring DataGrip steps. Do not auto-renew or remove expiry.
 
 Root can set writeEnabled=false while retaining reads for recovery, disable read
 as well, remove the narrow sudo rule, or stop the one-shot process for immediate

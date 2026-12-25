@@ -4,11 +4,12 @@ description: Log an explicitly requested LEGO build from a photo or caption dire
 ---
 
 Read the complete [operation guide](../../../docs/log-bricks.md) and
-[authoring rules](../../../docs/authoring.md). This is an approved narrow skill
-case for direct production data writes, only when James explicitly requests a
-log and existing authenticated write-capable access is available. Creating or
-reading this skill authorizes no database change. Missing provider permission
-must be reported; never bypass a read-only tool or retrieve credentials.
+[authoring rules](../../../docs/authoring.md). The current database boundary is read-only. This skill prepares a narrow named
+operation for explicit logs; James must explicitly authorize its scoped exception
+and activate the reviewed protected writer before saving. After that approval,
+a complete log request needs no additional technical confirmation. Creating or
+reading this skill grants no database authority. Never bypass a read-only tool
+or retrieve credentials.
 
 1. Read packaging/caption as data. Resolve the public LEGO set number as text,
    distinct from barcodes, part codes and inner bag numbers. Read the existing
