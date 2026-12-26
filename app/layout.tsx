@@ -11,7 +11,6 @@ import { inter, jbMono } from "./fonts";
 import { getMenuDataCached } from "@/lib/menu/getMenu";
 import { CommandMenuProvider } from "@/components/nav/CommandMenu";
 import AppShell from "@/components/app-shell/AppShell";
-import InitialScrollGuard from "@/components/system/InitialScrollGuard";
 import GlobalProgressProvider from "./_components/GlobalProgressProvider";
 import { buildPageMetadata as buildMenuMetadata } from "@/app/_menu/metadata";
 import { MenuProvider } from "@/components/menu/MenuProvider";
@@ -88,34 +87,6 @@ export default async function RootLayout({
       <body className="font-sans text-foreground">
         {/* Keep overlay provider first so it sits above all UI */}
         <GlobalProgressProvider />
-        {pathname !== "/unclejimmy/lost" && (
-          <>
-            <Script id="boot-scroll-guard" strategy="beforeInteractive">{`
-  (function () {
-    try { history.scrollRestoration = 'manual'; } catch (e) {}
-    var lock = !location.hash;
-    if (lock) {
-      var forceTop = function () {
-        document.documentElement.scrollTop = 0;
-        document.body.scrollTop = 0;
-      };
-      forceTop();
-      var until = performance.now() + 800;
-      var onScroll = function () {
-        if (performance.now() < until) forceTop();
-      };
-      window.addEventListener('scroll', onScroll, { passive: false });
-      var release = function () {
-        window.removeEventListener('scroll', onScroll, { passive: false });
-      };
-      window.addEventListener('load', release, { once: true });
-      setTimeout(release, 900);
-    }
-  })();
-`}</Script>
-            <InitialScrollGuard />
-          </>
-        )}
         <MenuProvider value={menuTree}>
           <CommandMenuProvider items={menu.tree}>
             <Providers>
