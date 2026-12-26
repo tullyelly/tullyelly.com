@@ -125,7 +125,11 @@ export function Explorer({
         <div
           aria-live="polite"
           aria-atomic="true"
-          className="rounded-lg border-l-4 border-[var(--blue)] bg-[color-mix(in_srgb,var(--blue)_6%,white)] p-3"
+          className={
+            small && !single && selected === initial
+              ? "sr-only"
+              : "rounded-lg border-l-4 border-[var(--blue)] bg-[color-mix(in_srgb,var(--blue)_6%,white)] p-3"
+          }
         >
           <Values row={selected} />
         </div>
@@ -194,22 +198,25 @@ export function Explorer({
               Reset
             </button>
           )}
-          {!small && !single && (
-            <Downloads
-              title={title}
-              scope={scope}
-              rows={rows}
-              series={series}
-              bars={bars}
-            />
-          )}
+          {!small &&
+            !single &&
+            rows.some((r) => r.values.some((v) => v.value !== null)) && (
+              <Downloads
+                key={scope + series.map((s) => s.name).join("/")}
+                title={title}
+                scope={scope}
+                rows={rows}
+                series={series}
+                bars={bars}
+              />
+            )}
           {dataHref && !large ? (
             <a className={action} href={dataHref}>
               View data
             </a>
           ) : (
             (!single || data) && (
-              <details className="min-w-0 flex-1 basis-32">
+              <details className="min-w-0 flex-1 basis-32 open:basis-full">
                 <summary className={action + " cursor-pointer"}>
                   View data
                 </summary>

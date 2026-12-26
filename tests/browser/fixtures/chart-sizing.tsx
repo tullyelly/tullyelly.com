@@ -1,3 +1,4 @@
+import HomieTagUsageSummary from "@/app/cardattack/homies/_components/HomieTagUsageSummary";
 import Gallery from "./chart-gallery";
 import * as React from "react";
 import CategoryOverview from "@/components/categories/CategoryOverview";
@@ -169,6 +170,22 @@ function Harness() {
   const [generation, setGeneration] = React.useState(0);
   const [empty, setEmpty] = React.useState(false);
   const [compact, setCompact] = React.useState(false);
+  if (params.has("tag-details"))
+    return (
+      <main className="p-4">
+        <HomieTagUsageSummary
+          rows={[
+            {
+              ...tags[0],
+              name: "Giannis Antetokounmpo",
+              tag: "freak",
+              href: "/cardattack/homies/freak",
+            },
+            ...tags.slice(1),
+          ]}
+        />
+      </main>
+    );
   if (params.has("categories")) {
     const category = {
       category_id: "1",

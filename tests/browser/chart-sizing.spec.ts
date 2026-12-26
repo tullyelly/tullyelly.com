@@ -543,13 +543,13 @@ test("offline chart gallery", async ({ page }) => {
     await expect
       .poll(() =>
         page
-          .locator(".plot svg")
+          .locator("[data-chart-plot] svg.recharts-surface")
           .evaluateAll((nodes) =>
             nodes.every(
               (el) =>
                 Math.abs(
                   el.getBoundingClientRect().width -
-                    el.closest(".plot")!.clientWidth,
+                    el.parentElement!.clientWidth,
                 ) < 2,
             ),
           ),
@@ -571,18 +571,18 @@ test("offline chart gallery", async ({ page }) => {
   await expect.poll(spacing).toBeCloseTo(197 / 8, 1);
   const slider = homie.getByRole("slider");
   await slider.press("Home");
-  await expect(homie.getByRole("status")).toContainText("921 cards");
+  await expect(homie.locator("[aria-atomic]")).toContainText("921 cards");
   await slider.press("ArrowRight");
   await homie.getByText("Equal spacing").tap();
   await expect.poll(spacing).toBeCloseTo(1);
-  await expect(homie.getByRole("status")).toContainText("954 cards");
+  await expect(homie.locator("[aria-atomic]")).toContainText("954 cards");
   const trigger = homie.getByRole("button", { name: /Expand/ });
   await trigger.press("Enter");
   const panel = page.getByRole("dialog");
-  await expect(panel.getByRole("status")).toContainText("954 cards");
+  await expect(panel.locator("[aria-atomic]")).toContainText("954 cards");
   await panel.getByText("Rank", { exact: true }).tap();
   await panel.getByText("View data").tap();
-  await expect(panel.locator("tbody tr")).toHaveCount(12);
+  await expect(panel.locator("li")).toHaveCount(12);
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
   const category = page.getByRole("article", {
@@ -602,18 +602,35 @@ test("offline chart gallery", async ({ page }) => {
   await category.getByRole("slider").press("Home");
   for (let i = 0; i < 4; i++)
     await category.getByRole("slider").press("ArrowRight");
-  await expect(category.getByRole("status")).toContainText("Rank unrecorded");
+  await expect(category.locator("[aria-atomic]")).toContainText(
+    "Rank unrecorded",
+  );
   const trade = page.getByRole("article", { name: "TCDb card traffic" });
   await trade.getByRole("button", { name: "Received", exact: true }).tap();
-  await expect(trade.getByRole("status")).toContainText(
-    "Received 10 cards in 1 trade",
+  await expect(trade.locator("[aria-atomic]")).toContainText(
+    "Received: 10 cards across 1 trade",
   );
-  await expect(trade.getByRole("status")).not.toContainText("Sent");
+  await expect(trade.locator("[aria-atomic]")).not.toContainText("Sent");
   const archive = page.getByRole("article", { name: "Owner report" });
+  await expect(
+    page.getByRole("article", { name: "Milwaukee Baseball" }).locator("svg"),
+  ).toHaveCount(0);
+  await expect(
+    page
+      .getByRole("article", { name: "Squad commentary" })
+      .locator(".recharts-bar-rectangle"),
+  ).toHaveCount(6);
+  await expect(archive.locator(".recharts-line-dot")).toHaveCount(357);
+  await expect(
+    page
+      .getByRole("article", { name: "Public views" })
+      .locator(".recharts-line-dot"),
+  ).toHaveCount(81);
+
   await archive.getByRole("combobox").selectOption("30");
   await archive.getByText("Compare previous").click();
   await expect(archive).toContainText("Previous ·");
-  await archive.locator("summary").click();
+  await archive.getByText("Download", { exact: true }).click();
   for (const format of ["CSV", "PNG"]) {
     const download = page.waitForEvent("download", { timeout: 4000 });
     await archive.getByText(format, { exact: true }).click();
@@ -663,4 +680,54 @@ test("archive downloads recover from browser failure without losing focus or sel
   await expect(archive).toContainText("Download unavailable");
   await expect(csv).toBeFocused();
   await expect(archive.getByRole("slider")).toHaveValue("0");
+});
+
+test("linked Homie details fit the phone with enlarged text", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 840 });
+  const { errors } = await mount(page, "?tag-details=1");
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "20px";
+  });
+  await page.getByRole("link", { name: "View data" }).click();
+  await expect(page).toHaveURL(/#homie-tag-details$/);
+  await expect(page.getByRole("link", { name: "#freak" })).toHaveAttribute(
+    "href",
+    "/cardattack/homies/freak",
+  );
+  const table = page.getByRole("table");
+  await expect(table.getByRole("columnheader").last()).toHaveText(
+    "Published Chronicles",
+  );
+  expect(
+    await table.evaluate(
+      (el) => el.scrollWidth <= el.parentElement!.clientWidth,
+    ),
+  ).toBe(true);
+  expect(errors).toEqual([]);
+});
+test("each migrated view expands and returns focus without losing observations", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const { errors, warnings } = await mount(page);
+  for (const [id] of charts) {
+    const root = page.locator(`[data-chart="${id}"]`);
+    const expand = root.getByRole("button", { name: /Expand/ });
+    await expand.press("Enter");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.locator("svg.recharts-surface").first()).toBeVisible();
+    await expect
+      .poll(() =>
+        dialog.evaluate((node) => node.scrollWidth <= node.clientWidth),
+      )
+      .toBe(true);
+    await dialog.getByText("View data", { exact: true }).click();
+    await expect(dialog.getByRole("listitem").first()).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(expand).toBeFocused();
+  }
+  expect(errors).toEqual([]);
+  expect(warnings).toEqual([]);
 });

@@ -14,7 +14,6 @@ export type Point = {
 const day = 86400000;
 const date = (offset: number) =>
   fmtDate(Date.UTC(2026, 0, 1, 12) + offset * day, "UTC");
-export const count = new Intl.NumberFormat("en-US").format;
 
 function snapshots(
   days: number[],

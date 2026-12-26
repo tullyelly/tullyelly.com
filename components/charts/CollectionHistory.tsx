@@ -30,7 +30,7 @@ export function CollectionHistory({
     return <ChartState>No measurements to chart yet.</ChartState>;
   if (rank && !hasRank)
     return <ChartState>No TCDb rankings recorded yet.</ChartState>;
-  const all = snapshots.map((r, i) => {
+  const all = snapshots.map((r) => {
     const value = rank ? r.ranking : r.card_count;
     const reading = rank
       ? {
@@ -39,8 +39,7 @@ export function CollectionHistory({
           status: value === null ? "Unrecorded" : undefined,
         }
       : measured(value, "cards");
-    const row = dated(r.ranking_at, [reading]);
-    return equal ? { ...row, x: i } : row;
+    return dated(r.ranking_at, [reading]);
   });
   const recentRows = all.filter(
     (r) => r.x >= all[all.length - 1].x - 89 * 86400000,
@@ -54,7 +53,7 @@ export function CollectionHistory({
   function change(prior: number | null) {
     if (current === null || prior === null) return null;
     const delta = rank ? prior - current : current - prior;
-    if (!delta) return "Unchanged";
+    if (!delta) return "No net change";
     return rank
       ? (delta > 0 ? "Up " : "Down ") +
           count(Math.abs(delta)) +
@@ -68,7 +67,7 @@ export function CollectionHistory({
       compact
       title={title}
       testId={testId}
-      rows={rows}
+      rows={equal ? rows.map((r, x) => ({ ...r, x })) : rows}
       series={[
         { name: rank ? "TCDb rank" : "Cards", unit: rank ? "rank" : "cards" },
       ]}
@@ -101,7 +100,7 @@ export function CollectionHistory({
               onChange={(e) => setDays(Number(e.target.value))}
             >
               <option value={0}>All snapshots</option>
-              <option value={90}>Last 90 days through latest snapshot</option>
+              <option value={90}>Last 90 days</option>
             </select>
           )}
           {!fixed && hasRank && (
@@ -125,14 +124,19 @@ export function CollectionHistory({
         previous && (
           <>
             <div className="text-[var(--green)]">
-              Latest · {last.label} · {last.values[0].text}
+              Latest · {last.label}
+              <span className="block text-2xl font-bold tracking-tight">
+                {last.values[0].text}
+              </span>
             </div>
             {recent && (
               <span>
                 {recent} since {previous.label}
               </span>
             )}
-            {overall && <div>{overall} overall</div>}
+            {overall && overall !== recent && (
+              <div>{overall} over this period</div>
+            )}
           </>
         )
       }
