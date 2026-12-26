@@ -90,16 +90,14 @@ it("corrects one confirmed drift after native traversal and leaves a good return
   window.dispatchEvent(new PopStateEvent("popstate"));
   jest.advanceTimersByTime(80);
   expect(scroll).not.toHaveBeenCalled();
-  jest
-    .spyOn(link, "getBoundingClientRect")
-    .mockReturnValue({
-      top: 537,
-      left: 10,
-      bottom: 557,
-      right: 40,
-      width: 30,
-      height: 20,
-    } as DOMRect);
+  jest.spyOn(link, "getBoundingClientRect").mockReturnValue({
+    top: 537,
+    left: 10,
+    bottom: 557,
+    right: 40,
+    width: 30,
+    height: 20,
+  } as DOMRect);
   window.dispatchEvent(new PopStateEvent("popstate"));
   jest.advanceTimersByTime(80);
   expect(scroll).toHaveBeenCalledTimes(1);
