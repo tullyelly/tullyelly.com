@@ -161,3 +161,13 @@ string-literal props, and let Contentlayer merge the tags.
 spread or orphan date props are rejected during existing inference. The Bricks
 feed uses this effective build date while preserving Chronicle publication date,
 source links, section identity and snapshot context. See [authoring](authoring.md#bricks-build-dates-and-advisory-checks).
+
+## Chronicle passages
+
+The existing remark pass records positional `passages.sections` in renderer
+order, including repeated personas. Each ordinal starts at one within the
+whole post. Offsets use JavaScript string indices in the MDX body.
+`passages.mentions` records normalized literal SetCollector sets once per
+passage, with no ordinal for a mention outside a section. Code and ordinary
+tags provide no passage evidence. Consumers filter drafts and retain
+`resolvedAlterEgo` independently, including overrides and legacy posts.
