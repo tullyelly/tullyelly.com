@@ -91,11 +91,12 @@ export function listenForReadingReturn() {
     let frame = 0;
     let previousTop: number | undefined;
     let samples = 0;
-    let cue: HTMLElement | undefined;
+    let resumed = false;
+    let cue: Animation | undefined;
     const observer = new MutationObserver(schedule);
     const timeout = window.setTimeout(() => {
       if (
-        !cue &&
+        !resumed &&
         keyboard &&
         neighbor &&
         document.activeElement === document.body &&
@@ -120,10 +121,10 @@ export function listenForReadingReturn() {
       observer.disconnect();
       clearTimeout(timeout);
       cancelAnimationFrame(frame);
-      cue?.removeAttribute("data-reading-return");
+      cue?.cancel();
     };
     function schedule() {
-      if (frame || signal.aborted || cue) return;
+      if (frame || signal.aborted || resumed) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
         if (
@@ -184,8 +185,15 @@ export function listenForReadingReturn() {
         if (!visible(target)) return cancel();
         if (keyboard && active !== target)
           target.focus({ preventScroll: true });
-        cue = target;
-        target.dataset.readingReturn = "";
+        resumed = true;
+        // A streamed link can still be awaiting hydration. Paint the static
+        // cue without changing any React-owned attributes, including style.
+        const shadow =
+          "0 0 0 0.18rem color-mix(in srgb, var(--green) 35%, transparent)";
+        cue = target.animate?.(
+          { boxShadow: [shadow, shadow] },
+          { duration: 2000, id: "reading-return" },
+        );
         observer.disconnect();
       });
     }

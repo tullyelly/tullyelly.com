@@ -729,9 +729,3 @@ html[data-e2e-stable="true"] [data-progress] {
 :where(main, main [id]):target {
   scroll-margin-top: var(--header-h, 52px);
 }
-
-/* A static cue also respects reduced motion and leaves focus outlines intact. */
-main a[data-reading-return] {
-  box-shadow: 0 0 0 0.18rem color-mix(in srgb, var(--green) 35%, transparent);
-  box-decoration-break: clone;
-}

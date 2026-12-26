@@ -65,6 +65,16 @@ for (const width of [390, 1440]) {
           );
           await expect(page.locator("output")).toHaveText(String(index));
           if (index < 10) await expect(source).toBeFocused();
+          if (i === 1) {
+            expect(
+              await source.evaluate((el) =>
+                el.getAnimations().some((a) => a.id === "reading-return"),
+              ),
+            ).toBe(true);
+            expect(
+              await source.evaluate((el) => el.getAttributeNames().sort()),
+            ).toEqual(["href", "id"]);
+          }
           await expect
             .poll(async () =>
               Math.abs(
@@ -83,7 +93,11 @@ for (const width of [390, 1440]) {
       const fresh = await context.newPage();
       await fresh.goto(page.url());
       await expect(fresh.locator("output")).toHaveText("fresh");
-      await expect(fresh.locator("[data-reading-return]")).toHaveCount(0);
+      expect(
+        await fresh.evaluate(() =>
+          document.getAnimations().some((a) => a.id === "reading-return"),
+        ),
+      ).toBe(false);
     },
   );
 }

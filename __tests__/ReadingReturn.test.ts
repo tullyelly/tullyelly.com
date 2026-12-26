@@ -26,15 +26,20 @@ it.each([0, 1])(
     const cleanup = listenForReadingReturn();
     const link = document.links[1];
     const focus = jest.spyOn(link, "focus");
+    const cancel = jest.fn();
+    const animate = jest.fn(() => ({ cancel }));
+    Object.defineProperty(link, "animate", { value: animate });
+    const markup = document.body.innerHTML;
     link.onclick = (e) => e.preventDefault();
     fireEvent.click(link, { detail });
     window.dispatchEvent(new PopStateEvent("popstate"));
     jest.advanceTimersByTime(40);
-    expect(document.querySelector("[data-reading-return]")).toBe(link);
+    expect(document.body.innerHTML).toBe(markup);
+    expect(animate).toHaveBeenCalledTimes(1);
     if (!detail) expect(focus).toHaveBeenCalledWith({ preventScroll: true });
     else expect(focus).not.toHaveBeenCalled();
     jest.advanceTimersByTime(2100);
-    expect(link).not.toHaveAttribute("data-reading-return");
+    expect(cancel).toHaveBeenCalledTimes(1);
     cleanup();
     jest.useRealTimers();
   },
@@ -42,12 +47,14 @@ it.each([0, 1])(
 it("cancels on reader intent", () => {
   const cleanup = listenForReadingReturn();
   const link = document.links[1];
+  const animate = jest.fn();
+  Object.defineProperty(link, "animate", { value: animate });
   link.onclick = (e) => e.preventDefault();
   fireEvent.click(link);
   window.dispatchEvent(new PopStateEvent("popstate"));
   fireEvent.wheel(window);
   jest.advanceTimersByTime(100);
-  expect(link).not.toHaveAttribute("data-reading-return");
+  expect(animate).not.toHaveBeenCalled();
   cleanup();
   jest.useRealTimers();
 });
@@ -61,7 +68,7 @@ it("continues at a unique visible neighbor when the original disappears", () => 
   window.dispatchEvent(new PopStateEvent("popstate"));
   jest.advanceTimersByTime(2100);
   expect(document.activeElement).toBe(document.links[0]);
-  expect(document.querySelector("[data-reading-return]")).toBeNull();
+  expect(document.activeElement).not.toHaveAttribute("style");
   cleanup();
   jest.useRealTimers();
 });
