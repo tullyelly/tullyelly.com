@@ -13,11 +13,17 @@ whether application requests execute a vulnerable API.
 
 ## Reviewed compatibility choices
 
-- Keep `prisma` and `@prisma/client` on the same exact reviewed version. The
-  current pair is 6.19.3; this cleanup does not migrate the schema or database.
-- Keep Next's MDX and bundle analyzer packages aligned with the reviewed Next
-  release. The MDX tooling depends on internal Next APIs.
-- Retain exact ESLint config 16.1.6 and React Hooks plugin 7.0.1 pins. Hooks 7.1.1
+- Pin `prisma`, `@prisma/client` and `@prisma/adapter-pg` to one exact version in
+  [package.json](../package.json). Check all three direct resolutions in
+  [package-lock.json](../package-lock.json). Prisma serves only the
+  [NextAuth schema](database.md#prisma-authentication-client). James owns any
+  migration and ledger SQL.
+- Check `@next/mdx`, `@next/bundle-analyzer` and the host's optional `@next/swc-*`
+  binary against the locked Next.js release. MDX tooling uses internal Next APIs.
+- Match `react` and `react-dom` versions. Check that `@types/react` and
+  `@types/react-dom` are compatible with them. The type versions can differ.
+- Review `eslint-config-next` and `eslint-plugin-react-hooks` independently.
+  Retain their exact pins at 16.1.6 and 7.0.1, respectively. Hooks 7.1.1
   changes analysis of existing components; adopting that analysis belongs in a
   separate UI/lint review. Existing rules stay enabled. Pinning the config alone
   would still permit the newer plugin through its dependency range.
@@ -39,16 +45,19 @@ whether application requests execute a vulnerable API.
 
 ## Remaining upstream findings
 
-These findings remain visible in `npm audit`; they are not suppressed. Reassess
-them when updating Contentlayer or Prisma, or before accepting untrusted build
-inputs or enabling Contentlayer telemetry. Repository content and configuration
-must remain trusted.
+Reassess these findings with a fresh audit when updating Contentlayer or before
+accepting untrusted build inputs or enabling Contentlayer telemetry. Repository
+content and configuration must remain trusted.
 
-| Dependency chain                                                 | Exposure and current constraint                                                                                                                                                                                | Follow-up                                                                                                               |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Contentlayer 0.5.8 / legacy Effect telemetry / OpenTelemetry 1.x | W3C baggage parsing finding; this repository does not enable `CL_OTEL`. Generated client renderers do not load the telemetry implementation. OTel 2 removes APIs used by this toolchain.                       | Upgrade the parent telemetry integration before replacing its OTel major.                                               |
-| Contentlayer source-files / Zod 3.25.76                          | Validation of authored content during generation. Contentlayer uses Zod 3 APIs incompatible with Zod 4; the application's separate Zod 4 dependency is patched.                                                | Update Contentlayer to a compatible patched validator; do not globally override Zod 3 with 4.                           |
-| Prisma config 6.19.3 / deepmerge-ts 7.1.5                        | Prisma CLI configuration merging; this checkout has no `prisma.config` file and application requests do not call the configuration loader. Prisma pins this dependency; deepmerge-ts 8 changes merge behavior. | Prefer a compatible upstream Prisma patch over forcing a major override or migrating Prisma solely for the audit count. |
+| Dependency chain                                                 | Exposure and current constraint                                                                                                                                                          | Follow-up                                                                                     |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Contentlayer 0.5.8 / legacy Effect telemetry / OpenTelemetry 1.x | W3C baggage parsing finding; this repository does not enable `CL_OTEL`. Generated client renderers do not load the telemetry implementation. OTel 2 removes APIs used by this toolchain. | Upgrade the parent telemetry integration before replacing its OTel major.                     |
+| Contentlayer source-files / Zod 3.25.76                          | Validation of authored content during generation. Contentlayer uses Zod 3 APIs incompatible with Zod 4; the application's separate Zod 4 dependency is patched.                          | Update Contentlayer to a compatible patched validator; do not globally override Zod 3 with 4. |
+
+The Prisma CLI loads [prisma.config.ts](../prisma.config.ts). The reviewed lockfile
+resolves `prisma` and `@prisma/config` to 7.10.1 and the config's `deepmerge-ts`
+to 8.0.2. The previous recursive merging finding concerned an older dependency tree.
+Recheck the dependency tree and audit results on each upgrade.
 
 Primary advisories: [OTel baggage](https://github.com/advisories/GHSA-8988-4f7v-96qf),
 [Jaeger headers](https://github.com/advisories/GHSA-45rx-2jwx-cxfr),
@@ -65,14 +74,21 @@ versions. Review the actual hook and its binary-download behavior before using
 `npm install-scripts approve <package>@<version>`; the command records policy and
 does not itself run the hook. Older npm versions may not enforce this map.
 
-The reviewed hooks cover Prisma generation and engines, Sentry's CLI binary,
-Contentlayer's generated type stubs, native resolver and esbuild binaries, and
-protobufjs's version-scheme check. Sharp 0.35 has no install hook. A new version
-requires another review and a new approval entry.
+For each Prisma upgrade, compare the actual install hooks in `prisma`,
+`@prisma/client` and `@prisma/engines` with their version-specific `allowScripts`
+entries. In 7.10.1 the CLI runs `preinstall` and the engines run `postinstall`.
+The client has an approval entry but no install hook. The project's own
+`postinstall` runs `prisma generate`.
+
+Other reviewed hooks cover Sentry's CLI binary, Contentlayer's generated type
+stubs, native resolver and esbuild binaries, and protobufjs's version-scheme
+check. Sharp 0.35 has no install hook. Review each new hook and version before
+granting an exact approval.
 
 Verify the lock with `npm ci --include=optional`, then run the complete
-`npm run verify:agent` baseline from [validation](validation.md). Dependency
-changes also warrant real MDX frontmatter compilation, Sharp decode/resize/encode
+`npm run verify:agent` baseline from [validation](validation.md). It includes
+`npm run gen:prisma` and a database-free Next.js build with `SKIP_DB=true`.
+Dependency changes also warrant real MDX frontmatter compilation, Sharp decode/resize/encode
 checks and the separate Vitest suite when its dependencies change. Rebuild
 Contentlayer without its old cache when changing compiler plugins; preserve
 authored files and inspect generated manifest changes afterward.

@@ -212,12 +212,16 @@ retention policies remain part of the existing protected release contracts.
 
 [Dependabot](../.github/dependabot.yml) proposes grouped Actions updates weekly
 and npm updates monthly, with at most three and five open version-update PRs
-respectively. Next, React and Prisma minor/patch updates are grouped by platform;
-major npm upgrades remain individual proposals. These are review proposals with
-the normal CI gates; no automatic merge or release is configured. Review Action
-release notes, resolved commit SHAs and artifact compatibility before updating pins.
-The [Dependabot options reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference)
-defines the schedule and grouping behavior.
+respectively. For major, minor and patch version updates, Dependabot groups
+Next.js with MDX and the bundle analyzer, React with React DOM and their types,
+and the Prisma CLI with its client and PostgreSQL adapter. `eslint-config-next`,
+`eslint-plugin-react-hooks`, `pg`, `@types/pg` and `@next-auth/prisma-adapter`
+remain independent. These groups leave security update eligibility unchanged.
+
+Each group is a review unit. Check compatibility before accepting a major upgrade.
+Normal CI and human approval still apply. Nothing merges or releases automatically.
+Review Action release notes, resolved commit SHAs and artifact compatibility
+before updating pins. See [Dependabot group options](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#groups).
 
 Application runtime upgrades require coordinated changes: release preflight requires
 exactly Node 22.20.0 and the Vercel target validators require 22.x. Changing .nvmrc

@@ -53,7 +53,11 @@ Read [AGENTS.md](AGENTS.md) for agent constraints,
 
 - Content edits missing: rerun `npm run prepare:content`; humans can use the watcher.
 - Build-time DB errors: reads must use build-safe paths; see [database](docs/database.md).
-- Missing SWC optional dependencies: `npm ci --include=optional`; inspect the
-  installed Next/platform versions before using package-repair scripts.
+- If Next cannot load SWC, check that `package-lock.json` lists the
+  `@next/swc-*` binary for your platform. Report a missing entry separately.
+  If present, run `npm run fix:next-swc` manually. It runs
+  [`npm ci --include=optional`](https://docs.npmjs.com/cli/v11/commands/npm-ci/),
+  which replaces `node_modules` from the committed lockfile and fails if
+  `package.json` disagrees. Never install a pinned or latest Next as a fallback.
 - Metadata/image failures: read [authoring](docs/authoring.md) and [images](docs/images.md).
 - Playwright prerequisites: see [validation](docs/validation.md).

@@ -46,7 +46,7 @@
     "start:prod:local": "npm run build && cross-env NODE_ENV=production PORT=4010 npm start",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,md,mdx,json,yml,yaml,css}\"",
     "format:check": "node scripts/check-formatting.mjs",
-    "fix:next-swc": "npm uninstall next && npm install next@15.5.9 --include=optional",
+    "fix:next-swc": "npm ci --include=optional",
     "lint": "eslint . --cache --cache-strategy content --cache-location .cache/eslint/.eslintcache && npm run docs:check",
     "lint:fix": "eslint . --ext .js,.jsx,.ts,.tsx --fix",
     "lint:metadata": "node scripts/ensure-metadata.js",

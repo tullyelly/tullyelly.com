@@ -32,7 +32,7 @@ and build flows unless the status says otherwise.
 | ------------------------------------------------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `lib/db.ts`, `db/pool.ts`, `db/schema-migrations.ts`         | keep   | These are the current DB access paths. Production-build access is blocked, URL safety checks remain centralized, and test/local stubs are gated through `lib/escape-hatches.ts`. |
 | `lib/db/retry.ts`                                            | keep   | Retry wrapper for read-heavy TCDB data helpers; not a bypass and not wired into install, dev, or build scripts.                                                                  |
-| `fix:next-swc`                                               | keep   | Manual package-repair script only; not part of normal lifecycle scripts.                                                                                                         |
+| `fix:next-swc`                                               | keep   | Manual only. `npm ci --include=optional` replaces `node_modules` from the committed lockfile and fails on manifest mismatch. See [SWC recovery](../README.md#troubleshooting).   |
 | `dev:poll`, `dev:stable`, `dev:with-contentlayer`, `analyze` | keep   | Explicit developer commands. They are not normal install or build hooks.                                                                                                         |
 
 ## Document Only
