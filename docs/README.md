@@ -37,6 +37,8 @@ page semantics, individual snapshot counts and safe visual evidence.
 [Reviewed relationship seeds](reviewed-relationship-seeds.md) owns the small
 102 batch, per-usage content corrections, exclusions and current manual handoff.
 
+[Protected CardAttack updates](cardattack-membership-operation.md) owns WU-1469 setup, explicit update authority and verification; ordinary audits remain read-only.
+
 [Homie/clan audits](homie-clan-audit-2026-11-15.md) records the reusable skill, initial research coverage and prepared repairs.
 
 [Production release policy](production-releases.md) owns the protected approval

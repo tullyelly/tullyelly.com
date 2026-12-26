@@ -71,7 +71,11 @@ production. Preserve all other client/role state, domain rows and immutable
 receipts. Verify each new predicate read-only against both targets before handing
 off SQL. Actual write/denial/concurrency proofs remain owner-operated. Account
 for grantor-specific role memberships when temporarily replacing narrowly owned
-routines; preserve managed grants and restore operator options exactly.
+routines; preserve managed grants and restore operator options exactly. Keep
+temporary INHERIT/SET membership through every runtime and diagnostic function
+grant; revoke only that temporary grant afterwards, before final delegation
+assertions. An operator calling a private policy diagnostic after revocation needs
+an explicit, narrowly allowlisted EXECUTE grant; no private mutator authority.
 
 Do not silently remove a delegated expiry to claim maintenance-free operation.
 Document any renewal requirement and obtain explicit review for standing access.
@@ -82,3 +86,12 @@ final credential in SQL history. Bricks 108 is a bounded initial-enrollment
 example using only a disposable value and an atomic existing audit receipt; no
 new generic operation or privileged runtime path is exposed. Preserve finite
 expiry and require separate owner approval and actual private TLS readiness.
+
+WU-1469 is the second fixed profile: [CardAttack memberships](../cardattack-membership-operation.md).
+It reuses `host.ts`, `transport.ts`, the verified-write engine, fingerprints and
+artifact preparation while separating database/OS identities, namespaces and
+private files. An installed Bricks manifest is not silently replaced when shared
+source changes. A new service cannot traverse Bricks' existing 0750 directory;
+use a separate private directory instead of broadening its group or mode. The
+single owner installer recognizes only the two exact protected sudo commands
+and preserves the other operation. No new service or skill is needed.

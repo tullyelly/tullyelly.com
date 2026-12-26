@@ -217,6 +217,7 @@ export function audit(inventory, reviewed, filters = {}) {
   }
   return {
     database: inventory.database ?? "unspecified",
+    branchId: inventory.branchId ?? "unspecified",
     observedAt: inventory.observedAt ?? null,
     filters,
     coverage:
@@ -236,12 +237,127 @@ export function audit(inventory, reviewed, filters = {}) {
     findings,
   };
 }
+
+// Planning remains offline. These claims still require fresh transaction checks
+// and owner-activated protected execution; this helper never writes a database.
+export function planAdditions(
+  inventory,
+  reviewed,
+  filters = {},
+  today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Chicago",
+  }).format(new Date()),
+) {
+  const report = audit(inventory, reviewed, filters);
+  const held = report.findings.filter((f) => f.kind !== "missing-membership");
+  const memberships = [];
+  for (const candidate of report.findings.filter(
+    (f) => f.kind === "missing-membership",
+  )) {
+    const day = new Date(`${candidate.reviewedOn}T00:00:00Z`);
+    const age = (Date.parse(`${today}T00:00:00Z`) - day.getTime()) / 86400000;
+    if (
+      candidate.legacySlug ||
+      !Number.isFinite(age) ||
+      age < 0 ||
+      age > 90 ||
+      day.toISOString().slice(0, 10) !== candidate.reviewedOn ||
+      typeof candidate.participation !== "string" ||
+      !candidate.participation.trim() ||
+      !candidate.clanName
+    ) {
+      held.push({
+        ...candidate,
+        kind: "held-membership",
+        reason:
+          "Needs current research, participation evidence or manual legacy ownership review",
+      });
+      continue;
+    }
+    const claim = {};
+    for (const key of [
+      "homieId",
+      "name",
+      "slug",
+      "clanId",
+      "clanName",
+      "clanSlug",
+      "sourceTagId",
+      "targetTagId",
+      "basis",
+      "scope",
+      "reviewedOn",
+      "evidenceUrl",
+      "participation",
+      "evidenceLocation",
+      "continuity",
+      "characterIdentity",
+    ])
+      if (
+        candidate[key] !== undefined &&
+        candidate[key] !== null &&
+        candidate[key] !== ""
+      )
+        claim[key] = candidate[key];
+    memberships.push(claim);
+  }
+  memberships.sort(
+    (a, b) => a.sourceTagId - b.sourceTagId || a.targetTagId - b.targetTagId,
+  );
+  const batches = [];
+  let batch = [];
+  for (const membership of memberships) {
+    if (
+      batch.length &&
+      (batch.length === 20 ||
+        Buffer.byteLength(
+          JSON.stringify({ memberships: [...batch, membership] }),
+        ) > 120000)
+    ) {
+      batches.push({ memberships: batch });
+      batch = [];
+    }
+    batch.push(membership);
+  }
+  if (batch.length) batches.push({ memberships: batch });
+  return {
+    report,
+    held,
+    batches,
+    input: batches.length === 1 ? batches[0] : null,
+    requiresProtectedWriter: memberships.length > 0,
+    coverage: report.coverage,
+  };
+}
+
+export function resolveScope(inventory, kind, value) {
+  if (!["homie", "clan"].includes(kind))
+    throw new Error("Unsupported identity kind");
+  const needle = value
+    .trim()
+    .toLowerCase()
+    .replace(/^the\s+/, "");
+  const rows = inventory[kind === "homie" ? "homies" : "clans"];
+  const exact = rows.filter(
+    (row) => row.slug === value || row.name.toLowerCase() === needle,
+  );
+  const matches = exact.length
+    ? exact
+    : rows.filter((row) => row.name.toLowerCase().endsWith(" " + needle));
+  if (matches.length !== 1 || !matches[0].slug)
+    throw new Error(
+      `Ambiguous or missing ${kind}; use an exact current identity`,
+    );
+  return matches[0].slug;
+}
 if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
   try {
-    const [input, evidence, ...args] = process.argv.slice(2),
+    const [input, evidence, ...rawArgs] = process.argv.slice(2),
+      planned = rawArgs.includes("--plan"),
+      args = rawArgs.filter((arg) => arg !== "--plan"),
       filters = {};
     if (!input || !evidence || args.length % 2)
       throw new Error(
@@ -254,7 +370,7 @@ if (
     }
     console.log(
       JSON.stringify(
-        audit(
+        (planned ? planAdditions : audit)(
           JSON.parse(readFileSync(input, "utf8")),
           JSON.parse(readFileSync(evidence, "utf8")),
           filters,

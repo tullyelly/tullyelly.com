@@ -1,7 +1,6 @@
 /** Untrusted checkout adapter. It never reads credentials or write policy. */
-import { spawn } from "node:child_process";
+import { invokeTypedRunner } from "./automation/transport";
 import {
-  automationEnvelopeSchema,
   bricksLogSchema,
   bricksReadSchema,
   bricksRequestId,
@@ -13,64 +12,8 @@ export { bricksMdx, bricksReadSchema, safeBricksError };
 export async function closeBricksRuntime() {
   /* one-shot protected runner owns connections */
 }
-export async function invokeProtectedRunner(
-  value: unknown,
-): Promise<Record<string, unknown>> {
-  const request = automationEnvelopeSchema.parse(value);
-  return new Promise((resolve, reject) => {
-    const child = spawn(
-      "/usr/bin/sudo",
-      [
-        "-n",
-        "-u",
-        "tullyelly-bricks",
-        "--",
-        "/usr/local/sbin/tullyelly-bricks",
-      ],
-      {
-        env: { PATH: "/usr/bin:/bin", LANG: "C.UTF-8", NODE_ENV: "production" },
-        stdio: ["pipe", "pipe", "pipe"],
-        cwd: "/",
-      },
-    );
-    let output = "",
-      oversized = false;
-    const timer = setTimeout(() => {
-      child.kill("SIGTERM");
-      reject(new BricksLogError("RUNNER_TIMEOUT_RECONCILE"));
-    }, 45000);
-    child.stdout.on("data", (chunk) => {
-      output += chunk;
-      if (Buffer.byteLength(output) > 32768) {
-        oversized = true;
-        child.kill("SIGTERM");
-      }
-    });
-    // Discard privileged diagnostics. Never echo stderr, causes or spawn arguments.
-    child.stderr.resume();
-    child.on("error", () => {
-      clearTimeout(timer);
-      reject(new BricksLogError("PROTECTED_RUNNER_UNAVAILABLE"));
-    });
-    child.stdin.on("error", () => undefined);
-    child.on("close", () => {
-      clearTimeout(timer);
-      if (oversized) {
-        reject(new BricksLogError("INVALID_RUNNER_RESPONSE"));
-        return;
-      }
-      try {
-        const result: unknown = JSON.parse(output);
-        if (!result || typeof result !== "object" || Array.isArray(result))
-          throw new Error();
-        resolve(result as Record<string, unknown>);
-      } catch {
-        reject(new BricksLogError("PROTECTED_RUNNER_UNAVAILABLE"));
-      }
-    });
-    child.stdin.end(JSON.stringify(request) + "\n");
-  });
-}
+export const invokeProtectedRunner = (value: unknown) =>
+  invokeTypedRunner("bricks", value);
 export async function invokeBricksOperation(
   mode: "save" | "read" | "preview" | "ready" | "development-verify",
   value: unknown,

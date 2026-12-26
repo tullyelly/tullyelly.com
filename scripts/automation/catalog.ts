@@ -141,3 +141,15 @@ export const definerDependencyInventorySql = `SELECT n.nspname AS schema,p.oid::
  encode(sha256(convert_to(p.prosrc,'UTF8')),'hex') AS body_sha,
  EXISTS(SELECT 1 FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) acl WHERE acl.grantee=0 AND acl.privilege_type='EXECUTE') AS public_execute
  FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname IN ('dojo','auth') ORDER BY n.nspname,p.oid`;
+
+/** Fixed CardAttack owner; no caller-supplied principal. */
+export const cardattackDefinerDependencySql = definerDependencySql.replaceAll(
+  "bricks_routine_owner",
+  "cardattack_routine_owner",
+);
+export const cardattackOwnerNativePolicySql = ownerNativePolicySql.replaceAll(
+  "bricks_routine_owner",
+  "cardattack_routine_owner",
+);
+/** Includes enabled and disabled statement/row triggers; changing existing guards fails closed. */
+export const cardattackTriggerPolicySql = `SELECT encode(sha256(convert_to(coalesce(jsonb_agg(jsonb_build_object('table',relation.relname,'name',trigger.tgname,'enabled',trigger.tgenabled,'definition',pg_get_triggerdef(trigger.oid,true)) ORDER BY relation.relname,trigger.tgname),'[]'::jsonb)::text,'UTF8')),'hex') AS hash FROM pg_trigger trigger JOIN pg_class relation ON relation.oid=trigger.tgrelid JOIN pg_namespace namespace ON namespace.oid=relation.relnamespace WHERE namespace.nspname='dojo' AND relation.relname IN ('tags','homie','clan','tag_relation') AND NOT trigger.tgisinternal`;

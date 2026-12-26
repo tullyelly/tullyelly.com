@@ -8,7 +8,12 @@ const credentialSchema = z
     host: z.string(),
     port: z.literal(5432),
     database: z.literal("tullyelly_db"),
-    user: z.enum(["bricks_runtime_dev", "bricks_runtime_prod"]),
+    user: z.enum([
+      "bricks_runtime_dev",
+      "bricks_runtime_prod",
+      "cardattack_runtime_dev",
+      "cardattack_runtime_prod",
+    ]),
     password: z.string().min(16),
   })
   .strict();
@@ -16,13 +21,14 @@ export function strictConnection(
   secret: unknown,
   environment: "development" | "production",
   pins: string[],
+  domain: "bricks" | "cardattack" = "bricks",
 ): ClientConfig & { enableChannelBinding: true } {
   const c = credentialSchema.parse(secret);
   if (
     c.user !==
       (environment === "production"
-        ? "bricks_runtime_prod"
-        : "bricks_runtime_dev") ||
+        ? `${domain}_runtime_prod`
+        : `${domain}_runtime_dev`) ||
     !pins.includes(sha(c.host)) ||
     !c.host.endsWith(".neon.tech")
   )

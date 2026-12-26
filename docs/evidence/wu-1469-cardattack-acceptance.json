@@ -1,0 +1,133 @@
+{
+  "story": "WU-1469",
+  "status": "Authorized production workflow demonstrated; owner final acceptance/closure pending",
+  "verifiedAt": "2026-12-26T05:38:13.001532+00:00",
+  "ownerAuthorization": "Writer enabled. I authorize Cipher to use only the protected CardAttack runner for my explicit audit-and-update requests, including Webber/Kings acceptance, verified readback and safe replay.",
+  "approvedInstalledArtifact": {
+    "sourceCommit": "685b83eb5d5611e53b482ce5f0a2f48b5d297eb1",
+    "manifestSha256": "75da9773e583082fc9fbc85f2c96b1be5f956a4c2398e9d2b7902c5cbe855948",
+    "secretContentsRetrieved": false,
+    "repinnedForDocumentation": false
+  },
+  "migrations": {
+    "109": "aa58984563149a0c952275230e63f98d9077defb42aa7764800399665cfd8cb2",
+    "110": "ad03f20faa6018750f7c7d8cc1c58d8cd1114c2f3cee8dc3719ff252ac9f30e2",
+    "appliedAndVerified": "both environments; applied SQL/history preserved"
+  },
+  "developmentProof": {
+    "ownerOperated": true,
+    "concurrentRuns": 2,
+    "auditIds": [8, 12],
+    "successFlags": [
+      "roundTrip",
+      "sameRequestReplay",
+      "conflict",
+      "staleIdentityDenied",
+      "fixtureRolledBack",
+      "directAccessDenied",
+      "bricksAccessDenied"
+    ],
+    "allSixTableFingerprintsUnchanged": true,
+    "remainingReceipts": 0,
+    "proofDisabledAfterward": true
+  },
+  "production": {
+    "branch": "br-withered-snow-aea0yck6",
+    "login": "cardattack_runtime_prod",
+    "enrollmentExpiresAt": "2027-03-26T04:47:14.306838Z",
+    "protectedWriterEnabled": true,
+    "policyIssues": [],
+    "requestId": "b7c13e65-9404-8779-a045-dac05c3b6c59",
+    "fingerprint": "bb88638552fe0cc2220005c0aa0f551f610cc7256a70ade17591c59575965c9c",
+    "sourceTagId": 83,
+    "targetTagId": 676,
+    "relationshipId": 710,
+    "firstSave": {
+      "added": 1,
+      "persisted": true,
+      "auditId": 5
+    },
+    "replay": {
+      "exactEnvelope": true,
+      "identicalReceipt": true,
+      "additionalRelationships": 0,
+      "additionalReceipts": 0,
+      "additionalSuccessAudits": 0
+    },
+    "independentReadback": {
+      "matching_pairs": "1",
+      "receipts": "1",
+      "success_audits": "1",
+      "relationships": "692",
+      "issues": []
+    },
+    "postSaveScopedAuditEligibleBatches": 0,
+    "unrelatedRowsPreserved": {
+      "clan": {
+        "rows": 57,
+        "sha256": "0c8fd00b569e92a470aa41951addf682310bfe52a279c810ea2b773674fddcfa"
+      },
+      "tags": {
+        "rows": 573,
+        "sha256": "ad7144848d24317efe847c6cba4d06f7683ee98dc12af4cf4b17387248ec7c19"
+      },
+      "homie": {
+        "rows": 2402,
+        "sha256": "63dad5f8bcf52f3ea7c4aaf96cd07c7e9eff6def89d9bd5d4d1a5fec14109da7"
+      },
+      "bricks_day": {
+        "rows": 11,
+        "sha256": "89191ea6f58f4c0d0712e97a5420a33c3f250d403f1f8de928d4d8a45c8c577c"
+      },
+      "tag_relation": {
+        "rows": 691,
+        "sha256": "bbee6a6dfc269161f987e7a940eb50f2951ab150b740eb8d674490099115d1dd"
+      },
+      "bricks_header": {
+        "rows": 9,
+        "sha256": "d653dc76276987825d6eaf45e11b9b664557c5f2ca6ec58d194bcad4acad51c4"
+      }
+    },
+    "receipt": {
+      "ok": true,
+      "added": 1,
+      "pairs": [
+        {
+          "id": "710",
+          "meta": {
+            "reviewed_on": "2026-12-25",
+            "evidence_url": "https://www.nba.com/news/chris-webber-players-only-nba-tv-tnt",
+            "participation": "NBA records Webber playing six-plus seasons with Sacramento, with team statistics and honors",
+            "membership_basis": "played_for",
+            "affiliation_scope": "professional",
+            "evidence_location": "NBA playing-history paragraph describing Sacramento seasons",
+            "automation_request": "b7c13e65-9404-8779-a045-dac05c3b6c59",
+            "automation_operation": "cardattack.memberships.add.v1"
+          },
+          "type": "member_of",
+          "sourceTagId": 83,
+          "targetTagId": 676
+        }
+      ],
+      "version": 1,
+      "existing": 0,
+      "requestId": "b7c13e65-9404-8779-a045-dac05c3b6c59",
+      "fingerprint": "bb88638552fe0cc2220005c0aa0f551f610cc7256a70ade17591c59575965c9c"
+    }
+  },
+  "bricks": {
+    "productionReadiness": "passed after CardAttack save/replay",
+    "existingWriterEnabled": true,
+    "approvedInstallationAndAuthorizationPreserved": true
+  },
+  "coverage": "One officially evidenced Webber/Kings acceptance pair; not an exhaustive audit of careers or unresolved structural findings. Plain audits stay read-only.",
+  "remaining": [
+    "Owner final acceptance and Jira closure",
+    "PR review/merge and any protected release require separate authorization",
+    "Periodic independent credential/enrollment renewal remains owner-operated; no per-log SQL steps"
+  ],
+  "unrun": [
+    "Real outage/credential-rotation/emergency-revocation fault injection beyond safe mocks; expiry remains enforced",
+    "Native resource/TEMP/large-object and trusted root/operator residuals remain as documented"
+  ]
+}
