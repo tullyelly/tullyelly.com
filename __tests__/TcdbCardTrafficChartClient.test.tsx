@@ -111,3 +111,23 @@ describe("TcdbCardTrafficChartClient", () => {
     expect(screen.getAllByRole("option")).toHaveLength(10);
   });
 });
+
+it("resumes only the selected chart and rejects a removed date", () => {
+  const data = rows.map((r) => ({ ...r, sent: 1 }));
+  const charts = (left: typeof data) => (
+    <>
+      <TcdbCardTrafficChartClient instance="left" rows={left} />
+      <TcdbCardTrafficChartClient instance="right" rows={data} />
+    </>
+  );
+  const view = render(charts(data));
+  fireEvent.change(screen.getAllByRole("combobox")[0], {
+    target: { value: data[2].date },
+  });
+  view.unmount();
+  const restored = render(charts(data));
+  expect(screen.getAllByRole("combobox")[0]).toHaveValue(data[2].date);
+  expect(screen.getAllByRole("combobox")[1]).toHaveValue(data[5].date);
+  restored.rerender(charts(data.filter((r) => r !== data[2])));
+  expect(screen.getAllByRole("combobox")[0]).toHaveValue(data[5].date);
+});

@@ -1,5 +1,6 @@
 "use client";
 
+import { saveVisit, useVisit } from "@/components/nav/visit";
 import { useEffect, useId, useState } from "react";
 import {
   CartesianGrid,
@@ -16,6 +17,7 @@ import type { TcdbCardTrafficDay } from "@/lib/tcdb-card-traffic";
 
 type Props = {
   rows: TcdbCardTrafficDay[];
+  instance?: string;
 };
 
 type ChartDatum = TcdbCardTrafficDay & {
@@ -108,9 +110,18 @@ function DayValues({ row }: { row: TcdbCardTrafficDay }) {
   );
 }
 
-function DailyData({ rows }: Props) {
+function DailyData({ rows, instance }: Props) {
+  const key = "daily:" + instance;
+  const open = useVisit(key) === "true";
   return (
-    <details className="mt-3 text-sm">
+    <details
+      open={open}
+      onToggle={(e) => {
+        if (e.currentTarget.open !== open)
+          saveVisit(key, String(e.currentTarget.open));
+      }}
+      className="mt-3 text-sm"
+    >
       <summary className="cursor-pointer py-2">
         Daily card and trade counts
       </summary>
@@ -155,7 +166,7 @@ function EmptyTrafficState({ rows }: Props) {
   );
 }
 
-export function TcdbCardTrafficChartClient({ rows }: Props) {
+export function TcdbCardTrafficChartClient({ rows, instance }: Props) {
   const selectId = useId();
   const [height, setHeight] = useState(250);
   useEffect(() => {
@@ -167,13 +178,18 @@ export function TcdbCardTrafficChartClient({ rows }: Props) {
   }, []);
   // Recharts owns measurement; only changes in label capacity update React state.
   const [capacity, setCapacity] = useState(3);
-  const [selectedDate, setSelectedDate] = useState(
-    rows.find((row) => row.isChronicleDate)?.date ?? rows[0]?.date,
-  );
+  const key = "traffic:" + (instance ?? selectId);
+  const selectedDate = useVisit(key);
+  function setSelectedDate(date: string) {
+    if (rows.some((row) => row.date === date)) saveVisit(key, date);
+  }
   const hasTraffic = rows.some((row) => row.sent > 0 || row.received > 0);
   const data = rows.map(toChartDatum);
   const chronicleDate = data.find((row) => row.isChronicleDate)?.date;
-  const selected = data.find((row) => row.date === selectedDate) ?? data[0];
+  const selected =
+    data.find((row) => row.date === selectedDate) ??
+    data.find((row) => row.isChronicleDate) ??
+    data[0];
   const tickCount = Math.min(data.length, capacity);
   const ticks = Array.from(
     { length: tickCount },
@@ -193,7 +209,7 @@ export function TcdbCardTrafficChartClient({ rows }: Props) {
     return (
       <>
         <EmptyTrafficState rows={rows} />
-        <DailyData rows={rows} />
+        <DailyData instance={key} rows={rows} />
       </>
     );
 
@@ -352,7 +368,7 @@ export function TcdbCardTrafficChartClient({ rows }: Props) {
           <DayValues row={selected} />
         </div>
       ) : null}
-      <DailyData rows={rows} />
+      <DailyData instance={key} rows={rows} />
     </div>
   );
 }

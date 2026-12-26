@@ -31,7 +31,7 @@ export async function TcdbCardTrafficChart({ chronicleDate }: Props) {
         </p>
       </div>
 
-      <TcdbCardTrafficChartClient rows={rows} />
+      <TcdbCardTrafficChartClient instance={chronicleDate} rows={rows} />
     </Card>
   );
 }
