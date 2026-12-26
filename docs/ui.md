@@ -197,3 +197,31 @@ Keep whole-post destinations for tag-only associations, ambiguous partner
 matches, mentions outside sections and missing source positions. A tag alias
 alone never identifies a passage. Preserve normal browser history and existing
 directory return links. Playlist and photo navigation are unchanged.
+
+### Follow the story walkthrough
+
+1. Open `/shaolin?alterEgo=cardattack` and search for lost. Compare the
+   whole-post title with the separate jump to section 3. Reload, then use
+   Back to Chronicles to check the search and filter. Repeat in the Cardattack
+   tag archive. In the tullyelly filter, bonnie should jump to section 2.
+2. Open **In this Chronicle** on lost. Choose trade 880998, follow 2001 Upper
+   Deck and use **In the Chronicles** to return to section 4. Try Back and
+   Forward. Repeat from a filtered Set Collector list and return through
+   the set to the filtered list.
+3. Check trade 910272 at section 5, Cardboard Legacy in kohler at section 4,
+   LEGO 30732 in brickhead at section 2 and the first GTA VI review in
+   interviews at section 4. A partner with several matching trades in one
+   story should open the whole post. The single section in wildfires has
+   no contents control.
+
+The database-free navigation suite uses generated lost metadata with
+abbreviated section bodies and fixture set statistics. Run the
+[offline browser checks](validation.md#return-navigation) after preparing
+content. The two Follow the story cases exercise Enter, direct fragments,
+reload, the sticky offset, Back and Forward, tag return URLs and filtered
+set return. The generated-content Jest cases check the original MDX positions.
+
+| Chromium fixture | Archive                                              | Contents                                               | Set                                          |
+| ---------------- | ---------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------- |
+| 390 × 844        | [Phone archive](evidence/wu-1493/archive-390.png)    | [Phone contents](evidence/wu-1493/contents-390.png)    | [Phone set](evidence/wu-1493/set-390.png)    |
+| 1440 × 844       | [Desktop archive](evidence/wu-1493/archive-1440.png) | [Desktop contents](evidence/wu-1493/contents-1440.png) | [Desktop set](evidence/wu-1493/set-1440.png) |

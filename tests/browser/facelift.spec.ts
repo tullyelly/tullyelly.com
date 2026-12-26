@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
 import path from "node:path";
 
@@ -6,11 +7,20 @@ let css: string;
 test.beforeAll(async () => {
   const { build } = await import("vite");
   const { default: tailwind } = await import("@tailwindcss/postcss");
+  const { title, url, date, summary, passages } = JSON.parse(
+    readFileSync(
+      ".contentlayer/generated/Post/chronicles__lost.mdx.json",
+      "utf8",
+    ),
+  );
   const result = await build({
     configFile: false,
     css: { postcss: { plugins: [tailwind()] } },
     resolve: {
       alias: {
+        "contentlayer/generated": path.resolve(
+          "tests/browser/fixtures/story-posts.ts",
+        ),
         ...(process.env.FACELIFT_BASELINE_DIR
           ? Object.fromEntries(
               [
@@ -36,6 +46,7 @@ test.beforeAll(async () => {
     },
     esbuild: { jsx: "automatic" },
     define: {
+      STORY_FIXTURE: JSON.stringify({ title, url, date, summary, passages }),
       "process.env.NODE_ENV": JSON.stringify("production"),
       "process.env": "{}",
     },
@@ -678,5 +689,80 @@ for (const width of [320, 768]) {
         ),
       ).toBe(true);
     }
+  });
+}
+
+for (const width of [390, 1440]) {
+  test("Follow the story at " + width, async ({ page }, info) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const check = async (name: string) => {
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <= innerWidth &&
+            new Set(Array.from(document.querySelectorAll("[id]"), (e) => e.id))
+              .size === document.querySelectorAll("[id]").length,
+        ),
+      ).toBe(true);
+      await page.screenshot({
+        path: info.outputPath(name + "-" + width + ".png"),
+      });
+    };
+    await mount(page, "shaolin?alterEgo=cardattack");
+    const jump = page
+      .getByRole("link", { name: /Jump to cardattack/ })
+      .filter({ visible: true });
+    await jump.focus();
+    await check("archive");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/returnTo=.*#release-section-3$/);
+    await page.reload();
+    const atSection = async (n: number) =>
+      expect
+        .poll(async () =>
+          Math.abs(
+            (await page
+              .locator("#release-section-" + n)
+              .evaluate((el) => el.getBoundingClientRect().top)) - 52,
+          ),
+        )
+        .toBeLessThan(3);
+    await atSection(3);
+    await page.getByText("In this Chronicle", { exact: true }).focus();
+    await page.keyboard.press("Enter");
+    await check("contents");
+    await page.getByRole("link", { name: /880998/ }).focus();
+    await page.keyboard.press("Enter");
+    await atSection(4);
+    await page.getByRole("link", { name: /Visit 2001/ }).click();
+    const original = page.getByRole("link", { name: /lost.*880998/ });
+    await original.focus();
+    await check("set");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/lost#release-section-4$/);
+    await atSection(4);
+    await page.goBack();
+    await expect(original).toBeVisible();
+    await page.goForward();
+    await expect(page).toHaveURL(/lost#release-section-4$/);
+    await page.goto(
+      "http://directory.test/shaolin/tags/archive-tag?alterEgo=cardattack",
+    );
+    await expect(jump).toHaveAttribute(
+      "href",
+      /returnTo=.*archive-tag.*#release-section-3/,
+    );
+    await page.goto("http://directory.test/cardattack/set-collector");
+    await page.getByRole("searchbox").fill("2001 Upper Deck");
+    await page
+      .getByRole("link", { name: "2001 Upper Deck", exact: true })
+      .filter({ visible: true })
+      .click();
+    await original.click();
+    await atSection(4);
+    await page.goBack();
+    await page.getByRole("link", { name: /Back to Set Collector/ }).click();
+    await expect(page.getByRole("searchbox")).toHaveValue("2001 Upper Deck");
   });
 }
