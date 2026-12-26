@@ -1,3 +1,8 @@
+import {
+  sourceOrdinal,
+  passageHref,
+  type Passages,
+} from "./chronicle-passages";
 import "server-only";
 import { allPosts } from "contentlayer/generated";
 
@@ -38,6 +43,8 @@ export type VolleyballTournamentPageData = {
 };
 
 type PostSource = {
+  passages?: Passages;
+  draft?: boolean;
   body: { raw: string };
   slug: string;
   url: string;
@@ -294,6 +301,7 @@ export const getVolleyballTournamentSections = (
   const extracted: TournamentSectionWithOffset[] = [];
 
   for (const post of posts) {
+    if (post.draft) continue;
     const raw = post.body?.raw ?? "";
     const sections = extractTournamentSectionsWithOffsets(
       raw,
@@ -305,7 +313,10 @@ export const getVolleyballTournamentSections = (
         ...section,
         tournamentId: section.tournamentId,
         postSlug: post.slug,
-        postUrl: post.url,
+        postUrl: passageHref(
+          post.url,
+          sourceOrdinal(post.passages, section.offset),
+        ),
         postDate: post.date,
         tournamentDate: section.tournamentDate ?? post.date,
         postTitle: post.title ?? post.slug,
@@ -326,6 +337,7 @@ export const getAllVolleyballTournamentSummaries = (
   const byTournament = new Map<string, TournamentSectionWithOffset[]>();
 
   for (const post of posts) {
+    if (post.draft) continue;
     const raw = post.body?.raw ?? "";
     const sections = extractTournamentSectionsWithOffsets(raw);
 
@@ -335,7 +347,10 @@ export const getAllVolleyballTournamentSummaries = (
         ...section,
         tournamentId: section.tournamentId,
         postSlug: post.slug,
-        postUrl: post.url,
+        postUrl: passageHref(
+          post.url,
+          sourceOrdinal(post.passages, section.offset),
+        ),
         postDate: post.date,
         tournamentDate: section.tournamentDate ?? post.date,
         postTitle: post.title ?? post.slug,

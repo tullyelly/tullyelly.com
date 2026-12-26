@@ -181,3 +181,19 @@ Only include authorized data in those rows. Downloads load on demand and
 use the same rows and active series. Keep exact decimal strings in `raw`
 when the plot cannot represent a count. Never interpolate missing dates.
 See [validation](validation.md#chart-component-layout) for browser coverage.
+
+## Collection links to Chronicles
+
+| Existing feed                        | Evidence for a section                                                                             |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| Bricks, LCS, USPS                    | Original MDX offset of each build or visit, independent of its effective date                      |
+| TCDb trades and partners             | Explicit trade ID at the occurrence, or exactly one section matching the partner’s verified trades |
+| Save Point, Golden Age, Table Schema | Review source offset, independent of the database review number                                    |
+| Volleyball tournaments               | Explicit tournament section at the extracted offset                                                |
+| Set Collector                        | Literal set mention within a section, including its trade only when present                        |
+| Persona feeds and logs               | Existing full-post ordinals                                                                        |
+
+Keep whole-post destinations for tag-only associations, ambiguous partner
+matches, mentions outside sections and missing source positions. A tag alias
+alone never identifies a passage. Preserve normal browser history and existing
+directory return links. Playlist and photo navigation are unchanged.
