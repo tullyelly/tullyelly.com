@@ -153,3 +153,11 @@ These patterns can fail or skip inference:
 
 Keep authoring ergonomic: use the supported components directly, use
 string-literal props, and let Contentlayer merge the tags.
+
+## Bricks date association
+
+`ReleaseSection bricksDate="YYYY-MM-DD"` requires exactly one nonblank literal
+`bricks` identifier and one valid literal calendar date; duplicate, expression,
+spread or orphan date props are rejected during existing inference. The Bricks
+feed uses this effective build date while preserving Chronicle publication date,
+source links, section identity and snapshot context. See [authoring](authoring.md#bricks-build-dates-and-advisory-checks).

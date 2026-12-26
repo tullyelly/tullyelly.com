@@ -6,10 +6,16 @@ import { createProcessor } from "@mdx-js/mdx";
 import {
   requestDate,
   selectChronicle,
-  prepareProductionRequest,
   verifyProductionPayload,
 } from "./generate-snapshots.mjs";
 import { checkChroniclePublication } from "./check-chronicle-publication.ts";
+
+import {
+  readBricksCorpus,
+  scanBricksPost,
+  compareBricks,
+  prepareBricksAdvisoryRequest,
+} from "./bricks-advisory.mjs";
 
 const names = {
   homie: ["TcdbSnapshot", "tag"],
@@ -160,6 +166,64 @@ export async function checkAdvisory(target, payload, root = process.cwd()) {
   } catch (error) {
     report.unavailable.push(`Snapshots: ${error.message}`);
   }
+  const corpus = await readBricksCorpus(root);
+  try {
+    const posts = corpus.sources.map((source) =>
+      scanBricksPost(source.text, source.path),
+    );
+    const bricks = payload?.bricks;
+    if (bricks) {
+      verifyProductionPayload(payload);
+      if (
+        payload.date !== date ||
+        payload.source_sha256 !==
+          createHash("sha256").update(target.text).digest("hex") ||
+        bricks.corpus_sha256 !== corpus.sha256
+      )
+        throw new Error(
+          "Bricks response does not match selected date/source and saved Chronicle corpus",
+        );
+      const selected = posts.find((post) => post.path === target.path);
+      const expectedDates = [
+        ...new Set([date, ...selected.sections.map((section) => section.date)]),
+      ].sort();
+      if (
+        JSON.stringify(bricks.dates) !== JSON.stringify(expectedDates) ||
+        !Array.isArray(bricks.headers) ||
+        !Array.isArray(bricks.days) ||
+        bricks.headers.some(
+          (header) =>
+            typeof header.lego_id !== "string" ||
+            typeof header.set_name !== "string",
+        ) ||
+        bricks.days.some(
+          (day) =>
+            typeof day.lego_id !== "string" ||
+            !expectedDates.includes(day.build_date),
+        )
+      )
+        throw new Error(
+          "Incomplete Bricks coverage; request a fresh production response",
+        );
+    }
+    report.bricks = compareBricks(
+      posts,
+      target.path,
+      bricks?.headers,
+      bricks?.days,
+    );
+  } catch (error) {
+    report.bricks = {
+      state: "unavailable",
+      findings: [],
+      reason: error.message,
+    };
+  }
+  const after = await readBricksCorpus(root);
+  if (after.sha256 !== corpus.sha256)
+    throw new Error(
+      "Chronicles changed during Bricks comparison; rerun against saved files",
+    );
   if ((await readFile(target.path, "utf8")) !== target.text)
     throw new Error(
       "Chronicle changed during comparison; rerun against the saved file",
@@ -186,15 +250,8 @@ if (
       );
     const target = await selectAdvisoryTarget(value);
     if (mode === "--request") {
-      const date = target.text.match(
-        /^date:\s*["']?(\d{4}-\d{2}-\d{2})["']?\s*$/m,
-      )[1];
       console.log(
-        JSON.stringify(
-          await prepareProductionRequest(date, target.path),
-          null,
-          2,
-        ),
+        JSON.stringify(await prepareBricksAdvisoryRequest(target), null, 2),
       );
     } else {
       const response = file

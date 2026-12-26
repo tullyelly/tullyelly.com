@@ -1181,6 +1181,29 @@ describe("ReleaseSection", () => {
     ).rejects.toThrow("either review or usps");
   });
 
+  it("preserves a Bricks build date and rejects an orphan or impossible date", async () => {
+    const ui = await ReleaseSection({
+      ...baseProps,
+      bricks: "21266",
+      bricksDate: "2025-11-03",
+    });
+    const { container } = render(ui);
+    expect(container.querySelector('[data-bricks-id="21266"]')).toHaveAttribute(
+      "data-bricks-date",
+      "2025-11-03",
+    );
+    await expect(
+      ReleaseSection({ ...baseProps, bricksDate: "2025-11-03" }),
+    ).rejects.toThrow("bricksDate requires bricks");
+    await expect(
+      ReleaseSection({
+        ...baseProps,
+        bricks: "21266",
+        bricksDate: "2026-02-29",
+      }),
+    ).rejects.toThrow("valid calendar date");
+  });
+
   it("preserves an explicit LCS date on the rendered section", async () => {
     const ui = await ReleaseSection({
       ...baseProps,

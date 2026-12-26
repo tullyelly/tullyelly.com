@@ -1,0 +1,10 @@
+{
+  "production": [
+    "b98c6f6d7ac9aec686addd521b8005a0ce4db197fe35dfd68e74a7a60701cdaf",
+    "59ea351e50a4618bd2ac6a64d9acae4435eb7c1bbc6df1790e60d9be1d467f25"
+  ],
+  "development": [
+    "8f7bbdd1c111a7eecbec11782d8f923ba14863acdc002ecf12f91a211d86c3e0",
+    "48084e3f9be83a7229c2cbccd6d0b54608cce7fec7db83f6f0ee009fcea398bc"
+  ]
+}

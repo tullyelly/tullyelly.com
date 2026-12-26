@@ -3,6 +3,10 @@ name: database-migrations
 description: Prepare or review tullyelly database mutations, including schema, data-only changes, backfills, repairs, grants, functions, triggers, constraints and migration-ledger maintenance, with James-operated DataGrip handoffs.
 ---
 
+Bricks automation preparation follows this manual boundary. A future named
+logging exception requires explicit owner authorization and activation; the skill
+or proposed implementation alone grants no database write authority.
+
 ## Review versus preparation
 
 Reading the procedure and reviewing supplied SQL can be done without a checkout;
@@ -35,6 +39,14 @@ Cipher prepares and validates the two files, hashes and release compatibility
 artifacts within the read-only database boundary. No agent migration/status/verify,
 seed, fixture, cleanup, auth/session or collection writes; no new/reset branches,
 connections, environment edits or credential retrieval. James owns SQL writes.
+
+For application-scoped automation, inventory exact supported native/default rights
+separately from application schema/table/column/sequence/routine permissions.
+Fingerprint both sets and definer dependencies; never blanket-ignore PUBLIC or
+require managed ACL rewrites/provider support. Use a forward correction for an
+applied policy, preserve existing grantors and operator memberships, and leave
+repair disabled before separately approved enrollment. The Bricks 106/107 guide
+is the current example; 105 and its applied history are immutable.
 
 Embed essential safeguards in the executable files. Do not add wrappers, separate
 pre/postflight, fixtures, multiple consoles or cleanup to the normal checklist.

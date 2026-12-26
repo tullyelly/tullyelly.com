@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/106_bricks_application_policy.sql",
+  "canonicalSha256": "0fc3d7dadf8a2ffdc2ba8e1d0d52f49bf1abb7a05e600a919d434647df77cc74",
+  "assertionsPath": "db/operations/106_assertions.sql",
+  "assertionsSha256": "e3b99fa94e3ced46015fbb56d01a867eaca69693f5b310cdeef225817e01ee31",
+  "ledgerPath": "db/operations/106_record_applied.sql",
+  "ledgerSha256": "294d3e6e5af98c618251c61c077da238d3363b773f9f1c77d79683bb9f111ad9",
+  "mode": "record-after-success"
+}

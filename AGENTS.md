@@ -97,6 +97,18 @@ executor is not authorized by this policy. No new recovery environment or
 mandatory isolated restore proof is required; document actual backup coverage,
 unrun recovery checks and accepted limitations before production approval.
 
+## Bricks automation preparation; WU-1409
+
+Prepare the application-scoped protected operation using
+[the owner guide](docs/bricks-logging-operation.md). Preserve applied 105 and its
+history. Use exact reviewed native permissions and definer dependencies; do not
+reopen provider support or rewrite managed, pg_catalog or branch-wide PUBLIC ACLs.
+Agent database access stays read-only during preparation. Any future protected
+logging exception requires James's explicit scoped authorization and activation;
+a skill, PR or successful readiness check does not grant that exception.
+Preserve credential isolation, 90-day enrollment expiry and release approvals.
+WU-1408 and WU-1469 are future consumers, not implementation scope here.
+
 ## Mandatory database preparation handoff
 
 For every database mutation or ledger change, follow the existing

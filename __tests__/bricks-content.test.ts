@@ -38,9 +38,7 @@ beforeEach(() => {
 
 describe("getBricksIdAttribute", () => {
   it("normalizes the generic bricks id attribute format", () => {
-    expect(getBricksIdAttribute("lego", " 10330 ")).toBe(
-      'bricks="10330"',
-    );
+    expect(getBricksIdAttribute("lego", " 10330 ")).toBe('bricks="10330"');
   });
 });
 
@@ -341,4 +339,59 @@ describe("getBricksPageData", () => {
       ],
     });
   });
+});
+
+describe("explicit Bricks build dates", () => {
+  it.each([
+    'bricks="21266" bricksDate="2026-02-30"',
+    'bricks="21266" bricksDate={date}',
+    'bricks="21266" bricksDate',
+    'bricks="21266" bricksDate="2025-11-03" bricksDate={date}',
+    'bricks="21266" bricksDate="2025-11-03" bricksDate="2025-11-04"',
+    'bricksDate="2025-11-03"',
+  ])("rejects invalid, repeated, dynamic or orphan props: %s", (props) => {
+    expect(() =>
+      extractBricksSectionsWithOffsets(
+        `<ReleaseSection alterEgo="unclejimmy" ${props} />`,
+      ),
+    ).toThrow("bricksDate");
+  });
+  it("groups a later story under the build date while keeping its source date and ordinal", async () => {
+    listBricksDaysFromDbMock.mockResolvedValue([
+      { buildDate: "2025-11-03", bags: "1" },
+    ]);
+    const posts = [
+      {
+        slug: "later",
+        url: "/shaolin/later",
+        date: "2025-11-05",
+        body: {
+          raw: '<ReleaseSection alterEgo="unclejimmy" bricks="21266" bricksDate="2025-11-03">![nether](nether.webp)</ReleaseSection>',
+        },
+      },
+    ];
+    const days = await getBricksNarrativeDays("lego", "21266", posts);
+    expect(days).toHaveLength(1);
+    expect(days[0].sections[0]).toMatchObject({
+      bricksDate: "2025-11-03",
+      postDate: "2025-11-05",
+      postUrl: "/shaolin/later",
+      sectionOrdinal: 1,
+    });
+    expect(days[0].sourcePosts[0].date).toBe("2025-11-05");
+    expect(days[0].sections[0].mdx).toContain("nether.webp");
+  });
+});
+
+test("Bricks extraction ignores backtick and tilde fences while preserving the real section", () => {
+  const example =
+    '<ReleaseSection alterEgo="unclejimmy" bricks="21266" bricksDate={invalid} />';
+  const real =
+    '<ReleaseSection alterEgo="unclejimmy" bricks="21276">Real.</ReleaseSection>';
+  const source =
+    "```mdx\n" + example + "\n```\n~~~mdx\n" + example + "\n~~~\n" + real;
+  const sections = extractBricksSectionsWithOffsets(source);
+  expect(sections).toHaveLength(1);
+  expect(sections[0].publicId).toBe("21276");
+  expect(source.slice(sections[0].offset)).toBe(real);
 });

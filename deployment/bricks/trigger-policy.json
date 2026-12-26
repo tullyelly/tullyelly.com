@@ -1,0 +1,10 @@
+{
+  "schema": "dojo",
+  "name": "audit_stamp_generic",
+  "bodySha": "a162987ee9b893d7f004dc770e7cda18e61dc3b49d6185dd47dd6cc14f093bb2",
+  "args": "",
+  "returns": 2279,
+  "owner": "tullyelly_admin",
+  "definer": false,
+  "config": null
+}
