@@ -2,49 +2,63 @@
 
 import { useSyncExternalStore } from "react";
 
-// Navigation API state belongs to the browser entry, independently of Next's
-// history.state. Older engines can merge the same small namespace in place.
-type EntryNavigation = EventTarget & {
-  currentEntry: { getState(): unknown } | null;
-  updateCurrentEntry(options: { state: unknown }): void;
-};
+// Next replaces state during traversal. The browser's entry key survives
+// that replacement and distinguishes two visits to the same URL.
+type EntryNavigation = EventTarget & { currentEntry?: { key: string } | null };
 function navigation() {
   return (window as Window & { navigation?: EntryNavigation }).navigation;
 }
-function state(): Record<string, unknown> {
-  const nav = navigation();
-  const value = nav?.currentEntry ? nav.currentEntry.getState() : history.state;
-  return value && typeof value === "object" ? value : {};
-}
-function fields(value: Record<string, unknown>): Record<string, unknown> {
-  const saved = value.tullyellyVisit;
-  return saved && typeof saved === "object"
-    ? (saved as Record<string, unknown>)
-    : {};
-}
-export function readVisit(key: string) {
+const prefix = "tullyelly:visit:";
+const cache = new Map<string, Record<string, string>>();
+function entry(id: string): Record<string, string> {
+  const cached = cache.get(id);
+  if (cached) return cached;
+  let values: Record<string, string> = {};
   try {
-    const value = fields(state())[key];
+    const parsed = JSON.parse(sessionStorage.getItem(prefix + id) ?? "{}");
+    if (parsed && typeof parsed === "object") values = parsed;
+  } catch {
+    /* Storage can be unavailable. */
+  }
+  cache.set(id, values);
+  if (cache.size > 64) cache.delete(cache.keys().next().value!);
+  return values;
+}
+export function readVisit(key: string): string | undefined {
+  try {
+    const id = navigation()?.currentEntry?.key;
+    const value = id ? entry(id)[key] : history.state?.tullyellyVisit?.[key];
     return typeof value === "string" ? value : undefined;
   } catch {
     return undefined;
   }
 }
 export function saveVisit(key: string, value: string) {
-  try {
-    const current = state();
-    const saved = fields(current);
-    if (saved[key] === value) return;
-    const next = { ...current, tullyellyVisit: { ...saved, [key]: value } };
-    const nav = navigation();
-    if (nav?.currentEntry) nav.updateCurrentEntry({ state: next });
-    else {
-      history.replaceState(next, "");
-      window.dispatchEvent(new Event("visit-change"));
+  if (readVisit(key) === value) return;
+  const id = navigation()?.currentEntry?.key;
+  if (id) {
+    const values = entry(id);
+    values[key] = value;
+    try {
+      sessionStorage.setItem(prefix + id, JSON.stringify(values));
+    } catch {
+      /* Keep the in-memory selection when storage is disabled. */
     }
-  } catch {
-    /* A restricted history must never block a link or control. */
+  } else {
+    try {
+      const previous = history.state;
+      history.replaceState(
+        {
+          ...previous,
+          tullyellyVisit: { ...previous?.tullyellyVisit, [key]: value },
+        },
+        "",
+      );
+    } catch {
+      return;
+    }
   }
+  window.dispatchEvent(new Event("visit-change"));
 }
 function subscribe(listener: () => void) {
   const nav = navigation();
