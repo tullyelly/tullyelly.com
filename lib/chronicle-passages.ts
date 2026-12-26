@@ -64,3 +64,12 @@ export function inferPassages(tree: MdxNode): Passages {
 export function passageHref(url: string, ordinal?: number) {
   return ordinal ? getReleaseSectionHref(url, ordinal) : url;
 }
+
+// Domain extractors count visits or reviews. Only a shared body offset proves
+// which original section supplied that occurrence.
+export function sourceOrdinal(passages: Passages | undefined, offset: number) {
+  const matches = passages?.sections.filter(
+    (section) => section.offset === offset,
+  );
+  return matches?.length === 1 ? matches[0].ordinal : undefined;
+}

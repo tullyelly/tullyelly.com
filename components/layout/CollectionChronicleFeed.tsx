@@ -1,3 +1,4 @@
+import { sourceSectionLabel } from "@/lib/release-section-anchor";
 import Link from "next/link";
 import type { ComponentProps, CSSProperties } from "react";
 
@@ -148,11 +149,13 @@ export default async function CollectionChronicleFeed<TDay extends FeedDay>({
                   >
                     {day.sourcePosts.map((post) => (
                       <Link
-                        key={`${day.visitDate}-${post.slug}`}
+                        key={`${day.visitDate}-${post.url}`}
                         href={post.url}
-                        className="inline-flex min-h-[2.25rem] items-center whitespace-nowrap font-medium leading-none text-[color:var(--collection-feed-link)] transition hover:text-[color:var(--collection-feed-link-hover)]"
+                        prefetch={false}
+                        className="inline-flex min-h-[2.25rem] items-center break-words font-medium leading-none text-[color:var(--collection-feed-link)] transition hover:text-[color:var(--collection-feed-link-hover)]"
                       >
                         {`Chronicle: ${getSourcePostLabel(post)}`}
+                        {sourceSectionLabel(post.url)}
                       </Link>
                     ))}
                   </nav>

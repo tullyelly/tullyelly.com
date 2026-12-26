@@ -1,3 +1,8 @@
+import {
+  sourceOrdinal,
+  passageHref,
+  type Passages,
+} from "./chronicle-passages";
 import "server-only";
 
 import { allPosts } from "contentlayer/generated";
@@ -15,6 +20,8 @@ import {
 } from "@/lib/lcs-types";
 
 type PostSource = {
+  passages?: Passages;
+  draft?: boolean;
   body: { raw: string };
   slug: string;
   url: string;
@@ -73,7 +80,9 @@ const FENCED_CODE_BLOCK_PATTERN =
   /(^|\n)[ \t]*```[\s\S]*?^[ \t]*```[ \t]*(?=\n|$)/gm;
 
 const stripFencedCodeBlocks = (source: string): string =>
-  source.replace(FENCED_CODE_BLOCK_PATTERN, "\n");
+  source.replace(FENCED_CODE_BLOCK_PATTERN, (block) =>
+    block.replace(/[^\r\n]/g, " "),
+  );
 
 function normalizeLcsSlugOrNull(value: string): string | null {
   try {
@@ -129,7 +138,10 @@ function toLcsSection(
   return {
     ...extracted,
     postSlug: post.slug,
-    postUrl: post.url,
+    postUrl: passageHref(
+      post.url,
+      sourceOrdinal(post.passages, extracted.offset),
+    ),
     postDate: normalizeLcsPostDate(post.date),
     postTitle: post.title ?? post.slug,
   };
@@ -256,6 +268,7 @@ export function getLcsSections(
   const extracted: LcsSectionWithOffset[] = [];
 
   for (const post of posts) {
+    if (post.draft) continue;
     const raw = post.body?.raw ?? "";
     const sections = extractLcsSectionsWithOffsets(raw, {
       slug: normalizedSlug,
