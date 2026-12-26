@@ -375,10 +375,9 @@ test("archive chart preserves unknown-day gaps and verified zero values", async 
 }) => {
   const { warnings, errors } = await mount(page);
   const chart = page.getByTestId("archive-traffic-chart");
-  await expect(chart).toHaveAttribute(
-    "aria-label",
-    /gaps represent unverified days/,
-  );
+  await expect(
+    page.locator('[data-chart="archive-traffic-chart"]'),
+  ).toContainText("Gaps represent unverified days");
   const curve = chart.locator(".recharts-line .recharts-curve");
   await expect(curve).toHaveAttribute("d", /M.*M/);
   await page.setViewportSize({ width: 320, height: 900 });

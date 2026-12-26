@@ -195,7 +195,7 @@ export function Explorer({
               View data
             </a>
           ) : (
-            !single && (
+            (!single || data) && (
               <details className="min-w-0 flex-1 basis-32">
                 <summary className={action + " cursor-pointer"}>
                   View data
