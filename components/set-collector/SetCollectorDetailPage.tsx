@@ -1,3 +1,5 @@
+import { allPosts } from "contentlayer/generated";
+import { indexSetChronicles } from "@/lib/set-chronicles";
 import ContextDirectoryReturn from "@/components/directory/ContextDirectoryReturn";
 import DirectoryReturnLink from "@/components/directory/DirectoryReturnLink";
 import Image from "next/image";
@@ -24,6 +26,7 @@ import {
   formatSetCollectorRating,
 } from "@/lib/set-collector-types";
 
+const chroniclesForSet = indexSetChronicles(allPosts);
 type SetCollectorDetailPageProps = {
   setCollector: SetCollectorPageData;
 };
@@ -163,6 +166,7 @@ export default function SetCollectorDetailPage({
   setCollector,
 }: SetCollectorDetailPageProps) {
   const summaryStats = buildSummaryStats(setCollector);
+  const stories = chroniclesForSet(setCollector.setSlug);
   const snapshots = sortSnapshotsDesc(setCollector.snapshots);
   const photoPath = setCollector.completedSetPhotoPath ?? null;
   const canPreviewPhoto = photoPath ? isPreviewablePhotoPath(photoPath) : false;
@@ -311,6 +315,28 @@ export default function SetCollectorDetailPage({
           </section>
         ) : null}
 
+        {stories.length > 0 && (
+          <details open={stories.length <= 5} className="rounded-lg border p-3">
+            <summary className="cursor-pointer font-semibold focus-visible:outline">
+              In the Chronicles ({stories.length})
+            </summary>
+            <ul className="max-h-80 overflow-y-auto">
+              {stories.map(({ url, date, title, trade, ordinal }) => (
+                <li key={url}>
+                  <Link
+                    prefetch={false}
+                    className="link-blue block break-words py-2"
+                    href={url}
+                  >
+                    {fmtDate(date)} · {title}
+                    {ordinal ? " · section " + ordinal : ""}
+                    {trade ? " · Trade #" + trade : ""}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
         <section aria-labelledby="set-collector-history" className="space-y-5">
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[color:var(--collector-link)]/70">
