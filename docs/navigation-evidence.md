@@ -20,3 +20,25 @@ and auto via lost. Phone water stayed at 399.59 (scroll 1,331), desktop
 1440 × 960 at approximately 400 (scroll 1,746). Keyboard focus returned to
 BODY. A quick traversal can mask a delayed failure, so the check also waits
 for the destination heading and a reading interval.
+
+## WU-1484 through WU-1486 checkpoint
+
+WU-434 commit 531203b0 added both guards. The inline script set manual mode
+and forced the top during startup. The effect then restored the already manual
+value. The command dialog already handles its own autofocus and opener.
+Removed both guards and the lost. exemption, leaving normal thread anchors.
+Homies uses Next links. Clans retains native anchors and server paging.
+
+With Fam settled, the signed-out Chromium production run failed 8 of 20
+traversals. Both activation modes on direct and fragment entry returned to
+scroll zero. Water drift was +1,331 at 390 × 844 and +1,746 at 1440 × 960.
+All 12 lost. traversals passed. After WU-1484, a browser-only experiment on
+the same site set history.scrollRestoration to auto before each departure.
+All 20 passed with zero drift including the lost. heading at scroll 1,853
+and 1,824 respectively. These are controlled comparisons, not a deployed
+candidate or a test of guard removal during initial hydration.
+
+WU-1486 disposition after WU-1485 (c52b01d7): omit coordinate storage,
+observers for scroll correction and retries. No measured residual scroll
+miss justifies them. Focus returned to BODY. Address that separately.
+Repeat on a running candidate with live media and changed dimensions.
