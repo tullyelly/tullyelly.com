@@ -1,3 +1,4 @@
+import ReadingReturn from "@/components/nav/ReadingReturn";
 import { getTagMetadataSnapshot } from "@/lib/tags-server";
 import { TagMetadataProvider } from "@/components/tags/TagLink";
 // app/layout.tsx
@@ -87,6 +88,7 @@ export default async function RootLayout({
       <body className="font-sans text-foreground">
         {/* Keep overlay provider first so it sits above all UI */}
         <GlobalProgressProvider />
+        <ReadingReturn />
         <MenuProvider value={menuTree}>
           <CommandMenuProvider items={menu.tree}>
             <Providers>

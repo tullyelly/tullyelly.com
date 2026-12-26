@@ -1,0 +1,69 @@
+import { listenForReadingReturn } from "@/components/nav/ReadingReturn";
+import { fireEvent } from "@testing-library/react";
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  history.replaceState(null, "", "/story");
+  document.body.innerHTML =
+    '<main><a href="/fam">A</a><a href="/fam">B</a><a href="/next">Next</a></main>';
+  jest
+    .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+    .mockReturnValue({
+      top: 300,
+      left: 10,
+      bottom: 320,
+      right: 40,
+      width: 30,
+      height: 20,
+    } as DOMRect);
+});
+afterEach(() => {
+  jest.restoreAllMocks();
+  jest.useRealTimers();
+  document.body.innerHTML = "";
+});
+it.each([0, 1])(
+  "marks only the exact occurrence for click detail %i",
+  (detail) => {
+    const cleanup = listenForReadingReturn();
+    const link = document.links[1];
+    const focus = jest.spyOn(link, "focus");
+    link.onclick = (e) => e.preventDefault();
+    fireEvent.click(link, { detail });
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    jest.advanceTimersByTime(40);
+    expect(document.querySelector("[data-reading-return]")).toBe(link);
+    if (!detail) expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    else expect(focus).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(2100);
+    expect(link).not.toHaveAttribute("data-reading-return");
+    cleanup();
+    jest.useRealTimers();
+  },
+);
+it("cancels on reader intent", () => {
+  const cleanup = listenForReadingReturn();
+  const link = document.links[1];
+  link.onclick = (e) => e.preventDefault();
+  fireEvent.click(link);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  fireEvent.wheel(window);
+  jest.advanceTimersByTime(100);
+  expect(link).not.toHaveAttribute("data-reading-return");
+  cleanup();
+  jest.useRealTimers();
+});
+it("continues at a unique visible neighbor when the original disappears", () => {
+  const cleanup = listenForReadingReturn();
+  const link = document.links[1];
+  link.onclick = (e) => e.preventDefault();
+  fireEvent.click(link);
+  document.links[0].remove();
+  link.remove();
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  jest.advanceTimersByTime(2100);
+  expect(document.activeElement).toBe(document.links[0]);
+  expect(document.querySelector("[data-reading-return]")).toBeNull();
+  cleanup();
+  jest.useRealTimers();
+});
