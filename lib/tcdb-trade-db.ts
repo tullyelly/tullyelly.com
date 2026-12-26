@@ -267,15 +267,30 @@ export async function listTcdbCardTrafficDaysForChronicleFromDb(
   chronicleDate: string,
   todayDate = getServerTodayDateString(),
 ): Promise<TcdbCardTrafficDay[]> {
-  const trafficWindow = buildTcdbCardTrafficWindow(chronicleDate, todayDate);
-  const fallback = buildTcdbCardTrafficRows(chronicleDate, todayDate);
-
-  if (shouldSkipTcdbCardTrafficDb()) {
-    return fallback;
+  if (!shouldSkipTcdbCardTrafficDb()) {
+    try {
+      return await readTrafficDays(chronicleDate, todayDate);
+    } catch {
+      /* Preserve the legacy list fallback for non-chart callers. */
+    }
   }
+  return buildTcdbCardTrafficRows(chronicleDate, todayDate);
+}
 
-  try {
-    const rows = await sql<TcdbCardTrafficDayRow>`
+function trafficCount(value: unknown) {
+  if (
+    (typeof value !== "number" &&
+      !(typeof value === "string" && /^\d+$/.test(value))) ||
+    !Number.isSafeInteger(Number(value)) ||
+    Number(value) < 0
+  )
+    throw Error("Invalid daily traffic count");
+  return Number(value);
+}
+
+async function readTrafficDays(chronicleDate: string, todayDate: string) {
+  const trafficWindow = buildTcdbCardTrafficWindow(chronicleDate, todayDate);
+  const rows = await sql<TcdbCardTrafficDayRow>`
       SELECT
         TO_CHAR(traffic_date, 'YYYY-MM-DD') AS traffic_date,
         sent,
@@ -288,32 +303,33 @@ export async function listTcdbCardTrafficDaysForChronicleFromDb(
       ORDER BY traffic_date ASC
     `;
 
-    const trafficByDate = new Map(
-      rows.map((row) => [
-        row.traffic_date,
-        {
-          sent: toIntegerWithFallback(row.sent),
-          received: toIntegerWithFallback(row.received),
-          sentTradeCount: toIntegerWithFallback(row.sent_trade_count),
-          receivedTradeCount: toIntegerWithFallback(row.received_trade_count),
-        },
-      ]),
-    );
-
-    return buildTcdbCardTrafficRows(
-      trafficWindow.chronicleDate,
-      trafficWindow.todayDate,
-      trafficByDate,
-    );
-  } catch {
-    return fallback;
+  const dates = new Set(trafficWindow.dates.map((r) => r.date));
+  for (const row of rows) {
+    if (!dates.delete(row.traffic_date)) throw Error("Unexpected traffic date");
   }
+  const trafficByDate = new Map(
+    rows.map((row) => [
+      row.traffic_date,
+      {
+        sent: trafficCount(row.sent),
+        received: trafficCount(row.received),
+        sentTradeCount: trafficCount(row.sent_trade_count),
+        receivedTradeCount: trafficCount(row.received_trade_count),
+      },
+    ]),
+  );
+
+  return buildTcdbCardTrafficRows(
+    trafficWindow.chronicleDate,
+    trafficWindow.todayDate,
+    trafficByDate,
+  );
 }
 
 export async function getTcdbCardTrafficChartRowsForChronicleFromDb(
   chronicleDate: string,
   todayDate = getServerTodayDateString(),
-): Promise<TcdbCardTrafficDay[] | null> {
+): Promise<TcdbCardTrafficDay[] | null | "unavailable"> {
   const normalizedChronicleDate = normalizeTcdbCardTrafficDate(chronicleDate);
 
   if (shouldSkipTcdbCardTrafficDb()) {
@@ -326,9 +342,12 @@ export async function getTcdbCardTrafficChartRowsForChronicleFromDb(
         TO_CHAR(MIN(traffic_date), 'YYYY-MM-DD') AS oldest_traffic_date
       FROM dojo.v_tcdb_trade_card_traffic_day
     `;
-    const oldestTrafficDate = oldestRow?.oldest_traffic_date
-      ? normalizeTcdbCardTrafficDate(oldestRow.oldest_traffic_date)
-      : null;
+    if (!oldestRow || oldestRow.oldest_traffic_date === undefined)
+      return "unavailable";
+    const oldestTrafficDate =
+      oldestRow.oldest_traffic_date !== null
+        ? normalizeTcdbCardTrafficDate(oldestRow.oldest_traffic_date)
+        : null;
 
     if (
       oldestTrafficDate === null ||
@@ -336,12 +355,8 @@ export async function getTcdbCardTrafficChartRowsForChronicleFromDb(
     ) {
       return null;
     }
+    return await readTrafficDays(normalizedChronicleDate, todayDate);
   } catch {
-    return null;
+    return "unavailable";
   }
-
-  return listTcdbCardTrafficDaysForChronicleFromDb(
-    normalizedChronicleDate,
-    todayDate,
-  );
 }

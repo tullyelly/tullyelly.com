@@ -25,7 +25,12 @@ jest.mock("@/components/layout/DataPageShell", () => ({
   default: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 jest.mock("@/components/analytics/TrafficChart", () => ({
-  TrafficChart: () => <div>Daily chart</div>,
+  TrafficChart: ({ children }: { children: React.ReactNode }) => (
+    <details>
+      <summary>View data</summary>
+      {children}
+    </details>
+  ),
 }));
 import {
   getPublicAnalytics,
@@ -126,7 +131,7 @@ test("public stats show gaps, zero, coverage and safe source titles", async () =
   render(await TrafficStatisticsPage());
   expect(screen.getByText("7 total archived public views")).toBeVisible();
   expect(screen.getByText(/Coverage is incomplete/)).toBeVisible();
-  fireEvent.click(screen.getByText("Daily values"));
+  fireEvent.click(screen.getByText("View data"));
   expect(screen.getByText("Unverified")).toBeVisible();
   expect(screen.getByRole("link", { name: "Public story" })).toHaveAttribute(
     "href",

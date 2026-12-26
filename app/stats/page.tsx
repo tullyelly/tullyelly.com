@@ -82,9 +82,8 @@ export default async function TrafficStatisticsPage() {
             Latest 90 calendar days within archive coverage. Gaps mean
             unverified data.
           </p>
-          <TrafficChart rows={snapshot.trend} />
-          <details>
-            <summary>Daily values</summary>
+          <TrafficChart rows={snapshot.trend}>
+            <h4>Daily values</h4>
             <table className="w-full text-sm">
               <thead>
                 <tr>
@@ -105,7 +104,7 @@ export default async function TrafficStatisticsPage() {
                 ))}
               </tbody>
             </table>
-          </details>
+          </TrafficChart>
           <SectionHeader title="Most-viewed public pages" />
           {rankings.length ? (
             <ol className="list-decimal pl-6">

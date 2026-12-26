@@ -31,7 +31,11 @@ export async function TcdbCardTrafficChart({ chronicleDate }: Props) {
         </p>
       </div>
 
-      <TcdbCardTrafficChartClient instance={chronicleDate} rows={rows} />
+      {rows === "unavailable" ? (
+        <p role="status">Card traffic unavailable.</p>
+      ) : (
+        <TcdbCardTrafficChartClient instance={chronicleDate} rows={rows} />
+      )}
     </Card>
   );
 }

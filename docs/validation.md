@@ -174,9 +174,14 @@ search/empty results, preserved conflict input, count/ranking/difference correct
 focus return. This does not verify connected database writes or Next routing.
 
 These checks reproduce the original percentage-container warning and assert
-actual positive SVG dimensions, resizing, narrow-screen scrolling, relative
-sparkline heights, hidden-to-visible recovery, labels, tooltips, empty states, and component
-remounts during client navigation in the fixture. They do not establish live
+positive SVG dimensions, resizing, phone layouts without chart scrolling,
+relative sparkline heights, hidden-to-visible recovery, labels, accessible
+selection, expansion, downloads and remounts. Add a deterministic example to
+the [gallery](chart-gallery.md), a case in the sizing harness and adapter tests
+for each new metric. Check the narrowest supported width, enlarged text,
+reduced motion, keyboard, touch, zero and missing values. The full chart
+suite writes the standalone HTML and 375px and 1440px captures under
+`.cache/charts/`. They do not establish live
 Next.js route or database integration; use the app E2E prerequisites above for
 those checks.
 

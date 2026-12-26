@@ -36,10 +36,11 @@ function subscribe(listener: () => void) {
     window.removeEventListener("visit-change", listener);
   };
 }
-export function useVisit(key: string) {
+const inactive = () => () => {};
+export function useVisit(key?: string) {
   return useSyncExternalStore(
-    subscribe,
-    () => readVisit(key),
+    key ? subscribe : inactive,
+    () => (key ? readVisit(key) : undefined),
     () => undefined,
   );
 }
