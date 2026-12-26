@@ -312,6 +312,39 @@ describe("tcdb trade db helper", () => {
     expect(mockSql).toHaveBeenCalledTimes(2);
   });
 
+  it("distinguishes skipped and failed reads from verified empty windows", async () => {
+    const load = () =>
+      getTcdbCardTrafficChartRowsForChronicleFromDb("2026-06-25", "2026-06-29");
+    process.env.SKIP_DB = "true";
+    expect(await load()).toBeNull();
+    expect(mockSql).not.toHaveBeenCalled();
+    delete process.env.SKIP_DB;
+    const coverage = [{ oldest_traffic_date: "2026-01-01" }];
+    mockSql.mockRejectedValueOnce(Error("coverage"));
+    expect(await load()).toBe("unavailable");
+    mockSql
+      .mockResolvedValueOnce(coverage)
+      .mockRejectedValueOnce(Error("daily"));
+    expect(await load()).toBe("unavailable");
+    mockSql.mockResolvedValueOnce(coverage).mockResolvedValueOnce([
+      {
+        traffic_date: "2026-06-25",
+        sent: "1x",
+        received: "0",
+        sent_trade_count: 1,
+        received_trade_count: 0,
+      },
+    ]);
+    expect(await load()).toBe("unavailable");
+    mockSql.mockResolvedValueOnce(coverage).mockResolvedValueOnce([]);
+    const empty = await load();
+    expect(empty).toHaveLength(10);
+    expect(
+      Array.isArray(empty) &&
+        empty.every((d) => d.sent === 0 && d.received === 0),
+    ).toBe(true);
+  });
+
   it("defines sent and completion-side card traffic views", () => {
     const migration = readFileSync(
       "db/migrations/067_split_tcdb_card_traffic_series.sql",

@@ -1,3 +1,5 @@
+import { mkdir, writeFile, readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 import { test, expect, type Page } from "@playwright/test";
 import path from "node:path";
 
@@ -89,6 +91,17 @@ const charts = [
 async function expectSizedCharts(page: Page, rem = 16, compact = false) {
   for (const [id, reservedHeight] of charts) {
     const chart = page.getByTestId(id);
+    if (id === "squad-commentary-chart" || id === "homie-tag-usage-chart") {
+      const bars = chart.locator(".recharts-bar-rectangle path");
+      await expect(bars).toHaveCount(
+        compact && id === "homie-tag-usage-chart" ? 3 : 8,
+      );
+      await expect
+        .poll(() => chart.evaluate((el) => el.scrollWidth <= el.clientWidth))
+        .toBe(true);
+      await expect(bars.first()).toBeVisible();
+      continue;
+    }
     await expect(
       chart.locator(".recharts-wrapper > svg.recharts-surface"),
     ).toHaveCount(1);
@@ -100,13 +113,7 @@ async function expectSizedCharts(page: Page, rem = 16, compact = false) {
           )!;
           const wrapper = svg.closest(".recharts-wrapper")!;
           const actual = wrapper.getBoundingClientRect();
-          const nestedReservation = [
-            "tcdb-card-traffic-chart",
-            "persona-activity-chart",
-          ].includes(node.getAttribute("data-testid") ?? "");
-          const reservation = (
-            nestedReservation ? node.firstElementChild! : node
-          ).getBoundingClientRect();
+          const reservation = node.getBoundingClientRect();
           return (
             Number(svg.getAttribute("width")) > 0 &&
             Number(svg.getAttribute("height")) > 0 &&
@@ -122,11 +129,9 @@ async function expectSizedCharts(page: Page, rem = 16, compact = false) {
       id.includes("sparkline") ||
       ["category-card-count-chart", "category-ranking-chart"].includes(id)
         ? 6 * rem
-        : id === "homie-tag-usage-chart" && compact
-          ? 320
-          : id === "tcdb-card-traffic-chart" && page.viewportSize()!.width < 768
-            ? 250
-            : reservedHeight;
+        : id === "tcdb-card-traffic-chart" && page.viewportSize()!.width < 768
+          ? 250
+          : reservedHeight;
     await expect
       .poll(() =>
         chart
@@ -169,26 +174,6 @@ test("sizes all nine charts on load, remount, narrow layout and resize", async (
   for (const width of [280, 390, 900]) {
     await page.setViewportSize({ width, height: 900 });
     await expectSizedCharts(page);
-    if (width === 280) {
-      for (const id of ["squad-commentary-chart"]) {
-        const container = page.getByTestId(id);
-        const scrollable =
-          id === "squad-commentary-chart" ? container.locator("..") : container;
-        expect(
-          await scrollable.evaluate(
-            (node) =>
-              node.scrollWidth > node.clientWidth &&
-              getComputedStyle(node).overflowX === "auto",
-          ),
-        ).toBe(true);
-        await scrollable.evaluate((node) => {
-          node.scrollLeft = 40;
-        });
-        expect(
-          await scrollable.evaluate((node) => node.scrollLeft),
-        ).toBeGreaterThan(0);
-      }
-    }
   }
   await page.evaluate(() => {
     document.documentElement.style.fontSize = "20px";
@@ -225,13 +210,12 @@ test("preserves empty states and renders charts when data returns", async ({
   await page.getByRole("button", { name: "Toggle empty" }).click();
   await expect(
     page.locator(".recharts-wrapper > svg.recharts-surface"),
-  ).toHaveCount(0);
+  ).toHaveCount(1);
+  await expect(page.getByTestId("tcdb-card-traffic-chart")).toBeVisible();
   await expect(
     page.getByText("No TCDb card traffic in this 10-day window."),
   ).toBeVisible();
-  await expect(
-    page.getByText("No activity in this 10-week window."),
-  ).toBeVisible();
+  await expect(page.getByText("No weekly observations yet.")).toBeVisible();
   await expect(
     page.getByText("No homie tags have been used in published Chronicles yet."),
   ).toBeVisible();
@@ -244,19 +228,17 @@ test("preserves empty states and renders charts when data returns", async ({
   expect(errors).toEqual([]);
 });
 
-test("retains chart labels and interactive tooltip content", async ({
-  page,
-}) => {
+test("retains labels and keyboard inspection", async ({ page }) => {
   const { warnings, errors } = await mount(page);
   await expectSizedCharts(page);
   await expect(
     page
-      .getByTestId("tcdb-card-traffic-chart")
+      .locator('[data-chart="tcdb-card-traffic-chart"]')
       .getByText("Sent", { exact: true }),
   ).toBeVisible();
   await expect(
     page
-      .getByTestId("tcdb-card-traffic-chart")
+      .locator('[data-chart="tcdb-card-traffic-chart"]')
       .getByText("Received", { exact: true }),
   ).toBeVisible();
   await expect(
@@ -267,7 +249,7 @@ test("retains chart labels and interactive tooltip content", async ({
   await expect(
     page
       .getByTestId("homie-tag-usage-chart")
-      .getByText("homie1", { exact: true }),
+      .getByText("Homie 1", { exact: true }),
   ).toBeVisible();
   await expect(
     page
@@ -275,23 +257,16 @@ test("retains chart labels and interactive tooltip content", async ({
       .getByText("Homie 1", { exact: true }),
   ).toBeVisible();
 
-  const tooltips = [
-    ["persona-activity-chart", /Posts: .* posts/],
-    ["homie-card-count-sparkline", /cards; rank/],
-    ["clan-card-count-sparkline", /cards; rank/],
-    ["homie-tag-usage-chart", /mentions? across .*chronicles?/],
-    ["squad-commentary-chart", /comments?/],
-  ] as const;
-  for (const [id, content] of tooltips) {
-    const chart = page.getByTestId(id);
-    const canvas = chart.locator(".recharts-wrapper > svg.recharts-surface");
-    await canvas.focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(chart.locator(".recharts-tooltip-wrapper")).toBeVisible();
-    await expect(chart.locator(".recharts-tooltip-wrapper")).toContainText(
-      content,
-    );
+  for (const id of ["squad-commentary-chart", "homie-tag-usage-chart"]) {
+    const row = page.getByTestId(id).getByRole("button").nth(1);
+    await row.press("Enter");
+    await expect(row).toHaveAttribute("aria-pressed", "true");
   }
+  const activity = page.locator('[data-chart="persona-activity-chart"]');
+  await activity.getByRole("slider").press("Home");
+  await expect(activity.locator("[aria-atomic]")).toContainText("1 Chronicle");
+  await activity.getByRole("slider").press("End");
+  await expect(activity.locator("[aria-atomic]")).toContainText("partial week");
   expect(warnings).toEqual([]);
   expect(errors).toEqual([]);
   await page.screenshot({
@@ -306,7 +281,7 @@ for (const width of [320, 375, 390, 430, 768, 1280]) {
   }) => {
     await page.setViewportSize({ width, height: 900 });
     const { errors } = await mount(page, "?traffic=1");
-    const chart = page.getByTestId("tcdb-card-traffic-chart");
+    const chart = page.locator('[data-chart="tcdb-card-traffic-chart"]');
     await expect
       .poll(() =>
         chart.locator(".recharts-xAxis .recharts-cartesian-axis-tick").count(),
@@ -350,11 +325,13 @@ for (const width of [320, 375, 390, 430, 768, 1280]) {
     await checkBounds();
     const select = chart.getByRole("combobox");
     await select.selectOption("2027-01-01");
-    await expect(chart.locator("[aria-live]")).toContainText("January 1, 2027");
-    await expect(chart.locator("[aria-live]")).toContainText(
+    await expect(chart.locator("[aria-atomic]")).toContainText(
+      "January 1, 2027",
+    );
+    await expect(chart.locator("[aria-atomic]")).toContainText(
       "Sent: 123456 cards across 2 trades",
     );
-    await expect(chart.locator("[aria-live]")).toContainText(
+    await expect(chart.locator("[aria-atomic]")).toContainText(
       "Received: 98765 cards across 3 trades",
     );
     await select.selectOption("2026-12-27");
@@ -375,10 +352,10 @@ for (const width of [320, 375, 390, 430, 768, 1280]) {
     await select.focus();
     await page.keyboard.press("ArrowDown");
     await expect(select).toHaveValue("2027-01-02");
-    await expect(chart.locator("[aria-live]")).toContainText(
+    await expect(chart.locator("[aria-atomic]")).toContainText(
       "0 cards across 0 trades",
     );
-    await chart.locator("summary").click();
+    await chart.getByText("View data", { exact: true }).click();
     await expect(chart.getByRole("listitem")).toHaveCount(10);
     await chart
       .locator("..")
@@ -400,10 +377,9 @@ test("archive chart preserves unknown-day gaps and verified zero values", async 
 }) => {
   const { warnings, errors } = await mount(page);
   const chart = page.getByTestId("archive-traffic-chart");
-  await expect(chart).toHaveAttribute(
-    "aria-label",
-    /gaps represent unverified days/,
-  );
+  await expect(
+    page.locator('[data-chart="archive-traffic-chart"]'),
+  ).toContainText("Gaps represent unverified days");
   const curve = chart.locator(".recharts-line .recharts-curve");
   await expect(curve).toHaveAttribute("d", /M.*M/);
   await page.setViewportSize({ width: 320, height: 900 });
@@ -528,10 +504,9 @@ test("category rankings plot improvement upward and keep unrecorded gaps", async
 }) => {
   const { errors } = await mount(page);
   const chart = page.getByTestId("category-ranking-chart");
-  await expect(chart).toHaveAttribute(
-    "aria-label",
-    /lower is better; gaps mean not recorded/,
-  );
+  await expect(
+    page.locator('[data-chart="category-ranking-chart"]'),
+  ).toContainText("#1 is best");
   await expect(chart.locator(".recharts-line-curve")).toHaveAttribute(
     "d",
     /M.*M/,
@@ -542,4 +517,217 @@ test("category rankings plot improvement upward and keep unrecorded gaps", async
     Number(await dots.last().getAttribute("cy")),
   );
   expect(errors).toEqual([]);
+});
+
+test("offline chart gallery", async ({ page }) => {
+  const dir = path.resolve(".cache/charts");
+  await mkdir(dir, { recursive: true });
+  const file = path.join(dir, "gallery.html");
+  await writeFile(
+    file,
+    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Chart gallery | tullyelly</title><style>${css}</style><body data-gallery><div id="root"></div><script>${script.replace(/<\/script/gi, "<\\/script")}</script></body></html>`,
+  );
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (["error", "warning"].includes(m.type())) errors.push(m.text());
+  });
+  await page.goto(pathToFileURL(file).href);
+  const homie = page.getByRole("article", { name: "Giannis Antetokounmpo" });
+  for (const width of [320, 375, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(homie.locator(".recharts-line-dot")).toHaveCount(12);
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBe(width);
+    await expect
+      .poll(() =>
+        page
+          .locator("[data-chart-plot] svg.recharts-surface")
+          .evaluateAll((nodes) =>
+            nodes.every(
+              (el) =>
+                Math.abs(
+                  el.getBoundingClientRect().width -
+                    el.parentElement!.clientWidth,
+                ) < 2,
+            ),
+          ),
+      )
+      .toBe(true);
+    if (width === 375 || width === 1440)
+      await page.screenshot({
+        path: path.join(dir, `gallery-${width}.png`),
+        fullPage: true,
+      });
+  }
+  await page.setViewportSize({ width: 375, height: 812 });
+  const dots = homie.locator(".recharts-line-dot");
+  const spacing = () =>
+    dots.evaluateAll((nodes) => {
+      const [a, b, c] = nodes.map((node) => Number(node.getAttribute("cx")));
+      return (b - a) / (c - b);
+    });
+  await expect.poll(spacing).toBeCloseTo(197 / 8, 1);
+  const slider = homie.getByRole("slider");
+  await slider.press("Home");
+  await expect(homie.locator("[aria-atomic]")).toContainText("921 cards");
+  await slider.press("ArrowRight");
+  await homie.getByText("Equal spacing").tap();
+  await expect.poll(spacing).toBeCloseTo(1);
+  await expect(homie.locator("[aria-atomic]")).toContainText("954 cards");
+  const trigger = homie.getByRole("button", { name: /Expand/ });
+  await trigger.press("Enter");
+  const panel = page.getByRole("dialog");
+  await expect(panel.locator("[aria-atomic]")).toContainText("954 cards");
+  await panel.getByText("Rank", { exact: true }).tap();
+  await panel.getByText("View data").tap();
+  await expect(panel.locator("li")).toHaveCount(12);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  const category = page.getByRole("article", {
+    name: "Basketball",
+    exact: true,
+  });
+  await category.getByRole("button", { name: "Rank", exact: true }).tap();
+  await expect(category.locator(".recharts-line-curve")).toHaveAttribute(
+    "d",
+    /M.*M/,
+  );
+  const ranks = category.locator(".recharts-line-dot");
+  await expect(ranks).toHaveCount(7);
+  expect(Number(await ranks.first().getAttribute("cy"))).toBeGreaterThan(
+    Number(await ranks.last().getAttribute("cy")),
+  );
+  await category.getByRole("slider").press("Home");
+  for (let i = 0; i < 4; i++)
+    await category.getByRole("slider").press("ArrowRight");
+  await expect(category.locator("[aria-atomic]")).toContainText(
+    "Rank unrecorded",
+  );
+  const trade = page.getByRole("article", { name: "TCDb card traffic" });
+  await trade.getByRole("button", { name: "Received", exact: true }).tap();
+  await expect(trade.locator("[aria-atomic]")).toContainText(
+    "Received: 10 cards across 1 trade",
+  );
+  await expect(trade.locator("[aria-atomic]")).not.toContainText("Sent");
+  const archive = page.getByRole("article", { name: "Owner report" });
+  await expect(
+    page.getByRole("article", { name: "Milwaukee Baseball" }).locator("svg"),
+  ).toHaveCount(0);
+  await expect(
+    page
+      .getByRole("article", { name: "Squad commentary" })
+      .locator(".recharts-bar-rectangle"),
+  ).toHaveCount(6);
+  await expect(archive.locator(".recharts-line-dot")).toHaveCount(357);
+  await expect(
+    page
+      .getByRole("article", { name: "Public views" })
+      .locator(".recharts-line-dot"),
+  ).toHaveCount(81);
+
+  await archive.getByRole("combobox").selectOption("30");
+  await archive.getByText("Compare previous").click();
+  await expect(archive).toContainText("Previous ·");
+  await archive.getByText("Download", { exact: true }).click();
+  for (const format of ["CSV", "PNG"]) {
+    const download = page.waitForEvent("download", { timeout: 4000 });
+    await archive.getByText(format, { exact: true }).click();
+    const artifact = await download;
+    expect(await artifact.failure()).toBeNull();
+    const bytes = await readFile(await artifact.path());
+    if (format === "CSV") {
+      expect(bytes.toString().split("\r\n")).toHaveLength(31);
+      expect(bytes.toString()).toContain("9007199254740993");
+    } else expect(bytes.toString("ascii", 1, 4)).toBe("PNG");
+  }
+  expect(errors).toEqual([]);
+});
+
+test("downloads only the visible card series and keeps the selected date", async ({
+  page,
+}) => {
+  await mount(page);
+  const chart = page.locator('[data-chart="tcdb-card-traffic-chart"]');
+  await chart.getByRole("button", { name: "Received", exact: true }).tap();
+  await chart.getByRole("combobox").selectOption("2026-09-04");
+  await chart.getByText("Download", { exact: true }).click();
+  const download = page.waitForEvent("download", { timeout: 5000 });
+  await chart.getByText("CSV", { exact: true }).click();
+  const csv = await readFile(await (await download).path(), "utf8");
+  expect(csv).toContain("Received");
+  expect(csv).not.toContain("Sent");
+  expect(csv.split("\r\n")).toHaveLength(11);
+  await expect(chart.getByRole("combobox")).toHaveValue("2026-09-04");
+  await chart.getByText("Reset", { exact: true }).click();
+  await expect(chart.getByRole("combobox")).toHaveValue("2026-09-06");
+});
+test("archive downloads recover from browser failure without losing focus or selection", async ({
+  page,
+}) => {
+  await mount(page);
+  const archive = page.locator('[data-chart="archive-traffic-chart"]');
+  await archive.getByRole("slider").press("Home");
+  await archive.getByText("Download", { exact: true }).press("Enter");
+  await page.evaluate(() => {
+    URL.createObjectURL = () => {
+      throw Error("Blocked");
+    };
+  });
+  const csv = archive.getByText("CSV", { exact: true });
+  await csv.press("Enter");
+  await expect(archive).toContainText("Download unavailable");
+  await expect(csv).toBeFocused();
+  await expect(archive.getByRole("slider")).toHaveValue("0");
+});
+
+test("linked Homie details fit the phone with enlarged text", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 840 });
+  const { errors } = await mount(page, "?tag-details=1");
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "20px";
+  });
+  await page.getByRole("link", { name: "View data" }).click();
+  await expect(page).toHaveURL(/#homie-tag-details$/);
+  await expect(page.getByRole("link", { name: "#freak" })).toHaveAttribute(
+    "href",
+    "/cardattack/homies/freak",
+  );
+  const table = page.getByRole("table");
+  await expect(table.getByRole("columnheader").last()).toHaveText(
+    "Published Chronicles",
+  );
+  expect(
+    await table.evaluate(
+      (el) => el.scrollWidth <= el.parentElement!.clientWidth,
+    ),
+  ).toBe(true);
+  expect(errors).toEqual([]);
+});
+test("each migrated view expands and returns focus without losing observations", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const { errors, warnings } = await mount(page);
+  for (const [id] of charts) {
+    const root = page.locator(`[data-chart="${id}"]`);
+    const expand = root.getByRole("button", { name: /Expand/ });
+    await expand.press("Enter");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.locator("svg.recharts-surface").first()).toBeVisible();
+    await expect
+      .poll(() =>
+        dialog.evaluate((node) => node.scrollWidth <= node.clientWidth),
+      )
+      .toBe(true);
+    await dialog.getByText("View data", { exact: true }).click();
+    await expect(dialog.getByRole("listitem").first()).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(expand).toBeFocused();
+  }
+  expect(errors).toEqual([]);
+  expect(warnings).toEqual([]);
 });

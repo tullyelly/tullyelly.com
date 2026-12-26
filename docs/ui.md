@@ -32,7 +32,7 @@ must be unmounted rather than hidden around a focused descendant.
 
 Recharts charts with reserved pixel or calculated heights pass that same numeric
 height to ResponsiveContainer while keeping responsive width. The TCDb traffic
-chart uses a CSS-reserved responsive height (250px below md, 320px above) and
+chart uses a reserved responsive height (250px below md, 320px above) and
 passes the numeric height to its container using a hydration-safe media-query
 effect that updates only at the md breakpoint. Its existing Recharts resize callback
 updates only label-capacity buckets; all daily data points remain plotted. Exact
@@ -104,3 +104,50 @@ for recognized content archives and `DirectoryReturnLink` for a fixed domain
 fallback. Persona application discovery must consume the existing filtered menu;
 never introduce a second hardcoded route/permission inventory. Shared primitives
 do not own relationship queries, release extraction, authorization or calculations.
+
+## Shared chart plots
+
+Use the [chart inventory](chart-gallery.md) to choose a view. Give each
+observation a stable ID, ordered numeric x position, full label, short tick
+and one reading per named series. Each reading carries a safe plot number
+or null, exact display text and optional status and raw export text.
+A dated example is `dated("2026-07-25", [measured(1027, "cards")])`.
+Pass ordered rows, selected row and an ID selection callback to HistoryPlot
+or ComparisonPlot. The adapter owns calendars and units. Use extent for
+snapshot counts, rank for positions and zero for volume. Bar rows share a
+zero baseline and maximum. Recharts owns width measurement.
+
+### Add a chart
+
+Keep data loading, permission checks and calendars with the page. In a client
+adapter, build ordered observations and pass them to Explorer.
+
+```tsx
+import { Explorer } from "@/components/charts/Explorer";
+import { dated, measured } from "@/components/charts/model";
+
+const rows = snapshots.map(({ date, cards }) =>
+  dated(date, [measured(cards, "cards")]),
+);
+return (
+  <Explorer
+    title="Card history"
+    scope="Cards owned at each snapshot"
+    rows={rows}
+    series={[{ name: "Cards", unit: "cards" }]}
+    scale="extent"
+    testId="card-history"
+  />
+);
+```
+
+Compose inside the page's Card and SectionHeader. Choose compact for an
+inline sparkline or Comparison for categorical totals. Preserve the ordering
+of readings and series. Mark the secondary series with `secondary` for a
+dashed blue line. Use `reference` for a selected calendar ID. Use `dataHref`
+to link an existing accessible table or `data` for server-rendered detail.
+The adapter supplies the selected rows, summary, controls and optional reset.
+Only include authorized data in those rows. Downloads load on demand and
+use the same rows and active series. Keep exact decimal strings in `raw`
+when the plot cannot represent a count. Never interpolate missing dates.
+See [validation](validation.md#chart-component-layout) for browser coverage.

@@ -205,7 +205,10 @@ export default async function Page({ params }: PageProps) {
           content:
             sportSnapshots.length > 0 ? (
               <TcdbCardHistorySummary>
-                <ClanCardCountSparkline snapshots={sportSnapshots} />
+                <ClanCardCountSparkline
+                  title={formatClanSportLabel(row.sport) + " · Card history"}
+                  snapshots={sportSnapshots}
+                />
               </TcdbCardHistorySummary>
             ) : (
               <p className="text-sm text-muted-foreground">
