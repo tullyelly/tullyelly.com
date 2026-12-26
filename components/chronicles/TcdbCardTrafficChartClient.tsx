@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { saveVisit, useVisit } from "@/components/nav/visit";
+import { useEffect, useId, useState } from "react";
 import { Explorer } from "@/components/charts/Explorer";
 import { action } from "@/components/charts/Plots";
 import { dated } from "@/components/charts/model";
@@ -17,7 +18,9 @@ function traffic(name: string, value: number, trades: number) {
 }
 export function TcdbCardTrafficChartClient({
   rows,
+  instance,
 }: {
+  instance?: string;
   rows: TcdbCardTrafficDay[];
 }) {
   const [height, setHeight] = useState(250);
@@ -28,7 +31,11 @@ export function TcdbCardTrafficChartClient({
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
-  const [view, setView] = useState("Both");
+  const uid = useId();
+  const visitKey = "traffic:" + (instance ?? uid);
+  const saved = useVisit(visitKey + ":series");
+  const view = saved === "Sent" || saved === "Received" ? saved : "Both";
+  const setView = (next: string) => saveVisit(visitKey + ":series", next);
   const visible = (name: string) => view === "Both" || view === name;
   const series = [
     { name: "Sent", unit: "cards" },
@@ -52,6 +59,7 @@ export function TcdbCardTrafficChartClient({
   return (
     <Explorer
       key={reference}
+      visitKey={visitKey}
       title="Daily card totals"
       testId="tcdb-card-traffic-chart"
       rows={source}

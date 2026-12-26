@@ -1,5 +1,6 @@
 "use client";
 
+import { saveVisit, useVisit } from "@/components/nav/visit";
 import { useState } from "react";
 
 type Id = string | number;
@@ -23,12 +24,15 @@ export default function ReleaseRowDetail({
   id,
   summaryText = "Details",
 }: Props) {
+  const key = "release:" + id;
+  const expanded = useVisit(key);
   const [data, setData] = useState<ReleaseData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const onToggle = async (e: React.SyntheticEvent<HTMLDetailsElement>) => {
     const target = e.currentTarget;
+    saveVisit(key, String(target.open));
     if (!target.open || data || loading) return;
 
     const controller = new AbortController();
@@ -118,7 +122,7 @@ export default function ReleaseRowDetail({
   }
 
   return (
-    <details onToggle={onToggle}>
+    <details open={expanded === "true"} onToggle={onToggle}>
       <summary>{summaryText}</summary>
       {content}
     </details>

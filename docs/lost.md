@@ -5,7 +5,7 @@ Its original order is nikkigirl, unclejimmy, X-MAN, Noahkopia, intermission,
 Rent Free, Lululemon, Transformer and closing. Keep the seven IDs in
 `app/unclejimmy/lost/acts.ts` stable. Only the original acts receive a mark
 from `buildRainbowColourList(7)`, by ordinal. Photographs use their own
-dimensions. The route opts out of the first-load scroll guard.
+dimensions. Browser history owns scroll restoration across all routes.
 
 The running order and seven individually titled Google Docs linked in WU-1427
 are editorial sources. All 91 nonblank lines including directions matched the

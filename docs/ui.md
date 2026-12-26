@@ -105,6 +105,36 @@ fallback. Persona application discovery must consume the existing filtered menu;
 never introduce a second hardcoded route/permission inventory. Shared primitives
 do not own relationship queries, release extraction, authorization or calculations.
 
+## Returning to the reader’s place
+
+Go anywhere. Explore anything. Come back to exactly where you were.
+
+- Use a real anchor or Next Link. MDX uses SmartLink for same-tab site links,
+  including absolute site URLs. Preserve fragments, downloads, modifier keys
+  and deliberate new tabs. Keep full document links for server-driven journeys
+  where needed. A labeled archive link navigates to a validated directory.
+  Browser Back retraces the actual journey.
+- Leave scroll restoration native. Never lock startup scroll, refocus the page
+  on mount or reapply a fragment on traversal. Reserve media dimensions. Keep
+  section IDs stable. Give responsive copies the same data-result-key based
+  on entity ID or slug plus sport, with one visible copy and unique DOM IDs.
+- Store shareable state in validated URLs. Replace while typing and push once
+  per deliberate sort, filter, reset or page action. Clamp stale pages before
+  slicing. Reconstruct the view before locating its content.
+- For temporary public selections use components/nav/visit.ts with a stable
+  component key, a small public identifier and validation against current
+  options. The server snapshot is empty. Never copy visit fields into new
+  entries, log them, or save data rows, permissions, credentials, drafts,
+  media playback or open overlays. An explicit thumbnail wins over saved
+  gallery state. WU-1471 owns future chart controls and interaction design.
+- ReadingReturn matches the originating link occurrence, respects reader
+  input and active dialogs, restores keyboard focus without scrolling and
+  adds a brief static cue. Only correct a measured miss after native return.
+  Preserve native focus on successful returns. Test the next Tab.
+- Measure at the same viewport position after settling. Allow 2 CSS px on
+  stable layouts and 8 with late media. For reflow check visibility. Record
+  clamping and missing targets. See [validation](validation.md#return-navigation).
+
 ## Shared chart plots
 
 Use the [chart inventory](chart-gallery.md) to choose a view. Give each

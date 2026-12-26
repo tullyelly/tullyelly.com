@@ -1,4 +1,5 @@
 "use client";
+import { saveVisit, useVisit } from "@/components/nav/visit";
 import { useState, type ReactNode } from "react";
 import * as Dialog from "@ui/dialog";
 import { Downloads } from "./Downloads";
@@ -6,6 +7,8 @@ import { action, ChartState, ComparisonPlot, HistoryPlot } from "./Plots";
 import type { Observation, Series } from "./model";
 
 type Props = {
+  /** Opt in only for public observation IDs. */
+  visitKey?: string;
   title: string;
   scope: string;
   rows: Observation[];
@@ -36,6 +39,7 @@ function Values({ row }: { row: Observation }) {
   );
 }
 export function Explorer({
+  visitKey,
   title,
   scope,
   rows,
@@ -52,7 +56,16 @@ export function Explorer({
   reference,
   height,
 }: Props) {
-  const [id, setId] = useState<string>();
+  const [localId, setLocalId] = useState<string>();
+  const storedId = useVisit(visitKey);
+  const detailsKey = visitKey ? visitKey + ":details" : undefined;
+  const expanded = useVisit(detailsKey) === "true";
+  const id = visitKey ? storedId : localId;
+  function setId(next?: string) {
+    if (!visitKey) return setLocalId(next);
+    if (next === undefined || rows.some((row) => row.id === next))
+      saveVisit(visitKey, next ?? "");
+  }
   const [open, setOpen] = useState(false);
   if (!rows.length) return <ChartState>No observations yet.</ChartState>;
   const initial =
@@ -216,7 +229,14 @@ export function Explorer({
             </a>
           ) : (
             (!single || data) && (
-              <details className="min-w-0 flex-1 basis-32 open:basis-full">
+              <details
+                open={detailsKey && !large ? expanded : undefined}
+                onToggle={(e) => {
+                  if (detailsKey && !large && expanded !== e.currentTarget.open)
+                    saveVisit(detailsKey, String(e.currentTarget.open));
+                }}
+                className="min-w-0 flex-1 basis-32 open:basis-full"
+              >
                 <summary className={action + " cursor-pointer"}>
                   View data
                 </summary>

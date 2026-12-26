@@ -86,6 +86,7 @@ function normalizeRoute(input: string): NormalizedRoute {
 }
 
 export function isSameRoute(currentPath: string, href: string): boolean {
+  if (href.includes("#")) return false;
   const current = normalizeRoute(currentPath);
   const target = normalizeRoute(href);
   return (
@@ -97,6 +98,14 @@ export function handleSameRouteNoop(
   event: MouseEvent,
   closeUI: () => void,
 ): void {
+  if (
+    event.metaKey ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.shiftKey ||
+    event.button > 0
+  )
+    return;
   event.preventDefault();
   event.stopPropagation();
   const nativeEvent = event.nativeEvent as {
