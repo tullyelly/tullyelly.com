@@ -1,10 +1,13 @@
 # Protected CardAttack membership updates; WU-1469
 
-Status: implementation and owner-operated SQL packages are prepared. CardAttack
-is not installed, enrolled or activated. Both targets were inspected separately;
-109/110, CardAttack roles and namespaces are absent. WU-1409 is accepted and closed
-after PR #749 merged. Its installed production writer and authorization remain
-unchanged. WU-1469 stays In Progress until James accepts the demonstrated result.
+Status: 109/110 and both ledger files are independently verified applied in
+both environments, following James's paired-gate instruction. Database enrollment
+is active through March 26, 2027; final private password resets are owner-reported
+complete. Protected host installation stopped before creating CardAttack state
+because of sudo tag-order parsing, now corrected; the host is not activated.
+WU-1409 is accepted and closed after PR #749 merged. Its installed production
+writer and authorization remain unchanged. WU-1469 stays In Progress until
+James accepts the demonstrated result.
 
 ## Ordinary requests
 
@@ -134,38 +137,39 @@ final owner memberships stay unchanged. Neither failed attempt committed.
 
 ## Owner stages
 
-1. **Disabled development installation.** In the existing development
-   `tullyelly_admin` table-owner DataGrip connection, execute complete
-   `db/migrations/109_cardattack_membership_boundary.sql`, then only after success
-   `db/operations/109_record_applied.sql`. These files check the actual branch,
-   predecessor history, trigger policy, exact routine definitions and disabled
-   privileges. Canonical preservation assertions reject any change to existing
-   domain/Bricks rows, Bricks role/grant/function state or applied history.
-2. **Separate development enrollment approval.** Execute complete
-   `db/migrations/110_cardattack_runtime_enrollment.sql`, then only after success
-   `db/operations/110_record_applied.sql`. This enrolls only that environment for
-   90 days and sets an unknown disposable initial password with one minimal audit
-   receipt. It refuses replay or an already used writer and never reads pg_authid
-   or emits the final credential. This combines the lessons of Bricks 107/108;
-   do not run either Bricks file again. Independently verify before proceeding.
-3. **Private credential and protected host.** Reset only the existing
-   `cardattack_runtime_dev` password privately through Neon Console Roles. Keep
-   the final secret out of chat, SQL, arguments, environment and logs. Review the
-   clean-source `.cache/cardattack-artifact/review.json`; owner installation uses
-   the reviewed checksum/manifest and fixed installer with all switches false.
-   Populate only protected `secret.json` (root:service 0640), enable reads and
-   verify the typed readiness result. The root directory is 0750. Preserve expiry.
+1. **Disabled database installation; complete in both targets.** James ran
+   `db/migrations/109_cardattack_membership_boundary.sql`, then
+   `db/operations/109_record_applied.sql` in development and production.
+   Independent inspection confirms matching checksums, exact routines and
+   privileges, preserved domain/Bricks state and no membership additions.
+   Preserve applied files and history; never rerun these canonical files.
+2. **Database enrollment; complete in both targets.** At James's explicit paired
+   gate, 110 canonical and ledger enabled restricted LOGIN and database-side
+   read/write authorization for 90 days, with an unknown disposable initial
+   password and one bootstrap audit per environment. Independent verification
+   found clean policy checks and correct expiry. Host activation remains separate;
+   the older development-proof-before-production-enrollment note is superseded
+   by this owner-directed sequence. Do not replay 110 or Bricks 107/108.
+3. **Private credential and protected host; pending installation.** James reports
+   private password resets of existing `cardattack_runtime_dev` and
+   `cardattack_runtime_prod` complete; independent checks confirm the restricted
+   permissions and expiry remain intact. Keep secrets out of chat, SQL, arguments,
+   environment and logs. Install once on the shared host using the reviewed
+   `.cache/cardattack-artifact/review.json` checksum/manifest; all host switches
+   start false. It preserves the Bricks installation. Populate only protected
+   `secret.json` (root:service 0640), enable development reads and verify typed
+   readiness. The root directory is 0750. Preserve expiry.
 4. **Owner-operated development proof.** Keep writeEnabled=false. Temporarily
    enable developmentProofEnabled and run `npm run --silent cardattack:memberships
 -- development-verify </dev/null` from the reviewed checkout. Two bounded
    concurrent proofs test direct/Bricks access denial, insert, replay, conflict,
    stale identity rejection and rollback. Disable proof access afterward. Cipher
    verifies audits and unchanged data read-only; it does not initiate this proof.
-5. **Approved production setup.** After development verification and fresh review,
-   repeat 109 canonical/ledger and separately approved 110 canonical/ledger in
-   existing production. Reset only `cardattack_runtime_prod` privately. Enroll its
-   separate protected secret and production read policy with writes/proofs false.
-   Cipher verifies actual target, current permissions, expiry and exact pair.
+5. **Approved production host setup.** After development proof and fresh review,
+   enroll the separately saved production credential in the protected host and
+   select its production read policy with writes/proofs false. Database SQL and
+   password resets are already complete; do not repeat them. Cipher verifies
+   actual target, permissions, expiry and the exact pair read-only.
 6. **Explicit activation and real acceptance.** Owner enables only CardAttack's
    protected writer and authorizes its named-operation exception for explicit
    update requests. Run the Chris Webber/Kings example if still applicable, verify
@@ -196,3 +200,11 @@ production readback/replay and lifecycle/fault-injection checks remain pending
 until their stages are performed. Prepared is not applied or accepted. Merge,
 deployment, protected compatibility-record changes and final closure retain their
 separate approval boundaries. WU-1408 and remote clients are out of scope.
+
+The initial host install stopped before creating CardAttack state because
+`sudo -l` canonicalized the existing Bricks tags as `NOSETENV: NOPASSWD:`.
+The installer accepts either order of exactly those two tags, while requiring
+the same service identity, fixed launcher and empty argument list. Other tags,
+commands, run-as identities and argument access remain rejected. Do not change
+sudo permissions to resolve a formatting mismatch; use the corrected reviewed
+installer and artifact hashes.

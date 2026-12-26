@@ -647,3 +647,41 @@ test("no-input terminal operations do not hang; JSON limits and split UTF-8 are 
     code: "INVALID_INPUT",
   });
 });
+
+test("installer accepts sudo tag reordering while rejecting broader passwordless rules", () => {
+  const result = spawnSync(
+    "/usr/bin/python3",
+    [
+      "-c",
+      `
+import ast,re
+from pathlib import Path
+tree=ast.parse(Path('deployment/bricks/install.py').read_text())
+node=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='protected_operation_rule')
+namespace={'re':re}
+exec(compile(ast.Module(body=[node],type_ignores=[]),'<reviewed-rule-parser>','exec'),namespace)
+check=namespace['protected_operation_rule']
+for domain in ['bricks','cardattack']:
+ for tags in ['NOPASSWD: NOSETENV:','NOSETENV: NOPASSWD:']:
+  line=f'    (tullyelly-{domain}) {tags} /usr/local/sbin/tullyelly-{domain} ""'
+  assert check(line).group(1)==f'tullyelly-{domain}'
+for line in [
+ '(root) NOSETENV: NOPASSWD: /usr/local/sbin/tullyelly-bricks ""',
+ '(tullyelly-bricks) NOPASSWD: ALL',
+ '(ALL : ALL) NOSETENV: NOPASSWD: ALL',
+ '(tullyelly-bricks) NOPASSWD: /usr/local/sbin/tullyelly-bricks ""',
+ '(tullyelly-bricks) SETENV: NOPASSWD: /usr/local/sbin/tullyelly-bricks ""',
+ '(tullyelly-bricks) NOSETENV: NOPASSWD: /usr/local/sbin/tullyelly-bricks *',
+ '(tullyelly-bricks) NOSETENV: NOPASSWD: /usr/local/sbin/tullyelly-bricks --sql',
+ '(tullyelly-bricks) NOSETENV: NOPASSWD: /usr/local/sbin/tullyelly-cardattack ""',
+ '(tullyelly-bricks) NOSETENV: NOPASSWD: /bin/sh ""',
+ '(tullyelly-bricks) NOSETENV: NOPASSWD: /usr/local/sbin/tullyelly-bricks "", /bin/sh',
+ '(tullyelly-bricks) NOSETENV: NOPASSWD: /usr/local/sbin/tullyelly-bricks "" # extra',
+]:
+ assert check(line) is None,line
+`,
+    ],
+    { encoding: "utf8" },
+  );
+  assert.equal(result.status, 0, result.stderr);
+});

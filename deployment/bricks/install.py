@@ -8,10 +8,13 @@ if not source.is_absolute() or len(approved)!=64 or any(c not in '0123456789abcd
 owner=pwd.getpwnam('giannis')
 if int(os.environ.get('SUDO_UID','-1'))!=owner.pw_uid:raise SystemExit('Use the authenticated enrolled owner sudo session')
 # Permit only independently protected, argument-free operations; never general elevation.
+def protected_operation_rule(line):
+ # sudo -l canonicalizes tag order independently of the source sudoers order.
+ return re.fullmatch(r'\s*\((tullyelly-(?:bricks|cardattack))\)\s+(?:NOPASSWD:\s*NOSETENV:|NOSETENV:\s*NOPASSWD:)\s*/usr/local/sbin/\1 ""\s*',line)
 rules=subprocess.run(['/usr/bin/sudo','-l','-U',owner.pw_name],capture_output=True,text=True,check=True).stdout
 for line in rules.splitlines():
  if 'NOPASSWD:' not in line:continue
- match=re.fullmatch(r'\s*\((tullyelly-(?:bricks|cardattack))\)\s+NOPASSWD:\s*NOSETENV:\s*/usr/local/sbin/\1 ""\s*',line)
+ match=protected_operation_rule(line)
  if not match:raise SystemExit('BROAD_PASSWORDLESS_SUDO: unexpected elevation; existing rules preserved')
  prior_domain=match.group(1).removeprefix('tullyelly-')
  prior_root=pathlib.Path('/opt/tullyelly-automation')/prior_domain

@@ -1,6 +1,6 @@
 {
   "story": "WU-1469",
-  "status": "corrected after failed development 109 attempt; no CardAttack installation committed",
+  "status": "109/110 applied and verified in both; private password resets owner-reported; initial host installation stopped before creating CardAttack state",
   "baselineMain": "19121d47941f816427f74857d9a1ad9a69e8f8bc",
   "ownerDevelopmentReset": "Development reset from production during implementation; prior development inventory invalidated and independently requeried.",
   "development": {
@@ -92,15 +92,16 @@
     "evidence": "db/audits/2026-12-25-cardattack-memberships.json"
   },
   "liveCardattack": {
-    "migration109": "unapplied both targets",
-    "migration110": "unapplied both targets",
-    "roles": "absent both targets",
-    "namespaces": "absent both targets",
+    "migration109": "applied and verified in both; checksum aa58984563149a0c952275230e63f98d9077defb42aa7764800399665cfd8cb2",
+    "migration110": "applied and verified in both; checksum ad03f20faa6018750f7c7d8cc1c58d8cd1114c2f3cee8dc3719ff252ac9f30e2",
+    "roles": "restricted environment-specific LOGIN and NOLOGIN owner verified in both",
+    "namespaces": "installed in both",
     "credentialsProvisioned": false,
     "hostInstalled": false,
     "activated": false,
     "developmentProof": "owner-operated; unrun",
-    "productionSaveReadbackReplay": "pending explicit owner authorization"
+    "productionSaveReadbackReplay": "pending explicit owner authorization",
+    "credentialStatus": "final Neon password resets owner-reported in both; protected host secrets not provisioned"
   },
   "preservedBricksArtifact": {
     "sourceCommit": "df904d2dc1aa6fbc89fe0a8a98a9c853ef851594",
@@ -150,5 +151,14 @@
     "regression": "Require temporary revocation after the last function grant and after the development proof grant; require narrowly scoped operator diagnostics in grant and ACL policy.",
     "liveDdlRetest": "Owner-operated; pending.",
     "readOnlyPredicateValidation": "Exact diagnostic ACL predicate evaluated through SELECT-only VALUES cases independently in development and production: 8/8 passed in each. Covers only reviewed operators/signature/namespace/EXECUTE without grant option; public, mutator, wrong signature and grant-option cases rejected. Does not prove live GRANT execution."
+  },
+  "latestOwnerGates": {
+    "109": "applied both, checksum aa58984563149a0c952275230e63f98d9077defb42aa7764800399665cfd8cb2; all eight routine pins match; issues=[]",
+    "110": "applied both, checksum ad03f20faa6018750f7c7d8cc1c58d8cd1114c2f3cee8dc3719ff252ac9f30e2; restricted LOGIN/database read-write enrollment; expiry March 26, 2027; one bootstrap audit per target",
+    "passwordReset": "owner-reported complete in both; restricted permissions and expiry verified intact afterward; no password retrieved",
+    "installedHost": "absent before first attempt; installer refused at sudo-rule parsing before creating CardAttack state",
+    "sudoParserFix": "Accept either order of exactly NOSETENV/NOPASSWD; require same fixed service user, launcher, empty args. Actual existing Bricks sudo-l output inspected read-only; no sudo rights changed.",
+    "remaining": "disabled host installation, private read setup, owner development proof, production host read setup, explicit writer authorization and verified real acceptance/replay",
+    "sudoParserValidation": "Actual sudo -n -l -U giannis Bricks rule accepted by isolated parser; 18 safe CardAttack tests pass, including 11 broader/malformed rule denials. Read-only filesystem checks show no partial CardAttack installation."
   }
 }
