@@ -54,3 +54,88 @@ samples a confirmed link for at most five frames once it renders, permits a
 single clamped adjustment beyond 2 px and stops on input. No URL position
 table, scroll recording, repeated correction or second scroll on success.
 The 2-second window bounds waiting for streamed content and the static cue.
+
+## WU-1487 and its subtasks
+
+- WU-1490 batches the Homies reset and marks responsive copies with the same
+  entity or slug and sport. Existing server page clamping stays in Clans.
+  The focused directory tests passed, including reset and Back. The browser
+  fixture covers aliases, page size, tags, archives and multi-sport links.
+- WU-1491 restores a folder slide by public image path on explicit reopen.
+  Explicit thumbnail indices still win. Viewer tests cover Escape, next,
+  focus and reopen. Local lost. tests cover threads, touch, delayed photos,
+  enlarged text and the saved Reddit copy.
+- WU-1492 revalidates the selected public traffic day and disclosure against
+  current rows. Tests cover two charts, remount and a removed observation.
+  There are no existing range or series selectors to duplicate from WU-1471.
+- The initial Navigation API implementation lost state on Next replacement.
+  An intermediate keyed cache worked in Chromium. WebKit reused the same
+  key on successive pushes. The final version merges only public selections
+  and a compact origin marker into the current history entry. It needs no
+  session storage. A fresh tab starts with its own defaults.
+
+## WU-1488 and WU-1489 results
+
+Signed-out phone and desktop comparisons used a 390 × 844 and 1440 × 960
+viewport. Each short run included 20 Back or Forward assertions. The
+comparison loaded the bundled return listener in a browser context and set
+native restoration before departure. Production itself was unchanged.
+
+| Engine                               | Production position misses | Comparison misses | Maximum comparison drift |
+| ------------------------------------ | -------------------------: | ----------------: | -----------------------: |
+| Chromium 145                         |                          8 |                 0 |                     0 px |
+| Firefox 142 baseline, 146 comparison |                         12 |                 0 |       0.14 px rounded up |
+| WebKit (Playwright 2248)             |                          8 |                 0 |                     0 px |
+
+Chromium with 500 ms image and font delay also passed all eight direct and
+lost. keyboard returns with zero drift. WebKit desktop Forward lost focus
+once despite correct position. Two immediate repeats of that journey passed.
+The other 29 keyboard returns in the short comparison kept source focus.
+
+The Chromium ten-step probe used water, Fam, lost. chronicles, water and
+Fam again, two visits to the lost Chronicle with different selected dates,
+Homies, sort, detail and the opening of lost. On public production 24 of
+40 positions missed in the original run. Its Homies link was above the
+results. The committed probe scopes the link to the filtered list. With
+the final listener and auto at departure on production, 18 of 20 Back
+positions and 12 of 20 Forward positions passed. Both widths missed the
+sorted Homie on Back and Forward (1,585 and 950 px). Forward also missed
+the first Fam heading (−1,421 and −1,508), the Homies controls (+1,393
+and +766) and #read-lost (+3,531 and +3,726). Seven keyboard focus checks
+missed and the deployed chart defaulted on six traversals. An isolated
+phone-width Homies sort by name → Aaron Holiday → Back returned to the
+focused result at 399.69 with no drift.
+
+These mixed-document experiments still load production startup guards,
+directory and chart code. They cannot confirm behavior with all branch
+changes installed. Rerun the signed-out probes before integrated acceptance.
+
+Offline checks use real browser history with the branch listener, synthetic
+content and selection IDs. They cannot establish production router timing,
+BFCache reuse, live external embeds, authenticated views or physical gestures.
+The no-server configuration separates the Vite bundles to avoid cross-suite
+stylesheet reuse. Check the full branch on a running target before closure.
+
+## Checkout checks
+
+- All 78 Chromium fixture checks passed. The additional Firefox and WebKit
+  ten-step tests passed at both widths, 120 position checks across engines.
+- With SKIP_DB=true, verify:agent passed (302 Jest suites passed, two
+  skipped, 2,336 tests passed, six skipped, production build successful).
+  The first run without that setting stopped at two mocked auth imports
+  without DATABASE_URL. No connection was configured. Vitest passed 38 tests.
+- The final Crates footer follow-up passed 22 focused link tests after the
+  build. WU-1471 was on the WU-1472 gallery at 0328dbd4. No chart feature
+  work was copied. No database integration writes or physical-device checks.
+
+## James and nikkigirl
+
+1. Open water directly. Put nikkigirl above the video near the middle,
+   follow her to Fam and swipe Back. Check the same line. Swipe Forward.
+2. Scan X-MAN, choose chronicles and open the water heading. Follow
+   nikkigirl, Back twice, then Forward. Repeat with larger type and rotate.
+3. Clear a filtered Homies list and go Back. Open a result, return, then
+   check a non-default chart day and reopen a gallery after a side trip.
+4. With a keyboard, use Enter on the tag, Back and Tab. The tag should
+   regain focus and Tab should continue from it. Interrupt a return with
+   a swipe and confirm the page stays under your control.

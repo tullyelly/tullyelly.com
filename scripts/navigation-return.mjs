@@ -1,17 +1,11 @@
+import { checkReturn } from "./navigation-assertion.mjs";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "@playwright/test";
 const base = new URL(process.argv[2]).origin;
 const engine = process.env.ENGINE || "chromium";
-const browser = await { chromium, firefox, webkit }[engine].launch();
-export function checkReturn(before, after, delayed = false) {
-  assert.equal(after.url, before.url, "wrong entry");
-  assert.equal(after.href, before.href, "wrong occurrence");
-  assert.ok(after.visible, "source off screen");
-  assert.ok(
-    Math.abs(after.y - before.y) <= (delayed ? 8 : 2),
-    "position drift",
-  );
-}
+const browser = await { chromium, firefox, webkit }[engine].launch({
+  executablePath: process.env.BROWSER_PATH,
+});
 async function measure(link) {
   await link.waitFor({ state: "attached" });
   await link.page().evaluate(() => document.fonts.ready.then(() => true));
@@ -27,6 +21,7 @@ async function measure(link) {
         y: box.top,
         scrollY,
         visible: box.bottom > 0 && box.top < innerHeight,
+        focused: document.activeElement === a,
         focus:
           document.activeElement?.getAttribute("href") ??
           document.activeElement?.tagName,
@@ -55,12 +50,17 @@ for (const width of [390, 1440])
         keyboard ? "keyboard" : "pointer",
       ].join("-");
       try {
-        await page.route("**/*", (r) =>
-          r.request().method() === "GET" &&
-          new URL(r.request().url()).origin === base
+        await page.route("**/*", async (r) => {
+          if (
+            process.env.DELAY_MEDIA === "1" &&
+            ["image", "font"].includes(r.request().resourceType())
+          )
+            await new Promise((resolve) => setTimeout(resolve, 500));
+          return r.request().method() === "GET" &&
+            new URL(r.request().url()).origin === base
             ? r.continue()
-            : r.abort(),
-        );
+            : r.abort();
+        });
         const water = "/shaolin/water";
         await page.goto(
           base +
@@ -110,7 +110,7 @@ for (const width of [390, 1440])
                   ".png",
               });
             try {
-              checkReturn(before, after);
+              checkReturn(before, after, process.env.DELAY_MEDIA === "1");
             } catch (e) {
               failures.push([label, direction, e.message]);
             }
