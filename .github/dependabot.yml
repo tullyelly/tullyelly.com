@@ -20,11 +20,14 @@ updates:
     open-pull-requests-limit: 5
     groups:
       next:
-        patterns: ["next", "@next/*", "eslint-config-next"]
-        update-types: [minor, patch]
+        applies-to: version-updates
+        patterns: ["next", "@next/mdx", "@next/bundle-analyzer"]
+        update-types: [major, minor, patch]
       react:
+        applies-to: version-updates
         patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
-        update-types: [minor, patch]
+        update-types: [major, minor, patch]
       prisma:
-        patterns: ["prisma", "@prisma/client"]
-        update-types: [minor, patch]
+        applies-to: version-updates
+        patterns: ["prisma", "@prisma/client", "@prisma/adapter-pg"]
+        update-types: [major, minor, patch]
