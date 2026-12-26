@@ -104,3 +104,15 @@ for recognized content archives and `DirectoryReturnLink` for a fixed domain
 fallback. Persona application discovery must consume the existing filtered menu;
 never introduce a second hardcoded route/permission inventory. Shared primitives
 do not own relationship queries, release extraction, authorization or calculations.
+
+## Shared chart plots
+
+Use the [chart inventory](chart-gallery.md) to choose a view. Give each
+observation a stable ID, ordered numeric x position, full label, short tick
+and one reading per named series. Each reading carries a safe plot number
+or null, exact display text and optional status and raw export text.
+A dated example is `dated("2026-07-25", [measured(1027, "cards")])`.
+Pass ordered rows, selected row and an ID selection callback to HistoryPlot
+or ComparisonPlot. The adapter owns calendars and units. Use extent for
+snapshot counts, rank for positions and zero for volume. Bar rows share a
+zero baseline and maximum. Recharts owns width measurement.
