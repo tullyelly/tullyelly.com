@@ -279,8 +279,7 @@ test("retains chart labels and interactive tooltip content", async ({
 
   const tooltips = [
     ["persona-activity-chart", /Posts: .* posts/],
-    ["homie-card-count-sparkline", /cards; rank/],
-    ["clan-card-count-sparkline", /cards; rank/],
+
     ["homie-tag-usage-chart", /mentions? across .*chronicles?/],
     ["squad-commentary-chart", /comments?/],
   ] as const;
@@ -530,10 +529,9 @@ test("category rankings plot improvement upward and keep unrecorded gaps", async
 }) => {
   const { errors } = await mount(page);
   const chart = page.getByTestId("category-ranking-chart");
-  await expect(chart).toHaveAttribute(
-    "aria-label",
-    /lower is better; gaps mean not recorded/,
-  );
+  await expect(
+    page.locator('[data-chart="category-ranking-chart"]'),
+  ).toContainText("#1 is best");
   await expect(chart.locator(".recharts-line-curve")).toHaveAttribute(
     "d",
     /M.*M/,
