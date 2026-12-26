@@ -19,6 +19,7 @@ jest.mock("@/lib/review-db", () => ({
 
 import {
   extractReviewSectionsWithOffsets,
+  getReviewSections,
   findReviewSectionsByReferences,
   getReviewPageData,
   getReviewIdAttribute,
@@ -249,4 +250,33 @@ describe("getReviewPageData", () => {
       ],
     });
   });
+});
+
+it("separates review numbering from mixed Chronicle positions", () => {
+  const prefix = '<ReleaseSection alterEgo="mark2" />\n'.repeat(3);
+  const review =
+    '<ReleaseSection alterEgo="unclejimmy" review={{ type: "save-point", id: "gta-vi" }}>Game</ReleaseSection>';
+  const post = {
+    date: "2026-12-01",
+    slug: "interviews",
+    url: "/shaolin/interviews",
+    body: { raw: prefix + review + review },
+    passages: {
+      mentions: [],
+      sections: [0, 1].map((i) => ({
+        ordinal: 4 + i,
+        persona: "unclejimmy" as const,
+        offset: prefix.length + i * review.length,
+      })),
+    },
+  };
+  expect(
+    getReviewSections("save-point", "gta-vi", [post]).map((s) => [
+      s.sectionOrdinal,
+      s.sourceOrdinal,
+    ]),
+  ).toEqual([
+    [1, 4],
+    [2, 5],
+  ]);
 });

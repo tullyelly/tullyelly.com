@@ -7,7 +7,7 @@ import { fmtDate } from "@/lib/datetime";
 import { compileMdxToCode } from "@/lib/mdx/compile";
 import { createNextRainbowColour } from "@/lib/release-section-colours";
 import type { ReviewSection } from "@/lib/review-content";
-import { getReleaseSectionHref } from "@/lib/release-section-anchor";
+import { passageHref } from "@/lib/chronicle-passages";
 
 type ReviewChronicleFeedProps = {
   sections: ReviewSection[];
@@ -124,9 +124,10 @@ export default async function ReviewChronicleFeed({
                   {fmtDate(entry.section.postDate, "America/Chicago", "long")}
                 </time>
                 <Link
-                  href={getReleaseSectionHref(
+                  prefetch={false}
+                  href={passageHref(
                     entry.section.postUrl,
-                    entry.section.sectionOrdinal,
+                    entry.section.sourceOrdinal,
                   )}
                   className="mt-2 inline-flex items-center text-sm font-medium text-[color:var(--review-link)] transition hover:text-[color:var(--review-link-hover)]"
                 >
