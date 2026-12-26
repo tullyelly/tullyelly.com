@@ -115,6 +115,14 @@ execution. Development proof rolls its temporary relationship and receipts back;
 only sanitized proof success audits persist. Sequence gaps from rollback are
 normal and are not reset.
 
+The first development 109 attempt failed at its temporary self-grant with
+PostgreSQL `0LP01`; it did not commit, and independent inspection found no
+CardAttack roles, schemas or ledger history in either environment. The corrected
+package follows applied Bricks 106: borrow only INHERIT/SET without a circular
+ADMIN grant, then revoke that exact temporary grant. After stopping DataGrip's
+failed script, issue `ROLLBACK;` in the same console before opening and executing
+the corrected complete canonical file. Do not run its ledger after a failure.
+
 ## Owner stages
 
 1. **Disabled development installation.** In the existing development

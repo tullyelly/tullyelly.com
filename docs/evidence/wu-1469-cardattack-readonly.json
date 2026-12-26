@@ -1,6 +1,6 @@
 {
   "story": "WU-1469",
-  "status": "prepared; no CardAttack SQL or installation executed",
+  "status": "corrected after failed development 109 attempt; no CardAttack installation committed",
   "baselineMain": "19121d47941f816427f74857d9a1ad9a69e8f8bc",
   "ownerDevelopmentReset": "Development reset from production during implementation; prior development inventory invalidated and independently requeried.",
   "development": {
@@ -130,8 +130,16 @@
       "passedTests": 2317,
       "skippedTests": 6
     },
-    "sql": "Canonical and ledger SQL/PLpgSQL grammar parsed; packages pass manual-migration check; no live DDL or write proof run",
+    "sql": "Canonical and ledger SQL/PLpgSQL grammar parsed; both packages pass manual-migration check. Initial owner DDL failed before commit; corrected live DDL and write proofs remain pending.",
     "dependencies": "package-lock unchanged; npm audit reports 59 existing whole-project advisories (39 moderate, 19 high, 1 critical). Trial CardAttack bundle contains none of the reported vulnerable installation paths. Native Node 22.20.0 repository pin retained; no dependency upgrade in this story.",
     "formatting": "npm run format:check passed"
+  },
+  "development109Failure": {
+    "sqlstate": "0LP01",
+    "cause": "Temporary self-grant incorrectly requested ADMIN TRUE; circular ADMIN grant rejected by PostgreSQL.",
+    "committedState": "Independent read-only inspection after failure found no CardAttack roles, schemas or migration 109/110 history in either environment.",
+    "correction": "Match applied Bricks 106: temporary self-grant WITH INHERIT TRUE, SET TRUE GRANTED BY current_user; never request ADMIN. Revoke only that exact temporary grant before final assertions.",
+    "ownerRecovery": "Stop failed DataGrip execution; ROLLBACK in the same console; reopen corrected complete canonical and ledger files. Do not continue from failed line or record failed migration.",
+    "liveDdlRetest": "Owner-operated; pending."
   }
 }

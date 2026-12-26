@@ -62,7 +62,8 @@ GRANT USAGE ON SEQUENCE dojo.tag_relation_id_seq,dojo.audit_log_id_seq TO cardat
 GRANT SELECT ON cardattack_private.control,cardattack_private.client,cardattack_private.receipt TO cardattack_routine_owner;
 GRANT INSERT ON cardattack_private.receipt TO cardattack_routine_owner;
 GRANT UPDATE(revision) ON cardattack_private.control,cardattack_private.client TO cardattack_routine_owner;
-DO $temporary$ BEGIN EXECUTE format('GRANT cardattack_routine_owner TO %I WITH ADMIN TRUE, INHERIT TRUE, SET TRUE GRANTED BY %I',current_user,current_user); END $temporary$;
+-- As in applied Bricks 106, borrow INHERIT/SET only; self-granting ADMIN is circular.
+DO $temporary$ BEGIN EXECUTE format('GRANT cardattack_routine_owner TO %I WITH INHERIT TRUE, SET TRUE GRANTED BY %I',current_user,current_user); END $temporary$;
 GRANT CREATE ON SCHEMA cardattack_api,cardattack_private TO cardattack_routine_owner;
 -- Offline CardAttack policy source; shared proven application privilege predicates.
 CREATE FUNCTION cardattack_private.issues_v1(p_login name) RETURNS text[]

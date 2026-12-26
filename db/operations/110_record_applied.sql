@@ -1,5 +1,5 @@
 -- Generated offline. James runs this complete file ONLY after the canonical migration succeeds.
--- Canonical: db/migrations/110_cardattack_runtime_enrollment.sql; SHA-256: ca825a2b2c9005e7e97e3a63dec9c10a58e3322e562534567ad3dc6896a46ca6
+-- Canonical: db/migrations/110_cardattack_runtime_enrollment.sql; SHA-256: 8999c046c08322af6260c84cd9f8532d5636286854de47b1afd7a98479f952ac
 -- This file verifies effects and records history; it never replays the migration.
 BEGIN;
 SET LOCAL lock_timeout='5s';
@@ -12,7 +12,7 @@ BEGIN
     RAISE EXCEPTION '110: migration number occupied';
   END IF;
   IF EXISTS(SELECT 1 FROM dojo.schema_migration WHERE filename='110_cardattack_runtime_enrollment.sql' AND
-    (checksum IS DISTINCT FROM 'ca825a2b2c9005e7e97e3a63dec9c10a58e3322e562534567ad3dc6896a46ca6' OR checksum_algorithm IS DISTINCT FROM 'sha256' OR
+    (checksum IS DISTINCT FROM '8999c046c08322af6260c84cd9f8532d5636286854de47b1afd7a98479f952ac' OR checksum_algorithm IS DISTINCT FROM 'sha256' OR
      status IS DISTINCT FROM 'applied' OR applied_at IS NULL OR error_message IS NOT NULL)) THEN
     RAISE EXCEPTION '110: conflicting or failed ledger history; stop for review';
   END IF;
@@ -37,6 +37,6 @@ END $enrolled$;
 
 INSERT INTO dojo.schema_migration
   (filename,checksum,checksum_algorithm,status,applied_at,attempted_at,execution_ms,error_message)
-SELECT '110_cardattack_runtime_enrollment.sql','ca825a2b2c9005e7e97e3a63dec9c10a58e3322e562534567ad3dc6896a46ca6','sha256','applied',now(),now(),NULL,NULL
+SELECT '110_cardattack_runtime_enrollment.sql','8999c046c08322af6260c84cd9f8532d5636286854de47b1afd7a98479f952ac','sha256','applied',now(),now(),NULL,NULL
 WHERE NOT EXISTS(SELECT 1 FROM dojo.schema_migration WHERE filename='110_cardattack_runtime_enrollment.sql');
 COMMIT;

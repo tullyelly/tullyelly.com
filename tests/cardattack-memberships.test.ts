@@ -533,6 +533,15 @@ test("SQL is additive only, preserves Bricks and uses existing identity guard", 
     migration,
     /CardAttack setup changed existing domain, Bricks or migration state/,
   );
+  const temporaryGrant = migration
+    .split("DO $temporary$")[1]
+    .split("$temporary$;")[0];
+  assert.match(temporaryGrant, /WITH INHERIT TRUE, SET TRUE GRANTED BY %I/);
+  assert.doesNotMatch(temporaryGrant, /\bADMIN\b/);
+  assert.match(
+    migration,
+    /REVOKE cardattack_routine_owner FROM %I GRANTED BY %I/,
+  );
   assert.equal(/CREATE TRIGGER/.test(migration), false);
   assert.equal(/GRANT[^;]*TO bricks_/.test(migration), false);
   assert.equal(routinePolicies(migration, "cardattack").length, 8);
