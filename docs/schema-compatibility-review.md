@@ -1,6 +1,64 @@
 # Application compatibility review
 
-## Current WU-1301 / WU-1245 review; November 29, 2026
+## Current WU-1470 / WU-1409 / WU-1469 review; December 26, 2026
+
+[Release 51913574690](https://github.com/tullyelly/tullyelly.com/actions/runs/51913574690)
+stopped at `code.sensitive-compatibility-review` before the production job. PR #766
+and merged main `319c187733c7f0899d132b2bc312d48fd199179e` had passed their
+required checks. The omitted release preparation was a fresh compatibility
+binding: the old record still described an older Prisma-only release.
+
+Independent read-only Vercel inspection of both public hostnames found READY
+production `dpl_DuXCm4Y8oWqxBqCxxqKsQeN9zbqk`, project
+`prj_lyZDCv46lEtMMZ4mCsuhjxxc0ACU`, team `team_pB5TcLa7apLtPAiVrRbcjBG3`,
+application baseline `2ebc0e9229056a95a81592795fde74a75cfa2f3c`. The exact
+complete binary diff under `db/migrations`, `db/schema` and `prisma/schema*`
+adds only migrations 105 through 110; its SHA-256 is
+`2c0cd119fa3cd4859517f5b31781613611c401653f228d53e60c0783c363ffa6`.
+No previously existing migration, schema mirror or Prisma schema changes.
+
+Fresh [read-only evidence](evidence/wu-1470-release-compatibility-readonly.json)
+checks both existing Neon targets independently. All 24 recorded checksums in
+each environment match canonical files. All six new migrations are applied,
+with non-null timestamps and null errors. This does not infer execution for
+historical files absent from the ledger, or prove the original execution order
+after development was reset from production. Applied SQL and ledger artifacts
+remain immutable; no replay or ledger repair is needed.
+
+105 installs the isolated Bricks automation boundary. 106 replaces its policy
+with supported application-scoped permissions. 107 and 108 enroll restricted
+Bricks identities and support private owner password setup. 109 installs the
+separate CardAttack membership boundary; 110 enrolls its restricted identities.
+The final installed policy inventories exact native permissions without managed
+ACL rewrites. Domain tables retain their existing columns and relationships;
+typed routines add guarded access, immutable receipts and existing audit inserts.
+Runtime identities cannot directly access application tables. These migrations
+do not replace the site's application identity or its existing query contracts.
+They are already applied; this record permits application deployment only.
+
+Production Bricks and CardAttack `issues_v1` return empty arrays. Development
+CardAttack also passes. The owner's reset copied production Bricks state into
+development and invalidated its separate credential binding; the earlier Bricks
+development proof is historical. This correction preserves that state and does
+not claim development Bricks is currently enrolled. Existing production
+[Bricks acceptance](bricks-logging-operation.md#december-25-demonstrated-operation)
+and [CardAttack acceptance](cardattack-membership-operation.md) retain their
+readback, replay and independently isolated host credentials. Production has
+914 memberships after the separately authorized follow-up audit.
+
+The correction changes only the application-only compatibility record and its
+documentation/evidence. It changes no SQL, policy implementation, credentials,
+enrollment expiry, host artifact or analytics intent. App rollback does not
+reverse database operations. Live fault-injection, revocation/recovery drills
+and restored-backup validation were not performed; existing retained backup
+coverage and accepted recovery limitations remain unchanged.
+
+The exact corrected revision must be reviewed and merged, pass trusted main CI,
+then receive a fresh protected dispatch. The failed immutable run cannot read a
+later record. Human `production-release` approval remains required. No workflow
+guard is weakened, and no SQL or activation is authorized by this review.
+
+## Historical WU-1301 / WU-1245 review; November 29, 2026
 
 James reports migration 104 and its ledger applied. Independent read-only
 verification in development and production found all 147 direct memberships with
