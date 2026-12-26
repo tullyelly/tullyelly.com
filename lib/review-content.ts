@@ -1,3 +1,4 @@
+import { sourceOrdinal, type Passages } from "./chronicle-passages";
 import "server-only";
 
 import { allPosts } from "contentlayer/generated";
@@ -17,6 +18,8 @@ import {
 } from "@/lib/review-types";
 
 type PostSource = {
+  passages?: Passages;
+  draft?: boolean;
   body: { raw: string };
   slug: string;
   url: string;
@@ -52,6 +55,7 @@ export type ExtractedReviewSection = ReviewCore & {
 };
 
 export type ReviewSection = ReviewCore & {
+  sourceOrdinal?: number;
   postSlug: string;
   postUrl: string;
   postDate: string;
@@ -92,7 +96,9 @@ const FENCED_CODE_BLOCK_PATTERN =
   /(^|\n)[ \t]*```[\s\S]*?^[ \t]*```[ \t]*(?=\n|$)/gm;
 
 const stripFencedCodeBlocks = (source: string): string =>
-  source.replace(FENCED_CODE_BLOCK_PATTERN, "\n");
+  source.replace(FENCED_CODE_BLOCK_PATTERN, (block) =>
+    block.replace(/[^\r\n]/g, " "),
+  );
 
 const extractReviewObject = (openingTag: string): string | undefined =>
   openingTag.match(REVIEW_OBJECT_ATTR)?.[1];
@@ -270,6 +276,7 @@ function toReviewSection(
     ...extracted,
     postSlug: post.slug,
     postUrl: post.url,
+    sourceOrdinal: sourceOrdinal(post.passages, extracted.offset),
     postDate: post.date,
     postTitle: post.title ?? post.slug,
   };
@@ -387,6 +394,7 @@ export function getReviewSections(
   const extracted: Array<ReviewSection & { offset: number }> = [];
 
   for (const post of posts) {
+    if (post.draft) continue;
     const raw = post.body?.raw ?? "";
     const sections = extractReviewSectionsWithOffsets(raw, {
       reviewType,
@@ -456,6 +464,7 @@ export function listReviewSummariesFromContent(
   >();
 
   for (const post of posts) {
+    if (post.draft) continue;
     const raw = post.body?.raw ?? "";
     const sections = extractReviewSectionsWithOffsets(raw, { reviewType });
 
@@ -529,7 +538,7 @@ export function findReviewSectionsByReferences(
 
   for (const reference of references) {
     const post = postsBySlug.get(reference.postSlug);
-    if (!post) {
+    if (!post || post.draft) {
       continue;
     }
 

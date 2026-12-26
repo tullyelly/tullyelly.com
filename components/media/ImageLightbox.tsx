@@ -36,9 +36,14 @@ const counterContainerProps = {
 type ImageLightboxProps = {
   slides: ImageSlide[];
   index: number;
+  onSlide?: (index: number) => void;
 };
 
-export default function ImageLightbox({ slides, index }: ImageLightboxProps) {
+export default function ImageLightbox({
+  slides,
+  index,
+  onSlide,
+}: ImageLightboxProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const [currentIndex, setCurrentIndex] = useState(index);
   const multiple = slides.length > 1;
@@ -85,7 +90,12 @@ export default function ImageLightbox({ slides, index }: ImageLightboxProps) {
             : { buttonPrev: () => null, buttonNext: () => null }
         }
         counter={{ container: counterContainerProps }}
-        on={{ view: ({ index: nextIndex }) => setCurrentIndex(nextIndex) }}
+        on={{
+          view: ({ index: nextIndex }) => {
+            setCurrentIndex(nextIndex);
+            onSlide?.(nextIndex);
+          },
+        }}
       />
       {multiple && (
         <span className="sr-only" role="status" aria-live="polite">

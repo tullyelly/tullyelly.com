@@ -200,6 +200,8 @@ export default function GlobalProgressProvider() {
       if (typeof original !== "function") return;
       try {
         history[key] = ((...args: Parameters<History[K]>) => {
+          if (key === "replaceState" && args.length === 2)
+            return original.apply(history, args);
           hadActivitySinceIntent.current = true; // programmatic nav is activity
           scheduleStartRef.current(); // defer to post-commit; avoids insertion-effect update
           return (

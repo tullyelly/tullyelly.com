@@ -1,6 +1,7 @@
+import { ChronicleContents } from "@/components/chronicles/ChronicleContents";
+import type { Passages } from "@/lib/chronicle-passages";
 import ArchiveReturnLink from "@/components/directory/ArchiveReturnLink";
 import ContextDirectoryReturn from "@/components/directory/ContextDirectoryReturn";
-import Link from "next/link";
 import { PageViewCounter } from "@/components/analytics/PageViewCounter";
 import { allPosts } from "contentlayer/generated";
 import { notFound } from "next/navigation";
@@ -83,6 +84,9 @@ async function PostContent({ slug }: { slug: string }) {
               <ShareButton title={post.title} description={post.summary} />
             }
           >
+            <ChronicleContents
+              sections={(post.passages as Passages | undefined)?.sections}
+            />
             <ChronicleMdxRenderer
               code={post.body.code}
               slug={post.slug}
@@ -150,9 +154,7 @@ async function PostContent({ slug }: { slug: string }) {
               </a>
             </FlowersInline>
           </p>
-          <Link href="/shaolin" className="link-blue">
-            ← Back to chronicles
-          </Link>
+          <ArchiveReturnLink footer />
         </footer>
       </article>
     </div>

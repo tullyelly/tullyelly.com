@@ -208,7 +208,7 @@ describe("image entry points", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("opens the folder's ordered slides and resets to the first slide when reopened", async () => {
+  it("opens the folder's ordered slides and resumes the selected slide when reopened", async () => {
     render(<FolderImageCarousel slides={slides} />);
 
     const thumbnail = screen.getByTestId("folder-carousel-thumbnail");
@@ -235,7 +235,7 @@ describe("image entry points", () => {
     expect(thumbnail).toHaveFocus();
     await openViewer("Open Gallery: 3 photos");
     expect(screen.getByTestId("image-lightbox-counter")).toHaveTextContent(
-      "1 / 3",
+      "2 / 3",
     );
   });
 

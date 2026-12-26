@@ -1,3 +1,4 @@
+import { inferPassages, type Passages } from "./lib/chronicle-passages";
 import path from "node:path";
 
 import { defineDocumentType, makeSource } from "contentlayer2/source-files";
@@ -16,6 +17,7 @@ import {
 } from "./lib/alterEgo";
 
 const contentDirPath = "content";
+const passages = new Map<string, { data: Passages; length?: number }>();
 const inferredAlterEgos = new Map<string, string[]>();
 const inferredClanSnapshotTags = new Map<string, string[]>();
 const inferredClanSnapshotTagUsages = new Map<string, PersonTagUsage[]>();
@@ -58,6 +60,10 @@ function remarkInferReleaseSectionAlterEgo() {
       allowedAlterEgos: ALTER_EGO_OPTIONS,
     });
 
+    passages.set(sourceFilePath, {
+      data: inferPassages(tree),
+      length: tree.position?.end?.offset,
+    });
     if (foundAlterEgos.length > 0) {
       inferredAlterEgos.set(sourceFilePath, foundAlterEgos);
     } else {
@@ -198,6 +204,26 @@ const Post = defineDocumentType(() => ({
           inferredInlineClanSnapshotTags ?? [],
           inferredVideoTags ?? [],
         );
+      },
+    },
+    passages: {
+      type: "json",
+      resolve: (doc) => {
+        const entry = passages.get(doc._raw.sourceFilePath);
+        if (!entry) return { sections: [], mentions: [] };
+        const prefix = (entry.length ?? 0) - doc.body.raw.length;
+        return {
+          ...entry.data,
+          sections: entry.data.sections.map((s) => {
+            const offset = (s.offset ?? -1) - prefix;
+            return {
+              ...s,
+              offset: doc.body.raw.startsWith("<ReleaseSection", offset)
+                ? offset
+                : undefined,
+            };
+          }),
+        };
       },
     },
     resolvedAlterEgo: {

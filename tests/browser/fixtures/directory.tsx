@@ -1,3 +1,8 @@
+import Link from "next/link";
+import { ChronicleContents } from "@/components/chronicles/ChronicleContents";
+import ReadingReturn from "@/components/nav/ReadingReturn";
+import { allPosts } from "./story-posts";
+import { getReleaseSectionAnchorId } from "@/lib/release-section-anchor";
 import PersonaApplications from "@/components/persona/PersonaApplications";
 import NavDesktop from "@/components/nav/NavDesktop";
 import MobileDrawer from "@/components/nav/MobileDrawer";
@@ -475,8 +480,9 @@ function CategoryFixture() {
 function SetsFixture() {
   const rows = Array.from({ length: 30 }, (_, i) => ({
     id: i + 1,
-    setSlug: `set-${i + 1}`,
-    setName: `Set ${String(i + 1).padStart(2, "0")}`,
+    setSlug: i === 29 ? "2001-upper-deck" : `set-${i + 1}`,
+    setName:
+      i === 29 ? "2001 Upper Deck" : `Set ${String(i + 1).padStart(2, "0")}`,
     releaseYear: 2026,
     manufacturer: "Upper Deck",
     tcdbSetUrl: "https://www.tcdb.com/",
@@ -496,6 +502,9 @@ function SetsFixture() {
         <SetCollectorDetailPage
           setCollector={{
             ...rows[0],
+            ...(location.pathname.endsWith("/2001-upper-deck")
+              ? { setSlug: "2001-upper-deck", setName: "2001 Upper Deck" }
+              : {}),
             snapshots: [
               {
                 id: 1,
@@ -701,13 +710,46 @@ function TradingFixture() {
 function ArchivesFixture() {
   const path = location.pathname;
   const tag = path === "/shaolin/tags/archive-tag";
+  const story = allPosts[0];
+  const sections = story.passages.sections;
+  if (path === story.url)
+    return (
+      <main className="mx-auto max-w-3xl p-4">
+        <ReadingReturn />
+        <h1>lost</h1>
+        <ChronicleContents sections={sections} />
+        {sections.map((s) => (
+          <section
+            className="min-h-screen scroll-mt-24"
+            key={s.ordinal}
+            id={getReleaseSectionAnchorId(s.ordinal)}
+          >
+            <h2>
+              {s.persona} {s.trade}
+            </h2>
+            {s.ordinal === 4 && (
+              <Link
+                prefetch={false}
+                className="link-blue"
+                href="/cardattack/set-collector/2001-upper-deck"
+              >
+                Visit 2001 Upper Deck
+              </Link>
+            )}
+          </section>
+        ))}
+      </main>
+    );
   const rows = Array.from({ length: 32 }, (_, i) => ({
+    personas: i === 0 ? sections.map((s) => s.persona) : [],
     slug: `archive-post-${i}`,
     url: `/shaolin/archive-post-${i}`,
     title: `Archive Chronicle ${String(i + 1).padStart(2, "0")}`,
-    summary: "Authored release, citation and music notes",
-    date: "2026-11-28",
-    alterEgo: "mark2" as const,
+    ...(i === 0 ? { slug: "lost", url: story.url, title: story.title } : {}),
+    summary:
+      i === 0 ? story.summary : "Authored release, citation and music notes",
+    date: i === 0 ? story.date : "2026-11-28",
+    alterEgo: i === 0 ? sections[0].persona : ("mark2" as const),
     tags: ["archive-tag"],
     infinityStone: false,
   }));
@@ -728,7 +770,7 @@ function ArchivesFixture() {
       {path === "/shaolin" || tag ? (
         <ChronicleListClient
           rows={rows}
-          alterEgos={["mark2"]}
+          alterEgos={["mark2", "cardattack", "unclejimmy", "tullyelly"]}
           directoryHref={path}
         />
       ) : path === "/shaolin/tags" ? (
@@ -882,6 +924,7 @@ createRoot(document.getElementById("root")!).render(
   ) : location.pathname.startsWith("/mark2/shaolin-scrolls") ? (
     <ScrollFixture />
   ) : location.pathname === "/shaolin" ||
+    location.pathname === "/shaolin/lost" ||
     location.pathname === "/shaolin/tags" ||
     location.pathname.startsWith("/shaolin/tags/archive-tag") ||
     location.pathname.startsWith("/shaolin/archive-post") ? (

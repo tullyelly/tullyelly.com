@@ -1,3 +1,4 @@
+import { passageHref, type Passages } from "./chronicle-passages";
 import { allPosts } from "contentlayer/generated";
 import type { TaggedPost } from "@/lib/blog";
 import type { TcdbTradePartnerContentTag } from "@/lib/tcdb-trade-partners-db";
@@ -21,9 +22,11 @@ export function getRelatedTradePartnerChronicles(
     .filter((post) => !post.draft)
     .flatMap((post) => {
       const reasons = new Set<string>();
-      const raw = post.body?.raw ?? "";
-      if (tradeIds.some((tradeId) => raw.includes(`tcdbTradeId="${tradeId}"`)))
-        reasons.add("trade");
+      const matches =
+        (post.passages as Passages | undefined)?.sections.filter(
+          (s) => s.trade && tradeIds.includes(s.trade),
+        ) ?? [];
+      if (matches.length) reasons.add("trade");
       for (const tag of post.tags ?? []) {
         for (const reason of tagReasons.get(tag.toLowerCase()) ?? [])
           reasons.add(reason);
@@ -36,7 +39,10 @@ export function getRelatedTradePartnerChronicles(
               title: post.title,
               summary: post.summary ?? "",
               date: post.date,
-              url: post.url,
+              url: passageHref(
+                post.url,
+                matches.length === 1 ? matches[0].ordinal : undefined,
+              ),
               tags: (post.tags ?? []).map((tag) => tag.toLowerCase()),
               reasons: [...reasons],
             },

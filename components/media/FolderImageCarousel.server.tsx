@@ -43,5 +43,7 @@ export default async function FolderImageCarouselServer({
     altPrefix?.trim() ||
     folder.replace(/\/+$/, "").split("/").at(-1)?.replace(/[-_]+/g, " ") ||
     "Gallery";
-  return <FolderImageCarousel slides={slides} label={label} />;
+  return (
+    <FolderImageCarousel galleryKey={folder} slides={slides} label={label} />
+  );
 }

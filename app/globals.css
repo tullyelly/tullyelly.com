@@ -724,3 +724,8 @@ html[data-e2e-stable="true"] [data-progress] {
   display: none !important;
   visibility: hidden !important;
 }
+
+/* Leave room for the sticky site header on fresh fragment navigation. */
+:where(main, main [id]):target {
+  scroll-margin-top: var(--header-h, 52px);
+}

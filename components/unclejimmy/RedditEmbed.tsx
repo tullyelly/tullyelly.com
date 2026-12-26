@@ -1,5 +1,6 @@
 "use client";
 
+import { readVisit, saveVisit, useVisit } from "@/components/nav/visit";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 type RedditEmbedProps = {
@@ -68,7 +69,8 @@ function RedditFrame({
   const frame = useRef<HTMLIFrameElement>(null);
   const copy = useRef<HTMLDetailsElement>(null);
   const [measured, setMeasured] = useState<number>();
-  const [expanded, setExpanded] = useState(true);
+  const key = "reddit:" + permalink;
+  const choice = useVisit(key);
 
   useEffect(() => {
     const node = frame.current;
@@ -78,19 +80,15 @@ function RedditFrame({
     const source = node.contentWindow;
     if (!source) return;
 
-    let first = true;
     frames.set(source, (next) => {
       // A blocked frame can fire load. Only the widget's own resize confirms
       // readiness. Never collapse a focused or directly linked local passage.
-      if (first) {
-        first = false;
-        if (
-          !copy.current?.contains(document.activeElement) &&
-          !copy.current?.querySelector(":target")
-        ) {
-          setExpanded(false);
-        }
-      }
+      if (
+        !readVisit(key) &&
+        (copy.current?.contains(document.activeElement) ||
+          copy.current?.querySelector(":target"))
+      )
+        saveVisit(key, "open");
       setMeasured(next);
     });
     if (frames.size === 1) window.addEventListener("message", onResize);
@@ -98,7 +96,7 @@ function RedditFrame({
       frames.delete(source);
       if (!frames.size) window.removeEventListener("message", onResize);
     };
-  }, [permalink]);
+  }, [permalink, key]);
 
   return (
     <div className={className} data-testid="reddit-embed">
@@ -124,7 +122,14 @@ function RedditFrame({
         />
       </div>
       {children ? (
-        <details ref={copy} open={expanded}>
+        <details
+          ref={copy}
+          open={!measured || choice === "open"}
+          onToggle={(e) => {
+            if (measured && e.currentTarget.open !== (choice === "open"))
+              saveVisit(key, e.currentTarget.open ? "open" : "closed");
+          }}
+        >
           <summary hidden={!measured}>{copyLabel}</summary>
           {children}
         </details>

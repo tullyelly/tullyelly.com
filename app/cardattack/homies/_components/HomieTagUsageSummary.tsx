@@ -33,9 +33,15 @@ export default function HomieTagUsageSummary({
           </div>
         </Card>
 
-        <Card as="div" className="min-w-0 overflow-hidden p-0 lg:h-full">
+        <Card
+          as="div"
+          id="homie-tag-details"
+          className="scroll-mt-24 min-w-0 overflow-hidden p-0 lg:h-full"
+        >
           {rows.length > 0 ? (
             <Table
+              layout="fixed"
+              className="w-full [&_td]:!whitespace-normal [&_th]:!whitespace-normal [&_td]:wrap-anywhere [&_th]:wrap-anywhere"
               showOnMobile
               density="compact"
               variant="bucks"
@@ -43,22 +49,23 @@ export default function HomieTagUsageSummary({
               frameClassName="rounded-none border-0 shadow-none"
             >
               <THead variant="bucks">
-                <TableHeaderCell intent="identifier">Tag</TableHeaderCell>
-                <TableHeaderCell intent="grow">Homie</TableHeaderCell>
-                <TableHeaderCell intent="numeric">Mentions</TableHeaderCell>
-                <TableHeaderCell intent="numeric">Chronicles</TableHeaderCell>
+                <TableHeaderCell>Homie</TableHeaderCell>
+                <TableHeaderCell>Published Chronicles</TableHeaderCell>
               </THead>
               <TBody>
                 {rows.map((row) => (
                   <tr key={row.tag}>
-                    <TableCell intent="identifier" className="font-bold">
+                    <TableCell className="font-bold">
+                      <div>{row.name}</div>
                       <Link href={row.href as Route} className="link-blue">
                         #{row.tag}
                       </Link>
                     </TableCell>
-                    <TableCell intent="grow">{row.name}</TableCell>
-                    <TableCell intent="numeric">{row.count}</TableCell>
-                    <TableCell intent="numeric">{row.chronicleCount}</TableCell>
+                    <TableCell>
+                      {row.count} {row.count === 1 ? "mention" : "mentions"} in{" "}
+                      {row.chronicleCount}{" "}
+                      {row.chronicleCount === 1 ? "Chronicle" : "Chronicles"}
+                    </TableCell>
                   </tr>
                 ))}
               </TBody>

@@ -94,7 +94,11 @@ export default function TCDBRankingTableClient({
         const nextPath = queryString
           ? `${currentPath}?${queryString}`
           : currentPath;
-        router.push(nextPath as Route);
+        if (
+          nextPath !==
+          currentPath + (searchSnapshot ? "?" + searchSnapshot : "")
+        )
+          router.push(nextPath as Route);
       });
     },
     [currentPath, router, searchSnapshot, startTransition],
@@ -289,7 +293,11 @@ export default function TCDBRankingTableClient({
         <TBody>
           {hasRows ? (
             rows.map((row) => (
-              <tr key={row.key} data-testid="tcdb-table-row">
+              <tr
+                data-result-key={row.key}
+                key={row.key}
+                data-testid="tcdb-table-row"
+              >
                 <TableCell intent="identifier" className="text-ink/80">
                   <span className="block max-w-[10rem] break-words">
                     {row.identifierValue}
@@ -334,7 +342,7 @@ export default function TCDBRankingTableClient({
 
 function MobileRankingCard({ row }: { row: Row }) {
   return (
-    <Card as="li" className="p-3">
+    <Card as="li" data-result-key={row.key} className="p-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="break-words text-sm text-ink">{row.name}</p>

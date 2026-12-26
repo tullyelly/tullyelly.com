@@ -94,3 +94,53 @@ describe("ChronicleListClient", () => {
 beforeEach(() => {
   window.history.replaceState(null, "", "/");
 });
+
+it.each(["/shaolin", "/shaolin/tags/cards"])(
+  "links the first matching passage separately on both layouts at %s",
+  (directoryHref) => {
+    window.history.replaceState(
+      null,
+      "",
+      directoryHref + "?alterEgo=cardattack",
+    );
+    render(
+      <ChronicleListClient
+        directoryHref={directoryHref}
+        rows={[
+          {
+            ...rows[0],
+            personas: ["mark2", "mark2", "cardattack", "cardattack"],
+          },
+        ]}
+        alterEgos={ALTER_EGO_OPTIONS}
+        initialAlterEgo="cardattack"
+      />,
+    );
+    expect(screen.getByText("1 matching chronicle")).toBeInTheDocument();
+    const links = screen.getAllByRole("link", { name: /Jump to cardattack/ });
+    expect(links).toHaveLength(2);
+    for (const link of links)
+      expect(link.getAttribute("href")).toBe(
+        "/shaolin/chronicle-1?returnTo=" +
+          encodeURIComponent(directoryHref + "?alterEgo=cardattack") +
+          "#release-section-3",
+      );
+  },
+);
+
+it("keeps an explicit primary and a legacy post without inventing section links from tags", () => {
+  window.history.replaceState(null, "", "/shaolin?alterEgo=mark2");
+  render(
+    <ChronicleListClient
+      rows={[
+        { ...rows[0], personas: ["cardattack"] },
+        rows[2],
+        { ...rows[1], tags: ["mark2"] },
+      ]}
+      alterEgos={ALTER_EGO_OPTIONS}
+      initialAlterEgo="mark2"
+    />,
+  );
+  expect(screen.getByText("2 matching chronicles")).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: /Jump to/ })).toBeNull();
+});
