@@ -12,12 +12,7 @@ it("keeps independent public values in a visit without adding steps or losing ro
   expect(readVisit("gallery:a")).toBeUndefined();
 });
 
-it("survives a router replacement and isolates repeated URLs with storage denied", () => {
-  const nav = { currentEntry: { key: "first" } };
-  Object.defineProperty(window, "navigation", {
-    configurable: true,
-    value: nav,
-  });
+it("survives a router merge and a repeated URL with session storage denied", async () => {
   const blocked = jest
     .spyOn(Storage.prototype, "setItem")
     .mockImplementation(() => {
@@ -25,13 +20,16 @@ it("survives a router replacement and isolates repeated URLs with storage denied
     });
   try {
     saveVisit("chart", "2026-12-26");
-    history.replaceState({ __NA: true }, "");
-    nav.currentEntry.key = "second";
+    history.replaceState({ ...history.state, __NA: true }, "");
+    history.pushState(null, "", location.href);
     expect(readVisit("chart")).toBeUndefined();
-    nav.currentEntry.key = "first";
+    const returned = new Promise((resolve) =>
+      window.addEventListener("popstate", resolve, { once: true }),
+    );
+    history.back();
+    await returned;
     expect(readVisit("chart")).toBe("2026-12-26");
   } finally {
     blocked.mockRestore();
-    Reflect.deleteProperty(window, "navigation");
   }
 });
