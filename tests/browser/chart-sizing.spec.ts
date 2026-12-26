@@ -113,10 +113,9 @@ async function expectSizedCharts(page: Page, rem = 16, compact = false) {
           )!;
           const wrapper = svg.closest(".recharts-wrapper")!;
           const actual = wrapper.getBoundingClientRect();
-          const nestedReservation = [
-            "tcdb-card-traffic-chart",
-            "persona-activity-chart",
-          ].includes(node.getAttribute("data-testid") ?? "");
+          const nestedReservation = ["tcdb-card-traffic-chart"].includes(
+            node.getAttribute("data-testid") ?? "",
+          );
           const reservation = (
             nestedReservation ? node.firstElementChild! : node
           ).getBoundingClientRect();
@@ -222,9 +221,7 @@ test("preserves empty states and renders charts when data returns", async ({
   await expect(
     page.getByText("No TCDb card traffic in this 10-day window."),
   ).toBeVisible();
-  await expect(
-    page.getByText("No activity in this 10-week window."),
-  ).toBeVisible();
+  await expect(page.getByText("No weekly observations yet.")).toBeVisible();
   await expect(
     page.getByText("No homie tags have been used in published Chronicles yet."),
   ).toBeVisible();
@@ -237,9 +234,7 @@ test("preserves empty states and renders charts when data returns", async ({
   expect(errors).toEqual([]);
 });
 
-test("retains chart labels and interactive tooltip content", async ({
-  page,
-}) => {
+test("retains labels and keyboard inspection", async ({ page }) => {
   const { warnings, errors } = await mount(page);
   await expectSizedCharts(page);
   await expect(
@@ -273,17 +268,11 @@ test("retains chart labels and interactive tooltip content", async ({
     await row.press("Enter");
     await expect(row).toHaveAttribute("aria-pressed", "true");
   }
-  const tooltips = [["persona-activity-chart", /Posts: .* posts/]] as const;
-  for (const [id, content] of tooltips) {
-    const chart = page.getByTestId(id);
-    const canvas = chart.locator(".recharts-wrapper > svg.recharts-surface");
-    await canvas.focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(chart.locator(".recharts-tooltip-wrapper")).toBeVisible();
-    await expect(chart.locator(".recharts-tooltip-wrapper")).toContainText(
-      content,
-    );
-  }
+  const activity = page.locator('[data-chart="persona-activity-chart"]');
+  await activity.getByRole("slider").press("Home");
+  await expect(activity.locator("[aria-live]")).toContainText("1 Chronicle");
+  await activity.getByRole("slider").press("End");
+  await expect(activity.locator("[aria-live]")).toContainText("partial week");
   expect(warnings).toEqual([]);
   expect(errors).toEqual([]);
   await page.screenshot({
