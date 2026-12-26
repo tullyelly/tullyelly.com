@@ -1,3 +1,5 @@
+import { ChronicleContents } from "@/components/chronicles/ChronicleContents";
+import type { Passages } from "@/lib/chronicle-passages";
 import ArchiveReturnLink from "@/components/directory/ArchiveReturnLink";
 import ContextDirectoryReturn from "@/components/directory/ContextDirectoryReturn";
 import { PageViewCounter } from "@/components/analytics/PageViewCounter";
@@ -82,6 +84,9 @@ async function PostContent({ slug }: { slug: string }) {
               <ShareButton title={post.title} description={post.summary} />
             }
           >
+            <ChronicleContents
+              sections={(post.passages as Passages | undefined)?.sections}
+            />
             <ChronicleMdxRenderer
               code={post.body.code}
               slug={post.slug}
