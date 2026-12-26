@@ -377,3 +377,29 @@ describe("getLcsPageData", () => {
     expect(data).toBeNull();
   });
 });
+
+it("keeps repeated same-day shop visits distinct by original position", async () => {
+  const visitDate = "2026-12-01";
+  listLcsDaysFromDbMock.mockResolvedValue([{ visitDate }]);
+  const visit =
+    '<ReleaseSection alterEgo="cardattack" lcs="cardboard-legacy" />';
+  const prefix = "🧱\n" + '<ReleaseSection alterEgo="mark2" />\n';
+  const post = {
+    date: visitDate,
+    slug: "visits",
+    url: "/shaolin/visits",
+    body: { raw: prefix + visit + visit },
+    passages: {
+      mentions: [],
+      sections: [0, 1].map((i) => ({
+        ordinal: i + 2,
+        offset: prefix.length + i * visit.length,
+        persona: "cardattack" as const,
+      })),
+    },
+  };
+  const [day] = await getLcsNarrativeDays("cardboard-legacy", [post]);
+  expect(day.sourcePosts.map((p) => p.url)).toEqual(
+    [2, 3].map((n) => post.url + "#release-section-" + n),
+  );
+});

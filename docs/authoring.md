@@ -2,6 +2,14 @@
 
 ## Chronicles
 
+A Chronicle keeps its primary persona even when other personas contribute.
+Both archives include those contributions in persona filters. The title opens
+the whole story and the separate jump opens the first matching section.
+Two or more sections automatically add a collapsed **In this Chronicle**
+list. Existing literal SetCollector references link back from the set page.
+No additional frontmatter, labels or changes to older posts are needed.
+See [passage inference](contentlayer-inference.md#chronicle-passages).
+
 Chronicles live in content/chronicles/\*.mdx and publish under /shaolin.
 `npm run new-chronicle -- "Title"` creates a stub; inspect the result and nearby
 posts before editing. Contentlayer requires title, date, summary; optional fields

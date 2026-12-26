@@ -17,6 +17,8 @@ export type AlterEgo = (typeof ALTER_EGO_OPTIONS)[number];
 
 export type MdxJsxAttribute = { type?: string; name?: string; value?: unknown };
 export type MdxNode = {
+  position?: { start: { offset?: number }; end?: { offset?: number } };
+  value?: string;
   type?: string;
   name?: string;
   attributes?: MdxJsxAttribute[];

@@ -1,3 +1,4 @@
+import { sourceSectionLabel } from "@/lib/release-section-anchor";
 import Link from "next/link";
 import type { ComponentProps } from "react";
 
@@ -74,7 +75,11 @@ function OriginalPostLinks({
   if (posts.length === 1) {
     const post = posts[0];
     return post ? (
-      <Link href={post.postUrl} className="link-blue text-base">
+      <Link
+        prefetch={false}
+        href={post.postUrl}
+        className="link-blue text-base"
+      >
         (original post)
       </Link>
     ) : null;
@@ -86,8 +91,9 @@ function OriginalPostLinks({
       {posts.map((post, index) => (
         <span key={post.postUrl}>
           {index > 0 ? ", " : null}
-          <Link href={post.postUrl} className="link-blue">
+          <Link prefetch={false} href={post.postUrl} className="link-blue">
             {post.postTitle}
+            {sourceSectionLabel(post.postUrl)}
           </Link>
         </span>
       ))}

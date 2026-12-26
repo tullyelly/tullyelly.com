@@ -1,3 +1,4 @@
+import type { Passages } from "@/lib/chronicle-passages";
 import { getArchiveReturnDirectory } from "@/lib/archive-return";
 import {
   safeDirectoryReturn,
@@ -114,6 +115,9 @@ export default async function Page({
     summary: post.summary,
     date: post.date,
     alterEgo: post.resolvedAlterEgo as AlterEgo,
+    personas: (post.passages as Passages | undefined)?.sections.map(
+      (s) => s.persona,
+    ),
     tags: canonicalTagSlugs(post.tags ?? [], aliases),
     searchTerms: (post.tags ?? []).flatMap((tag) =>
       equivalentTagSlugs(tag, aliases),
@@ -123,9 +127,9 @@ export default async function Page({
   const tags = Array.from(new Set([tag, ...rows.flatMap((row) => row.tags)]));
   const tagDisplayNames = await getTagDisplayNames(tags);
   const displayName = tagDisplayNames[tag] ?? getKnownTagDisplayName(tag);
-  const alterEgos = Array.from(new Set(rows.map((row) => row.alterEgo))).sort(
-    (a, b) => a.localeCompare(b),
-  );
+  const alterEgos = Array.from(
+    new Set(rows.flatMap((row) => [row.alterEgo, ...(row.personas ?? [])])),
+  ).sort((a, b) => a.localeCompare(b));
 
   return (
     <DataPageShell>

@@ -1,3 +1,4 @@
+import type { Passages } from "@/lib/chronicle-passages";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import DataPageShell from "@/components/layout/DataPageShell";
@@ -52,6 +53,9 @@ export default async function Page({
     summary: post.summary,
     date: post.date,
     alterEgo: post.resolvedAlterEgo as AlterEgo,
+    personas: (post.passages as Passages | undefined)?.sections.map(
+      (s) => s.persona,
+    ),
     tags: canonicalTagSlugs(post.tags ?? [], aliases),
     searchTerms: (post.tags ?? []).flatMap((tag) =>
       equivalentTagSlugs(tag, aliases),

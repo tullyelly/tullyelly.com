@@ -1,3 +1,8 @@
+import {
+  sourceOrdinal,
+  passageHref,
+  type Passages,
+} from "./chronicle-passages";
 import "server-only";
 
 import { bricksDateFromOpeningTag } from "@/lib/bricks-date";
@@ -14,6 +19,8 @@ import {
 import { normalizeBricksPublicId, type BricksSubset } from "@/lib/bricks-types";
 
 type PostSource = {
+  passages?: Passages;
+  draft?: boolean;
   body: { raw: string };
   slug: string;
   url: string;
@@ -133,7 +140,10 @@ function toBricksSection(
   return {
     ...section,
     postSlug: post.slug,
-    postUrl: post.url,
+    postUrl: passageHref(
+      post.url,
+      sourceOrdinal(post.passages, section.offset),
+    ),
     postDate: normalizeBricksPostDate(post.date),
     postTitle: post.title ?? post.slug,
   };
@@ -248,6 +258,7 @@ export function getBricksSections(
   const extracted: BricksSectionWithOffset[] = [];
 
   for (const post of posts) {
+    if (post.draft) continue;
     const raw = post.body?.raw ?? "";
     const sections = extractBricksSectionsWithOffsets(raw, {
       subset,

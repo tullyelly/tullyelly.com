@@ -54,6 +54,7 @@ describe("ReviewChronicleFeed", () => {
         name: "Little Red Barn Antiques",
         postSlug: "self-care",
         postUrl: "/shaolin/self-care",
+        sourceOrdinal: 4,
         postDate: "2026-04-01",
         postTitle: "self care",
         mdx: '<ReleaseSection alterEgo="unclejimmy" divider={true} review={{ type: "golden-age", id: "little-red-barn" }}>Treasure hunt</ReleaseSection>',
@@ -102,10 +103,10 @@ describe("ReviewChronicleFeed", () => {
     expect(screen.getByText("2026-04-03")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Original Chronicle: self care" }),
-    ).toHaveAttribute("href", "/shaolin/self-care#release-section-1");
+    ).toHaveAttribute("href", "/shaolin/self-care#release-section-4");
     expect(
       screen.getByRole("link", { name: "Original Chronicle: hooky" }),
-    ).toHaveAttribute("href", "/shaolin/hooky#release-section-1");
+    ).toHaveAttribute("href", "/shaolin/hooky");
 
     const mdxRendered = screen.getAllByTestId("chronicle-section-mdx-renderer");
     expect(mdxRendered).toHaveLength(2);

@@ -1,0 +1,39 @@
+import { inferPassages, passageHref } from "@/lib/chronicle-passages";
+import { createNextOriginalReleaseSection } from "@/lib/release-section-colours";
+import { getReleaseSectionAnchorId } from "@/lib/release-section-anchor";
+
+const set = {
+  type: "mdxJsxTextElement",
+  name: "SetCollector",
+  attributes: [{ name: "set", value: " /Upper Deck/ " }],
+};
+const section = {
+  type: "mdxJsxFlowElement",
+  name: "ReleaseSection",
+  attributes: [{ name: "alterEgo", value: "cardattack" }],
+  children: [set, set],
+};
+test("ignores code and prose, retaining post-only and repeated literal occurrences", () => {
+  expect(
+    inferPassages({
+      children: [
+        { type: "code", value: "<ReleaseSection />" },
+        { type: "text", value: "🧱 SetCollector" },
+      ],
+    }),
+  ).toEqual({ sections: [], mentions: [] });
+  const { sections, mentions } = inferPassages({
+    children: [set, section, section],
+  });
+  expect(mentions.map((m) => [m.slug, m.ordinal])).toEqual([
+    ["upper-deck", undefined],
+    ["upper-deck", 1],
+    ["upper-deck", 2],
+  ]);
+  const next = createNextOriginalReleaseSection(2, "fixture");
+  for (const s of sections)
+    expect(passageHref("/post", s.ordinal)).toBe(
+      "/post#" + getReleaseSectionAnchorId(next().sectionOrdinal),
+    );
+  expect(passageHref("/post")).toBe("/post");
+});

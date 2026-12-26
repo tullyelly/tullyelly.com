@@ -1,3 +1,8 @@
+import {
+  sourceOrdinal,
+  passageHref,
+  type Passages,
+} from "./chronicle-passages";
 import "server-only";
 
 import { allPosts } from "contentlayer/generated";
@@ -12,6 +17,8 @@ import {
 } from "@/lib/usps-db";
 
 type PostSource = {
+  passages?: Passages;
+  draft?: boolean;
   body: { raw: string };
   slug: string;
   url: string;
@@ -68,7 +75,9 @@ const FENCED_CODE_BLOCK_PATTERN =
   /(^|\n)[ \t]*```[\s\S]*?^[ \t]*```[ \t]*(?=\n|$)/gm;
 
 const stripFencedCodeBlocks = (source: string): string =>
-  source.replace(FENCED_CODE_BLOCK_PATTERN, "\n");
+  source.replace(FENCED_CODE_BLOCK_PATTERN, (block) =>
+    block.replace(/[^\r\n]/g, " "),
+  );
 
 function extractUspsCitySlugFromOpeningTag(openingTag: string): string | null {
   const match = openingTag.match(USPS_ATTR);
@@ -119,7 +128,10 @@ function toUspsSection(
   return {
     ...extracted,
     postSlug: post.slug,
-    postUrl: post.url,
+    postUrl: passageHref(
+      post.url,
+      sourceOrdinal(post.passages, extracted.offset),
+    ),
     postDate: normalizeUspsPostDate(post.date),
     postTitle: post.title ?? post.slug,
   };
@@ -234,6 +246,7 @@ export function getUspsSections(
   const extracted: UspsSectionWithOffset[] = [];
 
   for (const post of posts) {
+    if (post.draft) continue;
     const raw = post.body?.raw ?? "";
     const sections = extractUspsSectionsWithOffsets(raw, {
       citySlug: normalizedCitySlug,

@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/Table";
 import TablePager from "@/components/ui/TablePager";
 import TableSearch, { useTableSearch } from "@/components/ui/TableSearch";
+import { getReleaseSectionHref } from "@/lib/release-section-anchor";
 import type { AlterEgo } from "@/lib/alterEgo";
 import { fmtDate } from "@/lib/datetime";
 import { getHashtagDisplayName } from "@/lib/tags";
@@ -40,6 +41,7 @@ export type ChronicleListRow = {
   summary: string;
   date: string;
   alterEgo: AlterEgo;
+  personas?: AlterEgo[];
   tags: string[];
   searchTerms?: string[];
   infinityStone: boolean;
@@ -137,9 +139,30 @@ export default function ChronicleListClient({
     `${directoryHref}${search}`,
     directoryHref,
   );
+  function jump(row: ChronicleListRow) {
+    if (!alterEgo) return null;
+    const index = row.personas?.indexOf(alterEgo) ?? -1;
+    if (index < 0) return null;
+    const href = getReleaseSectionHref(row.url, index + 1);
+    return (
+      <Link
+        prefetch={false}
+        className="link-blue block py-1 text-sm"
+        href={withDirectoryReturn(href, returnTo) as Route}
+      >
+        Jump to {alterEgo} · section {index + 1}
+      </Link>
+    );
+  }
   const searchedRows = useTableSearch(rows, query, getChronicleSearchValues);
   const filteredRows = useMemo(
-    () => searchedRows.filter((row) => !alterEgo || row.alterEgo === alterEgo),
+    () =>
+      searchedRows.filter(
+        (row) =>
+          !alterEgo ||
+          row.alterEgo === alterEgo ||
+          row.personas?.includes(alterEgo),
+      ),
     [alterEgo, searchedRows],
   );
   const sortedRows = useMemo(
@@ -244,6 +267,7 @@ export default function ChronicleListClient({
                   >
                     {row.title}
                   </Link>
+                  {jump(row)}
                   <p className="mt-1 text-sm leading-snug text-muted-foreground">
                     {row.summary}
                   </p>
@@ -317,6 +341,7 @@ export default function ChronicleListClient({
                       >
                         {row.title}
                       </Link>
+                      {jump(row)}
                       <p className="mt-1 text-sm leading-snug text-muted-foreground">
                         {row.summary}
                       </p>
