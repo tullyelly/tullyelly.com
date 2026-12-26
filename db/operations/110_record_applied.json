@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/110_cardattack_runtime_enrollment.sql",
+  "canonicalSha256": "ad03f20faa6018750f7c7d8cc1c58d8cd1114c2f3cee8dc3719ff252ac9f30e2",
+  "assertionsPath": "db/operations/110_assertions.sql",
+  "assertionsSha256": "36e8b9c12c736f728db856934f67956ef03e2b901bf412f7970ee6852711f668",
+  "ledgerPath": "db/operations/110_record_applied.sql",
+  "ledgerSha256": "416e671c529b555c41cf27eec96e2e104a6339416ba059c6e693c243a9078233",
+  "mode": "record-after-success"
+}

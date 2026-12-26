@@ -233,3 +233,29 @@ and [protected branch review rules](https://docs.github.com/en/repositories/conf
 The completed account audit and exact initial PR/bootstrap sequence are in
 [the separate Vercel/bootstrap proposal](vercel-bootstrap-change.md). Follow
 that current record instead of repeating account registration.
+
+## App-authenticated merged branch cleanup
+
+WU-1323 uses the existing App for maintenance without a personal SSH unlock.
+From the owning checkout, with the existing local App configuration available:
+
+```bash
+node --import tsx scripts/release-app-cleanup.ts plan
+node --import tsx scripts/release-app-cleanup.ts delete <branch> <expected-full-SHA>
+```
+
+Planning reads live branches, all open PR pages and the default branch, then proves
+ancestry using GitHub comparisons. It preserves protected/default branches and
+branches checked out in any linked worktree. Deletion requires explicit selection,
+fresh safety checks and a Git expected-SHA lease over HTTPS. Normal pre-push hooks
+remain enabled. A local Jira mutation lock serializes deletion with checkout work.
+Server branch rules remain authoritative; concurrent remote PR creation cannot be
+locked by this client. Replan immediately before an authorized cleanup.
+
+Tokens are repository-scoped: Contents read and Pull requests read for planning;
+Contents write and Pull requests read for deletion. Existing secure key loading,
+App identity verification and token revocation are reused. No token is persisted,
+no remote is rewritten and no personal key is loaded. A failed cleanup stops with
+sanitized output; inspect remote state before retrying. Network sandbox approval
+and local Git permissions remain separate prerequisites. Planning never deletes;
+helper implementation alone does not authorize deletion of the listed branches.

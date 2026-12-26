@@ -1,0 +1,80 @@
+.chronicles {
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+  gap: 1rem clamp(1.5rem, 4vw, 2.5rem);
+  align-items: start;
+  margin-top: clamp(3rem, 7vw, 5rem);
+}
+
+.dateline,
+.track {
+  font: 500 0.8125rem/1.6 var(--font-jbmono);
+  color: var(--quiet);
+}
+
+.dateline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  border-top: 4px solid;
+  padding-top: 0.65rem;
+}
+
+.dateline time {
+  color: var(--bucks-green);
+  font-weight: 700;
+}
+
+.passage h2 {
+  margin: -0.12em 0 0.65em;
+  font: 750 clamp(1.85rem, 4vw, 2.75rem)/1.13 var(--font-inter);
+  letter-spacing: -0.045em;
+}
+
+.passage h2 span {
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--ink) 28%, transparent);
+}
+
+.passage a {
+  text-decoration: underline;
+}
+
+.passage h2 a {
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--hairline);
+}
+
+.passage h2 a:hover {
+  text-decoration-color: currentColor;
+}
+
+.passage figure {
+  margin-block: 1.8rem;
+}
+
+.rainbow {
+  display: flex;
+  width: min(100%, 350px);
+  aspect-ratio: 7 / 5;
+  margin-block: 1rem;
+}
+
+.rainbow span {
+  flex: 1;
+}
+
+@media (max-width: 767px) {
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dateline {
+    flex-flow: row wrap;
+    justify-content: space-between;
+  }
+}

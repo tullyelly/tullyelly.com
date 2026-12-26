@@ -1,7 +1,15 @@
 ---
 name: jira-workflow
-description: Start, resume, attribute and commit Jira-led tullyelly work on the shared daily epic branch, including James's Chronicle exception.
+description: Plan, execute or resume a Jira epic or selected group; support remote read-only plans and attribute checkout work on the shared daily epic branch.
 ---
+
+Use ordinary Plan, Execute and Resume requests with a named epic or selected
+group. Plan is read-only with GitHub/Jira access; identify unavailable local
+state honestly. Execute and Resume require authorized scope and appropriate
+tools. Reconcile active ownership before work; reuse proven commits and keep
+integrated acceptance with James. Issue creation stays in
+[jira-issue-creation](../jira-issue-creation/SKILL.md), delivery in
+[delivery-requests](../delivery-requests/SKILL.md).
 
 Read [the owning workflow](../../../docs/jira-workflow.md) before starting or
 resuming work and before committing. Inspect live Jira scope, hierarchy and

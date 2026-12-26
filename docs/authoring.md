@@ -26,6 +26,10 @@ DATABASE_URL or development as a fallback. The helper's `--request` command
 selects the target and emits the production SELECT; `--apply` accepts the
 connector's structured response only after checking server branch/database
 identity and the Chronicle source hash. See the skill for the invocation.
+Homie measurements come from dated snapshot history, so later rankings do not
+hide earlier days. Existing snapshot lists are matched independently of the
+introduction or heading case. Multiple lists or mixed prose/list entries require
+a choice before generation; fenced examples remain untouched.
 Recorded trade IDs receive
 their own sections; unlinked measurements use the latest Scroll by semantic
 version, creation time and ID. No measurements means no file write. Ambiguous
@@ -142,6 +146,12 @@ its plum label and hovered links use white text.
 </ScrollAmendment>
 ```
 
+Say **Give me a tullyelly.com summary** to use the
+[site summary skill](../.agents/skills/tullyelly-summary/SKILL.md). It connects
+verified milestones across the site and automatically supplies a separate
+CipherSays release section in today's Chronicle. Missing files produce pasteable
+MDX; incomplete sources are labeled. See the [guide](tullyelly-summary.md).
+
 ## Tag destinations
 
 Every tag reference uses the matching `dojo.tags.href`, regardless of `href_kind`.
@@ -173,3 +183,68 @@ tags. See [category counts](card-category-counts.md) for the full example and se
 For Jira context, shared epic branches and supplied-key Chronicle commits, follow
 [the Jira workflow](jira-workflow.md). Read newly written skills directly in the
 current session; discovery does not require restarting to follow instructions.
+
+## Advisory Chronicle review
+
+Run `npm run chronicle:check -- <slug|path|YYYY-MM-DD>` when checking a saved
+Chronicle for omissions. Omit the target for today's Chicago date. The command
+reports unused images in that post's folder, broken image references separately,
+missing snapshot identities and checks that were unavailable. Intentional
+omissions are allowed; warnings do not fail publication or change required
+`chronicle:ready` behavior. Drafts can be reviewed. No source or asset is written.
+
+For snapshots, run `npm run chronicle:check -- <target> --request`, then execute
+the returned SELECT once through the read-only production connector using its
+exact project, branch and database. Save `{ "payload": <returned payload> }` to a
+temporary JSON file and run
+`npm run chronicle:check -- <target> --response <temporary-file>`. Remove the
+temporary response afterward. This reuses the daily generator's exact-day query,
+production identity and source hash; it never opens a local database connection.
+An empty day is reported separately from an unavailable comparison. Offline image
+review still works without that response. Snapshot comparison checks all four
+families against the actual CardAttack release/trade sections, ignoring code
+examples and unrelated personas. A missing data dump leaves the expected entries
+in the missing list. Ambiguous dates require an explicit path or slug.
+
+## LEGO build logging
+
+Use the [log-bricks skill](../.agents/skills/log-bricks/SKILL.md) for explicit
+build logging and dated Bricks MDX. The [operation guide](log-bricks.md) separates
+existing-schema direct persistence from Chronicle editing, pasteable recovery
+and read-only previews. No photo inclusion or publication is automatic.
+
+## Bricks build dates and advisory checks
+
+A Bricks section normally joins the Chronicle's literal frontmatter date to an
+existing build day. When James explicitly selects a later Chronicle for an earlier
+build, use a literal `bricksDate="YYYY-MM-DD"` with the public set number:
+
+```mdx
+<ReleaseSection alterEgo="unclejimmy" bricks="21266" bricksDate="2025-11-03">
+  Notes about the November 3 build, published in a later Chronicle.
+</ReleaseSection>
+```
+
+The build feed groups this section under November 3 and retains the original
+Chronicle date, source links, section ordinal/anchor and snapshot context.
+Omit the override for same-day stories. Impossible, repeated, dynamic or orphan
+`bricksDate` props are errors. The prop associates narrative with an existing day;
+it never creates or changes database data.
+
+`chronicle:check` now reports a separate `bricks` result. Its existing `--request`
+SELECT batches all LEGO headers and build days for the selected Chronicle date
+and its explicit Bricks dates, alongside the unchanged snapshot payload. Follow
+the same verified read-only production `--response` workflow. The response binds
+all saved Chronicle sources by digest; changes to any source require a new
+request. Coverage includes local drafts and all matching posts, so a matching
+section in another Chronicle satisfies the build day. It ignores fenced examples.
+
+Findings include invalid/missing IDs, unknown headers, sections without build
+days, build days without sections, conflicting explicit theme/tag evidence and
+suspicious repeated IDs backed by another set's narrative/image evidence. Each
+finding includes path, effective date, set number and a suggested review. Multiple
+intentional same-set sections are valid. Evidence warnings are suggestions, never
+automated corrections. `unavailable` means production coverage could not be
+verified; `empty-day` means the verified query found no build days for the scope.
+Offline parsing and image checks remain available. No new publication gate,
+production write or dependency on the logging write path is introduced.

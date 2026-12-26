@@ -1,5 +1,9 @@
 # SQL Migrations
 
+Explicit existing-schema [log-bricks](log-bricks.md) requests are the approved
+direct-data-write exception. Routine header/day logging creates no migration or
+ledger files; schema, access and unrelated database work retain this procedure.
+
 The [November 29 reference refresh](homie-clan-audit-2026-11-29.md) records
 migration 104 applied and ledgered in both existing targets. All 147 direct
 memberships and exact evidence passed independent read-only checks. All 18
@@ -16,6 +20,29 @@ app to Prisma migrations.
 The focused [analytics migration-file handoff](analytics-migration-handoff.md)
 provides exact DataGrip files, checksums, independent target observations and
 existing-development-first manual instructions. It records only individually justified 076/077 execution.
+
+## Bricks automation application policy; WU-1409
+
+[105](../db/migrations/105_bricks_automation_boundary.sql) is applied in both
+targets; never edit or replay it. 105 through 108 history is applied in both existing targets; preserve all bytes
+and history. Production Bricks was owner-activated and demonstrated, then WU-1409
+was accepted/closed. Development was reset from production afterward; copied
+bindings are not permission to replay migrations. See the
+[actual operation evidence](bricks-logging-operation.md).
+
+## CardAttack membership automation; WU-1469
+
+Prepared [109 disabled installation](../db/migrations/109_cardattack_membership_boundary.sql)
+and [its ledger](../db/operations/109_record_applied.sql) create separate scoped
+CardAttack permissions and preserve existing domain/Bricks state. Separate
+[110 enrollment](../db/migrations/110_cardattack_runtime_enrollment.sql) and
+[ledger](../db/operations/110_record_applied.sql) require owner approval, retain
+90-day expiry and supply only a disposable first password before private Neon
+Console reset. No final secret enters SQL history. James executes existing
+development first, then approved production after proof. No prepared file is
+applied or activated by Cipher. Normal accepted explicit additions later use the
+protected typed operation without per-run SQL. See the
+[owner stages and boundaries](cardattack-membership-operation.md#owner-stages).
 
 ## Ledger
 

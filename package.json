@@ -7,6 +7,16 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "cardattack:artifact": "node --import tsx scripts/automation/build.ts --domain cardattack",
+    "cardattack:prepare-sql": "node --import tsx scripts/automation/prepare-cardattack-sql.ts",
+    "cardattack:memberships": "node --import tsx scripts/cardattack-memberships.ts",
+    "test:cardattack": "node --import tsx --test tests/cardattack-memberships.test.ts",
+    "bricks:artifact": "node --import tsx scripts/automation/build.ts",
+    "bricks:prepare-sql": "node --import tsx scripts/automation/prepare-sql.ts",
+    "bricks:log": "node --import tsx scripts/bricks-log.ts",
+    "bricks:configure": "node --import tsx scripts/bricks-configure.ts",
+    "bricks:mcp": "node --import tsx scripts/bricks-mcp.ts",
+    "test:bricks": "node --import tsx --test tests/bricks-logging.test.ts",
     "release:verify-public": "node --import tsx scripts/verify-public-release.ts",
     "dev": "next dev",
     "dev:full": "cross-env NEXT_WATCH_CONTENTLAYER=1 concurrently -k -n next,content \"npm run dev:stable\" \"npm run content:dev\"",
@@ -112,7 +122,8 @@
     "workflows:check": "node scripts/check-workflows.mjs",
     "chronicle:ready": "node --import tsx scripts/check-chronicle-publication.ts",
     "chronicle:publish": "node --import tsx scripts/publish-chronicle.ts publish",
-    "chronicle:status": "node --import tsx scripts/publish-chronicle.ts status"
+    "chronicle:status": "node --import tsx scripts/publish-chronicle.ts status",
+    "chronicle:check": "node --import tsx scripts/check-chronicle-advisory.mjs"
   },
   "dependencies": {
     "@emotion/is-prop-valid": "^1.4.0",

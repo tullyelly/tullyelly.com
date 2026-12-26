@@ -1,0 +1,164 @@
+{
+  "story": "WU-1469",
+  "status": "Historical setup observations; authorized live acceptance is recorded in wu-1469-cardattack-acceptance.json",
+  "baselineMain": "19121d47941f816427f74857d9a1ad9a69e8f8bc",
+  "ownerDevelopmentReset": "Development reset from production during implementation; prior development inventory invalidated and independently requeried.",
+  "development": {
+    "branch": "br-crimson-fog-ae22ws22",
+    "observedAt": "2026-12-26T03:02:37.892149+00:00",
+    "hashes": {
+      "native": "793a79a611960fa551d8656758b301abc72585a663c1b19162a33fe9a4a6b319",
+      "dependencies": "0918be939fc44c10fcf2f2ab454e78cd8672d941f8152193d80a7da22ae60286",
+      "triggers": "4e79d1e5cbadfc8092bc70d5c418a87aae053bccfdad4e388539f52230de4142"
+    },
+    "preservation": {
+      "clan": {
+        "rows": 57,
+        "sha256": "0c8fd00b569e92a470aa41951addf682310bfe52a279c810ea2b773674fddcfa"
+      },
+      "tags": {
+        "rows": 573,
+        "sha256": "ad7144848d24317efe847c6cba4d06f7683ee98dc12af4cf4b17387248ec7c19"
+      },
+      "homie": {
+        "rows": 2402,
+        "sha256": "63dad5f8bcf52f3ea7c4aaf96cd07c7e9eff6def89d9bd5d4d1a5fec14109da7"
+      },
+      "bricks_day": {
+        "rows": 11,
+        "sha256": "89191ea6f58f4c0d0712e97a5420a33c3f250d403f1f8de928d4d8a45c8c577c"
+      },
+      "tag_relation": {
+        "rows": 691,
+        "sha256": "bbee6a6dfc269161f987e7a940eb50f2951ab150b740eb8d674490099115d1dd"
+      },
+      "bricks_header": {
+        "rows": 9,
+        "sha256": "d653dc76276987825d6eaf45e11b9b664557c5f2ca6ec58d194bcad4acad51c4"
+      }
+    },
+    "bricksResetState": "Copied production control/client and LOGIN role; bricks_runtime_dev absent. Preserve; do not replay 105\u2013108."
+  },
+  "production": {
+    "branch": "br-withered-snow-aea0yck6",
+    "observedAt": "2026-12-26T03:02:32.335353+00:00",
+    "hashes": {
+      "native": "793a79a611960fa551d8656758b301abc72585a663c1b19162a33fe9a4a6b319",
+      "dependencies": "0918be939fc44c10fcf2f2ab454e78cd8672d941f8152193d80a7da22ae60286",
+      "triggers": "4e79d1e5cbadfc8092bc70d5c418a87aae053bccfdad4e388539f52230de4142"
+    },
+    "preservation": {
+      "clan": {
+        "rows": 57,
+        "sha256": "0c8fd00b569e92a470aa41951addf682310bfe52a279c810ea2b773674fddcfa"
+      },
+      "tags": {
+        "rows": 573,
+        "sha256": "ad7144848d24317efe847c6cba4d06f7683ee98dc12af4cf4b17387248ec7c19"
+      },
+      "homie": {
+        "rows": 2402,
+        "sha256": "63dad5f8bcf52f3ea7c4aaf96cd07c7e9eff6def89d9bd5d4d1a5fec14109da7"
+      },
+      "bricks_day": {
+        "rows": 11,
+        "sha256": "89191ea6f58f4c0d0712e97a5420a33c3f250d403f1f8de928d4d8a45c8c577c"
+      },
+      "tag_relation": {
+        "rows": 691,
+        "sha256": "bbee6a6dfc269161f987e7a940eb50f2951ab150b740eb8d674490099115d1dd"
+      },
+      "bricks_header": {
+        "rows": 9,
+        "sha256": "d653dc76276987825d6eaf45e11b9b664557c5f2ca6ec58d194bcad4acad51c4"
+      }
+    },
+    "bricksPolicyIssues": []
+  },
+  "operator": {
+    "inspectionRole": "neondb_owner",
+    "manualSqlRole": "tullyelly_admin",
+    "verifiedExistingTableAndColumnGrantAuthority": true,
+    "changeInspectionPermissions": false
+  },
+  "acceptanceCandidate": {
+    "homieId": 104,
+    "slug": "timeout",
+    "sourceTagId": 83,
+    "clanId": 56,
+    "clanSlug": "light-the-beam",
+    "targetTagId": 676,
+    "present": false,
+    "evidence": "db/audits/2026-12-25-cardattack-memberships.json"
+  },
+  "liveCardattack": {
+    "migration109": "applied and verified in both; checksum aa58984563149a0c952275230e63f98d9077defb42aa7764800399665cfd8cb2",
+    "migration110": "applied and verified in both; checksum ad03f20faa6018750f7c7d8cc1c58d8cd1114c2f3cee8dc3719ff252ac9f30e2",
+    "roles": "restricted environment-specific LOGIN and NOLOGIN owner verified in both",
+    "namespaces": "installed in both",
+    "credentialsProvisioned": true,
+    "hostInstalled": true,
+    "activated": true,
+    "developmentProof": "owner-operated and verified; two success audits, no fixture or receipt leftovers",
+    "productionSaveReadbackReplay": "authorized and verified; relationship710; exact replay produced no duplicate records",
+    "credentialStatus": "Owner private resets and protected host provisioning complete; no credential retrieved by agent; production readiness verified"
+  },
+  "preservedBricksArtifact": {
+    "sourceCommit": "df904d2dc1aa6fbc89fe0a8a98a9c853ef851594",
+    "manifestSha256": "c4d0f580244f7670c339937f457c0c7e53e52fc4797391a2337ebbcb0a418fdb",
+    "replaceOrReapprove": false
+  },
+  "approvalBoundaries": [
+    "owner SQL canonical then ledger",
+    "private Neon password reset after disposable bootstrap",
+    "owner protected installation and secret provisioning",
+    "owner-operated development write proof",
+    "separate production setup/readiness/activation and named-operation authorization",
+    "no merge/deployment or protected compatibility-record edits authorized",
+    "James owns WU-1469 final acceptance/closure"
+  ],
+  "limitations": [
+    "Structural inventory and reviewed positive pairs are not exhaustive career research",
+    "External evidence truth is established by trusted research, not SQL shape validation",
+    "Native resource/TEMP/large-object capabilities and trusted operator/root remain residuals",
+    "Actual DDL, credential lifecycle, live write/concurrency/recovery and production acceptance remain unproven until owner stages run"
+  ],
+  "existingApplicationAccessSha256": "53295662bc71e45798f5b57cdd3a2281ab9977d6d366f5dadca17b04b0559714",
+  "offlineValidation": {
+    "verifyAgent": "Latest full source baseline685b83eb passed in320.8seconds: lint/types/Prisma,299 Jest suites/2317 tests, thresholded coverage and Next build;18 CardAttack regressions. Acceptance evidence records live checks.",
+    "jest": {
+      "passedSuites": 299,
+      "passedTests": 2317,
+      "skippedTests": 6
+    },
+    "sql": "Canonical and ledger SQL/PLpgSQL grammar parsed; both packages pass manual-migration check. Initial owner DDL failed before commit; corrected live DDL and write proofs remain pending.",
+    "dependencies": "package-lock unchanged; npm audit reports 59 existing whole-project advisories (39 moderate, 19 high, 1 critical). Trial CardAttack bundle contains none of the reported vulnerable installation paths. Native Node 22.20.0 repository pin retained; no dependency upgrade in this story.",
+    "formatting": "npm run format:check passed"
+  },
+  "development109Failure": {
+    "sqlstate": "0LP01",
+    "cause": "Temporary self-grant incorrectly requested ADMIN TRUE; circular ADMIN grant rejected by PostgreSQL.",
+    "committedState": "Independent read-only inspection after failure found no CardAttack roles, schemas or migration 109/110 history in either environment.",
+    "correction": "Match applied Bricks 106: temporary self-grant WITH INHERIT TRUE, SET TRUE GRANTED BY current_user; never request ADMIN. Revoke only that exact temporary grant before final assertions.",
+    "ownerRecovery": "Stop failed DataGrip execution; ROLLBACK in the same console; reopen corrected complete canonical and ledger files. Do not continue from failed line or record failed migration.",
+    "liveDdlRetest": "Subsequently owner-applied109/110 and both ledgers in both environments; exact hashes and policies verified."
+  },
+  "development109GrantOrderingFailure": {
+    "sqlstate": "42501",
+    "cause": "Temporary function-owner membership revoked before runtime EXECUTE grants; final policy diagnostic also lacked an explicit operator grant.",
+    "committedState": "Independent post-failure inspection found zero CardAttack roles, schemas and 109/110 history in both environments.",
+    "correction": "Grant API and diagnostic EXECUTE while temporary owner membership exists; revoke only that exact membership after all grants. Whitelist only issues_v1(name) EXECUTE for tullyelly_admin/neondb_owner and private schema USAGE for neondb_owner; no additional runtime authority or mutator grants.",
+    "regression": "Require temporary revocation after the last function grant and after the development proof grant; require narrowly scoped operator diagnostics in grant and ACL policy.",
+    "liveDdlRetest": "Subsequently owner-applied109/110 and both ledgers in both environments; exact hashes and policies verified.",
+    "readOnlyPredicateValidation": "Exact diagnostic ACL predicate evaluated through SELECT-only VALUES cases independently in development and production: 8/8 passed in each. Covers only reviewed operators/signature/namespace/EXECUTE without grant option; public, mutator, wrong signature and grant-option cases rejected. Does not prove live GRANT execution."
+  },
+  "latestOwnerGates": {
+    "109": "applied both, checksum aa58984563149a0c952275230e63f98d9077defb42aa7764800399665cfd8cb2; all eight routine pins match; issues=[]",
+    "110": "applied both, checksum ad03f20faa6018750f7c7d8cc1c58d8cd1114c2f3cee8dc3719ff252ac9f30e2; restricted LOGIN/database read-write enrollment; expiry March 26, 2027; one bootstrap audit per target",
+    "passwordReset": "owner-reported complete in both; restricted permissions and expiry verified intact afterward; no password retrieved",
+    "installedHost": "owner-installed reviewed artifact, verified public checksums; production writer activated after development proof and explicit authorization",
+    "sudoParserFix": "Accept either order of exactly NOSETENV/NOPASSWD; require same fixed service user, launcher, empty args. Actual existing Bricks sudo-l output inspected read-only; no sudo rights changed.",
+    "remaining": "owner final acceptance/closure and separately authorized PR/release review; see acceptance evidence",
+    "sudoParserValidation": "Actual sudo -n -l -U giannis Bricks rule accepted by isolated parser; 18 safe CardAttack tests pass, including 11 broader/malformed rule denials. Read-only filesystem checks show no partial CardAttack installation."
+  }
+}

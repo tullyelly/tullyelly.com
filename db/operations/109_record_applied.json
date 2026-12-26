@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/109_cardattack_membership_boundary.sql",
+  "canonicalSha256": "aa58984563149a0c952275230e63f98d9077defb42aa7764800399665cfd8cb2",
+  "assertionsPath": "db/operations/109_assertions.sql",
+  "assertionsSha256": "4ea1b124b09d6e559b5e9c5b21c87267e0bfaf93b4266827b8075f2567f363fa",
+  "ledgerPath": "db/operations/109_record_applied.sql",
+  "ledgerSha256": "7e22ba099ad56f0deb59f461b3eae3411f92bfea4c87dab87222a56eddf7de53",
+  "mode": "record-after-success"
+}

@@ -382,6 +382,14 @@
     "/images/optimus/brew-crew/peter.webp",
     "/images/optimus/brewer-szn/1075988/1075988-0.webp",
     "/images/optimus/brewer-szn/1075988/1075988-1.webp",
+    "/images/optimus/brickhead/1150519.webp",
+    "/images/optimus/brickhead/1151424.webp",
+    "/images/optimus/brickhead/alex.webp",
+    "/images/optimus/brickhead/binder/binders-0.webp",
+    "/images/optimus/brickhead/binder/binders-1.webp",
+    "/images/optimus/brickhead/donruss/donruss-0.webp",
+    "/images/optimus/brickhead/donruss/donruss-1.webp",
+    "/images/optimus/brickhead/pif5.webp",
     "/images/optimus/bridges/1021328.webp",
     "/images/optimus/bridges/day/day-0.webp",
     "/images/optimus/bridges/day/day-1.webp",
@@ -459,6 +467,11 @@
     "/images/optimus/check-the-box/1084718.webp",
     "/images/optimus/check-the-box/1085113.webp",
     "/images/optimus/cheeky/cheeky.webp",
+    "/images/optimus/cipher-says/box.webp",
+    "/images/optimus/cipher-says/three/three-0.webp",
+    "/images/optimus/cipher-says/three/three-1.webp",
+    "/images/optimus/cipher-says/three/three-2.webp",
+    "/images/optimus/cipher-says/zach.webp",
     "/images/optimus/cloud-eleventy/67-again.webp",
     "/images/optimus/cloud-eleventy/67.webp",
     "/images/optimus/cloud-eleventy/celly/celly-0.webp",
@@ -772,6 +785,7 @@
     "/images/optimus/gloomy/gloomy.webp",
     "/images/optimus/gloomy/glove.webp",
     "/images/optimus/gloomy/meff.webp",
+    "/images/optimus/golf-shots/noah.webp",
     "/images/optimus/good-morning/box.webp",
     "/images/optimus/good-morning/fern.webp",
     "/images/optimus/good-morning/trade.webp",
@@ -786,6 +800,9 @@
     "/images/optimus/grant-heel/fern/fern-4.webp",
     "/images/optimus/grant-heel/fern/fern-5.webp",
     "/images/optimus/grant-heel/fern/fern-6.webp",
+    "/images/optimus/greenland/fern.webp",
+    "/images/optimus/greenland/pooh.webp",
+    "/images/optimus/grindin/1152101.webp",
     "/images/optimus/gta-vi-released/gta-vi.webp",
     "/images/optimus/gta-vi-released/gta.webp",
     "/images/optimus/gully-days/1036316.webp",
@@ -807,6 +824,13 @@
     "/images/optimus/hard-sell/fern.webp",
     "/images/optimus/hard-sell/new-guy.webp",
     "/images/optimus/hard-sell/toni.webp",
+    "/images/optimus/have-box-will-travel/antique.webp",
+    "/images/optimus/have-box-will-travel/pooh/pooh-0.webp",
+    "/images/optimus/have-box-will-travel/pooh/pooh-1.webp",
+    "/images/optimus/have-box-will-travel/pooh/pooh-2.webp",
+    "/images/optimus/have-box-will-travel/pooh/pooh-3.webp",
+    "/images/optimus/have-box-will-travel/pooh/pooh-4.webp",
+    "/images/optimus/have-box-will-travel/travel.webp",
     "/images/optimus/hello-darkness/bowman/bowman-0.webp",
     "/images/optimus/hello-darkness/bowman/bowman-1.webp",
     "/images/optimus/hello-darkness/capture/capture-0.webp",
@@ -1152,6 +1176,20 @@
     "/images/optimus/long-live-asap/supplies/supplies-2.webp",
     "/images/optimus/long-live-asap/supplies/supplies-3.webp",
     "/images/optimus/long-live-asap/supplies/supplies-4.webp",
+    "/images/optimus/lost-for-words/gully.webp",
+    "/images/optimus/lost/880998.webp",
+    "/images/optimus/lost/895143.webp",
+    "/images/optimus/lost/910272.webp",
+    "/images/optimus/lost/911351.webp",
+    "/images/optimus/lost/dump/dump-0.webp",
+    "/images/optimus/lost/dump/dump-1.webp",
+    "/images/optimus/lost/dump/dump-2.webp",
+    "/images/optimus/lost/dump/dump-3.webp",
+    "/images/optimus/lost/dump/dump-4.webp",
+    "/images/optimus/lost/dump/dump-5.webp",
+    "/images/optimus/lost/dump/dump-6.webp",
+    "/images/optimus/lost/dump/dump-7.webp",
+    "/images/optimus/lost/dump/dump-8.webp",
     "/images/optimus/lotta-nadda/tattoo.webp",
     "/images/optimus/lulu-demands/deadpool-wolverine.webp",
     "/images/optimus/lulu-demands/fans.webp",
@@ -1280,6 +1318,7 @@
     "/images/optimus/mojo-so-dope/fern.webp",
     "/images/optimus/mojo-so-dope/joey.webp",
     "/images/optimus/mojo-so-dope/puzzle.webp",
+    "/images/optimus/mondays/burries.webp",
     "/images/optimus/monotony/sunshine.webp",
     "/images/optimus/mood/arthur.webp",
     "/images/optimus/more-bucks/961193/961193.webp",
@@ -1930,6 +1969,10 @@
     "/images/optimus/stuffy/fern.webp",
     "/images/optimus/stuffy/lulu.webp",
     "/images/optimus/stuffy/stuffy.webp",
+    "/images/optimus/sturtevant/67.webp",
+    "/images/optimus/sturtevant/noah/noah-0.webp",
+    "/images/optimus/sturtevant/noah/noah-1.webp",
+    "/images/optimus/sturtevant/wu-tang.webp",
     "/images/optimus/sullivans/me.webp",
     "/images/optimus/sump-pump/reorg/reorg-0.webp",
     "/images/optimus/sump-pump/reorg/reorg-1.webp",
@@ -2134,6 +2177,8 @@
     "/images/optimus/the-spot/complete.webp",
     "/images/optimus/the-spot/courtside.webp",
     "/images/optimus/the-spot/scared.webp",
+    "/images/optimus/the-sting/burries.webp",
+    "/images/optimus/the-sting/fern.webp",
     "/images/optimus/the-venetian/session.webp",
     "/images/optimus/the-venetian/sphere.webp",
     "/images/optimus/the-venetian/venetian.webp",
@@ -2271,6 +2316,7 @@
     "/images/optimus/ugh/besties.webp",
     "/images/optimus/unclejimmy/hug-ball/THE-hug-ball.webp",
     "/images/optimus/unclejimmy/hug-ball/hug-ball.webp",
+    "/images/optimus/unclejimmy/lost/x-man.webp",
     "/images/optimus/unclejimmy/squad/jeff-meff/chromakopia.webp",
     "/images/optimus/uncomfortable/fern/fern-0.webp",
     "/images/optimus/uncomfortable/fern/fern-1.webp",
@@ -2322,6 +2368,8 @@
     "/images/optimus/vercel/fern.webp",
     "/images/optimus/vercel/freak.webp",
     "/images/optimus/vercel/gully.webp",
+    "/images/optimus/victorias/1149003.webp",
+    "/images/optimus/victorias/pooh.webp",
     "/images/optimus/vomitspit/fern.webp",
     "/images/optimus/vomitspit/shaolin.webp",
     "/images/optimus/vomitspit/today.webp",
@@ -4347,6 +4395,46 @@
       "height": 2550
     },
     {
+      "src": "/images/optimus/brickhead/1150519.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/brickhead/1151424.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/brickhead/alex.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/brickhead/binder/binders-0.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/brickhead/binder/binders-1.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/brickhead/donruss/donruss-0.webp",
+      "width": 1920,
+      "height": 1446
+    },
+    {
+      "src": "/images/optimus/brickhead/donruss/donruss-1.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/brickhead/pif5.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
       "src": "/images/optimus/bridges/1021328.webp",
       "width": 1920,
       "height": 2550
@@ -4730,6 +4818,31 @@
       "src": "/images/optimus/cheeky/cheeky.webp",
       "width": 1920,
       "height": 2560
+    },
+    {
+      "src": "/images/optimus/cipher-says/box.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/cipher-says/three/three-0.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/cipher-says/three/three-1.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/cipher-says/three/three-2.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/cipher-says/zach.webp",
+      "width": 1920,
+      "height": 2550
     },
     {
       "src": "/images/optimus/cloud-eleventy/67-again.webp",
@@ -6297,6 +6410,11 @@
       "height": 2550
     },
     {
+      "src": "/images/optimus/golf-shots/noah.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
       "src": "/images/optimus/good-morning/box.webp",
       "width": 1920,
       "height": 2550
@@ -6365,6 +6483,21 @@
       "src": "/images/optimus/grant-heel/fern/fern-6.webp",
       "width": 1920,
       "height": 2560
+    },
+    {
+      "src": "/images/optimus/greenland/fern.webp",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "src": "/images/optimus/greenland/pooh.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/grindin/1152101.webp",
+      "width": 1920,
+      "height": 2550
     },
     {
       "src": "/images/optimus/gta-vi-released/gta-vi.webp",
@@ -6468,6 +6601,41 @@
     },
     {
       "src": "/images/optimus/hard-sell/toni.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/have-box-will-travel/antique.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/have-box-will-travel/pooh/pooh-0.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/have-box-will-travel/pooh/pooh-1.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/have-box-will-travel/pooh/pooh-2.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/have-box-will-travel/pooh/pooh-3.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/have-box-will-travel/pooh/pooh-4.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/have-box-will-travel/travel.webp",
       "width": 1920,
       "height": 2550
     },
@@ -8197,6 +8365,76 @@
       "height": 2550
     },
     {
+      "src": "/images/optimus/lost-for-words/gully.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/lost/880998.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/lost/895143.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/lost/910272.webp",
+      "width": 718,
+      "height": 1126
+    },
+    {
+      "src": "/images/optimus/lost/911351.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/lost/dump/dump-0.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/lost/dump/dump-1.webp",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "src": "/images/optimus/lost/dump/dump-2.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/lost/dump/dump-3.webp",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "src": "/images/optimus/lost/dump/dump-4.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/lost/dump/dump-5.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/lost/dump/dump-6.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/lost/dump/dump-7.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/lost/dump/dump-8.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
       "src": "/images/optimus/lotta-nadda/tattoo.webp",
       "width": 960,
       "height": 1280
@@ -8833,6 +9071,11 @@
     },
     {
       "src": "/images/optimus/mojo-so-dope/puzzle.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/mondays/burries.webp",
       "width": 1920,
       "height": 2550
     },
@@ -12087,6 +12330,26 @@
       "height": 505
     },
     {
+      "src": "/images/optimus/sturtevant/67.webp",
+      "width": 964,
+      "height": 1280
+    },
+    {
+      "src": "/images/optimus/sturtevant/noah/noah-0.webp",
+      "width": 964,
+      "height": 1280
+    },
+    {
+      "src": "/images/optimus/sturtevant/noah/noah-1.webp",
+      "width": 964,
+      "height": 1280
+    },
+    {
+      "src": "/images/optimus/sturtevant/wu-tang.webp",
+      "width": 1280,
+      "height": 964
+    },
+    {
       "src": "/images/optimus/sullivans/me.webp",
       "width": 960,
       "height": 1280
@@ -13107,6 +13370,16 @@
       "height": 2550
     },
     {
+      "src": "/images/optimus/the-sting/burries.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/the-sting/fern.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
       "src": "/images/optimus/the-venetian/session.webp",
       "width": 1920,
       "height": 2560
@@ -13792,6 +14065,11 @@
       "height": 1200
     },
     {
+      "src": "/images/optimus/unclejimmy/lost/x-man.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
       "src": "/images/optimus/unclejimmy/squad/jeff-meff/chromakopia.webp",
       "width": 1280,
       "height": 964
@@ -14045,6 +14323,16 @@
       "src": "/images/optimus/vercel/gully.webp",
       "width": 480,
       "height": 853
+    },
+    {
+      "src": "/images/optimus/victorias/1149003.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/victorias/pooh.webp",
+      "width": 1920,
+      "height": 1446
     },
     {
       "src": "/images/optimus/vomitspit/fern.webp",

@@ -68,3 +68,38 @@ columns; ts defaults in the database. The schema is
 [migration 066](../db/migrations/066_create_audit_log.sql).
 The helper does not populate target_user_id, request_id, or ip and does not
 implement the old spike's retention proposal.
+
+## Explicit LEGO logging
+
+The [log-bricks skill](../.agents/skills/log-bricks/SKILL.md) permits only the
+reviewed, enabled named operation for explicit requests. The
+[secure operation guide](bricks-logging-operation.md) replaces the earlier
+application/admin connection and same-user file model. The checkout never holds
+the writer credential. A separate protected runner verifies TLS and target and
+uses a PostgreSQL-restricted login to execute typed routines; facts, immutable
+receipts and minimal existing audit entries commit atomically. Direct table SQL,
+admin fallbacks, schema/grant changes and activation are not routine-log authority.
+
+105 through 108 history is applied in both targets and immutable. Production
+Bricks is owner-activated and demonstrated; WU-1409 is accepted/closed. Development
+was subsequently reset from production and copied its binding; preserve that
+state rather than replaying applied files. The staged guide records actual
+acceptance, finite expiry and remaining unrun lifecycle drills.
+
+## Explicit CardAttack membership updates
+
+[WU-1469](cardattack-membership-operation.md) reuses the protected host,
+transport, policy inventory and transaction/recovery engine with separate
+CardAttack database and OS identities, namespaces, credentials and revocation.
+Plain audits use fresh read-only inventories and the existing offline helper.
+Only after separately approved setup/activation does an explicit production
+update authorize the fixed additive membership operation. PostgreSQL rechecks
+current identities and evidence shape under the existing identity guard; no
+metadata edits, deletions, competing triggers or Bricks privilege expansion.
+
+Prepared 109 disabled installation and separately approved 110 enrollment use
+the canonical-then-ledger procedure. 110 includes a disposable initial password
+before private Neon reset, preserving finite expiry and avoiding final secrets
+in SQL history. No CardAttack SQL or activation is implied by implementation.
+Native/platform and definer dependencies remain exactly inventoried and pinned;
+no provider support, managed ACL or pg_catalog change is required.

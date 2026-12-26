@@ -2,7 +2,7 @@
 punctuation: allowed
 ---
 
-# Cipher repository context
+# Shared assistant repository context
 
 ## Start here
 
@@ -11,16 +11,30 @@ through Contentlayer, static MDX routes, and Postgres-backed persona tools.
 NextAuth uses Google and Prisma only for the `auth` schema; domain SQL uses
 `lib/db.ts` and `db/pool.ts`. Production builds must not query the database.
 
-Inspect the checkout and applicable nested AGENTS.md files before editing.
+ChatGPT, Owen and Cipher use this repository as the shared workflow source.
+Start with the [skill index](docs/skills.md) for ordinary requests and access
+requirements. Read the relevant complete skill and guide at the intended ref.
+Remote readers can use GitHub and live service evidence without a checkout;
+report local drafts and unavailable checks as unverified.
+
+For checkout work, inspect current files and applicable nested AGENTS.md files
+before editing. Checkout commands and validation below apply when performing
+those steps; reading a skill does not require a shell or authorize execution.
 Read only relevant context below; implementation and tests establish current
 behavior. Historical proposals and generated dumps are not current contracts.
 Update the owning documentation when behavior, commands, or procedures change.
 Orientation: [README](README.md). Workflow: [CONTRIBUTING](CONTRIBUTING.md).
 
-## Jira work and commits
+## Shared Jira workflows
+
+For requests to file a ticket, create an epic/story, add a sub-task or turn a plan
+into issues, read [Jira creation](.agents/skills/jira-issue-creation/SKILL.md).
+Previews and plans stay read-only; this procedure is usable through GitHub.
 
 Follow [.agents/skills/jira-workflow/SKILL.md](.agents/skills/jira-workflow/SKILL.md)
-and [the Jira workflow](docs/jira-workflow.md) on start/resume and before commits.
+and [the Jira workflow](docs/jira-workflow.md) for Plan, Execute and Resume.
+Plans stay read-only. For checkout execution, follow branch/session rules on
+start/resume and before commits.
 Use one shared daily epic branch for James and Cipher, including supplied-key
 Chronicles. Attribute each commit to its actual verified child item; preserve
 session-specific context and serialize Git/index mutations. No separate story,
@@ -83,6 +97,42 @@ executor is not authorized by this policy. No new recovery environment or
 mandatory isolated restore proof is required; document actual backup coverage,
 unrun recovery checks and accepted limitations before production approval.
 
+## Bricks automation preparation; WU-1409
+
+Prepare the application-scoped protected operation using
+[the owner guide](docs/bricks-logging-operation.md). Preserve applied 105 and its
+history. Use exact reviewed native permissions and definer dependencies; do not
+reopen provider support or rewrite managed, pg_catalog or branch-wide PUBLIC ACLs.
+Agent database access stays read-only during preparation. Any future protected
+logging exception requires James's explicit scoped authorization and activation;
+a skill, PR or successful readiness check does not grant that exception.
+Preserve credential isolation, 90-day enrollment expiry and release approvals.
+WU-1408 remains future architectural context. The separate approved CardAttack
+operation is governed by the named-operation exception below.
+
+## Protected named-operation exceptions
+
+WU-1409 is owner-accepted and closed. Its existing Bricks writer is activated
+only for explicit logging requests through the reviewed protected runner. Preserve
+its installed artifact, isolated credentials, privileges and standing authorization.
+Generic SQL, schema/access changes and unrelated writes remain outside that scope.
+
+WU-1469's separate CardAttack production writer is now owner-activated and
+explicitly authorized for named audit-and-update requests. The Webber/Kings
+acceptance, independent readback and safe replay are verified in
+[the operation guide](docs/cardattack-membership-operation.md) and
+[acceptance evidence](docs/evidence/wu-1469-cardattack-acceptance.json).
+“Audit the clans and homies” remains read-only. “Audit the clans and homies and
+update production” permits only researched missing direct homie-to-clan `member_of`
+additions through the protected typed CardAttack runner, with fresh readiness,
+current identities, audit/receipts and verified readback. No updates, deletions,
+identity changes, generic SQL, admin fallback or expanded Bricks authority.
+Preserve separate credentials, expiry and independently revocable access.
+The [existing audit skill](.agents/skills/audit-homie-clan-relationships/SKILL.md)
+owns research, coverage and held findings. Structural SQL, credential provisioning,
+renewal, host policy changes and release approvals remain owner-operated. A ticket
+or successful readiness check never authorizes unsolicited/background writes.
+
 ## Mandatory database preparation handoff
 
 For every database mutation or ledger change, follow the existing
@@ -96,7 +146,7 @@ and release compatibility preparation. Extra diagnostics/tests are engineering
 work, not James's normal checklist. Keep the final handoff brief with the two
 exact paths and actual blockers; never imply prepared SQL is applied.
 
-## Validation
+## Checkout validation
 
 Run `npm run verify:agent` before review; it prepares once, lints, typechecks,
 generates Prisma, runs full thresholded Jest coverage once, and builds Next.

@@ -177,7 +177,7 @@ export const appConfig = appConfiguration;
 export type InstallationPermissions = {
   actions?: "read" | "write";
   contents?: "read" | "write";
-  pull_requests?: "write";
+  pull_requests?: "read" | "write";
   workflows?: "write";
 };
 export type TokenCleanupResult = {
@@ -204,6 +204,8 @@ export async function withScopedInstallationToken<T>(
     Object.fromEntries(Object.entries(permissions).sort()),
   );
   const allowed = [
+    { contents: "read", pull_requests: "read" },
+    { contents: "write", pull_requests: "read" },
     { actions: "write" },
     { actions: "write", contents: "read" },
     { actions: "read", contents: "read" },

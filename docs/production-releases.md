@@ -27,17 +27,16 @@ is independently required. This record permits application deployment only; it n
 applies SQL nor claims that migrations have run. A separately reviewed migration
 release remains necessary for database writes.
 
-The current WU-1301 compatibility record binds verified READY production baseline
-`6bd1de36cb3951ee2cd1eb57b4581a72a80eee0c`. The complete guarded diff contains
-only additive membership migration 104; no permanent schema or Prisma changes.
-Both existing databases have all 147 reviewed memberships with exact evidence and
-matching applied ledger records. All 18 recorded checksums per target match local
-canonical files. Historical pre-ledger SQL is not backfilled from inference.
-James explicitly approved refreshing this application-only compatibility record.
-The [compatibility review](schema-compatibility-review.md) records the exact diff,
-provider baseline, effects and limitations. The binding must match the immutable
-release commit and then-current production. Human review, exact-SHA CI and the
-protected production-release approval remain required.
+The WU-1470 compatibility correction binds verified READY production baseline
+`2ebc0e9229056a95a81592795fde74a75cfa2f3c`. The complete guarded diff adds only
+the already-applied Bricks/CardAttack migrations 105 through 110. All 24 recorded
+checksums per existing database match canonical files. The
+[compatibility review](schema-compatibility-review.md) records the exact diff,
+provider baseline, installed boundaries and recovery limitations. This record
+permits application deployment only; it neither replays SQL nor repairs the
+separate development Bricks credential state after its reset. The binding must
+match the immutable release commit and then-current production. Human review,
+exact-SHA CI and the protected production-release approval remain required.
 
 Implementation and policy changes do not authorize a live release. Only the
 coordinating agent initiates an authorized release. Never approve the environment
@@ -63,7 +62,13 @@ executor is dispatched and no mandatory new recovery environment is introduced.
 
 1. Review and merge the intended work through protected main. Select its exact
    merged SHA; existing CI automatically selects the content or application
-   profile. Keep main stable until this release finishes.
+   profile. When the complete production-to-candidate diff changes a guarded
+   database path, review the compatibility record against the current READY
+   production baseline and exact binary diff before merging. Applied migrations
+   still require this release binding. Validate the immutable record with
+   `readSchemaDeferral` from `scripts/release/schema-deferral.ts`; a local test or
+   applied ledger alone does not replace it. Keep main stable until this release
+   finishes.
 2. Run `npm run chronicle:publish -- <full-merged-SHA>`. The coordinator waits for
    CI, starts the existing App dispatcher once and prints the Actions link.
    Approve the existing **production-release** environment gate there.

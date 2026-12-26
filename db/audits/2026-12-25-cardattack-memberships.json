@@ -1,0 +1,22 @@
+{
+  "reviewedOn": "2026-12-25",
+  "coverage": "Fresh official-source positive evidence for Chris Webber/Sacramento only; structural audit includes every named identity and zero-card subjects. Historical reviewed pairs and unresolved findings remain separate; this is not an exhaustive playing-career audit.",
+  "memberships": [
+    {
+      "homieId": 104,
+      "name": "Chris Webber",
+      "slug": "timeout",
+      "clanId": 56,
+      "clanName": "Sacramento Kings",
+      "clanSlug": "light-the-beam",
+      "sourceTagId": 83,
+      "targetTagId": 676,
+      "basis": "played_for",
+      "scope": "professional",
+      "reviewedOn": "2026-12-25",
+      "evidenceUrl": "https://www.nba.com/news/chris-webber-players-only-nba-tv-tnt",
+      "evidenceLocation": "NBA playing-history paragraph describing Sacramento seasons",
+      "participation": "NBA records Webber playing six-plus seasons with Sacramento, with team statistics and honors"
+    }
+  ]
+}
