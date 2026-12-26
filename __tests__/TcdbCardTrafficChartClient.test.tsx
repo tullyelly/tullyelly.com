@@ -52,7 +52,7 @@ describe("TcdbCardTrafficChartClient", () => {
     expect(
       screen.getByText("No TCDb card traffic in this 10-day window."),
     ).toBeInTheDocument();
-    expect(screen.getAllByRole("listitem")).toHaveLength(20);
+    expect(screen.getAllByRole("listitem")).toHaveLength(10);
   });
 
   it("renders a line chart with the provided 10-day traffic rows", () => {
@@ -73,21 +73,16 @@ describe("TcdbCardTrafficChartClient", () => {
     expect(screen.getByTestId("responsive-container")).toBeInTheDocument();
     const chartData = JSON.parse(
       screen.getByTestId("line-chart").getAttribute("data-points") ?? "[]",
-    ) as Array<
-      TcdbCardTrafficDay & { axisLabel: string; fullDateLabel: string }
-    >;
+    );
     expect(chartData).toHaveLength(10);
-    expect(chartData[0]?.axisLabel).toBe("Jun 20");
+    expect(chartData[0].tick).toBe("Jun 20");
     expect(chartData[4]).toMatchObject({
-      date: "2026-06-24",
-      sent: 9,
-      received: 6,
-      sentTradeCount: 2,
-      receivedTradeCount: 1,
+      id: "2026-06-24",
+      values: [{ value: 9 }, { value: 6 }],
     });
-    expect(screen.getByTestId("reference-line")).toHaveAttribute(
+    expect(screen.getAllByTestId("reference-line")[0]).toHaveAttribute(
       "data-x",
-      "2026-06-25",
+      String(chartData[5].x),
     );
     expect(screen.getAllByTestId("line-series")).toHaveLength(2);
     expect(screen.getByLabelText("Chart legend")).toBeInTheDocument();

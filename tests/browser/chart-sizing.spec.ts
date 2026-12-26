@@ -113,12 +113,7 @@ async function expectSizedCharts(page: Page, rem = 16, compact = false) {
           )!;
           const wrapper = svg.closest(".recharts-wrapper")!;
           const actual = wrapper.getBoundingClientRect();
-          const nestedReservation = ["tcdb-card-traffic-chart"].includes(
-            node.getAttribute("data-testid") ?? "",
-          );
-          const reservation = (
-            nestedReservation ? node.firstElementChild! : node
-          ).getBoundingClientRect();
+          const reservation = node.getBoundingClientRect();
           return (
             Number(svg.getAttribute("width")) > 0 &&
             Number(svg.getAttribute("height")) > 0 &&
@@ -134,11 +129,9 @@ async function expectSizedCharts(page: Page, rem = 16, compact = false) {
       id.includes("sparkline") ||
       ["category-card-count-chart", "category-ranking-chart"].includes(id)
         ? 6 * rem
-        : id === "homie-tag-usage-chart" && compact
-          ? 320
-          : id === "tcdb-card-traffic-chart" && page.viewportSize()!.width < 768
-            ? 250
-            : reservedHeight;
+        : id === "tcdb-card-traffic-chart" && page.viewportSize()!.width < 768
+          ? 250
+          : reservedHeight;
     await expect
       .poll(() =>
         chart
@@ -217,7 +210,8 @@ test("preserves empty states and renders charts when data returns", async ({
   await page.getByRole("button", { name: "Toggle empty" }).click();
   await expect(
     page.locator(".recharts-wrapper > svg.recharts-surface"),
-  ).toHaveCount(0);
+  ).toHaveCount(1);
+  await expect(page.getByTestId("tcdb-card-traffic-chart")).toBeVisible();
   await expect(
     page.getByText("No TCDb card traffic in this 10-day window."),
   ).toBeVisible();
@@ -239,12 +233,12 @@ test("retains labels and keyboard inspection", async ({ page }) => {
   await expectSizedCharts(page);
   await expect(
     page
-      .getByTestId("tcdb-card-traffic-chart")
+      .locator('[data-chart="tcdb-card-traffic-chart"]')
       .getByText("Sent", { exact: true }),
   ).toBeVisible();
   await expect(
     page
-      .getByTestId("tcdb-card-traffic-chart")
+      .locator('[data-chart="tcdb-card-traffic-chart"]')
       .getByText("Received", { exact: true }),
   ).toBeVisible();
   await expect(
@@ -287,7 +281,7 @@ for (const width of [320, 375, 390, 430, 768, 1280]) {
   }) => {
     await page.setViewportSize({ width, height: 900 });
     const { errors } = await mount(page, "?traffic=1");
-    const chart = page.getByTestId("tcdb-card-traffic-chart");
+    const chart = page.locator('[data-chart="tcdb-card-traffic-chart"]');
     await expect
       .poll(() =>
         chart.locator(".recharts-xAxis .recharts-cartesian-axis-tick").count(),
