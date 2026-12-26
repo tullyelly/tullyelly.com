@@ -32,6 +32,13 @@ function visible(el: HTMLElement) {
 }
 export function listenForReadingReturn() {
   let cancel = () => {};
+  let enterTarget: EventTarget | null = null;
+  function onKey(event: KeyboardEvent) {
+    enterTarget = event.key === "Enter" ? event.target : null;
+  }
+  function clearKey() {
+    enterTarget = null;
+  }
   function remember(event: MouseEvent) {
     cancel();
     if (
@@ -64,7 +71,7 @@ export function listenForReadingReturn() {
         code,
         matches.indexOf(link),
         matches.length,
-        Number(event.detail === 0),
+        Number(event.detail === 0 || enterTarget === event.target),
         next ? identity(next) : "",
       ].join(":"),
     );
@@ -169,6 +176,9 @@ export function listenForReadingReturn() {
   function show(event: PageTransitionEvent) {
     if (event.persisted) resume();
   }
+  window.addEventListener("keydown", onKey, true);
+  window.addEventListener("keyup", clearKey, true);
+  window.addEventListener("pointerdown", clearKey, true);
   window.addEventListener("click", remember, true);
   window.addEventListener("popstate", resume);
   window.addEventListener("pageshow", show);
@@ -181,6 +191,9 @@ export function listenForReadingReturn() {
     resume();
   return () => {
     cancel();
+    window.removeEventListener("keydown", onKey, true);
+    window.removeEventListener("keyup", clearKey, true);
+    window.removeEventListener("pointerdown", clearKey, true);
     window.removeEventListener("click", remember, true);
     window.removeEventListener("popstate", resume);
     window.removeEventListener("pageshow", show);

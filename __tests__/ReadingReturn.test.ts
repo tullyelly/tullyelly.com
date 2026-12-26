@@ -6,16 +6,14 @@ beforeEach(() => {
   history.replaceState(null, "", "/story");
   document.body.innerHTML =
     '<main><a href="/fam">A</a><a href="/fam">B</a><a href="/next">Next</a></main>';
-  jest
-    .spyOn(HTMLElement.prototype, "getBoundingClientRect")
-    .mockReturnValue({
-      top: 300,
-      left: 10,
-      bottom: 320,
-      right: 40,
-      width: 30,
-      height: 20,
-    } as DOMRect);
+  jest.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+    top: 300,
+    left: 10,
+    bottom: 320,
+    right: 40,
+    width: 30,
+    height: 20,
+  } as DOMRect);
 });
 afterEach(() => {
   jest.restoreAllMocks();
@@ -64,6 +62,18 @@ it("continues at a unique visible neighbor when the original disappears", () => 
   jest.advanceTimersByTime(2100);
   expect(document.activeElement).toBe(document.links[0]);
   expect(document.querySelector("[data-reading-return]")).toBeNull();
+  cleanup();
+  jest.useRealTimers();
+});
+it("recognizes Enter when the browser supplies a nonzero click count", () => {
+  const cleanup = listenForReadingReturn();
+  const link = document.links[1];
+  link.onclick = (e) => e.preventDefault();
+  fireEvent.keyDown(link, { key: "Enter" });
+  fireEvent.click(link, { detail: 1 });
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  jest.advanceTimersByTime(60);
+  expect(document.activeElement).toBe(link);
   cleanup();
   jest.useRealTimers();
 });
