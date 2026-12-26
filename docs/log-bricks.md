@@ -3,8 +3,10 @@
 Use the [log-bricks skill](../.agents/skills/log-bricks/SKILL.md) for an explicit
 LEGO request. Read the [secure operation and staged owner handoff](bricks-logging-operation.md)
 first. The earlier admin URL and same-user file/digest setup are superseded and
-must never be enabled. WU-1409 remains disabled until structural installation,
-least-privilege verification, protected enrollment and owner acceptance succeed.
+must never be enabled. WU-1409 production logging is owner-activated through
+the protected runner for explicit Bricks requests. Verified save/readback/replay
+and Chronicle evidence are recorded in the operation guide; James retains final
+acceptance and closure. Generic SQL writes remain unauthorized.
 
 Read the public set number from packaging as text, not a barcode or numbered
 inner bag. Read existing metadata through the exact lookup operation and preserve

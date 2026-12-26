@@ -1,34 +1,56 @@
 # Bricks application-scoped automation; WU-1409
 
-Status: 105 is applied in development and production with SHA-256
-`efef0a337369779f6f9fec2fbabd594516757ec11960dcd17382be63b492fec3`.
-Development 106/107 are now owner-applied and verified; production stays disabled
-at 105 only. Development database enrollment expires March 25, 2027; no protected
-OS writer or final credential has been installed. Do not replay or edit 105 or
-its applied history. The earlier provider-hardening 106 is retired and unapplied.
-No Neon support, managed database ACL change, pg_catalog grant or branch-wide
-PUBLIC rewrite is required. No database mutation or activation was performed by
-Cipher. WU-1409 remains In Progress; WU-1408 features are deferred.
+Status: owner-operated migrations 105 through 108 are applied and independently
+verified in both environments. Preserve every applied migration and its history;
+never replay the credential bootstrap. Production is activated only through the
+reviewed protected runner. James explicitly authorized that runner for his
+explicit Bricks logging requests, including the 30732 acceptance reconciliation,
+readback and identical replay. Generic SQL writes remain unauthorized. No Neon
+support, managed database ACL change, pg_catalog grant or branch-wide PUBLIC
+rewrite is required. WU-1409 remains In Progress; James owns final acceptance and
+closure. WU-1408 features are deferred.
 
-## December 25 resume evidence
+## December 25 demonstrated operation
 
-Initial read-only inspection reconfirmed 105 in both targets, with 106/107 absent.
-James then completed development 106 and 107; independent read-only checks verify
-both canonical checksums, all seven installed routine policies, zero live policy
-issues, corrected development binding and unchanged header/day/receipt row hashes.
-Only development database access is enrolled, expiring March 25, 2027. Production
-remains at disabled 105. Never replay successful development 106 or 107. The seven immutable routine assertions and
-operator authority pass in both targets; memberships and endpoint pins match.
-Native/definer fingerprints are unchanged. Eleven exact application policy
-projections report no unexpected privileges using the existing disabled role;
-the dedicated development identity now exists with its reviewed restricted rights.
+James completed the separate SQL, private password-reset, protected installation,
+credential and activation stages. Both restricted database enrollments retain
+their March 25, 2027 Chicago expiry; the root policy expiry was not extended.
+The ChatGPT Neon app now requires approval for writes; global defaults and OAuth
+scopes are unchanged. Neither connector receives the runner credential.
 
-Production 30732 is already header 11 / day 12 for December 13, one bag, 7.9/10,
-with zero protected receipts. The existing `content/chronicles/brickhead.mdx`
-section and public HTTP content at `/shaolin/brickhead` both reference that set
-and date. Acceptance must reuse these facts and preserve the authored narrative;
-no duplicate log or new Chronicle section is needed. Protected readback/replay
-remain pending authorized activation. James retains final acceptance/closure.
+Protected production readiness confirms `bricks_runtime_prod` on
+`br-withered-snow-aea0yck6` / `tullyelly_db`, expected actor/project, zero policy
+issues, control revision 3 and client revision 4. It uses the approved installed
+artifact from source `df904d2dc1aa6fbc89fe0a8a98a9c853ef851594`, manifest
+`c4d0f580244f7670c339937f457c0c7e53e52fc4797391a2337ebbcb0a418fdb`.
+Documentation updates do not replace or reapprove that installed artifact.
+
+Two owner-operated concurrent development proofs passed round-trip, decimal and
+apostrophe handling, replay, conflicts, confirmed replacement, rollback and direct
+application access denial. Independent inspection found exactly two success
+audits, no fixture header or receipt, and unchanged hashes for all 9 headers and
+11 days. Development proof access was disabled afterward.
+
+The authorized production request was LEGO 30732, December 13, finished, one bag,
+7.9/10. The protected save reused existing header 11 and day 12, preserved curated
+metadata, committed a durable receipt and verified readback. An identical replay
+returned the identical receipt. Independent read-only inspection confirms one
+matching header, day, receipt and success audit; it created no duplicate build.
+
+- Request: `189b110a-17ca-8e1c-989f-5129e0cc9075`.
+- Payload fingerprint:
+  `473c0533532ad51855073da533a2b2c94a5f42752e8ee8be08a61b1435764f4c`.
+- Outcome: `reused`; bags `1`; score `7.90`; completion remains narrative only.
+- Chronicle: exact-date selection resolves to `content/chronicles/brickhead.mdx`.
+  Its existing `unclejimmy` / `bricks="30732"` section, authored text and
+  `alex.webp` were preserved. Public `/shaolin/brickhead` returned HTTP 200 and
+  contains the set name, authored bee narrative and photo. No duplicate section,
+  content edit or publication was needed.
+
+Normal complete explicit logs now use the protected typed runner without per-log
+DataGrip work. Revocation, rotation and emergency termination remain supported
+controls with offline coverage; separate live lifecycle/fault-injection exercises
+have not been performed. No merge or site deployment was authorized.
 
 WU-1469 will reuse the protected runner conventions; it remains blocked by this
 story. Do not implement that operation or WU-1408 as part of Bricks enablement.
@@ -93,9 +115,9 @@ The documented provider behavior is in [Neon database access](https://neon.com/d
 The complete read-only predicates were run independently on both live targets:
 no direct application rights, no extra schema/sequence rights, no definer column
 or table drift, no unexpected callable application routine. Native and definer
-fingerprints match both environments. This proves feasibility of the proposed
-policy on existing Neon defaults; it does not prove unexecuted migration DDL or
-future runtime credential/host behavior.
+fingerprints match both environments. Owner-applied SQL and the demonstrated
+restricted runtime provide live implementation evidence; future provider or
+privilege drift remains fail-closed.
 
 ## Destination, credentials and authorization
 
@@ -169,7 +191,7 @@ the correct login. It briefly uses an operator-granted function-owner membership
 uses only a transaction-local metadata snapshot, restores all original grantor/options exactly, and never touches managed or PUBLIC
 ACLs. Scope is additive application policy repair; no domain facts/receipts change.
 
-### Stage 2; separately approved development enrollment and proof
+### Stage 2; separately approved development enrollment and proof (complete)
 
 Before activation, restrict the separate ChatGPT Neon app's generic write path.
 Permission inspection found read/write/* OAuth scope with the inherited
@@ -179,7 +201,7 @@ explicit approval for generic writes, or authorize Cipher to apply that exact
 plugin override. This does not change global app settings or Neon ACLs. Keep the
 existing read-only Neon MCP connection for engineering inspection. Never approve
 a generic write as a fallback for logging; only the protected typed route is the
-standing Bricks write authority. No connector setting was changed during preparation.
+standing Bricks write authority. The owner-approved Neon-only override was applied and verified during enablement.
 
 1. After 106 verification, explicitly approve database enrollment. Run
    `db/migrations/107_bricks_runtime_enrollment.sql`, then only after success
@@ -218,8 +240,10 @@ standing Bricks write authority. No connector setting was changed during prepara
    group tullyelly-bricks; directory root/service group mode 0750. Set protected
    policy environment development, readEnabled=true, developmentProofEnabled=true,
    writeEnabled=false. Keep the installer-approved manifest hash and owner mapping.
-6. James runs `npm run --silent bricks:log -- ready`, then
-   `npm run --silent bricks:log -- development-verify`. Two concurrent bounded
+6. James runs `npm run --silent bricks:log -- ready </dev/null`, then
+   `npm run --silent bricks:log -- development-verify </dev/null`.
+   The checkout adapter reads stdin until EOF; terminal invocations of these
+   no-input operations need this redirection. Two concurrent bounded
    proofs deny direct tables, app CREATE, role switching and SQL-wrapper reads;
    round-trip/apostrophe/decimal/replay/conflict/replacement fixtures roll back;
    only sanitized proof audits commit. PUBLIC TEMP is a reviewed platform capability,
@@ -227,7 +251,7 @@ standing Bricks write authority. No connector setting was changed during prepara
    Disable developmentProofEnabled afterwards. These write-producing proofs
    remain owner-operated and unrun by Cipher.
 
-### Stage 3; approved production and acceptance
+### Stage 3; approved production and acceptance (demonstrated; owner acceptance pending)
 
 1. After development proof and fresh review, approve production structural SQL.
    **105 is already applied in production; do not rerun it.** Execute production
@@ -272,7 +296,7 @@ If the isolated credential or root/service runtime or a trusted definer routine 
 resource use, owned large objects, temporary objects and managed-database sessions
 would remain possible. Direct application ACL denial still holds. Root is trusted;
 operator administration is separate authority. Assistant-facing database reads use the existing read-only MCP connection.
-The separate write-capable app still needs the explicit generic-write consent
+The separate write-capable app has the explicit generic-write consent
 restriction above; code alone cannot revoke its independent OAuth authority.
 Neither connector receives the isolated runner credential or acts as a logging
 fallback.
@@ -293,7 +317,8 @@ Rotation replaces only the protected secret; failures stop without stale/admin
 fallback. Re-enablement requires fresh readiness and receipt reconciliation.
 
 Application mocks, SQL grammar/bundle checks and live read-only policy predicates
-are engineering evidence. Actual migration execution, restricted-login writes,
-OS isolation, certificate handshake to Neon, emergency termination, credential
-rotation, PostgreSQL concurrency and live acceptance remain unproven until the
-owner stages run. See [the reusable checklist](automation/adding-an-operation.md).
+are engineering evidence. Owner-operated migration execution, protected OS
+installation, verified-TLS restricted-login readiness, concurrent development
+proofs, authorized production reconciliation/readback and identical replay are
+now demonstrated. Live emergency termination, credential rotation and independent
+revocation exercises remain unrun; final acceptance belongs to James. See [the reusable checklist](automation/adding-an-operation.md).

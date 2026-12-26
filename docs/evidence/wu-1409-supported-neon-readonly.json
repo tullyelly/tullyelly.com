@@ -175,5 +175,97 @@
     }
   },
   "developmentEnrollmentExpiresAt": "2027-03-26T00:04:51.269989Z",
-  "developmentLocalExpiryDate": "2027-03-25"
+  "developmentLocalExpiryDate": "2027-03-25",
+  "snapshotNote": "The top-level read-only snapshot and release proposal are historical preparation evidence. See runtimeAcceptance for later owner execution and authorized protected-runner evidence; refresh release compatibility independently before deployment.",
+  "runtimeAcceptance": {
+    "observedAt": "2026-12-26T02:25:55.014797+00:00",
+    "finalAcceptance": "pending James; WU-1409 remains In Progress",
+    "migrationState": {
+      "development": {
+        "105": "applied and verified",
+        "106": "applied and verified",
+        "107": "applied and verified",
+        "108": "applied and verified"
+      },
+      "production": {
+        "105": "applied and verified",
+        "106": "applied and verified",
+        "107": "applied and verified",
+        "108": "applied and verified"
+      }
+    },
+    "ownerAuthorization": "Use only the protected Bricks runner for explicit logging requests, including LEGO 30732 acceptance reconciliation, verified readback and safe replay. No generic SQL writes, merge or deployment.",
+    "installedArtifact": {
+      "sourceCommit": "df904d2dc1aa6fbc89fe0a8a98a9c853ef851594",
+      "manifestSha256": "c4d0f580244f7670c339937f457c0c7e53e52fc4797391a2337ebbcb0a418fdb",
+      "unchanged": true
+    },
+    "production": {
+      "branch": "br-withered-snow-aea0yck6",
+      "login": "bricks_runtime_prod",
+      "controlRevision": 3,
+      "clientRevision": 4,
+      "issues": [],
+      "runnerWriteEnabled": true,
+      "clientExpiresAt": "2027-03-26T01:35:17.765324Z",
+      "roleExpiresAt": "2027-03-26T01:35:17.765166Z",
+      "requestId": "189b110a-17ca-8e1c-989f-5129e0cc9075",
+      "fingerprint": "473c0533532ad51855073da533a2b2c94a5f42752e8ee8be08a61b1435764f4c",
+      "input": {
+        "legoId": "30732",
+        "buildDate": "2026-12-13",
+        "bags": "1",
+        "status": "finished",
+        "reviewScore": 7.9
+      },
+      "headerId": "11",
+      "dayId": "12",
+      "outcome": "reused",
+      "headerCreated": false,
+      "persisted": true,
+      "identicalReplayReceipt": true,
+      "matchingHeaders": 1,
+      "matchingDays": 1,
+      "matchingReceipts": 1,
+      "matchingSuccessAudits": 1,
+      "curatedMetadataPreserved": true,
+      "completionIsNarrativeOnly": true
+    },
+    "development": {
+      "ownerOperatedConcurrentProofs": 2,
+      "successfulProofAudits": 2,
+      "directApplicationAccessDenied": true,
+      "roundTrip": true,
+      "sameRequestReplay": true,
+      "conflict": true,
+      "confirmedReplacement": true,
+      "fixtureRolledBack": true,
+      "fixtureHeaders": 0,
+      "receipts": 0,
+      "headers": 9,
+      "days": 11,
+      "headerSha256": "d653dc76276987825d6eaf45e11b9b664557c5f2ca6ec58d194bcad4acad51c4",
+      "daySha256": "89191ea6f58f4c0d0712e97a5420a33c3f250d403f1f8de928d4d8a45c8c577c",
+      "proofAccessDisabledByOwner": true
+    },
+    "chronicle": {
+      "path": "content/chronicles/brickhead.mdx",
+      "date": "2026-12-13",
+      "alterEgo": "unclejimmy",
+      "bricks": "30732",
+      "existingAuthoredSectionPreserved": true,
+      "sourceChanged": false,
+      "publicUrl": "https://tullyelly.com/shaolin/brickhead",
+      "httpStatus": 200,
+      "setNameNarrativeAndPhotoVerified": true
+    },
+    "genericNeonAppPermission": "Allow read actions; global defaults and OAuth scopes unchanged",
+    "unrunLiveChecks": [
+      "emergency process termination",
+      "post-activation credential rotation",
+      "independent revocation fault injection"
+    ],
+    "mergeAuthorized": false,
+    "deploymentAuthorized": false
+  }
 }
