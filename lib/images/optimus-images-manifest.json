@@ -1177,6 +1177,19 @@
     "/images/optimus/long-live-asap/supplies/supplies-3.webp",
     "/images/optimus/long-live-asap/supplies/supplies-4.webp",
     "/images/optimus/lost-for-words/gully.webp",
+    "/images/optimus/lost/880998.webp",
+    "/images/optimus/lost/895143.webp",
+    "/images/optimus/lost/910272.webp",
+    "/images/optimus/lost/911351.webp",
+    "/images/optimus/lost/dump/dump-0.webp",
+    "/images/optimus/lost/dump/dump-1.webp",
+    "/images/optimus/lost/dump/dump-2.webp",
+    "/images/optimus/lost/dump/dump-3.webp",
+    "/images/optimus/lost/dump/dump-4.webp",
+    "/images/optimus/lost/dump/dump-5.webp",
+    "/images/optimus/lost/dump/dump-6.webp",
+    "/images/optimus/lost/dump/dump-7.webp",
+    "/images/optimus/lost/dump/dump-8.webp",
     "/images/optimus/lotta-nadda/tattoo.webp",
     "/images/optimus/lulu-demands/deadpool-wolverine.webp",
     "/images/optimus/lulu-demands/fans.webp",
@@ -8355,6 +8368,71 @@
       "src": "/images/optimus/lost-for-words/gully.webp",
       "width": 1920,
       "height": 2550
+    },
+    {
+      "src": "/images/optimus/lost/880998.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/lost/895143.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/lost/910272.webp",
+      "width": 718,
+      "height": 1126
+    },
+    {
+      "src": "/images/optimus/lost/911351.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/lost/dump/dump-0.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/lost/dump/dump-1.webp",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "src": "/images/optimus/lost/dump/dump-2.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/lost/dump/dump-3.webp",
+      "width": 1920,
+      "height": 1440
+    },
+    {
+      "src": "/images/optimus/lost/dump/dump-4.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/lost/dump/dump-5.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/lost/dump/dump-6.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/lost/dump/dump-7.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/lost/dump/dump-8.webp",
+      "width": 1920,
+      "height": 2560
     },
     {
       "src": "/images/optimus/lotta-nadda/tattoo.webp",
