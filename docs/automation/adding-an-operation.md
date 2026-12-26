@@ -75,3 +75,10 @@ routines; preserve managed grants and restore operator options exactly.
 
 Do not silently remove a delegated expiry to claim maintenance-free operation.
 Document any renewal requirement and obtain explicit review for standing access.
+
+For SQL-created Neon identities, prepare first-password bootstrap before private
+Console/API reset: a passwordless role cannot be reset directly. Never put the
+final credential in SQL history. Bricks 108 is a bounded initial-enrollment
+example using only a disposable value and an atomic existing audit receipt; no
+new generic operation or privileged runtime path is exposed. Preserve finite
+expiry and require separate owner approval and actual private TLS readiness.

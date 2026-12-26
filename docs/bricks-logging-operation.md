@@ -2,7 +2,9 @@
 
 Status: 105 is applied in development and production with SHA-256
 `efef0a337369779f6f9fec2fbabd594516757ec11960dcd17382be63b492fec3`.
-Both logins, clients and controls remain disabled. Do not replay or edit 105 or
+Development 106/107 are now owner-applied and verified; production stays disabled
+at 105 only. Development database enrollment expires March 25, 2027; no protected
+OS writer or final credential has been installed. Do not replay or edit 105 or
 its applied history. The earlier provider-hardening 106 is retired and unapplied.
 No Neon support, managed database ACL change, pg_catalog grant or branch-wide
 PUBLIC rewrite is required. No database mutation or activation was performed by
@@ -10,13 +12,16 @@ Cipher. WU-1409 remains In Progress; WU-1408 features are deferred.
 
 ## December 25 resume evidence
 
-Read-only inspection reconfirms 105 applied with matching checksums in both
-targets, no 106/107 ledger rows, disabled controls/clients/logins, and the copied
-production binding in development. The seven immutable routine assertions and
+Initial read-only inspection reconfirmed 105 in both targets, with 106/107 absent.
+James then completed development 106 and 107; independent read-only checks verify
+both canonical checksums, all seven installed routine policies, zero live policy
+issues, corrected development binding and unchanged header/day/receipt row hashes.
+Only development database access is enrolled, expiring March 25, 2027. Production
+remains at disabled 105. Never replay successful development 106 or 107. The seven immutable routine assertions and
 operator authority pass in both targets; memberships and endpoint pins match.
 Native/definer fingerprints are unchanged. Eleven exact application policy
 projections report no unexpected privileges using the existing disabled role;
-the missing development role remains uncreated until owner execution.
+the dedicated development identity now exists with its reviewed restricted rights.
 
 Production 30732 is already header 11 / day 12 for December 13, one bag, 7.9/10,
 with zero protected receipts. The existing `content/chronicles/brickhead.mdx`
@@ -149,7 +154,7 @@ acceptance; do not claim a manual insert proves the protected writer works.
 
 ## Approval stages; owner actions only
 
-### Stage 1; disabled development policy repair
+### Stage 1; disabled development policy repair (complete)
 
 1. Review PR #749. In the existing development table-owner DataGrip connection,
    run `db/migrations/106_bricks_application_policy.sql` completely.
@@ -181,10 +186,26 @@ standing Bricks write authority. No connector setting was changed during prepara
    `db/operations/107_record_applied.sql` in the existing development connection.
    Expected: only its development login/client enrolled for 90 days; existing
    protected OS writer remains disabled. No password/build is created.
-2. Privately provision a distinct password for the SQL-created restricted login
-   through the trusted owner/provider route. Do not create a new role through the
-   Console's privileged role-creation flow, reuse an admin URL or share the secret.
-3. Review `.cache/bricks-artifact/review.json`: exact source revision,
+2. Before initial private credential enrollment, review and execute
+   `db/migrations/108_bricks_credential_bootstrap.sql`, then only on success
+   `db/operations/108_record_applied.sql` in existing development DataGrip. The
+   SQL-created role has no initial password; Neon cannot reset it through the
+   Console until SQL sets one. 108 sets only a random disposable value, records
+   one minimal audit receipt atomically, and preserves every grant, flag and
+   expiry. It refuses an already committed bootstrap or used writer; it never
+   reads pg_authid or returns a password. Do not use it to rotate an active writer.
+   Stop on failure; successful canonical execution must never be replayed for a
+   ledger repair. No final secret, build or writer activation is created.
+3. Privately select the existing development branch and `bricks_runtime_dev` in
+   Neon Console > Postgres database > Roles > Reset password. Wait for completion.
+   The generated final password must stay outside chat, SQL, arguments and logs.
+   This reset preserves LOGIN, VALID UNTIL, connection limits, memberships and
+   grants. Never create a new Console role, reuse an admin URL, or remove expiry.
+   See [Neon's first-password/reset procedure](https://neon.com/docs/manage/roles#set-a-first-password-on-a-role-created-with-sql).
+   Cipher verifies non-secret policy and later typed TLS readiness; the operator
+   cannot inspect password verifiers, so the 108 ledger proves its atomic audit
+   receipt and unchanged policy, not possession of the final credential.
+4. Review `.cache/bricks-artifact/review.json`: exact source revision,
    sourceDirty=false, manifest and installer SHA-256. Copy the reviewed installer
    to `/root/tullyelly-bricks-install.py`, verify its checksum there before running
    it, then use `sudo python3 /root/tullyelly-bricks-install.py
@@ -192,12 +213,12 @@ standing Bricks write authority. No connector setting was changed during prepara
    The installer creates the locked OS identity and fixed sudo rule with all
    policy switches false. It refuses broad passwordless elevation or an existing
    installation; do not bypass a refusal or change unrelated sudo rules.
-4. Privately fill `/etc/tullyelly-automation/bricks-secret.json` using
+5. Privately fill `/etc/tullyelly-automation/bricks-secret.json` using
    `deployment/bricks/secret.example.json` as shape. File owner root, mode 0640,
    group tullyelly-bricks; directory root/service group mode 0750. Set protected
    policy environment development, readEnabled=true, developmentProofEnabled=true,
    writeEnabled=false. Keep the installer-approved manifest hash and owner mapping.
-5. James runs `npm run --silent bricks:log -- ready`, then
+6. James runs `npm run --silent bricks:log -- ready`, then
    `npm run --silent bricks:log -- development-verify`. Two concurrent bounded
    proofs deny direct tables, app CREATE, role switching and SQL-wrapper reads;
    round-trip/apostrophe/decimal/replay/conflict/replacement fixtures roll back;
@@ -211,7 +232,8 @@ standing Bricks write authority. No connector setting was changed during prepara
 1. After development proof and fresh review, approve production structural SQL.
    **105 is already applied in production; do not rerun it.** Execute production
    canonical 106 then ledger 106, verify read-only, and separately approve canonical
-   107 then ledger 107. Preserve PR review and protected release gates; no merge or
+   107 then ledger 107, and the initial 108 bootstrap/ledger before private password
+   reset. Preserve PR review and protected release gates; no merge or
    deployment is implicit in this guide.
 2. Privately enroll a separate production restricted credential and protected
    production policy, leaving write false. Cipher verifies actual target/permissions,
@@ -230,7 +252,7 @@ standing Bricks write authority. No connector setting was changed during prepara
 Both public aliases were independently observed at READY deployment
 `dpl_DuXCm4Y8oWqxBqCxxqKsQeN9zbqk`, source
 `2ebc0e9229056a95a81592795fde74a75cfa2f3c`, on December 25. The complete guarded
-schema diff contains only added 105, 106 and 107; no existing migration, schema
+schema diff contains only added 105, 106, 107 and 108; no existing migration, schema
 mirror or Prisma schema changes. The live 105 application and unchanged site
 columns support an application-only compatibility proposal. SQL execution and
 the protected local artifact remain separate from a site deployment.

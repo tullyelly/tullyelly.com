@@ -24,7 +24,9 @@ existing-development-first manual instructions. It records only individually jus
 ## Bricks automation application policy; WU-1409
 
 [105](../db/migrations/105_bricks_automation_boundary.sql) is applied in both
-targets with disabled controls/logins; never edit or replay it. The earlier
+targets; never edit or replay it. Development 106/107 are owner-applied and
+verified, with 90-day database enrollment; production remains disabled at 105.
+Preserve applied 106/107 bytes and history as well. The earlier
 unapplied provider-hardening 106 is retired. Its replacement,
 [106 application policy](../db/migrations/106_bricks_application_policy.sql),
 corrects effective privilege checks and environment binding without activation,
@@ -32,7 +34,10 @@ managed ACL changes or PUBLIC rewrites. [Its ledger](../db/operations/106_record
 records only successful application. A separately approved
 [107 enrollment](../db/migrations/107_bricks_runtime_enrollment.sql) and
 [ledger](../db/operations/107_record_applied.sql) precede private credential and
-host setup. See [the staged owner guide](bricks-logging-operation.md#approval-stages-owner-actions-only).
+host setup. The separately approved [108 initial credential bootstrap](../db/migrations/108_bricks_credential_bootstrap.sql)
+and [ledger](../db/operations/108_record_applied.sql) support a private Neon
+password reset without a final secret in SQL history; they preserve enrollment
+expiry and grants. See [the staged owner guide](bricks-logging-operation.md#approval-stages-owner-actions-only).
 
 ## Ledger
 

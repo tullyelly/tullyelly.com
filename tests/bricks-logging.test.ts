@@ -805,3 +805,53 @@ test("authorization routine execution attributes cannot drift into cached or alt
     });
   }
 });
+
+test("applied Bricks packages are immutable and credential bootstrap preserves authority", () => {
+  for (const [file, expected] of [
+    [
+      "105_bricks_automation_boundary.sql",
+      "efef0a337369779f6f9fec2fbabd594516757ec11960dcd17382be63b492fec3",
+    ],
+    [
+      "106_bricks_application_policy.sql",
+      "0fc3d7dadf8a2ffdc2ba8e1d0d52f49bf1abb7a05e600a919d434647df77cc74",
+    ],
+    [
+      "107_bricks_runtime_enrollment.sql",
+      "97db60619080a51a41b00ad418eafec08ada7d8eb473df3dc10a231363a7d133",
+    ],
+  ]) {
+    assert.equal(
+      createHash("sha256")
+        .update(readFileSync(`db/migrations/${file}`))
+        .digest("hex"),
+      expected,
+    );
+  }
+  const source = readFileSync(
+    "db/migrations/108_bricks_credential_bootstrap.sql",
+    "utf8",
+  );
+  const sql = source.replace(/--[^\n]*/g, "");
+  assert.doesNotMatch(
+    sql,
+    /\b(?:GRANT|REVOKE|CREATE\s+(?:ROLE|FUNCTION|TABLE)|VALID\s+UNTIL|NOLOGIN|BYPASSRLS)\b/i,
+  );
+  assert.match(sql, /gen_random_uuid\(\)::text\|\|gen_random_uuid\(\)::text/);
+  assert.match(
+    sql,
+    /EXECUTE format\('ALTER ROLE %I PASSWORD %L',v_login,v_temporary\)/,
+  );
+  assert.match(sql, /v_temporary:=NULL/);
+  assert.doesNotMatch(
+    sql,
+    /pg_authid|RAISE[^;]*v_temporary|SELECT\s+v_temporary|RETURN\s+v_temporary/,
+  );
+  assert.match(sql, /107_bricks_runtime_enrollment\.sql/);
+  assert.match(sql, /bootstrap already committed/);
+  assert.match(
+    sql,
+    /'credential_phase','temporary-only','final_credential_provisioned',false/,
+  );
+  assert.match(sql, /rolvaliduntil IS NOT DISTINCT FROM v_expires/);
+});
