@@ -1,6 +1,5 @@
 import ArchiveReturnLink from "@/components/directory/ArchiveReturnLink";
 import ContextDirectoryReturn from "@/components/directory/ContextDirectoryReturn";
-import Link from "next/link";
 import { PageViewCounter } from "@/components/analytics/PageViewCounter";
 import { allPosts } from "contentlayer/generated";
 import { notFound } from "next/navigation";
@@ -150,9 +149,7 @@ async function PostContent({ slug }: { slug: string }) {
               </a>
             </FlowersInline>
           </p>
-          <Link href="/shaolin" className="link-blue">
-            ← Back to chronicles
-          </Link>
+          <ArchiveReturnLink footer />
         </footer>
       </article>
     </div>
