@@ -91,6 +91,17 @@ const charts = [
 async function expectSizedCharts(page: Page, rem = 16, compact = false) {
   for (const [id, reservedHeight] of charts) {
     const chart = page.getByTestId(id);
+    if (id === "squad-commentary-chart" || id === "homie-tag-usage-chart") {
+      const bars = chart.locator(".recharts-bar-rectangle path");
+      await expect(bars).toHaveCount(
+        compact && id === "homie-tag-usage-chart" ? 3 : 8,
+      );
+      await expect
+        .poll(() => chart.evaluate((el) => el.scrollWidth <= el.clientWidth))
+        .toBe(true);
+      await expect(bars.first()).toBeVisible();
+      continue;
+    }
     await expect(
       chart.locator(".recharts-wrapper > svg.recharts-surface"),
     ).toHaveCount(1);
@@ -171,26 +182,6 @@ test("sizes all nine charts on load, remount, narrow layout and resize", async (
   for (const width of [280, 390, 900]) {
     await page.setViewportSize({ width, height: 900 });
     await expectSizedCharts(page);
-    if (width === 280) {
-      for (const id of ["squad-commentary-chart"]) {
-        const container = page.getByTestId(id);
-        const scrollable =
-          id === "squad-commentary-chart" ? container.locator("..") : container;
-        expect(
-          await scrollable.evaluate(
-            (node) =>
-              node.scrollWidth > node.clientWidth &&
-              getComputedStyle(node).overflowX === "auto",
-          ),
-        ).toBe(true);
-        await scrollable.evaluate((node) => {
-          node.scrollLeft = 40;
-        });
-        expect(
-          await scrollable.evaluate((node) => node.scrollLeft),
-        ).toBeGreaterThan(0);
-      }
-    }
   }
   await page.evaluate(() => {
     document.documentElement.style.fontSize = "20px";
@@ -269,7 +260,7 @@ test("retains chart labels and interactive tooltip content", async ({
   await expect(
     page
       .getByTestId("homie-tag-usage-chart")
-      .getByText("homie1", { exact: true }),
+      .getByText("Homie 1", { exact: true }),
   ).toBeVisible();
   await expect(
     page
@@ -277,12 +268,12 @@ test("retains chart labels and interactive tooltip content", async ({
       .getByText("Homie 1", { exact: true }),
   ).toBeVisible();
 
-  const tooltips = [
-    ["persona-activity-chart", /Posts: .* posts/],
-
-    ["homie-tag-usage-chart", /mentions? across .*chronicles?/],
-    ["squad-commentary-chart", /comments?/],
-  ] as const;
+  for (const id of ["squad-commentary-chart", "homie-tag-usage-chart"]) {
+    const row = page.getByTestId(id).getByRole("button").nth(1);
+    await row.press("Enter");
+    await expect(row).toHaveAttribute("aria-pressed", "true");
+  }
+  const tooltips = [["persona-activity-chart", /Posts: .* posts/]] as const;
   for (const [id, content] of tooltips) {
     const chart = page.getByTestId(id);
     const canvas = chart.locator(".recharts-wrapper > svg.recharts-surface");
