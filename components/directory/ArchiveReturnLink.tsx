@@ -9,7 +9,10 @@ export default function ArchiveReturnLink({
   footer?: boolean;
 }) {
   const candidate = new URLSearchParams(useDirectorySearch()).get("returnTo");
-  const source = getArchiveReturnDirectory(candidate);
+  const source =
+    footer && candidate?.split("?")[0] === "/theabbott/crates"
+      ? { path: "/theabbott/crates", label: "Back to Crates" }
+      : getArchiveReturnDirectory(candidate);
   if (footer)
     return (
       <DirectoryReturnLink
