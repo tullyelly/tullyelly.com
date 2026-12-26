@@ -264,9 +264,9 @@ test("retains labels and keyboard inspection", async ({ page }) => {
   }
   const activity = page.locator('[data-chart="persona-activity-chart"]');
   await activity.getByRole("slider").press("Home");
-  await expect(activity.locator("[aria-live]")).toContainText("1 Chronicle");
+  await expect(activity.locator("[aria-atomic]")).toContainText("1 Chronicle");
   await activity.getByRole("slider").press("End");
-  await expect(activity.locator("[aria-live]")).toContainText("partial week");
+  await expect(activity.locator("[aria-atomic]")).toContainText("partial week");
   expect(warnings).toEqual([]);
   expect(errors).toEqual([]);
   await page.screenshot({
@@ -325,11 +325,13 @@ for (const width of [320, 375, 390, 430, 768, 1280]) {
     await checkBounds();
     const select = chart.getByRole("combobox");
     await select.selectOption("2027-01-01");
-    await expect(chart.locator("[aria-live]")).toContainText("January 1, 2027");
-    await expect(chart.locator("[aria-live]")).toContainText(
+    await expect(chart.locator("[aria-atomic]")).toContainText(
+      "January 1, 2027",
+    );
+    await expect(chart.locator("[aria-atomic]")).toContainText(
       "Sent: 123456 cards across 2 trades",
     );
-    await expect(chart.locator("[aria-live]")).toContainText(
+    await expect(chart.locator("[aria-atomic]")).toContainText(
       "Received: 98765 cards across 3 trades",
     );
     await select.selectOption("2026-12-27");
@@ -350,10 +352,10 @@ for (const width of [320, 375, 390, 430, 768, 1280]) {
     await select.focus();
     await page.keyboard.press("ArrowDown");
     await expect(select).toHaveValue("2027-01-02");
-    await expect(chart.locator("[aria-live]")).toContainText(
+    await expect(chart.locator("[aria-atomic]")).toContainText(
       "0 cards across 0 trades",
     );
-    await chart.locator("summary").click();
+    await chart.getByText("View data", { exact: true }).click();
     await expect(chart.getByRole("listitem")).toHaveCount(10);
     await chart
       .locator("..")
@@ -624,4 +626,41 @@ test("offline chart gallery", async ({ page }) => {
     } else expect(bytes.toString("ascii", 1, 4)).toBe("PNG");
   }
   expect(errors).toEqual([]);
+});
+
+test("downloads only the visible card series and keeps the selected date", async ({
+  page,
+}) => {
+  await mount(page);
+  const chart = page.locator('[data-chart="tcdb-card-traffic-chart"]');
+  await chart.getByRole("button", { name: "Received", exact: true }).tap();
+  await chart.getByRole("combobox").selectOption("2026-09-04");
+  await chart.getByText("Download", { exact: true }).click();
+  const download = page.waitForEvent("download", { timeout: 5000 });
+  await chart.getByText("CSV", { exact: true }).click();
+  const csv = await readFile(await (await download).path(), "utf8");
+  expect(csv).toContain("Received");
+  expect(csv).not.toContain("Sent");
+  expect(csv.split("\r\n")).toHaveLength(11);
+  await expect(chart.getByRole("combobox")).toHaveValue("2026-09-04");
+  await chart.getByText("Reset", { exact: true }).click();
+  await expect(chart.getByRole("combobox")).toHaveValue("2026-09-06");
+});
+test("archive downloads recover from browser failure without losing focus or selection", async ({
+  page,
+}) => {
+  await mount(page);
+  const archive = page.locator('[data-chart="archive-traffic-chart"]');
+  await archive.getByRole("slider").press("Home");
+  await archive.getByText("Download", { exact: true }).press("Enter");
+  await page.evaluate(() => {
+    URL.createObjectURL = () => {
+      throw Error("Blocked");
+    };
+  });
+  const csv = archive.getByText("CSV", { exact: true });
+  await csv.press("Enter");
+  await expect(archive).toContainText("Download unavailable");
+  await expect(csv).toBeFocused();
+  await expect(archive.getByRole("slider")).toHaveValue("0");
 });

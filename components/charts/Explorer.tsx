@@ -1,6 +1,7 @@
 "use client";
 import { useState, type ReactNode } from "react";
 import * as Dialog from "@ui/dialog";
+import { Downloads } from "./Downloads";
 import { action, ChartState, ComparisonPlot, HistoryPlot } from "./Plots";
 import type { Observation, Series } from "./model";
 
@@ -69,7 +70,10 @@ export function Explorer({
       testId: large ? undefined : testId,
     };
     return (
-      <div className="grid min-w-0 grid-cols-1 gap-3 text-sm leading-relaxed wrap-anywhere text-[var(--green)] tabular-nums">
+      <div
+        data-chart-body=""
+        className="grid min-w-0 grid-cols-1 gap-3 text-sm leading-relaxed wrap-anywhere text-[var(--green)] tabular-nums"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           {large ? (
             <Dialog.Title className="!m-0 text-xl font-semibold">
@@ -189,6 +193,15 @@ export function Explorer({
             >
               Reset
             </button>
+          )}
+          {!small && !single && (
+            <Downloads
+              title={title}
+              scope={scope}
+              rows={rows}
+              series={series}
+              bars={bars}
+            />
           )}
           {dataHref && !large ? (
             <a className={action} href={dataHref}>

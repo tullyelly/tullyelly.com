@@ -1,8 +1,8 @@
 "use client";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Explorer } from "@/components/charts/Explorer";
 import { count, dated, type Observation } from "@/components/charts/model";
-import { ChartState } from "@/components/charts/Plots";
+import { action, ChartState } from "@/components/charts/Plots";
 
 type Day = { day: string; views: string | null; coverage?: string };
 export function archiveRows(rows: Day[]) {
@@ -33,21 +33,42 @@ export function archiveTotal(rows: Observation[]) {
         known.length +
         " of " +
         rows.length +
-        " verified days"
+        " days verified"
     : "No verified days in this period.";
 }
-export function TrafficChart({
-  rows,
-  scope = "public",
-  children,
-}: {
+type Props = {
   rows: Day[];
   scope?: "public" | "sitewide";
   children?: ReactNode;
-}) {
+};
+export function TrafficChart(props: Props) {
+  const { scope, rows } = props;
   if (!rows.length)
     return <ChartState>No archived daily values available.</ChartState>;
-  const data = archiveRows(rows);
+  return (
+    <ArchiveWindow
+      key={[scope, rows[0].day, rows.at(-1)?.day].join("/")}
+      {...props}
+    />
+  );
+}
+
+export function previousPeriod(rows: Observation[], days: number) {
+  if (days < 1 || days * 2 > rows.length) return [];
+  const both = rows.slice(-2 * days);
+  return both.every((r, i) => !i || r.x - both[i - 1].x === 86400000)
+    ? both.slice(0, days)
+    : [];
+}
+
+function ArchiveWindow({ rows: source, scope = "public", children }: Props) {
+  const [days, setDays] = useState(source.length);
+  const [compare, setCompare] = useState(false);
+  const rows = source.slice(-days);
+  const all = archiveRows(source);
+  const data = all.slice(-days);
+  const previous = previousPeriod(all, days);
+  const filtered = days !== source.length;
   const oversized = data.some(
     (r) => r.values[0].raw !== undefined && r.values[0].value === null,
   );
@@ -64,7 +85,6 @@ export function TrafficChart({
         </p>
       )}
       <Explorer
-        key={[scope, rows[0].day, rows.at(-1)?.day].join("/")}
         title={label}
         scope={
           rows[0].day +
@@ -76,8 +96,60 @@ export function TrafficChart({
         testId="archive-traffic-chart"
         series={[{ name: "Archived views", unit: "views" }]}
         rows={data}
-        summary={archiveTotal(data)}
-        data={children}
+        controls={
+          source.length > 7 && (
+            <div className="flex flex-wrap gap-2">
+              <select
+                className={action}
+                aria-label="Date range"
+                value={days}
+                onChange={(e) => {
+                  setDays(Number(e.target.value));
+                  setCompare(false);
+                }}
+              >
+                <option value={source.length}>All {source.length} days</option>
+                {[90, 30, 7]
+                  .filter((n) => n < source.length)
+                  .map((n) => (
+                    <option key={n} value={n}>
+                      Last {n} days
+                    </option>
+                  ))}
+              </select>
+              {previous.length > 0 && (
+                <button
+                  type="button"
+                  className={action}
+                  aria-pressed={compare}
+                  onClick={() => setCompare(!compare)}
+                >
+                  Compare previous
+                </button>
+              )}
+            </div>
+          )
+        }
+        reset={
+          filtered
+            ? () => {
+                setDays(source.length);
+                setCompare(false);
+              }
+            : undefined
+        }
+        summary={
+          <>
+            {archiveTotal(data)}
+            {compare && previous.length > 0 && (
+              <div>
+                Previous · {previous[0].id} to {previous.at(-1)?.id} UTC ·{" "}
+                {archiveTotal(previous)}
+              </div>
+            )}
+          </>
+        }
+        data={filtered ? undefined : children}
       />
     </>
   );

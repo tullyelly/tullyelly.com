@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Explorer } from "@/components/charts/Explorer";
+import { action } from "@/components/charts/Plots";
 import { dated } from "@/components/charts/model";
 import { parseDateish } from "@/lib/datetime";
 import type { TcdbCardTrafficDay } from "@/lib/tcdb-card-traffic";
@@ -27,11 +28,20 @@ export function TcdbCardTrafficChartClient({
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
+  const [view, setView] = useState("Both");
+  const visible = (name: string) => view === "Both" || view === name;
+  const series = [
+    { name: "Sent", unit: "cards" },
+    { name: "Received", unit: "cards", secondary: true },
+  ];
   const source = rows.map((r) => ({
-    ...dated(r.date, [
-      traffic("Sent", r.sent, r.sentTradeCount),
-      traffic("Received", r.received, r.receivedTradeCount),
-    ]),
+    ...dated(
+      r.date,
+      [
+        traffic("Sent", r.sent, r.sentTradeCount),
+        traffic("Received", r.received, r.receivedTradeCount),
+      ].filter((_, i) => visible(series[i].name)),
+    ),
     label:
       longDate.format(parseDateish(r.date)!) +
       (r.isChronicleDate ? " (Chronicle)" : ""),
@@ -47,25 +57,43 @@ export function TcdbCardTrafficChartClient({
       rows={source}
       reference={reference}
       height={height}
-      series={[
-        { name: "Sent", unit: "cards" },
-        { name: "Received", unit: "cards", secondary: true },
-      ]}
+      series={series.filter((s) => visible(s.name))}
+      reset={view !== "Both" ? () => setView("Both") : undefined}
       scope={
         "Ten days · Dashed vertical line marks the Chronicle on " + reference
       }
       controls={
         <div aria-label="Chart legend" className="flex flex-wrap gap-4">
-          <span className="border-t-2 border-[var(--green)]">Sent</span>
-          <span className="border-t-2 border-dashed border-[var(--blue)]">
-            Received
-          </span>
+          {["Both", "Sent", "Received"].map((v) => (
+            <button
+              type="button"
+              key={v}
+              className={action}
+              aria-pressed={view === v}
+              onClick={() => setView(v)}
+            >
+              {v}
+            </button>
+          ))}
+          <div className="flex w-full flex-wrap gap-4">
+            {visible("Sent") && <span>━━ Sent cards</span>}
+            {visible("Received") && (
+              <span className="text-[var(--blue-contrast)]">
+                ┄┄ Received cards
+              </span>
+            )}
+          </div>
         </div>
       }
       summary={
         sent + received === 0
           ? "No TCDb card traffic in this 10-day window."
-          : sent + " cards sent · " + received + " cards received"
+          : [
+              visible("Sent") && sent + " cards sent",
+              visible("Received") && received + " cards received",
+            ]
+              .filter(Boolean)
+              .join(" · ")
       }
     />
   );

@@ -23,13 +23,14 @@ export function CollectionHistory({
   equal?: boolean;
 }) {
   const [showRank, setRank] = useState(false);
+  const [days, setDays] = useState(0);
   const rank = fixed ? fixed === "ranking" : showRank;
   const hasRank = snapshots.some((r) => r.ranking !== null);
   if (!snapshots.length)
     return <ChartState>No measurements to chart yet.</ChartState>;
   if (rank && !hasRank)
     return <ChartState>No TCDb rankings recorded yet.</ChartState>;
-  const rows = snapshots.map((r, i) => {
+  const all = snapshots.map((r, i) => {
     const value = rank ? r.ranking : r.card_count;
     const reading = rank
       ? {
@@ -41,6 +42,12 @@ export function CollectionHistory({
     const row = dated(r.ranking_at, [reading]);
     return equal ? { ...row, x: i } : row;
   });
+  const recentRows = all.filter(
+    (r) => r.x >= all[all.length - 1].x - 89 * 86400000,
+  );
+  const supportsRange =
+    recentRows.length >= 2 && recentRows.length < all.length;
+  const rows = days && supportsRange ? recentRows : all;
   const last = rows[rows.length - 1],
     previous = rows[rows.length - 2];
   const current = last.values[0].value;
@@ -75,25 +82,44 @@ export function CollectionHistory({
               : " · Cards owned")
       }
       scale={rank ? "rank" : "extent"}
-      dataHref={fixed ? "#category-history" : undefined}
-      reset={showRank ? () => setRank(false) : undefined}
+      dataHref={fixed && !days ? "#category-history" : undefined}
+      reset={
+        showRank || days
+          ? () => {
+              setRank(false);
+              setDays(0);
+            }
+          : undefined
+      }
       controls={
-        !fixed &&
-        hasRank && (
-          <div className="flex flex-wrap gap-2">
-            {["Cards", "Rank"].map((name) => (
-              <button
-                type="button"
-                key={name}
-                className={action}
-                aria-pressed={rank === (name === "Rank")}
-                onClick={() => setRank(name === "Rank")}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-        )
+        <>
+          {supportsRange && (
+            <select
+              className={action}
+              aria-label="Snapshot range"
+              value={days}
+              onChange={(e) => setDays(Number(e.target.value))}
+            >
+              <option value={0}>All snapshots</option>
+              <option value={90}>Last 90 days through latest snapshot</option>
+            </select>
+          )}
+          {!fixed && hasRank && (
+            <div className="flex flex-wrap gap-2">
+              {["Cards", "Rank"].map((name) => (
+                <button
+                  type="button"
+                  key={name}
+                  className={action}
+                  aria-pressed={rank === (name === "Rank")}
+                  onClick={() => setRank(name === "Rank")}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+          )}
+        </>
       }
       summary={
         previous && (
