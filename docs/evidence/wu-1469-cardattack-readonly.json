@@ -1,0 +1,137 @@
+{
+  "story": "WU-1469",
+  "status": "prepared; no CardAttack SQL or installation executed",
+  "baselineMain": "19121d47941f816427f74857d9a1ad9a69e8f8bc",
+  "ownerDevelopmentReset": "Development reset from production during implementation; prior development inventory invalidated and independently requeried.",
+  "development": {
+    "branch": "br-crimson-fog-ae22ws22",
+    "observedAt": "2026-12-26T03:02:37.892149+00:00",
+    "hashes": {
+      "native": "793a79a611960fa551d8656758b301abc72585a663c1b19162a33fe9a4a6b319",
+      "dependencies": "0918be939fc44c10fcf2f2ab454e78cd8672d941f8152193d80a7da22ae60286",
+      "triggers": "4e79d1e5cbadfc8092bc70d5c418a87aae053bccfdad4e388539f52230de4142"
+    },
+    "preservation": {
+      "clan": {
+        "rows": 57,
+        "sha256": "0c8fd00b569e92a470aa41951addf682310bfe52a279c810ea2b773674fddcfa"
+      },
+      "tags": {
+        "rows": 573,
+        "sha256": "ad7144848d24317efe847c6cba4d06f7683ee98dc12af4cf4b17387248ec7c19"
+      },
+      "homie": {
+        "rows": 2402,
+        "sha256": "63dad5f8bcf52f3ea7c4aaf96cd07c7e9eff6def89d9bd5d4d1a5fec14109da7"
+      },
+      "bricks_day": {
+        "rows": 11,
+        "sha256": "89191ea6f58f4c0d0712e97a5420a33c3f250d403f1f8de928d4d8a45c8c577c"
+      },
+      "tag_relation": {
+        "rows": 691,
+        "sha256": "bbee6a6dfc269161f987e7a940eb50f2951ab150b740eb8d674490099115d1dd"
+      },
+      "bricks_header": {
+        "rows": 9,
+        "sha256": "d653dc76276987825d6eaf45e11b9b664557c5f2ca6ec58d194bcad4acad51c4"
+      }
+    },
+    "bricksResetState": "Copied production control/client and LOGIN role; bricks_runtime_dev absent. Preserve; do not replay 105\u2013108."
+  },
+  "production": {
+    "branch": "br-withered-snow-aea0yck6",
+    "observedAt": "2026-12-26T03:02:32.335353+00:00",
+    "hashes": {
+      "native": "793a79a611960fa551d8656758b301abc72585a663c1b19162a33fe9a4a6b319",
+      "dependencies": "0918be939fc44c10fcf2f2ab454e78cd8672d941f8152193d80a7da22ae60286",
+      "triggers": "4e79d1e5cbadfc8092bc70d5c418a87aae053bccfdad4e388539f52230de4142"
+    },
+    "preservation": {
+      "clan": {
+        "rows": 57,
+        "sha256": "0c8fd00b569e92a470aa41951addf682310bfe52a279c810ea2b773674fddcfa"
+      },
+      "tags": {
+        "rows": 573,
+        "sha256": "ad7144848d24317efe847c6cba4d06f7683ee98dc12af4cf4b17387248ec7c19"
+      },
+      "homie": {
+        "rows": 2402,
+        "sha256": "63dad5f8bcf52f3ea7c4aaf96cd07c7e9eff6def89d9bd5d4d1a5fec14109da7"
+      },
+      "bricks_day": {
+        "rows": 11,
+        "sha256": "89191ea6f58f4c0d0712e97a5420a33c3f250d403f1f8de928d4d8a45c8c577c"
+      },
+      "tag_relation": {
+        "rows": 691,
+        "sha256": "bbee6a6dfc269161f987e7a940eb50f2951ab150b740eb8d674490099115d1dd"
+      },
+      "bricks_header": {
+        "rows": 9,
+        "sha256": "d653dc76276987825d6eaf45e11b9b664557c5f2ca6ec58d194bcad4acad51c4"
+      }
+    },
+    "bricksPolicyIssues": []
+  },
+  "operator": {
+    "inspectionRole": "neondb_owner",
+    "manualSqlRole": "tullyelly_admin",
+    "verifiedExistingTableAndColumnGrantAuthority": true,
+    "changeInspectionPermissions": false
+  },
+  "acceptanceCandidate": {
+    "homieId": 104,
+    "slug": "timeout",
+    "sourceTagId": 83,
+    "clanId": 56,
+    "clanSlug": "light-the-beam",
+    "targetTagId": 676,
+    "present": false,
+    "evidence": "db/audits/2026-12-25-cardattack-memberships.json"
+  },
+  "liveCardattack": {
+    "migration109": "unapplied both targets",
+    "migration110": "unapplied both targets",
+    "roles": "absent both targets",
+    "namespaces": "absent both targets",
+    "credentialsProvisioned": false,
+    "hostInstalled": false,
+    "activated": false,
+    "developmentProof": "owner-operated; unrun",
+    "productionSaveReadbackReplay": "pending explicit owner authorization"
+  },
+  "preservedBricksArtifact": {
+    "sourceCommit": "df904d2dc1aa6fbc89fe0a8a98a9c853ef851594",
+    "manifestSha256": "c4d0f580244f7670c339937f457c0c7e53e52fc4797391a2337ebbcb0a418fdb",
+    "replaceOrReapprove": false
+  },
+  "approvalBoundaries": [
+    "owner SQL canonical then ledger",
+    "private Neon password reset after disposable bootstrap",
+    "owner protected installation and secret provisioning",
+    "owner-operated development write proof",
+    "separate production setup/readiness/activation and named-operation authorization",
+    "no merge/deployment or protected compatibility-record edits authorized",
+    "James owns WU-1469 final acceptance/closure"
+  ],
+  "limitations": [
+    "Structural inventory and reviewed positive pairs are not exhaustive career research",
+    "External evidence truth is established by trusted research, not SQL shape validation",
+    "Native resource/TEMP/large-object capabilities and trusted operator/root remain residuals",
+    "Actual DDL, credential lifecycle, live write/concurrency/recovery and production acceptance remain unproven until owner stages run"
+  ],
+  "existingApplicationAccessSha256": "53295662bc71e45798f5b57cdd3a2281ab9977d6d366f5dadca17b04b0559714",
+  "offlineValidation": {
+    "verifyAgent": "passed after final UTF-8 transport correction; lint, types, Prisma, full thresholded Jest coverage and Next production build completed in 157.7 seconds",
+    "jest": {
+      "passedSuites": 299,
+      "passedTests": 2317,
+      "skippedTests": 6
+    },
+    "sql": "Canonical and ledger SQL/PLpgSQL grammar parsed; packages pass manual-migration check; no live DDL or write proof run",
+    "dependencies": "package-lock unchanged; npm audit reports 59 existing whole-project advisories (39 moderate, 19 high, 1 critical). Trial CardAttack bundle contains none of the reported vulnerable installation paths. Native Node 22.20.0 repository pin retained; no dependency upgrade in this story.",
+    "formatting": "npm run format:check passed"
+  }
+}

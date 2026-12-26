@@ -132,6 +132,45 @@ export async function executeProtected(
       await db.end();
     }
   }
+  return executeVerifiedWrite(context, {
+    operation: request.operation,
+    requestId: request.requestId,
+    save: (db) =>
+      first(
+        db,
+        "SELECT automation_api.bricks_save_v1($1::uuid,$2::jsonb) AS result",
+        [request.requestId, JSON.stringify(request.input)],
+      ),
+    commitCheck: async (db) => {
+      await db.query("SELECT automation_api.commit_check_v1() AS result");
+    },
+    read: () =>
+      read(context, { ...request.input, requestId: request.requestId }),
+    verify: verifyPersisted,
+    audit: (receipt) => ({
+      headerId: receipt.header_id,
+      dayId: receipt.day_id,
+    }),
+  });
+}
+
+/** Shared transaction/recovery mechanics; each operation supplies fixed code, never caller SQL. */
+export interface VerifiedWrite {
+  operation: string;
+  requestId: string;
+  save(db: DatabaseSession): Promise<Record<string, unknown>>;
+  commitCheck(db: DatabaseSession): Promise<void>;
+  read(): Promise<Record<string, unknown>>;
+  verify(
+    receipt: Record<string, unknown>,
+    observed: Record<string, unknown>,
+  ): void;
+  audit(receipt: Record<string, unknown>): Record<string, unknown>;
+}
+export async function executeVerifiedWrite(
+  context: ProtectedContext,
+  spec: VerifiedWrite,
+): Promise<Record<string, unknown>> {
   let receipt: Record<string, unknown> | undefined;
   for (let attempt = 0; attempt < 2; attempt++) {
     if (attempt > 0) {
@@ -145,16 +184,12 @@ export async function executeProtected(
       await db.query("SET LOCAL statement_timeout='10s'");
       await db.query("SET LOCAL lock_timeout='5s'");
       await context.inspect(db);
-      receipt = await first(
-        db,
-        "SELECT automation_api.bricks_save_v1($1::uuid,$2::jsonb) AS result",
-        [request.requestId, JSON.stringify(request.input)],
-      );
+      receipt = await spec.save(db);
       if (receipt?.ok !== true) {
         await db.query("COMMIT");
         context.audit({
-          operation: request.operation,
-          requestId: request.requestId,
+          operation: spec.operation,
+          requestId: spec.requestId,
           outcome: receipt?.error ?? "DENIED",
         });
         return { database: "not-saved", ...receipt };
@@ -162,24 +197,21 @@ export async function executeProtected(
       await context.authorize(true);
       await context.checkArtifact();
       await context.inspect(db);
-      await db.query("SELECT automation_api.commit_check_v1() AS result");
+      await spec.commitCheck(db);
       commitAttempted = true;
       await db.query("COMMIT");
     } catch (error) {
       if (!commitAttempted) await db.query("ROLLBACK").catch(() => undefined);
       context.audit({
-        operation: request.operation,
-        requestId: request.requestId,
+        operation: spec.operation,
+        requestId: spec.requestId,
         outcome: commitAttempted ? "commit-uncertain" : "rolled-back",
       });
       await db.end();
       if (!commitAttempted) throw error;
       let recovered: Record<string, unknown>;
       try {
-        recovered = await read(context, {
-          ...request.input,
-          requestId: request.requestId,
-        });
+        recovered = await spec.read();
       } catch {
         throw new BricksLogError("COMMIT_UNCERTAIN_READ_UNAVAILABLE");
       }
@@ -187,7 +219,7 @@ export async function executeProtected(
       if (recorded) {
         if (receipt && recorded.fingerprint !== receipt.fingerprint)
           throw new BricksLogError("REQUEST_ID_CONFLICT");
-        verifyPersisted(recorded, recovered);
+        spec.verify(recorded, recovered);
         receipt = recorded;
         break;
       }
@@ -202,10 +234,7 @@ export async function executeProtected(
   if (!receipt) throw new BricksLogError("SAVE_UNRESOLVED");
   let verified: Record<string, unknown>;
   try {
-    verified = await read(context, {
-      ...request.input,
-      requestId: request.requestId,
-    });
+    verified = await spec.read();
   } catch {
     throw new BricksLogError("COMMITTED_READBACK_UNAVAILABLE");
   }
@@ -214,14 +243,13 @@ export async function executeProtected(
     receipt.fingerprint
   )
     throw new BricksLogError("RECEIPT_MISMATCH");
-  verifyPersisted(receipt, verified);
+  spec.verify(receipt, verified);
   context.audit({
-    operation: request.operation,
-    requestId: request.requestId,
+    operation: spec.operation,
+    requestId: spec.requestId,
     outcome: "verified",
     receiptOutcome: receipt.outcome,
-    headerId: receipt.header_id,
-    dayId: receipt.day_id,
+    ...spec.audit(receipt),
   });
   return { database: "saved", receipt, persisted: true };
 }

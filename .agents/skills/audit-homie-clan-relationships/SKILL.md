@@ -1,6 +1,6 @@
 ---
 name: audit-homie-clan-relationships
-description: Audit CardAttack homie and clan identities, sports playing-career and comic character team memberships, research discrepancies, and prepare manual SQL repairs.
+description: Audit CardAttack homie and clan identities and evidenced sports/comic memberships; preview by default and apply only explicitly requested eligible additions through the owner-activated protected runner.
 ---
 
 ## Capability check
@@ -13,7 +13,11 @@ subject, source/ref and remaining helper/research step using
 [the shared handoff](../../../docs/skills.md#when-a-step-is-unavailable).
 Never fetch credentials, create connections or execute repair SQL to fill a gap.
 
-Use for “Audit my homie/clan relationships and prepare the fixes.” Default to all
+Use for “Audit the clans and homies” (read-only) and “Audit the clans and homies
+and update production” (eligible additions only after approved activation).
+Read the complete [protected operation guide](../../../docs/cardattack-membership-operation.md)
+and [shared operation conventions](../../../docs/automation/adding-an-operation.md).
+No new skill or generic SQL endpoint is needed. Default to all
 named homies and clans, including zero-card subjects; optional exact current slugs
 restrict findings. Read AGENTS.md, latest WU-1261 comments and implementation,
 [prior reconciliation](../../../docs/homie-clan-reconciliation.md),
@@ -22,7 +26,8 @@ restrict findings. Read AGENTS.md, latest WU-1261 comments and implementation,
 
 1. Discover authorized existing targets and inspect live definitions read-only.
    Run [inventory.sql](inventory.sql) separately on development and production;
-   save each returned `inventory` object as temporary JSON. No runners, writes,
+   save each returned `inventory` object as temporary JSON; verify branch/database
+   identity and observation time. A plain audit never invokes a write. No migration runners,
    imports, credentials, environment/branch changes or live write tests.
 2. Run `node scripts/audit-homie-clan-relationships.mjs INVENTORY REVIEWED`.
    REVIEWED follows [the sports and comics evidence](../../../db/audits/2026-11-29-reviewed-memberships.json).
@@ -58,7 +63,26 @@ restrict findings. Read AGENTS.md, latest WU-1261 comments and implementation,
    Keep family cal/the-lazer and g-league distinct from athletes eldrid/lazer-face.
    Confirm 098 installed state; reuse its synchronization behavior. No competing
    trigger, undecided alias/motivation model, UI or snapshot/ranking changes.
-6. For proven repairs use the database-migrations skill and
+6. For an explicit production update, first establish owner-approved CardAttack
+   setup/activation and fresh protected readiness for production, not development.
+   Preserve Bricks' separate identity, secret, permissions and authorization.
+   Refresh official evidence for each proposed addition; run the same helper with
+   `--plan`. Its bounded batches contain only eligible missing direct memberships;
+   hold missing/legacy/ambiguous identities, stale or unsupported evidence and all
+   edits/deletions. If no eligible batch remains, report the read-only no-op.
+   Save only through `npm run --silent cardattack:memberships -- save` with typed
+   JSON on stdin, keeping each exact stable request ID/payload for recovery/replay.
+   Never use Neon SQL writes, an admin/application pool, source quoting or a
+   credential/environment override. The runtime rechecks identities, CardAttack
+   roles, provenance shape and current guards inside the transaction; only the
+   reviewer establishes that the external source actually supports membership.
+   Verify stored pairs independently, read the durable receipt, rerun comparison
+   and summarize additions/evidence, existing links, held reasons and coverage.
+   On partial/unverified results, retain already verified receipts; never blindly
+   resubmit, change IDs or use generic SQL. A complete authorized update needs no
+   extra technical approval or per-run DataGrip step. Plain audits and previews
+   remain read-only even when the writer is activated.
+7. Structural/access changes and held repairs use the database-migrations skill and
    [two-file procedure](../../../docs/manual-migrations.md): next free numbered
    transactional migration, then separate ledger only after success.
    Reuse requested prepared files only after history and effect checks in both
@@ -68,7 +92,9 @@ restrict findings. Read AGENTS.md, latest WU-1261 comments and implementation,
    James executes development then approved production. Reaudit independently;
    present direct edges must no longer be proposed. Prepared is not applied.
 
-The helper is offline. It compares structure and reviewed positive pairs; it
+The helper remains offline. It compares structure and reviewed positive pairs; it
 cannot establish exhaustive careers or resolve ambiguous people. No scheduled
-service, automatic writes or deployment. See the
+service, unsolicited/background writes or automatic deployment. Private credentials,
+manual setup SQL and production activation require James; this skill grants none.
+See the
 [initial audit](../../../docs/homie-clan-audit-2026-11-15.md) for coverage and limitations.

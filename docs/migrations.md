@@ -24,20 +24,25 @@ existing-development-first manual instructions. It records only individually jus
 ## Bricks automation application policy; WU-1409
 
 [105](../db/migrations/105_bricks_automation_boundary.sql) is applied in both
-targets; never edit or replay it. Development 106/107 are owner-applied and
-verified, with 90-day database enrollment; production remains disabled at 105.
-Preserve applied 106/107 bytes and history as well. The earlier
-unapplied provider-hardening 106 is retired. Its replacement,
-[106 application policy](../db/migrations/106_bricks_application_policy.sql),
-corrects effective privilege checks and environment binding without activation,
-managed ACL changes or PUBLIC rewrites. [Its ledger](../db/operations/106_record_applied.sql)
-records only successful application. A separately approved
-[107 enrollment](../db/migrations/107_bricks_runtime_enrollment.sql) and
-[ledger](../db/operations/107_record_applied.sql) precede private credential and
-host setup. The separately approved [108 initial credential bootstrap](../db/migrations/108_bricks_credential_bootstrap.sql)
-and [ledger](../db/operations/108_record_applied.sql) support a private Neon
-password reset without a final secret in SQL history; they preserve enrollment
-expiry and grants. See [the staged owner guide](bricks-logging-operation.md#approval-stages-owner-actions-only).
+targets; never edit or replay it. 105 through 108 history is applied in both existing targets; preserve all bytes
+and history. Production Bricks was owner-activated and demonstrated, then WU-1409
+was accepted/closed. Development was reset from production afterward; copied
+bindings are not permission to replay migrations. See the
+[actual operation evidence](bricks-logging-operation.md).
+
+## CardAttack membership automation; WU-1469
+
+Prepared [109 disabled installation](../db/migrations/109_cardattack_membership_boundary.sql)
+and [its ledger](../db/operations/109_record_applied.sql) create separate scoped
+CardAttack permissions and preserve existing domain/Bricks state. Separate
+[110 enrollment](../db/migrations/110_cardattack_runtime_enrollment.sql) and
+[ledger](../db/operations/110_record_applied.sql) require owner approval, retain
+90-day expiry and supply only a disposable first password before private Neon
+Console reset. No final secret enters SQL history. James executes existing
+development first, then approved production after proof. No prepared file is
+applied or activated by Cipher. Normal accepted explicit additions later use the
+protected typed operation without per-run SQL. See the
+[owner stages and boundaries](cardattack-membership-operation.md#owner-stages).
 
 ## Ledger
 

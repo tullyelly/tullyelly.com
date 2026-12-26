@@ -1,3 +1,4 @@
+import { readOperationInput } from "./automation/cli-input";
 import { invokeBricksOperation, safeBricksError } from "./bricks-runtime";
 async function main() {
   const [mode, ...rest] = process.argv.slice(2);
@@ -6,16 +7,12 @@ async function main() {
     !["save", "read", "preview", "ready", "development-verify"].includes(mode)
   )
     throw new Error();
-  let raw = "";
-  for await (const chunk of process.stdin) {
-    raw += chunk;
-    if (Buffer.byteLength(raw) > 16384) throw new Error();
-  }
+  const value = await readOperationInput(mode, 16384);
   console.log(
     JSON.stringify(
       await invokeBricksOperation(
         mode as "save" | "read" | "preview" | "ready" | "development-verify",
-        raw.trim() ? JSON.parse(raw) : {},
+        value,
       ),
     ),
   );

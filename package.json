@@ -7,6 +7,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "cardattack:artifact": "node --import tsx scripts/automation/build.ts --domain cardattack",
+    "cardattack:prepare-sql": "node --import tsx scripts/automation/prepare-cardattack-sql.ts",
+    "cardattack:memberships": "node --import tsx scripts/cardattack-memberships.ts",
+    "test:cardattack": "node --import tsx --test tests/cardattack-memberships.test.ts",
     "bricks:artifact": "node --import tsx scripts/automation/build.ts",
     "bricks:prepare-sql": "node --import tsx scripts/automation/prepare-sql.ts",
     "bricks:log": "node --import tsx scripts/bricks-log.ts",

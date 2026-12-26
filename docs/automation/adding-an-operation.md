@@ -82,3 +82,12 @@ final credential in SQL history. Bricks 108 is a bounded initial-enrollment
 example using only a disposable value and an atomic existing audit receipt; no
 new generic operation or privileged runtime path is exposed. Preserve finite
 expiry and require separate owner approval and actual private TLS readiness.
+
+WU-1469 is the second fixed profile: [CardAttack memberships](../cardattack-membership-operation.md).
+It reuses `host.ts`, `transport.ts`, the verified-write engine, fingerprints and
+artifact preparation while separating database/OS identities, namespaces and
+private files. An installed Bricks manifest is not silently replaced when shared
+source changes. A new service cannot traverse Bricks' existing 0750 directory;
+use a separate private directory instead of broadening its group or mode. The
+single owner installer recognizes only the two exact protected sudo commands
+and preserves the other operation. No new service or skill is needed.

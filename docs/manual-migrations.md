@@ -2,7 +2,11 @@
 
 Explicit existing-schema [log-bricks](log-bricks.md) requests use the approved
 skill exception and write header/day facts directly; they create no migration or
-ledger files. This does not permit schema/access changes or unrelated writes.
+ledger files. The separate [CardAttack operation](cardattack-membership-operation.md),
+only after owner activation and explicit update authorization, inserts eligible
+missing memberships through its protected runner without per-run SQL. Plain
+audits remain read-only. Neither exception permits schema/access changes or
+unrelated writes.
 
 The normal DataGrip workflow for other database changes is two complete files, in order:
 

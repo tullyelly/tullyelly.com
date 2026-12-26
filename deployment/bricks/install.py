@@ -1,56 +1,80 @@
 #!/usr/bin/env python3
 """Owner-operated installation only. Never reads/provisions database credentials."""
-import hashlib,json,os,pathlib,pwd,grp,subprocess,sys,tempfile,shutil,datetime
+import hashlib,json,os,pathlib,pwd,grp,subprocess,sys,tempfile,shutil,datetime,re
 if os.geteuid()!=0 or len(sys.argv)!=3:
  raise SystemExit('Usage: sudo python3 install.py /absolute/reviewed/artifact REVIEWED_MANIFEST_SHA256')
 source=pathlib.Path(sys.argv[1]);approved=sys.argv[2]
 if not source.is_absolute() or len(approved)!=64 or any(c not in '0123456789abcdef' for c in approved):raise SystemExit('Invalid reviewed artifact input')
 owner=pwd.getpwnam('giannis')
 if int(os.environ.get('SUDO_UID','-1'))!=owner.pw_uid:raise SystemExit('Use the authenticated enrolled owner sudo session')
-# Existing broad passwordless sudo defeats isolation. Refuse; never edit unrelated rules.
+# Permit only independently protected, argument-free operations; never general elevation.
 rules=subprocess.run(['/usr/bin/sudo','-l','-U',owner.pw_name],capture_output=True,text=True,check=True).stdout
-if any('NOPASSWD:' in line for line in rules.splitlines()):
- raise SystemExit('BROAD_PASSWORDLESS_SUDO: owner must remove broad agent-accessible elevation first')
+for line in rules.splitlines():
+ if 'NOPASSWD:' not in line:continue
+ match=re.fullmatch(r'\s*\((tullyelly-(?:bricks|cardattack))\)\s+NOPASSWD:\s*NOSETENV:\s*/usr/local/sbin/\1 ""\s*',line)
+ if not match:raise SystemExit('BROAD_PASSWORDLESS_SUDO: unexpected elevation; existing rules preserved')
+ prior_domain=match.group(1).removeprefix('tullyelly-')
+ prior_root=pathlib.Path('/opt/tullyelly-automation')/prior_domain
+ prior_policy=pathlib.Path('/etc/tullyelly-automation/bricks.json') if prior_domain=='bricks' else pathlib.Path('/etc/tullyelly-cardattack/policy.json')
+ prior_manifest=prior_root/'manifest.json'
+ for path in [pathlib.Path('/usr/local/sbin')/match.group(1),prior_manifest,prior_policy]:
+  state=path.lstat()
+  if path.is_symlink() or state.st_uid!=0 or state.st_mode&0o022 or state.st_nlink!=1:raise SystemExit('Existing protected operation metadata drift')
+ prior_hash=hashlib.sha256(prior_manifest.read_bytes()).hexdigest()
+ if json.loads(prior_policy.read_text()).get('manifestSha')!=prior_hash:raise SystemExit('Existing protected operation approval drift')
+ if hashlib.sha256((pathlib.Path('/usr/local/sbin')/match.group(1)).read_bytes()).hexdigest()!=json.loads(prior_manifest.read_text()).get('launcherSha'):raise SystemExit('Existing protected launcher drift')
 base=pathlib.Path('/opt/tullyelly-automation');base.mkdir(mode=0o755,exist_ok=True)
 if base.is_symlink() or base.stat().st_uid!=0 or base.stat().st_mode&0o022:raise SystemExit('Protected parent required')
-stage=pathlib.Path(tempfile.mkdtemp(prefix='.bricks-',dir=base))
+stage=pathlib.Path(tempfile.mkdtemp(prefix='.operation-',dir=base))
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 try:
  for name in ['node','runner.cjs','manifest.json','launcher.sh','package-lock.json','guard.py']:
   shutil.copyfile(source/name,stage/name);os.chmod(stage/name,0o444)
  if sha(stage/'manifest.json')!=approved:raise SystemExit('Manifest does not match owner approval')
  m=json.loads((stage/'manifest.json').read_text())
+ domain=m.get('domain','bricks')
+ if domain not in ('bricks','cardattack'):raise SystemExit('Unknown fixed operation profile')
+ service_name='tullyelly-'+domain
+ private='/etc/tullyelly-automation' if domain=='bricks' else '/etc/tullyelly-cardattack'
+ logs='/var/log/tullyelly-automation' if domain=='bricks' else '/var/log/tullyelly-cardattack'
+ policy_name='bricks.json' if domain=='bricks' else 'policy.json'
+ log_name='bricks.jsonl' if domain=='bricks' else 'attempts.jsonl'
  if m.get('sourceDirty',True):raise SystemExit('Uncommitted artifact cannot be installed')
  for name,key in [('node','nodeSha'),('runner.cjs','runnerSha'),('launcher.sh','launcherSha'),('package-lock.json','lockSha'),('guard.py','guardSha')]:
   if sha(stage/name)!=m[key]:raise SystemExit('Artifact checksum mismatch')
- try:service=pwd.getpwnam('tullyelly-bricks')
+ try:service=pwd.getpwnam(service_name)
  except KeyError:
-  subprocess.run(['/usr/sbin/useradd','--system','--user-group','--no-create-home','--home-dir','/nonexistent','--shell','/usr/sbin/nologin','tullyelly-bricks'],check=True)
-  service=pwd.getpwnam('tullyelly-bricks')
+  subprocess.run(['/usr/sbin/useradd','--system','--user-group','--no-create-home','--home-dir','/nonexistent','--shell','/usr/sbin/nologin',service_name],check=True)
+  service=pwd.getpwnam(service_name)
  if service.pw_shell!='/usr/sbin/nologin' or service.pw_uid==owner.pw_uid or grp.getgrgid(service.pw_gid).gr_mem:
   raise SystemExit('Dedicated locked service identity required')
  if service.pw_gid in os.getgrouplist(owner.pw_name,owner.pw_gid):raise SystemExit('Caller must not belong to the secret group')
- dest=base/'bricks'
+ dest=base/domain
  if dest.exists():raise SystemExit('Existing installation preserved; owner-reviewed upgrade required')
  os.chmod(stage/'node',0o555);os.chmod(stage/'launcher.sh',0o555);os.chmod(stage,0o755)
  stage.rename(dest)
- shutil.copyfile(dest/'launcher.sh','/usr/local/sbin/tullyelly-bricks');os.chmod('/usr/local/sbin/tullyelly-bricks',0o555)
- for directory in ['/etc/tullyelly-automation','/var/log/tullyelly-automation']:
+ launcher_path='/usr/local/sbin/'+service_name
+ if os.path.lexists(launcher_path):raise SystemExit('Existing launcher preserved')
+ shutil.copyfile(dest/'launcher.sh',launcher_path);os.chmod(launcher_path,0o555)
+ for directory in [private,logs]:
   path=pathlib.Path(directory)
+  if domain=='cardattack' and os.path.lexists(path):raise SystemExit('Existing CardAttack private directory preserved; inspect before recovery')
   if path.exists() and (path.is_symlink() or path.stat().st_uid!=0 or path.stat().st_mode&0o022):raise SystemExit('Protected directory required')
   path.mkdir(mode=0o750,exist_ok=True)
   if any(x.startswith('system.posix_acl_') for x in os.listxattr(path)):raise SystemExit('Unexpected private directory ACL')
   os.chown(path,0,service.pw_gid);os.chmod(path,0o750)
- log=pathlib.Path('/var/log/tullyelly-automation/bricks.jsonl')
+ log=pathlib.Path(logs)/log_name
  with log.open('x') as f:f.write('')
  os.chown(log,service.pw_uid,service.pw_gid);os.chmod(log,0o600)
- policy=pathlib.Path('/etc/tullyelly-automation/bricks.json')
+ policy=pathlib.Path(private)/policy_name
  with policy.open('x') as f:json.dump({'version':1,'allowedUid':owner.pw_uid,'actorId':'3139edc3-2957-4804-aabc-814070eab5d2','manifestSha':approved,'environment':'development','readEnabled':False,'writeEnabled':False,'developmentProofEnabled':False,'expiresAt':(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(days=90)).isoformat().replace('+00:00','Z')},f,indent=2)
  os.chown(policy,0,service.pw_gid);os.chmod(policy,0o640)
- sudoers=pathlib.Path('/etc/sudoers.d/tullyelly-bricks')
+ sudoers=pathlib.Path('/etc/sudoers.d')/service_name
  if sudoers.exists():raise SystemExit('Existing sudoers preserved')
- content=f'Defaults:{owner.pw_name} timestamp_timeout=0,env_reset,!setenv\n{owner.pw_name} ALL=(tullyelly-bricks) NOPASSWD:NOSETENV: /usr/local/sbin/tullyelly-bricks ""\n'
- pending=sudoers.with_suffix('.pending');pending.write_text(content);os.chmod(pending,0o440)
+ content=f'Defaults:{owner.pw_name} timestamp_timeout=0,env_reset,!setenv\n{owner.pw_name} ALL=({service_name}) NOPASSWD:NOSETENV: /usr/local/sbin/{service_name} ""\n'
+ pending=sudoers.with_suffix('.pending');
+ with pending.open('x') as f:f.write(content)
+ os.chmod(pending,0o440)
  try:subprocess.run(['/usr/sbin/visudo','-cf',str(pending)],check=True);pending.rename(sudoers)
  finally:pending.unlink(missing_ok=True)
  print('Installed disabled. No credential was created. Owner must privately enroll only the restricted environment login after database readiness clears.')

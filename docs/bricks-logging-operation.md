@@ -7,8 +7,8 @@ reviewed protected runner. James explicitly authorized that runner for his
 explicit Bricks logging requests, including the 30732 acceptance reconciliation,
 readback and identical replay. Generic SQL writes remain unauthorized. No Neon
 support, managed database ACL change, pg_catalog grant or branch-wide PUBLIC
-rewrite is required. WU-1409 remains In Progress; James owns final acceptance and
-closure. WU-1408 features are deferred.
+rewrite is required. James accepted/closed WU-1409 after PR #749 merged as
+`19121d47941f816427f74857d9a1ad9a69e8f8bc`. WU-1408 features are deferred.
 
 ## December 25 demonstrated operation
 
@@ -29,7 +29,10 @@ Two owner-operated concurrent development proofs passed round-trip, decimal and
 apostrophe handling, replay, conflicts, confirmed replacement, rollback and direct
 application access denial. Independent inspection found exactly two success
 audits, no fixture header or receipt, and unchanged hashes for all 9 headers and
-11 days. Development proof access was disabled afterward.
+11 days. Development proof access was disabled afterward. James subsequently reset
+development from production; its earlier development binding/credential is no
+longer current. Preserve copied state and applied history; production Bricks
+remains enabled. WU-1469 setup does not repair that separate reset state.
 
 The authorized production request was LEGO 30732, December 13, finished, one bag,
 7.9/10. The protected save reused existing header 11 and day 12, preserved curated
@@ -50,10 +53,12 @@ matching header, day, receipt and success audit; it created no duplicate build.
 Normal complete explicit logs now use the protected typed runner without per-log
 DataGrip work. Revocation, rotation and emergency termination remain supported
 controls with offline coverage; separate live lifecycle/fault-injection exercises
-have not been performed. No merge or site deployment was authorized.
+have not been performed. The demonstrated run did not merge or deploy the site; James subsequently merged PR #749.
 
-WU-1469 will reuse the protected runner conventions; it remains blocked by this
-story. Do not implement that operation or WU-1408 as part of Bricks enablement.
+WU-1469 now reuses the shared runner conventions under its separate
+[CardAttack scope](cardattack-membership-operation.md). Its identities, protected
+files, manifest and approval are independent; no Bricks reinstall or expanded
+Bricks permissions are part of that setup. WU-1408 remains deferred.
 
 ## Application boundary and reviewed platform permissions
 
@@ -242,8 +247,9 @@ standing Bricks write authority. The owner-approved Neon-only override was appli
    writeEnabled=false. Keep the installer-approved manifest hash and owner mapping.
 6. James runs `npm run --silent bricks:log -- ready </dev/null`, then
    `npm run --silent bricks:log -- development-verify </dev/null`.
-   The checkout adapter reads stdin until EOF; terminal invocations of these
-   no-input operations need this redirection. Two concurrent bounded
+   Older checkout adapters read stdin until EOF and require this redirection.
+   The shared adapter now accepts these no-input terminal operations directly.
+   Two concurrent bounded
    proofs deny direct tables, app CREATE, role switching and SQL-wrapper reads;
    round-trip/apostrophe/decimal/replay/conflict/replacement fixtures roll back;
    only sanitized proof audits commit. PUBLIC TEMP is a reviewed platform capability,
@@ -251,7 +257,7 @@ standing Bricks write authority. The owner-approved Neon-only override was appli
    Disable developmentProofEnabled afterwards. These write-producing proofs
    remain owner-operated and unrun by Cipher.
 
-### Stage 3; approved production and acceptance (demonstrated; owner acceptance pending)
+### Stage 3; approved production and acceptance (complete; owner-accepted)
 
 1. After development proof and fresh review, approve production structural SQL.
    **105 is already applied in production; do not rerun it.** Execute production

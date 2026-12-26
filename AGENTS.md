@@ -109,6 +109,26 @@ a skill, PR or successful readiness check does not grant that exception.
 Preserve credential isolation, 90-day enrollment expiry and release approvals.
 WU-1408 and WU-1469 are future consumers, not implementation scope here.
 
+## Protected named-operation exceptions
+
+WU-1409 is owner-accepted and closed. Its existing Bricks writer is activated
+only for explicit logging requests through the reviewed protected runner. Preserve
+its installed artifact, isolated credentials, privileges and standing authorization.
+Generic SQL, schema/access changes and unrelated writes remain outside that scope.
+
+WU-1469 prepares a separate CardAttack membership operation using that shared
+tooling. Until James completes its manual setup, independently verified proof
+and explicit production activation/authorization, CardAttack remains read-only.
+After that approval, “Audit the clans and homies” still means read-only;
+“Audit the clans and homies and update production” authorizes only verified missing
+direct homie-to-clan `member_of` additions through its protected typed runner,
+with audit/receipts, verified readback and safe replay. No updates, deletions,
+identity changes, generic SQL, admin fallback or expanded Bricks authority.
+The [existing audit skill](.agents/skills/audit-homie-clan-relationships/SKILL.md)
+and [CardAttack operation guide](docs/cardattack-membership-operation.md) own this
+conditional exception. All structural, credential and release boundaries below
+remain owner-operated; a ticket or skill alone never activates a writer.
+
 ## Mandatory database preparation handoff
 
 For every database mutation or ledger change, follow the existing
