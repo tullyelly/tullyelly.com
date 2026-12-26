@@ -8,18 +8,20 @@ import type { ImageSlide } from "@/lib/images/image-slide";
 type FolderImageCarouselProps = {
   slides: ImageSlide[];
   label?: string;
+  galleryKey?: string;
 };
 
 export default function FolderImageCarousel({
   slides,
   label = "Gallery",
+  galleryKey,
 }: FolderImageCarouselProps) {
   if (slides.length === 0) return null;
 
   const thumbnail = slides[0];
 
   return (
-    <ImageLightboxTrigger slides={slides}>
+    <ImageLightboxTrigger slides={slides} galleryKey={galleryKey ?? label}>
       <button
         type="button"
         aria-label={`Open ${label}: ${slides.length} ${slides.length === 1 ? "photo" : "photos"}`}

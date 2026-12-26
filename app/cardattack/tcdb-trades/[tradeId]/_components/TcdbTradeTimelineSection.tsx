@@ -1,3 +1,4 @@
+import { sourceSectionLabel } from "@/lib/release-section-anchor";
 import Link from "next/link";
 import type { MDXComponents } from "mdx/types";
 import type {
@@ -234,14 +235,16 @@ export default async function TcdbTradeChronicleFeed({
                     >
                       {day.sourcePosts.map((post) => (
                         <Link
-                          key={`${day.tradeDate}-${post.slug}`}
+                          key={`${day.tradeDate}-${post.url}`}
                           href={post.url}
+                          prefetch={false}
                           className={cn(
-                            "inline-flex min-h-[2.25rem] items-center whitespace-nowrap font-medium leading-none transition",
+                            "inline-flex min-h-[2.25rem] items-center break-words font-medium leading-none transition",
                             styles.sourceLinkClassName,
                           )}
                         >
                           {`Chronicle: ${getSourcePostLabel(post)}`}
+                          {sourceSectionLabel(post.url)}
                         </Link>
                       ))}
                     </nav>

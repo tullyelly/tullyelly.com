@@ -42,13 +42,13 @@ describe("SquadCommentaryChart", () => {
       />,
     );
 
-    expect(screen.getByTestId("responsive-container")).toBeInTheDocument();
-    expect(screen.getByTestId("bar-chart")).toHaveAttribute(
+    expect(screen.getAllByTestId("responsive-container")).toHaveLength(2);
+    expect(
+      screen.getAllByRole("button", { pressed: true })[0],
+    ).toHaveTextContent("cipher");
+    expect(screen.getAllByTestId("bar-chart")[1]).toHaveAttribute(
       "data-points",
-      JSON.stringify([
-        { tag_name: "cipher", comment_count: 4 },
-        { tag_name: "lulu", comment_count: 2 },
-      ]),
+      JSON.stringify([{ value: 2, text: "2 comments" }]),
     );
   });
 });

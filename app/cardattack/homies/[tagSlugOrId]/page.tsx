@@ -187,9 +187,14 @@ export default async function Page({ params, searchParams }: PageProps) {
       summaryContent={
         rankSnapshots.length > 0 ? (
           <TcdbCardHistorySummary>
-            <HomieCardCountSparkline snapshots={rankSnapshots} />
+            <HomieCardCountSparkline
+              title={ranking.name}
+              snapshots={rankSnapshots}
+            />
           </TcdbCardHistorySummary>
-        ) : null
+        ) : (
+          <p>No snapshot history recorded yet.</p>
+        )
       }
       fields={[
         {

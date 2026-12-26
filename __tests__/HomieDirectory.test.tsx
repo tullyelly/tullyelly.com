@@ -304,3 +304,19 @@ test("refreshing server measurements preserves an unsaved name draft", () => {
     screen.getByRole("textbox", { name: "Name for Giannis Antetokounmpo" }),
   ).toHaveValue("Unsaved name");
 });
+
+it("clears Homies in one step preserving the previous search and page size", async () => {
+  const source =
+    "/cardattack/homies?q=Giannis&trend=up&sort=name&page=3&pageSize=25";
+  history.replaceState(null, "", source);
+  render(<HomieDirectory initialRows={[giannis]} canUpdate={false} />);
+  const length = history.length;
+  fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+  expect(location.search).toBe("?pageSize=25");
+  expect(history.length).toBe(length + 1);
+  history.back();
+  await waitFor(() => expect(location.pathname + location.search).toBe(source));
+  expect(
+    document.querySelectorAll('[data-result-key="homie-34"]'),
+  ).toHaveLength(2);
+});

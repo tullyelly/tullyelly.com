@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  clearDirectoryFields,
   useDirectoryField,
   useDirectorySearch,
 } from "@/components/directory/useDirectoryField";
@@ -289,7 +290,6 @@ export default function HomieDirectory({
             query={q}
             onQueryChange={(query) => {
               setQ(query);
-              setPage(1);
             }}
             label="Search homies"
             ariaControls="homie-directory-data"
@@ -303,7 +303,6 @@ export default function HomieDirectory({
               value={trend}
               onChange={(event) => {
                 setTrend(event.target.value);
-                setPage(1);
               }}
             >
               <option value="">All trends</option>
@@ -329,10 +328,7 @@ export default function HomieDirectory({
               type="button"
               className="btn whitespace-nowrap"
               onClick={() => {
-                setQ("");
-                setTrend("");
-                setSort("cards");
-                setPage(1);
+                clearDirectoryFields(["q", "trend", "sort"]);
               }}
             >
               Clear filters
@@ -349,7 +345,12 @@ export default function HomieDirectory({
       <ul id="homie-directory-data" className="space-y-3 md:hidden">
         {visible.length > 0 ? (
           visible.map((row) => (
-            <Card as="li" className="p-3" key={row.id}>
+            <Card
+              as="li"
+              className="p-3"
+              key={row.id}
+              data-result-key={`homie-${row.id}`}
+            >
               <div className="flex justify-between gap-3">
                 <div className="min-w-0">
                   <Link
@@ -461,7 +462,7 @@ export default function HomieDirectory({
             visible.map((row) => {
               const draft = drafts[row.id] ?? values(row);
               return (
-                <tr key={row.id}>
+                <tr key={row.id} data-result-key={`homie-${row.id}`}>
                   <TableCell intent="identifier">
                     <Link
                       data-testid="ranking-detail-trigger"
@@ -611,7 +612,6 @@ export default function HomieDirectory({
         onPageChange={setPage}
         onPageSizeChange={(size) => {
           setPageSize(size);
-          setPage(1);
         }}
         pageSizeOptions={PAGE_SIZES}
       />

@@ -1,5 +1,6 @@
 "use client";
 
+import { readVisit, saveVisit } from "@/components/nav/visit";
 import { lazy, Suspense, useState, type ReactElement } from "react";
 import * as Dialog from "@ui/dialog";
 import { X } from "lucide-react";
@@ -11,22 +12,43 @@ const ImageLightbox = lazy(() => import("./ImageLightbox"));
 type ImageLightboxTriggerProps = {
   slides: ImageSlide[];
   initialIndex?: number;
+  galleryKey?: string;
   children: ReactElement;
 };
 
 export default function ImageLightboxTrigger({
   slides,
   initialIndex = 0,
+  galleryKey,
   children,
 }: ImageLightboxTriggerProps) {
   const [open, setOpen] = useState(false);
 
+  const [resume, setResume] = useState(0);
+  const key = galleryKey ? "gallery:" + galleryKey : undefined;
   if (!slides.length) return null;
 
-  const index = Math.max(0, Math.min(initialIndex, slides.length - 1));
+  const index = Math.max(
+    0,
+    Math.min(key ? resume : initialIndex, slides.length - 1),
+  );
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
+    <Dialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (next && key) {
+          const src = readVisit(key);
+          setResume(
+            Math.max(
+              0,
+              slides.findIndex((slide) => slide.src === src),
+            ),
+          );
+        }
+        setOpen(next);
+      }}
+    >
       <Dialog.Trigger asChild>{children}</Dialog.Trigger>
       {open && (
         <Dialog.Portal>
@@ -53,7 +75,18 @@ export default function ImageLightboxTrigger({
                 </div>
               }
             >
-              <ImageLightbox slides={slides} index={index} />
+              <ImageLightbox
+                slides={slides}
+                index={index}
+                onSlide={
+                  key
+                    ? (next) => {
+                        const src = slides[next]?.src;
+                        if (src?.startsWith("/images/")) saveVisit(key, src);
+                      }
+                    : undefined
+                }
+              />
             </Suspense>
           </Dialog.PrimitiveContent>
         </Dialog.Portal>

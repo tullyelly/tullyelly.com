@@ -263,3 +263,27 @@ describe("getVolleyballTournamentPageData", () => {
     expect(data).toBeNull();
   });
 });
+
+it("links explicit tournament sections without changing the tournament date", () => {
+  const prefix = '<ReleaseSection alterEgo="mark2" />';
+  const post = {
+    date: "2026-12-01",
+    slug: "fixture",
+    url: "/shaolin/fixture",
+    body: {
+      raw:
+        prefix +
+        '<ReleaseSection alterEgo="unclejimmy" tournamentId={1}>Game</ReleaseSection>',
+    },
+    passages: {
+      mentions: [],
+      sections: [
+        { ordinal: 2, persona: "unclejimmy" as const, offset: prefix.length },
+      ],
+    },
+  };
+  expect(getVolleyballTournamentSections("1", [post])[0]).toMatchObject({
+    postUrl: post.url + "#release-section-2",
+    tournamentDate: post.date,
+  });
+});

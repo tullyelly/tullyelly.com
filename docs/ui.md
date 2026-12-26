@@ -32,7 +32,7 @@ must be unmounted rather than hidden around a focused descendant.
 
 Recharts charts with reserved pixel or calculated heights pass that same numeric
 height to ResponsiveContainer while keeping responsive width. The TCDb traffic
-chart uses a CSS-reserved responsive height (250px below md, 320px above) and
+chart uses a reserved responsive height (250px below md, 320px above) and
 passes the numeric height to its container using a hydration-safe media-query
 effect that updates only at the md breakpoint. Its existing Recharts resize callback
 updates only label-capacity buckets; all daily data points remain plotted. Exact
@@ -104,3 +104,124 @@ for recognized content archives and `DirectoryReturnLink` for a fixed domain
 fallback. Persona application discovery must consume the existing filtered menu;
 never introduce a second hardcoded route/permission inventory. Shared primitives
 do not own relationship queries, release extraction, authorization or calculations.
+
+## Returning to the reader’s place
+
+Go anywhere. Explore anything. Come back to exactly where you were.
+
+- Use a real anchor or Next Link. MDX uses SmartLink for same-tab site links,
+  including absolute site URLs. Preserve fragments, downloads, modifier keys
+  and deliberate new tabs. Keep full document links for server-driven journeys
+  where needed. A labeled archive link navigates to a validated directory.
+  Browser Back retraces the actual journey.
+- Leave scroll restoration native. Never lock startup scroll, refocus the page
+  on mount or reapply a fragment on traversal. Reserve media dimensions. Keep
+  section IDs stable. Give responsive copies the same data-result-key based
+  on entity ID or slug plus sport, with one visible copy and unique DOM IDs.
+- Store shareable state in validated URLs. Replace while typing and push once
+  per deliberate sort, filter, reset or page action. Clamp stale pages before
+  slicing. Reconstruct the view before locating its content.
+- For temporary public selections use components/nav/visit.ts with a stable
+  component key, a small public identifier and validation against current
+  options. The server snapshot is empty. Never copy visit fields into new
+  entries, log them, or save data rows, permissions, credentials, drafts,
+  media playback or open overlays. An explicit thumbnail wins over saved
+  gallery state. WU-1471 owns future chart controls and interaction design.
+- ReadingReturn matches the originating link occurrence, respects reader
+  input and active dialogs, restores keyboard focus without scrolling and
+  adds a brief static cue. Only correct a measured miss after native return.
+  Preserve native focus on successful returns. Test the next Tab.
+- Measure at the same viewport position after settling. Allow 2 CSS px on
+  stable layouts and 8 with late media. For reflow check visibility. Record
+  clamping and missing targets. See [validation](validation.md#return-navigation).
+
+## Shared chart plots
+
+Use the [chart inventory](chart-gallery.md) to choose a view. Give each
+observation a stable ID, ordered numeric x position, full label, short tick
+and one reading per named series. Each reading carries a safe plot number
+or null, exact display text and optional status and raw export text.
+A dated example is `dated("2026-07-25", [measured(1027, "cards")])`.
+Pass ordered rows, selected row and an ID selection callback to HistoryPlot
+or ComparisonPlot. The adapter owns calendars and units. Use extent for
+snapshot counts, rank for positions and zero for volume. Bar rows share a
+zero baseline and maximum. Recharts owns width measurement.
+
+### Add a chart
+
+Keep data loading, permission checks and calendars with the page. In a client
+adapter, build ordered observations and pass them to Explorer.
+
+```tsx
+import { Explorer } from "@/components/charts/Explorer";
+import { dated, measured } from "@/components/charts/model";
+
+const rows = snapshots.map(({ date, cards }) =>
+  dated(date, [measured(cards, "cards")]),
+);
+return (
+  <Explorer
+    title="Card history"
+    scope="Cards owned at each snapshot"
+    rows={rows}
+    series={[{ name: "Cards", unit: "cards" }]}
+    scale="extent"
+    testId="card-history"
+  />
+);
+```
+
+Compose inside the page's Card and SectionHeader. Choose compact for an
+inline sparkline or Comparison for categorical totals. Preserve the ordering
+of readings and series. Mark the secondary series with `secondary` for a
+dashed blue line. Use `reference` for a selected calendar ID. Use `dataHref`
+to link an existing accessible table or `data` for server-rendered detail.
+The adapter supplies the selected rows, summary, controls and optional reset.
+Only include authorized data in those rows. Downloads load on demand and
+use the same rows and active series. Keep exact decimal strings in `raw`
+when the plot cannot represent a count. Never interpolate missing dates.
+See [validation](validation.md#chart-component-layout) for browser coverage.
+
+## Collection links to Chronicles
+
+| Existing feed                        | Evidence for a section                                                                             |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| Bricks, LCS, USPS                    | Original MDX offset of each build or visit, independent of its effective date                      |
+| TCDb trades and partners             | Explicit trade ID at the occurrence, or exactly one section matching the partner’s verified trades |
+| Save Point, Golden Age, Table Schema | Review source offset, independent of the database review number                                    |
+| Volleyball tournaments               | Explicit tournament section at the extracted offset                                                |
+| Set Collector                        | Literal set mention within a section, including its trade only when present                        |
+| Persona feeds and logs               | Existing full-post ordinals                                                                        |
+
+Keep whole-post destinations for tag-only associations, ambiguous partner
+matches, mentions outside sections and missing source positions. A tag alias
+alone never identifies a passage. Preserve normal browser history and existing
+directory return links. Playlist and photo navigation are unchanged.
+
+### Follow the story walkthrough
+
+1. Open `/shaolin?alterEgo=cardattack` and search for lost. Compare the
+   whole-post title with the separate jump to section 3. Reload, then use
+   Back to Chronicles to check the search and filter. Repeat in the Cardattack
+   tag archive. In the tullyelly filter, bonnie should jump to section 2.
+2. Open **In this Chronicle** on lost. Choose trade 880998, follow 2001 Upper
+   Deck and use **In the Chronicles** to return to section 4. Try Back and
+   Forward. Repeat from a filtered Set Collector list and return through
+   the set to the filtered list.
+3. Check trade 910272 at section 5, Cardboard Legacy in kohler at section 4,
+   LEGO 30732 in brickhead at section 2 and the first GTA VI review in
+   interviews at section 4. A partner with several matching trades in one
+   story should open the whole post. The single section in wildfires has
+   no contents control.
+
+The database-free navigation suite uses generated lost metadata with
+abbreviated section bodies and fixture set statistics. Run the
+[offline browser checks](validation.md#return-navigation) after preparing
+content. The two Follow the story cases exercise Enter, direct fragments,
+reload, the sticky offset, Back and Forward, tag return URLs and filtered
+set return. The generated-content Jest cases check the original MDX positions.
+
+| Chromium fixture | Archive                                              | Contents                                               | Set                                          |
+| ---------------- | ---------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------- |
+| 390 × 844        | [Phone archive](evidence/wu-1493/archive-390.png)    | [Phone contents](evidence/wu-1493/contents-390.png)    | [Phone set](evidence/wu-1493/set-390.png)    |
+| 1440 × 844       | [Desktop archive](evidence/wu-1493/archive-1440.png) | [Desktop contents](evidence/wu-1493/contents-1440.png) | [Desktop set](evidence/wu-1493/set-1440.png) |

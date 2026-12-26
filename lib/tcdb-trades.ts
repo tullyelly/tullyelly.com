@@ -1,3 +1,4 @@
+import { passageHref, type Passages } from "./chronicle-passages";
 import "server-only";
 import { allPosts } from "contentlayer/generated";
 import {
@@ -53,6 +54,8 @@ export type TcdbTradeSummary = TcdbTradeCardCounts & {
 };
 
 type PostSource = {
+  passages?: Passages;
+  draft?: boolean;
   body: { raw: string };
   slug: string;
   url: string;
@@ -70,7 +73,7 @@ const RELEASE_SECTION_OPEN = "<ReleaseSection";
 const RELEASE_SECTION_CLOSE = "</ReleaseSection>";
 const COMPLETED_ATTR = /(^|\s)completed(\s|=|>|\/)/;
 const TRADE_ID_ATTR_NAME = "tcdbTradeId";
-const TRADE_ID_ATTR = new RegExp(`${TRADE_ID_ATTR_NAME}="([^"]+)"`);
+const TRADE_ID_ATTR = /\stcdbTradeId\s*=\s*(["'])([^"']+)\1/;
 
 export const getTradeIdAttribute = (tradeId: string): string =>
   `${TRADE_ID_ATTR_NAME}="${tradeId}"`;
@@ -129,7 +132,7 @@ const extractTradeSectionsWithOffsets = (
 
     const openingTag = raw.slice(openIndex, tagEnd + 1);
     const tradeMatch = openingTag.match(TRADE_ID_ATTR);
-    const matchesTrade = tradeMatch?.[1] === tradeId;
+    const matchesTrade = tradeMatch?.[2] === tradeId;
     const isSelfClosing = /\/\s*>$/.test(openingTag);
 
     if (!matchesTrade) {
@@ -215,17 +218,20 @@ function collectTcdbTradeSections(
   tradeDays: TcdbTradeDay[],
   posts: PostSource[],
 ): Array<TradeSection & ExtractedSection> {
-  const tradeAttr = getTradeIdAttribute(tradeId);
   const sideByDate = new Map(
     tradeDays.map((tradeDay) => [tradeDay.tradeDate, tradeDay.side]),
   );
   const extracted: Array<TradeSection & ExtractedSection> = [];
 
   for (const post of posts) {
-    if (!post.body?.raw?.includes(tradeAttr)) continue;
+    if (post.draft || !post.body?.raw?.includes(TRADE_ID_ATTR_NAME)) continue;
 
     const sections = extractTradeSectionsWithOffsets(post.body.raw, tradeId);
     for (const section of sections) {
+      const match = post.passages?.sections.find(
+        (s) => s.offset === section.offset && s.trade === tradeId,
+      );
+      if (post.passages && !match) continue;
       const normalizedPostDate = normalizeTradePostDate(post.date);
       extracted.push({
         ...section,
@@ -235,7 +241,7 @@ function collectTcdbTradeSections(
           normalizedPostDate,
         ),
         postSlug: post.slug,
-        postUrl: post.url,
+        postUrl: passageHref(post.url, match?.ordinal),
         postDate: normalizedPostDate,
         ...(post.title ? { postTitle: post.title } : {}),
       });

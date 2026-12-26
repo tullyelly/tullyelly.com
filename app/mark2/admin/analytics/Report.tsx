@@ -99,10 +99,13 @@ export default function AnalyticsReport({
           </p>
           <TrafficChart
             scope="sitewide"
-            rows={snapshot.trend.map(({ day, views }) => ({ day, views }))}
-          />
-          <details>
-            <summary>Daily values</summary>
+            rows={snapshot.trend.map(({ day, views, status }) => ({
+              day,
+              views,
+              coverage: coverageLabels[status],
+            }))}
+          >
+            <h4>Daily values</h4>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <caption className="sr-only">
@@ -136,7 +139,7 @@ export default function AnalyticsReport({
                 </tbody>
               </table>
             </div>
-          </details>
+          </TrafficChart>
           <h3 className="text-lg font-semibold">Most-viewed archived paths</h3>
           <p>
             Showing {snapshot.pages.length} of {snapshot.pathCount} paths; at

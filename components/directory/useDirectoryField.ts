@@ -47,15 +47,26 @@ export function useDirectoryField<T extends string | number>(
       next,
       fallback,
     );
-    const url = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
-    if (
-      url ===
-      `${window.location.pathname}${window.location.search}${window.location.hash}`
-    )
-      return;
-    if (key === "q") window.history.replaceState(null, "", url);
-    else window.history.pushState(null, "", url);
-    window.dispatchEvent(new Event(changeEvent));
+    navigateDirectory(query, key === "q");
   }
   return [value, update];
+}
+
+function navigateDirectory(query: string, replace: boolean) {
+  const url = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
+  if (
+    url ===
+    `${window.location.pathname}${window.location.search}${window.location.hash}`
+  )
+    return;
+  if (replace) window.history.replaceState(null, "", url);
+  else window.history.pushState(null, "", url);
+  window.dispatchEvent(new Event(changeEvent));
+}
+
+export function clearDirectoryFields(keys: readonly string[]) {
+  const params = new URLSearchParams(window.location.search);
+  for (const key of keys) params.delete(key);
+  params.delete("page");
+  navigateDirectory(params.toString(), false);
 }

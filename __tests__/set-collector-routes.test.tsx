@@ -1,3 +1,4 @@
+jest.mock("contentlayer/generated", () => ({ allPosts: [] }));
 import { render, screen } from "@testing-library/react";
 
 jest.mock("next/image", () => ({
@@ -98,7 +99,8 @@ describe("set collector route pages", () => {
       setName: "1991-92 Upper Deck",
       releaseYear: 1991,
       manufacturer: "Upper Deck",
-      tcdbSetUrl: "https://www.tcdb.com/ViewSet.cfm/sid/2090/1991-92-Upper-Deck",
+      tcdbSetUrl:
+        "https://www.tcdb.com/ViewSet.cfm/sid/2090/1991-92-Upper-Deck",
       completedSetPhotoPath: "/images/optimus/1991-92-upper-deck/hero.webp",
       categoryTag: "basketball",
       rating: 9.5,
@@ -159,7 +161,8 @@ describe("set collector route pages", () => {
       setName: "1991-92 Upper Deck",
       releaseYear: 1991,
       manufacturer: "Upper Deck",
-      tcdbSetUrl: "https://www.tcdb.com/ViewSet.cfm/sid/2090/1991-92-Upper-Deck",
+      tcdbSetUrl:
+        "https://www.tcdb.com/ViewSet.cfm/sid/2090/1991-92-Upper-Deck",
       completedSetPhotoPath: "/images/optimus/1991-92-upper-deck/hero.webp",
       categoryTag: "basketball",
       rating: 9.5,
@@ -207,9 +210,10 @@ describe("set collector route pages", () => {
     expect(
       screen.getByRole("link", { name: "← Back to Set Collector" }),
     ).toHaveAttribute("href", "/cardattack/set-collector");
-    expect(
-      screen.getByRole("link", { name: "960943" }),
-    ).toHaveAttribute("href", "/cardattack/tcdb-trades/960943");
+    expect(screen.getByRole("link", { name: "960943" })).toHaveAttribute(
+      "href",
+      "/cardattack/tcdb-trades/960943",
+    );
   });
 
   it("throws notFound for invalid route slugs", async () => {

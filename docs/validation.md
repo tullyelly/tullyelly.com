@@ -174,9 +174,14 @@ search/empty results, preserved conflict input, count/ranking/difference correct
 focus return. This does not verify connected database writes or Next routing.
 
 These checks reproduce the original percentage-container warning and assert
-actual positive SVG dimensions, resizing, narrow-screen scrolling, relative
-sparkline heights, hidden-to-visible recovery, labels, tooltips, empty states, and component
-remounts during client navigation in the fixture. They do not establish live
+positive SVG dimensions, resizing, phone layouts without chart scrolling,
+relative sparkline heights, hidden-to-visible recovery, labels, accessible
+selection, expansion, downloads and remounts. Add a deterministic example to
+the [gallery](chart-gallery.md), a case in the sizing harness and adapter tests
+for each new metric. Check the narrowest supported width, enlarged text,
+reduced motion, keyboard, touch, zero and missing values. The full chart
+suite writes the standalone HTML and 375px and 1440px captures under
+`.cache/charts/`. They do not establish live
 Next.js route or database integration; use the app E2E prerequisites above for
 those checks.
 
@@ -394,3 +399,37 @@ verify:agent and full application CI. No repository setting is changed by code.
 
 Pre-push uses the same selection and focused validation. Application scope falls
 back to the existing hook. A focused validation failure blocks push.
+
+## Return navigation
+
+With generated content present, run the offline browser suites below. The
+configuration isolates the four Vite bundles and starts no web server. Use
+installed Playwright browsers. Set BROWSER_PATH only for an explicit engine
+binary. The reduced-motion fixture repeats URLs and link occurrences, checks
+ten Back and ten Forward steps at two widths, disables session storage at 390,
+and checks focus, next Tab, selection and a fresh tab.
+
+```sh
+PLAYWRIGHT_BROWSERS_PATH=.pw-browsers npx playwright test --config playwright.navigation.config.ts
+ENGINE=firefox npx playwright test --config playwright.navigation.config.ts --project reading-return
+ENGINE=webkit npx playwright test --config playwright.navigation.config.ts --project reading-return
+```
+
+For a running authorized application set ORIGIN to its public origin and use
+fresh signed-out contexts. These scripts allow same-origin GET requests only
+and never seed. They exclude third-party embeds. Run separately from offline
+fixtures and repeat for each engine. Set SHOTS to an existing directory for
+return screenshots. Verify physical devices and cache restores separately.
+
+```sh
+node scripts/navigation-return.mjs "$ORIGIN"
+DELAY_MEDIA=1 node scripts/navigation-return.mjs "$ORIGIN"
+node scripts/navigation-journey.mjs "$ORIGIN"
+```
+
+The first probe compares the inline tag and the lost. heading on direct,
+thread and fragment visits. The longer probe mixes address-bar visits,
+keyboard links, a Homies sort, a detail, two dates on the same Chronicle
+and ten traversals each way. A missing selection or missing route fails
+the check. These scripts never center a target during return assertions.
+See [measurements and limits](navigation-evidence.md).

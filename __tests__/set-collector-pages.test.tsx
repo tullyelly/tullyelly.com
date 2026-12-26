@@ -1,3 +1,4 @@
+jest.mock("contentlayer/generated", () => ({ allPosts: [] }));
 import { render, screen } from "@testing-library/react";
 
 jest.mock("next/image", () => ({
@@ -69,8 +70,7 @@ describe("set collector pages", () => {
           manufacturer: "Upper Deck",
           tcdbSetUrl:
             "https://www.tcdb.com/ViewSet.cfm/sid/2090/1991-92-Upper-Deck",
-          completedSetPhotoPath:
-            "/images/optimus/1991-92-upper-deck/hero.webp",
+          completedSetPhotoPath: "/images/optimus/1991-92-upper-deck/hero.webp",
           categoryTag: "basketball",
           rating: 9.5,
           cardsOwned: 456,
@@ -119,9 +119,7 @@ describe("set collector pages", () => {
     expect(
       screen.getByRole("link", { name: "← Back to Set Collector" }),
     ).toHaveAttribute("href", "/cardattack/set-collector");
-    expect(
-      screen.getAllByText("1991-92 Upper Deck").length,
-    ).toBeGreaterThan(0);
+    expect(screen.getAllByText("1991-92 Upper Deck").length).toBeGreaterThan(0);
     expect(screen.getAllByText("9.5/10").length).toBeGreaterThan(0);
     expect(screen.getByRole("img")).toHaveAttribute(
       "alt",
