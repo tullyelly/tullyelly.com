@@ -77,3 +77,33 @@ it("recognizes Enter when the browser supplies a nonzero click count", () => {
   cleanup();
   jest.useRealTimers();
 });
+
+it("corrects one confirmed drift after native traversal and leaves a good return alone", () => {
+  const cleanup = listenForReadingReturn();
+  const link = document.links[1];
+  link.onclick = (e) => e.preventDefault();
+  const scroll = jest.spyOn(window, "scrollTo").mockImplementation(() => {});
+  jest
+    .spyOn(document.documentElement, "scrollHeight", "get")
+    .mockReturnValue(3000);
+  fireEvent.click(link);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  jest.advanceTimersByTime(80);
+  expect(scroll).not.toHaveBeenCalled();
+  jest
+    .spyOn(link, "getBoundingClientRect")
+    .mockReturnValue({
+      top: 537,
+      left: 10,
+      bottom: 557,
+      right: 40,
+      width: 30,
+      height: 20,
+    } as DOMRect);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  jest.advanceTimersByTime(80);
+  expect(scroll).toHaveBeenCalledTimes(1);
+  expect(scroll).toHaveBeenCalledWith({ top: 237, behavior: "instant" });
+  cleanup();
+  jest.useRealTimers();
+});

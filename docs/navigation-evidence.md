@@ -42,3 +42,15 @@ WU-1486 disposition after WU-1485 (c52b01d7): omit coordinate storage,
 observers for scroll correction and retries. No measured residual scroll
 miss justifies them. Focus returned to BODY. Address that separately.
 Repeat on a running candidate with live media and changed dimensions.
+
+### WU-1486 revised after cross-engine verification
+
+Firefox 142.0.1 at 1440 × 960 consistently returned water at Y 636.90
+instead of 399.83 via lost. with auto enabled (scroll 1,509 vs 1,746).
+This changes the earlier decision. In a signed-out browser experiment using
+the bundled return listener and native restoration, the direct Enter journey
+returned to 399.90, a 0.07 px miss, with focus on the source. The listener
+samples a confirmed link for at most five frames once it renders, permits a
+single clamped adjustment beyond 2 px and stops on input. No URL position
+table, scroll recording, repeated correction or second scroll on success.
+The 2-second window bounds waiting for streamed content and the static cue.

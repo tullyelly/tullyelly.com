@@ -73,6 +73,9 @@ export function listenForReadingReturn() {
         matches.length,
         Number(event.detail === 0 || enterTarget === event.target),
         next ? identity(next) : "",
+        link.getBoundingClientRect().top,
+        innerWidth,
+        innerHeight,
       ].join(":"),
     );
   }
@@ -80,12 +83,14 @@ export function listenForReadingReturn() {
     cancel();
     const marker = readVisit("origin");
     if (!marker) return;
-    const [code, index, count, keyboard, neighbor] = marker
+    const [code, index, count, keyboard, neighbor, y, width, height] = marker
       .split(":")
       .map(Number);
     const controller = new AbortController();
     const signal = controller.signal;
     let frame = 0;
+    let previousTop: number | undefined;
+    let samples = 0;
     let cue: HTMLElement | undefined;
     const observer = new MutationObserver(schedule);
     const timeout = window.setTimeout(() => {
@@ -141,7 +146,7 @@ export function listenForReadingReturn() {
           target.closest("[data-result-key]")
         )
           target = shown[0];
-        if (!target || !visible(target)) return;
+        if (!target || !target.getBoundingClientRect().width) return;
         const active = document.activeElement;
         if (
           active &&
@@ -150,6 +155,33 @@ export function listenForReadingReturn() {
           active.tagName !== "MAIN"
         )
           return cancel();
+        // Firefox can clamp to the outgoing page height. Wait for native
+        // traversal to settle, then align a confirmed occurrence at most once.
+        const top = target.getBoundingClientRect().top;
+        if (
+          Number.isFinite(y) &&
+          y >= 0 &&
+          y < height &&
+          Math.abs(top - y) > 2
+        ) {
+          if (samples++ < 4 && previousTop !== top) {
+            previousTop = top;
+            schedule();
+            return;
+          }
+          const unchanged = innerWidth === width && innerHeight === height;
+          if (unchanged || !visible(target)) {
+            const desired = unchanged ? y : Math.min(y, innerHeight / 2);
+            const max = Math.max(
+              0,
+              document.documentElement.scrollHeight - innerHeight,
+            );
+            const offset = Math.max(0, Math.min(max, scrollY + top - desired));
+            if (Math.abs(offset - scrollY) > 2)
+              window.scrollTo({ top: offset, behavior: "instant" });
+          }
+        }
+        if (!visible(target)) return cancel();
         if (keyboard && active !== target)
           target.focus({ preventScroll: true });
         cue = target;
