@@ -1,3 +1,4 @@
+import Gallery from "./chart-gallery";
 import * as React from "react";
 import CategoryOverview from "@/components/categories/CategoryOverview";
 import SnapshotButton from "@/components/categories/SnapshotButton";
@@ -288,4 +289,6 @@ function Harness() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(<Harness />);
+createRoot(document.getElementById("root")!).render(
+  document.body.hasAttribute("data-gallery") ? <Gallery /> : <Harness />,
+);

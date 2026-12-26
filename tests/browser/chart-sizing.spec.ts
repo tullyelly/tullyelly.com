@@ -1,3 +1,5 @@
+import { mkdir, writeFile, readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 import { test, expect, type Page } from "@playwright/test";
 import path from "node:path";
 
@@ -541,5 +543,114 @@ test("category rankings plot improvement upward and keep unrecorded gaps", async
   expect(Number(await dots.first().getAttribute("cy"))).toBeGreaterThan(
     Number(await dots.last().getAttribute("cy")),
   );
+  expect(errors).toEqual([]);
+});
+
+test("offline chart gallery", async ({ page }) => {
+  const dir = path.resolve(".cache/charts");
+  await mkdir(dir, { recursive: true });
+  const file = path.join(dir, "gallery.html");
+  await writeFile(
+    file,
+    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Chart gallery | tullyelly</title><style>${css}</style><body data-gallery><div id="root"></div><script>${script.replace(/<\/script/gi, "<\\/script")}</script></body></html>`,
+  );
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (["error", "warning"].includes(m.type())) errors.push(m.text());
+  });
+  await page.goto(pathToFileURL(file).href);
+  const homie = page.getByRole("article", { name: "Giannis Antetokounmpo" });
+  for (const width of [320, 375, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(homie.locator(".recharts-line-dot")).toHaveCount(12);
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBe(width);
+    await expect
+      .poll(() =>
+        page
+          .locator(".plot svg")
+          .evaluateAll((nodes) =>
+            nodes.every(
+              (el) =>
+                Math.abs(
+                  el.getBoundingClientRect().width -
+                    el.closest(".plot")!.clientWidth,
+                ) < 2,
+            ),
+          ),
+      )
+      .toBe(true);
+    if (width === 375 || width === 1440)
+      await page.screenshot({
+        path: path.join(dir, `gallery-${width}.png`),
+        fullPage: true,
+      });
+  }
+  await page.setViewportSize({ width: 375, height: 812 });
+  const dots = homie.locator(".recharts-line-dot");
+  const spacing = () =>
+    dots.evaluateAll((nodes) => {
+      const [a, b, c] = nodes.map((node) => Number(node.getAttribute("cx")));
+      return (b - a) / (c - b);
+    });
+  await expect.poll(spacing).toBeCloseTo(197 / 8, 1);
+  const slider = homie.getByRole("slider");
+  await slider.press("Home");
+  await expect(homie.getByRole("status")).toContainText("921 cards");
+  await slider.press("ArrowRight");
+  await homie.getByText("Equal spacing").tap();
+  await expect.poll(spacing).toBeCloseTo(1);
+  await expect(homie.getByRole("status")).toContainText("954 cards");
+  const trigger = homie.getByRole("button", { name: /Expand/ });
+  await trigger.press("Enter");
+  const panel = page.getByRole("dialog");
+  await expect(panel.getByRole("status")).toContainText("954 cards");
+  await panel.getByText("Rank", { exact: true }).tap();
+  await panel.getByText("View data").tap();
+  await expect(panel.locator("tbody tr")).toHaveCount(12);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  const category = page.getByRole("article", {
+    name: "Basketball",
+    exact: true,
+  });
+  await category.getByRole("button", { name: "Rank", exact: true }).tap();
+  await expect(category.locator(".recharts-line-curve")).toHaveAttribute(
+    "d",
+    /M.*M/,
+  );
+  const ranks = category.locator(".recharts-line-dot");
+  await expect(ranks).toHaveCount(7);
+  expect(Number(await ranks.first().getAttribute("cy"))).toBeGreaterThan(
+    Number(await ranks.last().getAttribute("cy")),
+  );
+  await category.getByRole("slider").press("Home");
+  for (let i = 0; i < 4; i++)
+    await category.getByRole("slider").press("ArrowRight");
+  await expect(category.getByRole("status")).toContainText("Rank unrecorded");
+  const trade = page.getByRole("article", { name: "TCDb card traffic" });
+  await trade.getByRole("button", { name: "Received", exact: true }).tap();
+  await expect(trade.getByRole("status")).toContainText(
+    "Received 10 cards in 1 trade",
+  );
+  await expect(trade.getByRole("status")).not.toContainText("Sent");
+  const archive = page.getByRole("article", { name: "Owner report" });
+  await archive.getByRole("combobox").selectOption("30");
+  await archive.getByText("Compare previous").click();
+  await expect(archive).toContainText("Previous ·");
+  await archive.locator("summary").click();
+  for (const format of ["CSV", "PNG"]) {
+    const download = page.waitForEvent("download", { timeout: 4000 });
+    await archive.getByText(format, { exact: true }).click();
+    const artifact = await download;
+    expect(await artifact.failure()).toBeNull();
+    const bytes = await readFile(await artifact.path());
+    if (format === "CSV") {
+      expect(bytes.toString().split("\r\n")).toHaveLength(31);
+      expect(bytes.toString()).toContain("9007199254740993");
+    } else expect(bytes.toString("ascii", 1, 4)).toBe("PNG");
+  }
   expect(errors).toEqual([]);
 });
