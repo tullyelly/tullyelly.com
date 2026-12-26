@@ -276,6 +276,12 @@ test("both status contexts retain a blocking application-wide gate with one cove
   }
 });
 
+test("SWC recovery is manual and reinstalls locked optional dependencies", () => {
+  const { scripts } = JSON.parse(readFileSync("package.json", "utf8"));
+  expect(scripts["fix:next-swc"]).toBe("npm ci --include=optional");
+  expect(Object.values(scripts).join("\n")).not.toContain("fix:next-swc");
+});
+
 test("full coverage retains thresholds, while smoke remains available separately", () => {
   const { scripts } = JSON.parse(readFileSync("package.json", "utf8"));
   expect(scripts["test:ci:prepared"]).toBe("npm run test:coverage:ci");
