@@ -3,6 +3,12 @@ name: audit-homie-clan-relationships
 description: Audit CardAttack homie and clan identities and evidenced sports/comic memberships; preview by default and apply only explicitly requested eligible additions through the owner-activated protected runner.
 ---
 
+Production activation and the Webber/Kings save/readback/replay are owner-authorized
+and verified; see [acceptance evidence](../../../docs/evidence/wu-1469-cardattack-acceptance.json).
+This standing permission covers only explicit named update requests through the
+protected CardAttack runner. Fresh readiness/research still apply; plain audits
+remain read-only and finite enrollment is not automatically renewed.
+
 ## Capability check
 
 GitHub guidance and supplied inventories permit a labelled partial/offline

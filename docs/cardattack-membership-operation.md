@@ -1,13 +1,16 @@
 # Protected CardAttack membership updates; WU-1469
 
-Status: 109/110 and both ledger files are independently verified applied in
-both environments, following James's paired-gate instruction. Database enrollment
-is active through March 26, 2027; final private password resets are owner-reported
-complete. Protected host installation stopped before creating CardAttack state
-because of sudo tag-order parsing, now corrected; the host is not activated.
-WU-1409 is accepted and closed after PR #749 merged. Its installed production
-writer and authorization remain unchanged. WU-1469 stays In Progress until
-James accepts the demonstrated result.
+Status: the owner-activated production workflow is demonstrated. James completed
+109/110 and both ledgers in both environments, private password resets, disabled
+host installation, private reads, the development proof and production activation.
+Cipher used only the protected CardAttack runner for the explicitly authorized
+Webber/Kings acceptance: relationship `710`, independent readback, identical replay
+with no duplicate relationship/receipt/audit, and a zero-addition post-save plan.
+[Acceptance evidence](evidence/wu-1469-cardattack-acceptance.json) records the scope,
+receipt, preservation checks and owner authorization. Database enrollment expires
+March 26, 2027; normal expiry/revocation boundaries remain. Bricks stays healthy
+and authorized. WU-1469 remains In Progress for James's final acceptance/closure.
+No merge or deployment is implied.
 
 ## Ordinary requests
 
@@ -150,7 +153,7 @@ final owner memberships stay unchanged. Neither failed attempt committed.
    found clean policy checks and correct expiry. Host activation remains separate;
    the older development-proof-before-production-enrollment note is superseded
    by this owner-directed sequence. Do not replay 110 or Bricks 107/108.
-3. **Private credential and protected host; pending installation.** James reports
+3. **Private credential and protected host; complete.** James reports
    private password resets of existing `cardattack_runtime_dev` and
    `cardattack_runtime_prod` complete; independent checks confirm the restricted
    permissions and expiry remain intact. Keep secrets out of chat, SQL, arguments,
@@ -159,18 +162,18 @@ final owner memberships stay unchanged. Neither failed attempt committed.
    start false. It preserves the Bricks installation. Populate only protected
    `secret.json` (root:service 0640), enable development reads and verify typed
    readiness. The root directory is 0750. Preserve expiry.
-4. **Owner-operated development proof.** Keep writeEnabled=false. Temporarily
+4. **Owner-operated development proof; complete.** Keep writeEnabled=false. Temporarily
    enable developmentProofEnabled and run `npm run --silent cardattack:memberships
 -- development-verify </dev/null` from the reviewed checkout. Two bounded
    concurrent proofs test direct/Bricks access denial, insert, replay, conflict,
    stale identity rejection and rollback. Disable proof access afterward. Cipher
    verifies audits and unchanged data read-only; it does not initiate this proof.
-5. **Approved production host setup.** After development proof and fresh review,
+5. **Approved production host setup; complete.** After development proof and fresh review,
    enroll the separately saved production credential in the protected host and
    select its production read policy with writes/proofs false. Database SQL and
    password resets are already complete; do not repeat them. Cipher verifies
    actual target, permissions, expiry and the exact pair read-only.
-6. **Explicit activation and real acceptance.** Owner enables only CardAttack's
+6. **Explicit activation and real acceptance; demonstrated.** Owner enables only CardAttack's
    protected writer and authorizes its named-operation exception for explicit
    update requests. Run the Chris Webber/Kings example if still applicable, verify
    receipt and actual pair independently, replay the identical envelope and rerun
@@ -194,12 +197,14 @@ CardAttack writes/reads or remove only its sudo rule; the owner can independentl
 disable its client/control or login. Checks repeat before commit. Existing
 90-day expiry requires periodic owner renewal; no automatic renewal is added.
 
-Safe mocks, grammar/bundle checks and read-only observations are engineering
-evidence. Actual owner SQL, private TLS readiness, write/denial/concurrency proof,
-production readback/replay and lifecycle/fault-injection checks remain pending
-until their stages are performed. Prepared is not applied or accepted. Merge,
-deployment, protected compatibility-record changes and final closure retain their
-separate approval boundaries. WU-1408 and remote clients are out of scope.
+Safe mocks and full application validation passed, followed by owner-operated
+SQL/private enrollment and actual development write/denial/concurrency/rollback
+proofs. Authorized production save, independent readback, exact replay and audit
+recomparison now pass. Real outage/rotation/emergency-revocation fault injection
+beyond mocks remains unrun; native capability and trusted operator/root residuals
+remain documented. The research coverage is one acceptance pair, not an exhaustive
+career audit. Merge, deployment, protected compatibility-record changes and final
+closure retain their separate approval boundaries. WU-1408 remains out of scope.
 
 The initial host install stopped before creating CardAttack state because
 `sudo -l` canonicalized the existing Bricks tags as `NOSETENV: NOPASSWD:`.

@@ -107,7 +107,8 @@ Agent database access stays read-only during preparation. Any future protected
 logging exception requires James's explicit scoped authorization and activation;
 a skill, PR or successful readiness check does not grant that exception.
 Preserve credential isolation, 90-day enrollment expiry and release approvals.
-WU-1408 and WU-1469 are future consumers, not implementation scope here.
+WU-1408 remains future architectural context. The separate approved CardAttack
+operation is governed by the named-operation exception below.
 
 ## Protected named-operation exceptions
 
@@ -116,18 +117,21 @@ only for explicit logging requests through the reviewed protected runner. Preser
 its installed artifact, isolated credentials, privileges and standing authorization.
 Generic SQL, schema/access changes and unrelated writes remain outside that scope.
 
-WU-1469 prepares a separate CardAttack membership operation using that shared
-tooling. Until James completes its manual setup, independently verified proof
-and explicit production activation/authorization, CardAttack remains read-only.
-After that approval, “Audit the clans and homies” still means read-only;
-“Audit the clans and homies and update production” authorizes only verified missing
-direct homie-to-clan `member_of` additions through its protected typed runner,
-with audit/receipts, verified readback and safe replay. No updates, deletions,
+WU-1469's separate CardAttack production writer is now owner-activated and
+explicitly authorized for named audit-and-update requests. The Webber/Kings
+acceptance, independent readback and safe replay are verified in
+[the operation guide](docs/cardattack-membership-operation.md) and
+[acceptance evidence](docs/evidence/wu-1469-cardattack-acceptance.json).
+“Audit the clans and homies” remains read-only. “Audit the clans and homies and
+update production” permits only researched missing direct homie-to-clan `member_of`
+additions through the protected typed CardAttack runner, with fresh readiness,
+current identities, audit/receipts and verified readback. No updates, deletions,
 identity changes, generic SQL, admin fallback or expanded Bricks authority.
+Preserve separate credentials, expiry and independently revocable access.
 The [existing audit skill](.agents/skills/audit-homie-clan-relationships/SKILL.md)
-and [CardAttack operation guide](docs/cardattack-membership-operation.md) own this
-conditional exception. All structural, credential and release boundaries below
-remain owner-operated; a ticket or skill alone never activates a writer.
+owns research, coverage and held findings. Structural SQL, credential provisioning,
+renewal, host policy changes and release approvals remain owner-operated. A ticket
+or successful readiness check never authorizes unsolicited/background writes.
 
 ## Mandatory database preparation handoff
 
