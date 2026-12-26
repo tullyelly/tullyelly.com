@@ -141,5 +141,14 @@
     "correction": "Match applied Bricks 106: temporary self-grant WITH INHERIT TRUE, SET TRUE GRANTED BY current_user; never request ADMIN. Revoke only that exact temporary grant before final assertions.",
     "ownerRecovery": "Stop failed DataGrip execution; ROLLBACK in the same console; reopen corrected complete canonical and ledger files. Do not continue from failed line or record failed migration.",
     "liveDdlRetest": "Owner-operated; pending."
+  },
+  "development109GrantOrderingFailure": {
+    "sqlstate": "42501",
+    "cause": "Temporary function-owner membership revoked before runtime EXECUTE grants; final policy diagnostic also lacked an explicit operator grant.",
+    "committedState": "Independent post-failure inspection found zero CardAttack roles, schemas and 109/110 history in both environments.",
+    "correction": "Grant API and diagnostic EXECUTE while temporary owner membership exists; revoke only that exact membership after all grants. Whitelist only issues_v1(name) EXECUTE for tullyelly_admin/neondb_owner and private schema USAGE for neondb_owner; no additional runtime authority or mutator grants.",
+    "regression": "Require temporary revocation after the last function grant and after the development proof grant; require narrowly scoped operator diagnostics in grant and ACL policy.",
+    "liveDdlRetest": "Owner-operated; pending.",
+    "readOnlyPredicateValidation": "Exact diagnostic ACL predicate evaluated through SELECT-only VALUES cases independently in development and production: 8/8 passed in each. Covers only reviewed operators/signature/namespace/EXECUTE without grant option; public, mutator, wrong signature and grant-option cases rejected. Does not prove live GRANT execution."
   }
 }

@@ -123,6 +123,15 @@ ADMIN grant, then revoke that exact temporary grant. After stopping DataGrip's
 failed script, issue `ROLLBACK;` in the same console before opening and executing
 the corrected complete canonical file. Do not run its ledger after a failure.
 
+The next attempt reached function grants but failed with `42501`: temporary
+owner access had been revoked too early. Keep that access until all API and
+private diagnostic grants complete, then revoke the exact temporary grant before
+policy/preservation assertions. Only `tullyelly_admin` and `neondb_owner` receive
+EXECUTE on private `issues_v1(name)` for these read-only checks; `neondb_owner`
+receives private schema USAGE, with no direct private table or mutator grants.
+Exact ACL assertions allow only these diagnostic grants. Runtime permissions and
+final owner memberships stay unchanged. Neither failed attempt committed.
+
 ## Owner stages
 
 1. **Disabled development installation.** In the existing development

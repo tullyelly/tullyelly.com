@@ -1,5 +1,5 @@
 -- Generated offline. James runs this complete file ONLY after the canonical migration succeeds.
--- Canonical: db/migrations/110_cardattack_runtime_enrollment.sql; SHA-256: 8999c046c08322af6260c84cd9f8532d5636286854de47b1afd7a98479f952ac
+-- Canonical: db/migrations/110_cardattack_runtime_enrollment.sql; SHA-256: ad03f20faa6018750f7c7d8cc1c58d8cd1114c2f3cee8dc3719ff252ac9f30e2
 -- This file verifies effects and records history; it never replays the migration.
 BEGIN;
 SET LOCAL lock_timeout='5s';
@@ -12,7 +12,7 @@ BEGIN
     RAISE EXCEPTION '110: migration number occupied';
   END IF;
   IF EXISTS(SELECT 1 FROM dojo.schema_migration WHERE filename='110_cardattack_runtime_enrollment.sql' AND
-    (checksum IS DISTINCT FROM '8999c046c08322af6260c84cd9f8532d5636286854de47b1afd7a98479f952ac' OR checksum_algorithm IS DISTINCT FROM 'sha256' OR
+    (checksum IS DISTINCT FROM 'ad03f20faa6018750f7c7d8cc1c58d8cd1114c2f3cee8dc3719ff252ac9f30e2' OR checksum_algorithm IS DISTINCT FROM 'sha256' OR
      status IS DISTINCT FROM 'applied' OR applied_at IS NULL OR error_message IS NOT NULL)) THEN
     RAISE EXCEPTION '110: conflicting or failed ledger history; stop for review';
   END IF;
@@ -20,7 +20,7 @@ END;
 $ledger_guard$;
 -- Required effect checks run before any history is recorded, including on reruns.
 DO $routines$ BEGIN
- IF NOT EXISTS(SELECT 1 FROM pg_catalog.pg_proc proc JOIN pg_catalog.pg_namespace namespace ON namespace.oid=proc.pronamespace JOIN pg_catalog.pg_language language ON language.oid=proc.prolang WHERE namespace.nspname='cardattack_private' AND proc.proname='issues_v1' AND proc.proargtypes::text='19' AND proc.prorettype=1009 AND encode(sha256(convert_to(proc.prosrc,'UTF8')),'hex') IN ('83fd5585ef8acb89680aa04854c6ca480d39096a889af71c7effcc676d1a59cc','0c42294315913dbe6fefec446636cdf2ddd7446811aff934f45592b4d0c26e4f') AND pg_get_userbyid(proc.proowner)='cardattack_routine_owner' AND proc.prosecdef AND proc.proconfig=ARRAY['search_path=pg_catalog, pg_temp']::text[] AND language.lanname='plpgsql' AND proc.provolatile='v' AND proc.proparallel='u' AND NOT proc.proleakproof AND proc.prokind='f') THEN RAISE EXCEPTION 'routine definition/policy drift: cardattack_private.issues_v1'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM pg_catalog.pg_proc proc JOIN pg_catalog.pg_namespace namespace ON namespace.oid=proc.pronamespace JOIN pg_catalog.pg_language language ON language.oid=proc.prolang WHERE namespace.nspname='cardattack_private' AND proc.proname='issues_v1' AND proc.proargtypes::text='19' AND proc.prorettype=1009 AND encode(sha256(convert_to(proc.prosrc,'UTF8')),'hex') IN ('ab697489eb0b1f8305f65abe73521a00e9799628f4b955210a3605b77b5b3764','7e3a28a26639eb072971d35ba6a495b5040bc5eb35d22be2b26af3316e9072b9') AND pg_get_userbyid(proc.proowner)='cardattack_routine_owner' AND proc.prosecdef AND proc.proconfig=ARRAY['search_path=pg_catalog, pg_temp']::text[] AND language.lanname='plpgsql' AND proc.provolatile='v' AND proc.proparallel='u' AND NOT proc.proleakproof AND proc.prokind='f') THEN RAISE EXCEPTION 'routine definition/policy drift: cardattack_private.issues_v1'; END IF;
  IF NOT EXISTS(SELECT 1 FROM pg_catalog.pg_proc proc JOIN pg_catalog.pg_namespace namespace ON namespace.oid=proc.pronamespace JOIN pg_catalog.pg_language language ON language.oid=proc.prolang WHERE namespace.nspname='cardattack_private' AND proc.proname='valid_claim_v1' AND proc.proargtypes::text='3802' AND proc.prorettype=16 AND encode(sha256(convert_to(proc.prosrc,'UTF8')),'hex') IN ('a13e427934ef0c77f1f4c946f77e795f79a651a580074e77436be2b6084db26f','bbf50384982ebfccbc596bebc88c661d64ccbcd38e84fdf2c9586ad97e90639b') AND pg_get_userbyid(proc.proowner)='cardattack_routine_owner' AND proc.prosecdef AND proc.proconfig=ARRAY['search_path=pg_catalog, pg_temp']::text[] AND language.lanname='plpgsql' AND proc.provolatile='v' AND proc.proparallel='u' AND NOT proc.proleakproof AND proc.prokind='f') THEN RAISE EXCEPTION 'routine definition/policy drift: cardattack_private.valid_claim_v1'; END IF;
  IF NOT EXISTS(SELECT 1 FROM pg_catalog.pg_proc proc JOIN pg_catalog.pg_namespace namespace ON namespace.oid=proc.pronamespace JOIN pg_catalog.pg_language language ON language.oid=proc.prolang WHERE namespace.nspname='cardattack_private' AND proc.proname='authorize_v1' AND proc.proargtypes::text='16' AND proc.prorettype=2950 AND encode(sha256(convert_to(proc.prosrc,'UTF8')),'hex') IN ('3feff3b944f851a483fe40cce2a79440612ceba8989566242d9c1b68b2af0ee6','ef66af51315d61db36f6419156afd2e7dc6525839db94a447cdf080f45679886') AND pg_get_userbyid(proc.proowner)='cardattack_routine_owner' AND proc.prosecdef AND proc.proconfig=ARRAY['search_path=pg_catalog, pg_temp']::text[] AND language.lanname='plpgsql' AND proc.provolatile='v' AND proc.proparallel='u' AND NOT proc.proleakproof AND proc.prokind='f') THEN RAISE EXCEPTION 'routine definition/policy drift: cardattack_private.authorize_v1'; END IF;
  IF NOT EXISTS(SELECT 1 FROM pg_catalog.pg_proc proc JOIN pg_catalog.pg_namespace namespace ON namespace.oid=proc.pronamespace JOIN pg_catalog.pg_language language ON language.oid=proc.prolang WHERE namespace.nspname='cardattack_api' AND proc.proname='health_v1' AND proc.proargtypes::text='' AND proc.prorettype=3802 AND encode(sha256(convert_to(proc.prosrc,'UTF8')),'hex') IN ('8208969b6a780f2b3ecafdf24176dcef00682d1ee367576a814b6b59d6a40914','7ec38400fecc35aa74bf9c1a9fae842e7cca56d58a01a0b211d69facc8af8635') AND pg_get_userbyid(proc.proowner)='cardattack_routine_owner' AND proc.prosecdef AND proc.proconfig=ARRAY['search_path=pg_catalog, pg_temp']::text[] AND language.lanname='plpgsql' AND proc.provolatile='v' AND proc.proparallel='u' AND NOT proc.proleakproof AND proc.prokind='f') THEN RAISE EXCEPTION 'routine definition/policy drift: cardattack_api.health_v1'; END IF;
@@ -37,6 +37,6 @@ END $enrolled$;
 
 INSERT INTO dojo.schema_migration
   (filename,checksum,checksum_algorithm,status,applied_at,attempted_at,execution_ms,error_message)
-SELECT '110_cardattack_runtime_enrollment.sql','8999c046c08322af6260c84cd9f8532d5636286854de47b1afd7a98479f952ac','sha256','applied',now(),now(),NULL,NULL
+SELECT '110_cardattack_runtime_enrollment.sql','ad03f20faa6018750f7c7d8cc1c58d8cd1114c2f3cee8dc3719ff252ac9f30e2','sha256','applied',now(),now(),NULL,NULL
 WHERE NOT EXISTS(SELECT 1 FROM dojo.schema_migration WHERE filename='110_cardattack_runtime_enrollment.sql');
 COMMIT;

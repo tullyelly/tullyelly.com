@@ -71,7 +71,11 @@ production. Preserve all other client/role state, domain rows and immutable
 receipts. Verify each new predicate read-only against both targets before handing
 off SQL. Actual write/denial/concurrency proofs remain owner-operated. Account
 for grantor-specific role memberships when temporarily replacing narrowly owned
-routines; preserve managed grants and restore operator options exactly.
+routines; preserve managed grants and restore operator options exactly. Keep
+temporary INHERIT/SET membership through every runtime and diagnostic function
+grant; revoke only that temporary grant afterwards, before final delegation
+assertions. An operator calling a private policy diagnostic after revocation needs
+an explicit, narrowly allowlisted EXECUTE grant; no private mutator authority.
 
 Do not silently remove a delegated expiry to claim maintenance-free operation.
 Document any renewal requirement and obtain explicit review for standing access.

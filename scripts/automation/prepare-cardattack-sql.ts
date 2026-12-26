@@ -142,13 +142,17 @@ for (const d of definitions) {
 }
 canonical += `REVOKE CREATE ON SCHEMA cardattack_api,cardattack_private FROM cardattack_routine_owner;
 DO $delegation$ DECLARE r name; BEGIN ${target}
- EXECUTE format('REVOKE cardattack_routine_owner FROM %I GRANTED BY %I',current_user,current_user);
  GRANT cardattack_routine_owner TO neondb_owner WITH ADMIN TRUE, INHERIT FALSE, SET TRUE;
  EXECUTE format('GRANT %I TO neondb_owner WITH ADMIN TRUE, INHERIT FALSE, SET FALSE',r);
  EXECUTE format('GRANT CONNECT ON DATABASE tullyelly_db TO %I',r);
  EXECUTE format('GRANT USAGE ON SCHEMA cardattack_api TO %I',r);
  EXECUTE format('GRANT EXECUTE ON FUNCTION cardattack_api.health_v1(),cardattack_api.commit_check_v1(),cardattack_api.memberships_read_v1(uuid),cardattack_api.memberships_add_v1(uuid,jsonb) TO %I',r);
  IF r='cardattack_runtime_dev' THEN EXECUTE format('GRANT EXECUTE ON FUNCTION cardattack_api.development_verify_v1() TO %I',r); END IF;
+ -- As in Bricks, trusted operators retain diagnostic execution only, not private writes.
+ GRANT USAGE ON SCHEMA cardattack_private TO neondb_owner;
+ GRANT EXECUTE ON FUNCTION cardattack_private.issues_v1(name) TO tullyelly_admin,neondb_owner;
+ -- Keep temporary owner authority through every function grant, then remove only that grant.
+ EXECUTE format('REVOKE cardattack_routine_owner FROM %I GRANTED BY %I',current_user,current_user);
 END $delegation$;
 ${verify}${disabled}${after}COMMIT;\n`;
 const canonicalPath = "db/migrations/109_cardattack_membership_boundary.sql";

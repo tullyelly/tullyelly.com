@@ -542,6 +542,26 @@ test("SQL is additive only, preserves Bricks and uses existing identity guard", 
     migration,
     /REVOKE cardattack_routine_owner FROM %I GRANTED BY %I/,
   );
+  const delegation = migration
+    .split("DO $delegation$")[1]
+    .split("$delegation$;")[0];
+  const revoke = delegation.indexOf("REVOKE cardattack_routine_owner");
+  assert.ok(revoke > delegation.lastIndexOf("GRANT EXECUTE ON FUNCTION"));
+  assert.ok(revoke > delegation.indexOf("development_verify_v1()"));
+  assert.match(
+    delegation,
+    /GRANT EXECUTE ON FUNCTION cardattack_private\.issues_v1\(name\) TO tullyelly_admin,neondb_owner/,
+  );
+  assert.equal(delegation.slice(revoke).includes("GRANT "), false);
+  const policy = readFileSync(
+    "db/operations/109_cardattack_policy.sql",
+    "utf8",
+  );
+  assert.match(
+    policy,
+    /proc\.proname='issues_v1' AND proc\.proargtypes::text='19'/,
+  );
+  assert.match(policy, /rolname IN \('tullyelly_admin','neondb_owner'\)/);
   assert.equal(/CREATE TRIGGER/.test(migration), false);
   assert.equal(/GRANT[^;]*TO bricks_/.test(migration), false);
   assert.equal(routinePolicies(migration, "cardattack").length, 8);
