@@ -98,7 +98,7 @@ export default function TCDBRankingTableClient({
           nextPath !==
           currentPath + (searchSnapshot ? "?" + searchSnapshot : "")
         )
-          router.push(nextPath as Route);
+          router.push((nextPath + window.location.hash) as Route);
       });
     },
     [currentPath, router, searchSnapshot, startTransition],
@@ -137,9 +137,10 @@ export default function TCDBRankingTableClient({
     searchSport.length > 0 ||
     searchTrend.length > 0 ||
     (allowSort && searchSort !== "cards");
-  const emptyMessage = hasActiveFilters
-    ? labels.emptyMessage
-    : labels.emptyDatasetMessage;
+  const emptyMessage =
+    searchQ || searchSport || searchTrend
+      ? labels.emptyMessage
+      : labels.emptyDatasetMessage;
   const { meta } = serverData;
 
   return (
@@ -149,6 +150,15 @@ export default function TCDBRankingTableClient({
       role="region"
     >
       <DataToolbar
+        view={
+          currentPath === "/cardattack/clans" && !isPending
+            ? {
+                path: currentPath,
+                total: meta.total,
+                options: sportOptions?.map((option) => option.value),
+              }
+            : undefined
+        }
         ariaLabel="Ranking controls"
         search={
           <form

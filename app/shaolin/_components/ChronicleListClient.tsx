@@ -6,6 +6,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { useMemo } from "react";
 import {
+  clearDirectoryFields,
   useDirectoryField,
   useDirectorySearch,
 } from "@/components/directory/useDirectoryField";
@@ -182,14 +183,17 @@ export default function ChronicleListClient({
     query.length > 0 || alterEgo !== "" || sort !== "newest";
 
   function resetFilters() {
-    setQuery("");
-    setAlterEgo("");
-    setSort("newest");
+    clearDirectoryFields(["q", "alterEgo", "sort"]);
   }
 
   return (
     <div className="space-y-4" aria-label={archiveLabel}>
       <DataToolbar
+        view={{
+          path: directoryHref,
+          total: sortedRows.length,
+          options: alterEgos,
+        }}
         ariaLabel={controlsLabel}
         search={
           <TableSearch
@@ -305,7 +309,9 @@ export default function ChronicleListClient({
           ))
         ) : (
           <Card as="li" className="p-3 text-sm text-ink/70">
-            No chronicles match these filters.
+            {rows.length
+              ? "No chronicles match these filters."
+              : "No chronicles have been published yet."}
           </Card>
         )}
       </ul>
@@ -375,7 +381,9 @@ export default function ChronicleListClient({
             ))
           ) : (
             <TableEmptyRow colSpan={4}>
-              No chronicles match these filters.
+              {rows.length
+                ? "No chronicles match these filters."
+                : "No chronicles have been published yet."}
             </TableEmptyRow>
           )}
         </TBody>

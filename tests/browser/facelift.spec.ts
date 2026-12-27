@@ -766,3 +766,139 @@ for (const width of [390, 1440]) {
     await expect(page.getByRole("searchbox")).toHaveValue("2001 Upper Deck");
   });
 }
+
+for (const width of [375, 1440]) {
+  test(`one reset restores the complete view with Back at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await mount(
+      page,
+      "cardattack/set-collector?q=missing&category=basketball&sort=progress&page=2&pageSize=50&other=keep#results",
+    );
+    const previous = page.url();
+    await expect(
+      page
+        .getByText("No tracked sets match these filters.")
+        .filter({ visible: true }),
+    ).toBeVisible();
+    const clear = page.getByRole("button", { name: "Clear filters" });
+    await clear.press("Enter");
+    await expect(page).toHaveURL(/\?pageSize=50&other=keep#results$/);
+    await page.goBack();
+    await expect(page).toHaveURL(previous);
+    await expect(clear).toBeVisible();
+    await page.goForward();
+    await expect(clear).toHaveCount(0);
+  });
+}
+
+test("page jump waits for submission and follows browser history", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 850 });
+  await mount(page, "?sort=reverse");
+  await page.evaluate(() => (document.documentElement.style.fontSize = "125%"));
+  const jump = page.getByLabel("Go to page");
+  await jump.fill("4");
+  await jump.press("Enter");
+  await expect(page).not.toHaveURL(/page=/);
+  await jump.fill("3");
+  await expect(page).not.toHaveURL(/page=/);
+  await jump.press("Enter");
+  await expect(page).toHaveURL(/sort=reverse&page=3/);
+  await page.goBack();
+  await expect(page).toHaveURL(/sort=reverse$/);
+  await page.getByRole("searchbox").fill("missing");
+  await expect(jump).toHaveCount(0);
+});
+
+test("Clans commits just the submitted server page", async ({ page }) => {
+  await mount(page, "cardattack/clans?q=league&sort=rank");
+  await page.getByLabel("Go to page").fill("5");
+  await page.getByRole("button", { name: "Go", exact: true }).click();
+  await expect(page).toHaveURL(/q=league&sort=rank&page=5/);
+  await expect(page.getByText("Page 5 of 5", { exact: false })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/q=league&sort=rank$/);
+});
+
+for (const width of [390, 1440]) {
+  test(`share applied public controls into an independent browser at ${width}px`, async ({
+    page,
+    browser,
+  }, info) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "share", {
+        value: async ({ url }: ShareData) => {
+          document.body.dataset.shared = url;
+        },
+      });
+    });
+    const fresh = await browser.newPage({
+      viewport: { width: width === 390 ? 1440 : 390, height: 900 },
+    });
+    try {
+      for (const path of [
+        "cardattack/set-collector?category=basketball&sort=progress",
+        "shaolin?sort=oldest&alterEgo=mark2",
+        "cardattack/clans?q=league&sort=rank&page=3",
+        "theabbott/crates?sort=title",
+        "unclejimmy/bricks?sort=name",
+      ]) {
+        await mount(
+          page,
+          path + "&returnTo=/admin&session=redacted&utm_source=x#private",
+        );
+        const button = page.getByRole("button", { name: "Share this view" });
+        if (path.startsWith("cardattack/set")) {
+          await page.getByLabel("Sort tracked sets").selectOption("year");
+          await page.getByLabel("Sort tracked sets").selectOption("progress");
+        }
+        await button.press("Enter");
+        await expect(button).toBeFocused();
+        const url = new URL(
+          (await page.locator("body").getAttribute("data-shared"))!,
+        );
+        expect(url.origin).toBe("http://directory.test");
+        expect(url.hash).toBe("");
+        expect(Object.fromEntries(url.searchParams)).toEqual(
+          Object.fromEntries(new URLSearchParams(path.split("?")[1])),
+        );
+        await mount(fresh, url.pathname.slice(1) + url.search);
+        const controls = (p: Page) =>
+          p
+            .locator("main select, main input[type=search]")
+            .evaluateAll((nodes) =>
+              nodes.map((n) => (n as HTMLInputElement).value),
+            );
+        await expect.poll(() => controls(fresh)).toEqual(await controls(page));
+        const results = (p: Page) =>
+          p
+            .locator("main a[href]")
+            .evaluateAll((nodes) =>
+              nodes.map((node) => (node as HTMLAnchorElement).pathname),
+            );
+        await expect.poll(() => results(fresh)).toEqual(await results(page));
+        await expect(fresh.locator("main a[href]").first()).toBeAttached();
+        await expect(
+          fresh.getByRole("button", { name: "Clear filters" }),
+        ).toBeVisible();
+        await fresh.getByRole("button", { name: "Clear filters" }).click();
+        await expect(fresh).not.toHaveURL(url.href);
+        await fresh.goBack();
+        await expect(fresh).toHaveURL(url.href);
+        await fresh.goForward();
+        await expect(fresh).not.toHaveURL(url.href);
+        await page.screenshot({
+          path: info.outputPath(
+            path.split("?")[0].replaceAll("/", "-") + "-" + width + ".png",
+          ),
+        });
+      }
+    } finally {
+      await fresh.close();
+    }
+  });
+}

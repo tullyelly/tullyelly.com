@@ -7,6 +7,7 @@ import TableSearch, { useTableSearch } from "@/components/ui/TableSearch";
 import TablePager from "@/components/ui/TablePager";
 import { PageState } from "@/components/ui/PageState";
 import {
+  clearDirectoryFields,
   useDirectoryField,
   useDirectorySearch,
 } from "@/components/directory/useDirectoryField";
@@ -61,6 +62,7 @@ export default function IdentityDirectoryClient({
   return (
     <section aria-label={`${title} directory`} className="space-y-4">
       <DataToolbar
+        view={{ path: directoryHref, total: rows.length }}
         search={
           <TableSearch
             query={q}
@@ -85,8 +87,7 @@ export default function IdentityDirectoryClient({
             <button
               className="btn"
               onClick={() => {
-                setQ("");
-                setSort("name");
+                clearDirectoryFields(["q", "sort"]);
               }}
             >
               Clear filters

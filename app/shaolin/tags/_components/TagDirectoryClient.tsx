@@ -6,6 +6,7 @@ import TagLink from "@/components/tags/TagLink";
 import Link from "next/link";
 import { useMemo } from "react";
 import {
+  clearDirectoryFields,
   useDirectoryField,
   useDirectorySearch,
 } from "@/components/directory/useDirectoryField";
@@ -147,6 +148,7 @@ export default function TagDirectoryClient({
   return (
     <div className="space-y-4" aria-label="Chronicle tag directory">
       <DataToolbar
+        view={{ path: "/shaolin/tags", total: sortedRows.length }}
         ariaLabel="Tag directory controls"
         search={
           <TableSearch
@@ -177,8 +179,7 @@ export default function TagDirectoryClient({
             <button
               className="btn"
               onClick={() => {
-                setQuery("");
-                setSort("usage");
+                clearDirectoryFields(["q", "sort"]);
               }}
             >
               Clear filters

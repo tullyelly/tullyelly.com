@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { useDirectoryField } from "@/components/directory/useDirectoryField";
+import {
+  clearDirectoryFields,
+  useDirectoryField,
+} from "@/components/directory/useDirectoryField";
 import { useDirectoryPagination } from "@/components/directory/useDirectoryPagination";
 import TablePager from "@/components/ui/TablePager";
 
@@ -88,14 +91,16 @@ export default function TcdbTradePartnerListClient({
       : "No trade partners match these filters.";
 
   function clearControls() {
-    setQuery("");
-    setRecognition("");
-    setSort("latest");
+    clearDirectoryFields(["q", "recognition", "sort"]);
   }
 
   return (
     <div id="trade-partner-data-view" className="space-y-4">
       <DataToolbar
+        view={{
+          path: "/cardattack/tcdb-trade-partners",
+          total: pagination.total,
+        }}
         ariaLabel="Trade partner controls"
         search={
           <TableSearch
