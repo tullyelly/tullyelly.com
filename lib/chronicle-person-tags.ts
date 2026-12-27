@@ -36,7 +36,7 @@ function isChroniclePersonTagUsage(
   );
 }
 
-function getPersonTagUsages(
+export function getPersonTagUsages(
   post: ChroniclePersonTagSource,
   includeClanTagUsages = true,
 ): ChroniclePersonTagUsage[] {
