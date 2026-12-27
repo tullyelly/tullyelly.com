@@ -216,15 +216,27 @@ export function ComparisonPlot({ rows, selected, select, testId }: PlotProps) {
         const active = selected.id === row.id;
         const reading = row.values[0];
         return (
-          <button
-            type="button"
+          <div
             key={row.id}
-            aria-pressed={active}
-            onClick={() => select(row.id)}
-            className="grid min-h-11 w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 rounded-lg p-2 text-left text-sm font-semibold text-[var(--green)] focus-visible:outline-2 focus-visible:outline-[var(--blue)] aria-pressed:bg-[var(--cream)]"
+            className={`relative grid min-h-11 min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 rounded-lg p-2 text-sm font-semibold text-[var(--green)] ${active ? "bg-[var(--cream)]" : ""}`}
           >
-            <span className="wrap-anywhere">{row.label}</span>
-            <strong>
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 wrap-anywhere">
+              <button
+                type="button"
+                aria-pressed={active}
+                onClick={() => select(row.id)}
+                className="min-w-0 text-left after:absolute after:inset-0 after:z-10 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-[var(--blue)]"
+              >
+                <span>{row.label}</span>
+                <span className="sr-only"> {reading.text}</span>
+              </button>
+              {active && row.selectedLink && (
+                <span className="relative z-20 min-w-0">
+                  {row.selectedLink}
+                </span>
+              )}
+            </div>
+            <strong aria-hidden="true">
               {reading.value === null ? reading.text : count(reading.value)}
             </strong>
             <span
@@ -249,7 +261,7 @@ export function ComparisonPlot({ rows, selected, select, testId }: PlotProps) {
                 </BarChart>
               </ResponsiveContainer>
             </span>
-          </button>
+          </div>
         );
       })}
     </div>

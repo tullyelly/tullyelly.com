@@ -26,10 +26,11 @@ type Props = {
   height?: number;
 };
 
-function Values({ row }: { row: Observation }) {
+function Values({ row, showLink }: { row: Observation; showLink?: boolean }) {
   return (
     <>
       <strong>{row.label}</strong>
+      {showLink && <> {row.selectedLink}</>}
       {row.values.map((v) => (
         <p key={v.text} className="!m-0">
           {v.text}
@@ -144,7 +145,7 @@ export function Explorer({
               : "rounded-lg border-l-4 border-[var(--blue)] bg-[color-mix(in_srgb,var(--blue)_6%,white)] p-3"
           }
         >
-          <Values row={selected} />
+          <Values row={selected} showLink={single} />
         </div>
         {!bars &&
           !single &&

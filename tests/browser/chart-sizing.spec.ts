@@ -690,21 +690,26 @@ test("linked Homie details fit the phone with enlarged text", async ({
   await page.evaluate(() => {
     document.documentElement.style.fontSize = "20px";
   });
-  await page.getByRole("link", { name: "View data" }).click();
-  await expect(page).toHaveURL(/#homie-tag-details$/);
-  await expect(page.getByRole("link", { name: "#freak" })).toHaveAttribute(
+  const plot = page.getByTestId("homie-tag-usage-chart");
+  await expect(plot.getByRole("link", { name: "#freak" })).toHaveAttribute(
     "href",
     "/cardattack/homies/freak",
   );
-  const table = page.getByRole("table");
-  await expect(table.getByRole("columnheader").last()).toHaveText(
-    "Published Chronicles",
+  await plot.getByRole("button").nth(1).press("Enter");
+  await page.keyboard.press("Tab");
+  const link = plot.getByRole("link");
+  await expect(link).toBeFocused();
+  await expect(link).toHaveText("#homie2");
+  await expect(link).toHaveAttribute("href", "/cardattack/homies/homie2");
+  await link.click({ trial: true });
+  const firstBar = plot.locator(".recharts-bar-rectangle path").first();
+  const box = await firstBar.boundingBox();
+  if (!box) throw new Error("Missing first bar");
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(link).toHaveText("#freak");
+  expect(await plot.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
   );
-  expect(
-    await table.evaluate(
-      (el) => el.scrollWidth <= el.parentElement!.clientWidth,
-    ),
-  ).toBe(true);
   expect(errors).toEqual([]);
 });
 test("each migrated view expands and returns focus without losing observations", async ({

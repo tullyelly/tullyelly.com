@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { fmtDate, parseDateish } from "@/lib/datetime";
 
 export const count = new Intl.NumberFormat("en-US").format;
@@ -10,6 +11,7 @@ export type Reading = {
 export type Observation = {
   id: string;
   label: string;
+  selectedLink?: ReactNode;
   x: number;
   tick: string;
   values: Reading[];

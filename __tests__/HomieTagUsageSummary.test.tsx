@@ -1,16 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import HomieTagUsageSummary from "@/app/cardattack/homies/_components/HomieTagUsageSummary";
 
-jest.mock("@/app/cardattack/homies/_components/HomieTagUsageChart", () => ({
-  __esModule: true,
-  default: ({ rows }: { rows: unknown[] }) => (
-    <div data-testid="homie-tag-usage-chart">{rows.length} rows</div>
-  ),
-}));
-
 describe("HomieTagUsageSummary", () => {
-  it("renders a responsive chart and linked key table", () => {
-    const { container } = render(
+  it("links the only homie even when there are no comparison bars", () => {
+    render(
       <HomieTagUsageSummary
         rows={[
           {
@@ -24,19 +17,11 @@ describe("HomieTagUsageSummary", () => {
       />,
     );
 
-    expect(screen.getByTestId("homie-tag-usage-chart")).toHaveTextContent(
-      "1 rows",
-    );
     expect(screen.getByRole("link", { name: "#freak" })).toHaveAttribute(
       "href",
       "/cardattack/homies/freak",
     );
-    expect(screen.getByText("Giannis Antetokounmpo")).toBeInTheDocument();
-    expect(
-      screen.queryByRole("heading", { name: "Tag key" }),
-    ).not.toBeInTheDocument();
-    expect(container.querySelector(".lg\\:grid-cols-2")).toBeInTheDocument();
-    expect(container.querySelector(".items-stretch")).toBeInTheDocument();
-    expect(container.querySelectorAll(".lg\\:h-full")).toHaveLength(2);
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    expect(screen.queryByText("Mentions by tag")).not.toBeInTheDocument();
   });
 });
