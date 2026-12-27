@@ -10,12 +10,15 @@ export type HomieTagUsageDatum = {
   href: string;
 };
 export default function HomieTagUsageChart({
+  overview,
   rows,
 }: {
+  overview?: boolean;
   rows: HomieTagUsageDatum[];
 }) {
   return (
     <Comparison
+      overview={overview}
       items={rows.map((r) => ({
         id: r.tag,
         name: r.name,
@@ -31,7 +34,7 @@ export default function HomieTagUsageChart({
         detail: `${r.chronicleCount} distinct Chronicle${r.chronicleCount === 1 ? "" : "s"}`,
       }))}
       unit="mentions"
-      title="Homie mentions"
+      title={overview ? "Chronicle mentions" : "Homie mentions"}
       scope="Top ten across all published Chronicles, independent of directory filters."
       testId="homie-tag-usage-chart"
       empty="No homie tags have been used in published Chronicles yet."

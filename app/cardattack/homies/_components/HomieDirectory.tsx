@@ -15,7 +15,7 @@ import {
 import { fmtDate } from "@/lib/datetime";
 import { Card } from "@ui";
 import * as Dialog from "@ui/dialog";
-import SectionHeader from "@/components/layout/SectionHeader";
+
 import DataToolbar, { DataResultCount } from "@/components/ui/DataToolbar";
 import {
   Table,
@@ -261,28 +261,25 @@ export default function HomieDirectory({
 
   return (
     <div className="space-y-4">
-      <SectionHeader
-        id="homie-directory-heading"
-        eyebrow="cardattack directory"
-        title="Homie Directory"
-        description="Search the roster or narrow it by current collection trend."
-        actions={
-          canUpdate ? (
-            <button
-              className="btn whitespace-nowrap"
-              aria-pressed={unlocked}
-              disabled={pendingIds.size > 0}
-              onClick={toggleEditing}
-            >
-              {pendingIds.size > 0
-                ? "Saving changes..."
-                : unlocked
-                  ? "Lock Editing"
-                  : "Unlock Editing"}
-            </button>
-          ) : null
-        }
-      />
+      <header className={canUpdate ? "flex justify-end" : "sr-only"}>
+        <h2 className="sr-only" id="homie-directory-heading">
+          Homie Directory
+        </h2>
+        {canUpdate ? (
+          <button
+            className="btn whitespace-nowrap"
+            aria-pressed={unlocked}
+            disabled={pendingIds.size > 0}
+            onClick={toggleEditing}
+          >
+            {pendingIds.size > 0
+              ? "Saving changes..."
+              : unlocked
+                ? "Lock Editing"
+                : "Unlock Editing"}
+          </button>
+        ) : null}
+      </header>
       <DataToolbar
         view={{ path: "/cardattack/homies", total: filtered.length }}
         ariaLabel="Homie directory controls"

@@ -3,14 +3,14 @@ import { getTagAliasSnapshot } from "@/lib/tag-aliases-server";
 import { makeListGenerateMetadata } from "@/lib/seo/factories";
 import { unstable_cache } from "next/cache";
 import DataPageShell from "@/components/layout/DataPageShell";
-import PageIntro from "@/components/layout/PageIntro";
+
 import { canCurrentUser } from "@/lib/authz";
 import { listHomieDirectory } from "@/lib/data/homies";
 import { listChroniclePersonTagCounts } from "@/lib/chronicle-person-tags";
 import { getCurrentDateIso } from "./_lib/getCurrentDate";
 import AddSnapshotButton from "./_components/AddSnapshotButton";
 import HomieDirectory from "./_components/HomieDirectory";
-import HomieTagUsageSummary from "./_components/HomieTagUsageSummary";
+import HomieOverview from "./_components/HomieOverview";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -68,11 +68,10 @@ export default async function Page(_props?: {
       : [];
   });
   return (
-    <DataPageShell>
-      <PageIntro
-        eyebrow="cardattack"
-        title="Homies"
-        description="The public homie directory, with current TCDb collection rankings where available."
+    <DataPageShell contentClassName="space-y-4">
+      <HomieOverview
+        rows={rows}
+        tagUsage={tagUsage}
         actions={
           canCreate ? (
             <AddSnapshotButton
@@ -88,7 +87,7 @@ export default async function Page(_props?: {
           ) : null
         }
       />
-      <HomieTagUsageSummary rows={tagUsage} />
+
       <section aria-labelledby="homie-directory-heading">
         <HomieDirectory
           initialRows={rows.map((row) => ({
