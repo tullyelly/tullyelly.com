@@ -618,6 +618,14 @@ for (const width of [375, 1440]) {
           .getByRole("dialog")
           .getByText("Players on the cards", { exact: true }),
       ).toBeVisible();
+      const playerLink = page.getByRole("button", {
+        name: "Homies",
+        exact: true,
+      });
+      await expect(playerLink).toHaveAccessibleDescription(
+        "Players on the cards",
+      );
+      await playerLink.evaluate((el) => el.scrollIntoView({ block: "center" }));
       await page.screenshot({
         path: info.outputPath(`navigation-${width}.png`),
         fullPage: true,

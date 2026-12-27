@@ -630,6 +630,7 @@ export default function MobileDrawer({
                       const isExpanded = expandedPersona === key;
                       const buttonId = `mobile-drawer-root-${item.id}`;
                       const hint = destinationCopy("/" + key)?.hint;
+                      const hintId = hint ? `${buttonId}-hint` : undefined;
                       const panelId = `mobile-drawer-persona-panel-${key}`;
                       return (
                         <div
@@ -645,7 +646,7 @@ export default function MobileDrawer({
                             <button
                               type="button"
                               id={buttonId}
-                              aria-description={hint}
+                              aria-describedby={hintId}
                               className={cn(
                                 drawerActionClasses,
                                 isExpanded && "rounded-b-none bg-black/5",
@@ -655,7 +656,7 @@ export default function MobileDrawer({
                               onClick={() => handleTogglePersona(key)}
                             >
                               <Icon name={item.iconKey} className="size-5" />
-                              <DestinationLabel hint={hint}>
+                              <DestinationLabel hint={hint} hintId={hintId}>
                                 {label}
                               </DestinationLabel>
                               <Lucide.ChevronRight
@@ -685,11 +686,14 @@ export default function MobileDrawer({
                                       link.external || link.href === "/" + key
                                         ? undefined
                                         : destinationCopy(link.href)?.hint;
+                                    const detailId = detail
+                                      ? `mobile-hint-${key}-${link.id}`
+                                      : undefined;
                                     return (
                                       <button
                                         type="button"
                                         key={link.id}
-                                        aria-description={detail}
+                                        aria-describedby={detailId}
                                         id={`mobile-drawer-persona-${key}-${link.id}`}
                                         className={cn(
                                           drawerPersonaLinkClasses,
@@ -707,7 +711,10 @@ export default function MobileDrawer({
                                           name={link.iconKey}
                                           className="size-5"
                                         />
-                                        <DestinationLabel hint={detail}>
+                                        <DestinationLabel
+                                          hint={detail}
+                                          hintId={detailId}
+                                        >
                                           {link.label}
                                         </DestinationLabel>
                                         {link.external ? (

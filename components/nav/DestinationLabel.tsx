@@ -4,17 +4,20 @@ import type { ReactNode } from "react";
 export function DestinationLabel({
   children,
   hint,
+  hintId,
 }: {
   children: ReactNode;
   hint?: string;
+  hintId?: string;
 }) {
   return (
     <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
       {children}
       {hint && (
         <span
+          id={hintId}
           aria-hidden="true"
-          className="block text-xs font-normal leading-4 opacity-80"
+          className="block text-xs font-normal leading-4 text-[color:var(--ink)] opacity-80"
         >
           {hint}
         </span>
