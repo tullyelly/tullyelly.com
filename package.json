@@ -229,7 +229,7 @@
     "jiti": "^2.7.0",
     "jsdom": "^26.1.0",
     "lint-staged": "^15.2.0",
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.3",
     "prisma": "7.10.1",
     "remark-directive": "^3.0.0",
     "remark-frontmatter": "^5.0.0",
