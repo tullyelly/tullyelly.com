@@ -139,3 +139,36 @@ Command search shows exact labels first, including every matching persona.
 Without an exact label it uses exact keyword matches, then falls back to
 the existing fuzzy search if neither matches. Full site search keeps its
 existing scoring and Chronicle sources.
+
+## People and groups in submitted searches
+
+Submitting Search all tullyelly or visiting `/search?q=Giannis` uses the same
+server search. Up to four identities appear before up to 30 ordinary results.
+Exact public names lead, followed by exact tags, reviewed aliases and published
+nicknames. Prefixes require three characters. Names and canonical slugs settle
+ties. Membership and collecting reasons never supply search names.
+
+The filtered menu must contain the subject's directory. The tag snapshot must
+confirm the kind, role and clickability. Profiles require an exact local route.
+CardAttack checks matching ranking rows in one batch. The archive requires
+Chronicle tags access and at least one published post. Repeated tags and aliases
+in one post count once. Missing archive access hides the count. A verified zero
+has no link. If profile validation fails, an eligible archive can still appear.
+Missing metadata leaves ordinary results available. Direct destinations are
+removed from ordinary results before applying the limit.
+
+### Acceptance walkthrough
+
+1. Signed out, submit Giannis from command search. Compare the CardAttack player
+   and Uncle Jimmy squad. Try Greek Freak, freak and Giannis Lovefest separately.
+2. Tab to Profile and press Enter. Go Back, open the tagged Chronicles and
+   compare the count. Repeat with touch and use Back and Forward.
+3. Check lebron-james and king-james for one canonical person. Try music artists,
+   doom vomitspit, an unknown term and Clear search.
+4. With restricted navigation, check that a missing directory supplies no
+   direct match. Use the search Jest fixtures for metadata failure and stale links.
+
+[Desktop](evidence/wu-1496/desktop.png) and [phone](evidence/wu-1496/phone.png)
+show the server-rendered search page with site CSS, local published Chronicles
+and two controlled public identities. Chromium exercised native links and
+history against intercepted destinations. Live navigation remains a preview check.

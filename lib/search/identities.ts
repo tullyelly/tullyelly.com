@@ -1,7 +1,5 @@
-import {
-  getPersonTagUsages,
-  type ChroniclePersonTagSource,
-} from "@/lib/chronicle-person-tags";
+import { getPersonTagUsages } from "@/lib/chronicle-tag-usages";
+import type { ChroniclePersonTagSource } from "@/lib/chronicle-person-tags";
 import { readIdentityMetadata } from "@/lib/identity";
 import { canonicalTagSlug, type TagAliasIndex } from "@/lib/tag-aliases";
 import { getDefaultTagHref } from "@/lib/tags";
@@ -35,7 +33,11 @@ export function collectIdentities(
   const subjects = new Map<string, SearchIdentity>();
   const canBrowse = visible.has("/shaolin/tags");
   for (const [slug, row] of metadata) {
-    if (!row.isClickable || aliases.has(slug) || !/^[a-z0-9_-]+$/.test(slug))
+    if (
+      !row.isClickable ||
+      aliases.has(slug) ||
+      !/^[a-z0-9_-]+(?:\.[a-z0-9_-]+)*$/.test(slug)
+    )
       continue;
     const { kind, contexts } = readIdentityMetadata(row.meta);
     for (const [persona, path, role, type, context] of directories) {
@@ -49,6 +51,7 @@ export function collectIdentities(
         row.hrefKind !== (role === "fam" ? "squad" : role)
       )
         continue;
+      // A stale profile must not suppress an independently verified archive.
       const profile =
         row.href === href && (!entry.href || entry.href === href)
           ? href

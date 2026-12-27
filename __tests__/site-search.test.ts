@@ -243,3 +243,20 @@ test("direct links are bounded and removed before limiting regular results", asy
   expect(identities).toHaveLength(4);
   expect(results.map((r) => r.href)).toEqual([directory]);
 });
+
+test("metadata failure preserves regular results and empty input skips work", async () => {
+  mockMetadata.mockClear().mockRejectedValueOnce(new Error("offline"));
+  mockGetMenu.mockResolvedValue({ tree: menuTree });
+  mockGetPublishedPosts.mockReturnValue([post()]);
+  expect(await searchResults(" ")).toEqual({ identities: [], results: [] });
+  expect(mockMetadata).not.toHaveBeenCalled();
+  const warning = jest.spyOn(console, "warn").mockImplementation(() => {});
+  try {
+    const result = await searchResults("teams");
+    expect(result.identities).toEqual([]);
+    expect(result.results[0]?.href).toBe("/cardattack/clans");
+    expect(mockMetadata).toHaveBeenCalledTimes(1);
+  } finally {
+    warning.mockRestore();
+  }
+});

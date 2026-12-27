@@ -3,7 +3,7 @@ jest.mock("contentlayer/generated", () => ({ allPosts: [] }));
 jest.mock("@/lib/db", () => ({ sql: jest.fn() }));
 jest.mock("@/lib/env", () => ({ isNextBuild: () => false }));
 import { sql } from "@/lib/db";
-import { collectIdentities } from "@/lib/search/identities";
+import { collectIdentities, rankIdentities } from "@/lib/search/identities";
 import { verifyProfiles } from "@/lib/search/identity-routes";
 const row = {
   slug: "freak",
@@ -53,7 +53,6 @@ test("visibility and stale profiles fail closed independently", async () => {
   ).toEqual([]);
 });
 
-import { rankIdentities } from "@/lib/search/identities";
 test("exact names and nicknames beat prefixes without merging homonyms", () => {
   const player = {
     slug: "freak",
@@ -74,4 +73,59 @@ test("exact names and nicknames beat prefixes without merging homonyms", () => {
   expect(rankIdentities(matches, "GREEK   freak")).toEqual([player]);
   expect(rankIdentities(matches, "doom vomitspit")).toEqual([]);
   expect(rankIdentities(matches, "gi")).toEqual([]);
+});
+
+test("one route read covers all candidates, keeping only confirmed destinations", async () => {
+  jest
+    .mocked(sql)
+    .mockClear()
+    .mockResolvedValue([{ href: row.href }]);
+  const matches = Array.from({ length: 60 }, (_, i) => ({
+    slug: i ? "team-" + i : "freak",
+    name: "Example",
+    context: "CardAttack",
+    terms: [],
+    profile: i ? "/cardattack/clans/team-" + i : row.href,
+  }));
+  expect(await verifyProfiles(matches)).toEqual([matches[0]]);
+  expect(sql).toHaveBeenCalledTimes(1);
+});
+test("disabled and arbitrary links never become profiles", () => {
+  for (const href of [
+    "https://example.org",
+    "/admin",
+    "//example.org",
+    "/cardattack/homies/other",
+  ]) {
+    const data = new Map([["freak", { ...row, href }]]);
+    expect(collectIdentities([post], new Map(), data, menu)[0]).toMatchObject({
+      archive: "/shaolin/tags/freak",
+      profile: undefined,
+    });
+  }
+  expect(
+    collectIdentities(
+      [post],
+      new Map(),
+      new Map([["freak", { ...row, isClickable: false }]]),
+      menu,
+    ),
+  ).toEqual([]);
+});
+
+test("dotted tags retain their own archive when the profile points elsewhere", () => {
+  const slug = "a.b";
+  const data = new Map([
+    [slug, { ...row, slug, href: "/cardattack/homies/a-b" }],
+  ]);
+  const posts = [{ slug: "example", tags: [slug] }];
+  expect(collectIdentities(posts, new Map(), data, menu)).toEqual([
+    expect.objectContaining({
+      archive: "/shaolin/tags/a.b",
+      profile: undefined,
+    }),
+  ]);
+  expect(
+    collectIdentities(posts, new Map(), data, new Set(["/shaolin/tags"])),
+  ).toEqual([]);
 });
