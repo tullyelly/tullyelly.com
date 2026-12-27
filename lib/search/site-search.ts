@@ -1,4 +1,11 @@
 import "server-only";
+import { getTagMetadataSnapshot } from "@/lib/tags-server";
+import {
+  collectIdentities,
+  rankIdentities,
+  type SearchIdentity,
+} from "./identities";
+import { verifyProfiles } from "./identity-routes";
 import { getTagAliasSnapshot } from "@/lib/tag-aliases-server";
 import { equivalentTagSlugs, type TagAliasIndex } from "@/lib/tag-aliases";
 
@@ -143,23 +150,52 @@ export function rankSiteSearchDocuments(
     .slice(0, Math.floor(limit));
 }
 
-export async function searchSite(
+export async function searchResults(
   query: string,
   limit = DEFAULT_SITE_SEARCH_LIMIT,
-): Promise<SiteSearchResult[]> {
-  if (!normalize(query)) return [];
-
-  const [{ tree }, posts, aliases] = await Promise.all([
+) {
+  if (!normalize(query)) return { identities: [], results: [] };
+  const [{ tree }, aliases] = await Promise.all([
     getMenu(),
-    Promise.resolve(getPublishedPosts()),
     getTagAliasSnapshot(),
   ]);
-  return rankSiteSearchDocuments(
-    [
-      ...buildPageDocuments(tree, aliases),
-      ...buildChronicleDocuments(posts, aliases),
-    ],
+  const posts = getPublishedPosts();
+  const pages = buildPageDocuments(tree, aliases);
+  const visible = new Set(
+    pages
+      .filter((page) => !page.external)
+      .map((page) => canonicalHref(page.href)),
+  );
+  let identities: SearchIdentity[] = [];
+  try {
+    const candidates = collectIdentities(
+      posts,
+      aliases,
+      await getTagMetadataSnapshot(),
+      visible,
+    );
+    identities = (
+      await verifyProfiles(rankIdentities(candidates, query))
+    ).slice(0, 4);
+  } catch {
+    console.warn("[search] Identity matches unavailable");
+  }
+  const direct = new Set(
+    identities.flatMap((match) => [match.profile, match.archive]),
+  );
+  const results = rankSiteSearchDocuments(
+    [...pages, ...buildChronicleDocuments(posts, aliases)].filter(
+      (doc) => !direct.has(canonicalHref(doc.href)),
+    ),
     query,
     limit,
   );
+  return { identities, results };
+}
+
+export async function searchSite(
+  query: string,
+  limit = DEFAULT_SITE_SEARCH_LIMIT,
+) {
+  return (await searchResults(query, limit)).results;
 }

@@ -1,3 +1,9 @@
+const mockMetadata = jest.fn().mockResolvedValue(new Map());
+jest.mock("@/lib/tags-server", () => ({
+  getTagMetadataSnapshot: () => mockMetadata(),
+}));
+jest.mock("contentlayer/generated", () => ({ allPosts: [] }));
+jest.mock("@/lib/db", () => ({ sql: jest.fn() }));
 const mockTagAliases = jest.fn().mockResolvedValue(new Map());
 jest.mock("@/lib/tag-aliases-server", () => ({
   getTagAliasSnapshot: () => mockTagAliases(),
@@ -38,6 +44,7 @@ jest.mock("@/lib/blog", () => ({
 import {
   rankSiteSearchDocuments,
   searchSite,
+  searchResults,
   type SiteSearchDocument,
 } from "@/lib/search/site-search";
 
@@ -198,3 +205,41 @@ test.each(["doom vomitspit", "vomitspit doom"])(
     ]);
   },
 );
+
+test("direct links are bounded and removed before limiting regular results", async () => {
+  const directory = "/unclejimmy/squads";
+  const data = new Map(
+    Array.from({ length: 6 }, (_, i) => {
+      const slug = "team-" + i;
+      return [
+        slug,
+        {
+          slug,
+          displayName: "Team " + i,
+          href: directory + "/" + slug,
+          hrefKind: "squad",
+          isClickable: true,
+          meta: {
+            identity: {
+              kind: "group",
+              contexts: { unclejimmy: { role: "squad" } },
+            },
+          },
+        },
+      ];
+    }),
+  );
+  mockMetadata.mockResolvedValueOnce(data);
+  mockGetMenu.mockResolvedValueOnce({
+    tree: [directory, directory + "/team-0/"].map((href) => ({
+      kind: "link",
+      id: href,
+      label: "Team",
+      href,
+    })),
+  });
+  mockGetPublishedPosts.mockReturnValueOnce([]);
+  const { identities, results } = await searchResults("team", 1);
+  expect(identities).toHaveLength(4);
+  expect(results.map((r) => r.href)).toEqual([directory]);
+});
