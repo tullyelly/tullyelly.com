@@ -287,3 +287,23 @@ it("landing discovery preserves external destinations and covers every public pe
     }
   }
 });
+it("keeps duplicate names scoped to their persona and omits an empty section", async () => {
+  const { tree } = await getMenu();
+  const { rerender } = render(
+    <PersonaApplications tree={tree} persona="cardattack" />,
+  );
+  expect(screen.getByRole("link", { name: "Homies" })).toHaveAttribute(
+    "aria-description",
+    "Players on the cards",
+  );
+  expect(screen.getByRole("link", { name: "Trades" })).not.toHaveAttribute(
+    "aria-description",
+  );
+  rerender(<PersonaApplications tree={tree} persona="theabbott" />);
+  expect(screen.getByRole("link", { name: "Homies" })).toHaveAttribute(
+    "aria-description",
+    "Music artists",
+  );
+  rerender(<PersonaApplications tree={[]} persona="theabbott" />);
+  expect(screen.queryByRole("navigation")).toBeNull();
+});
