@@ -17,7 +17,15 @@ export const dynamic = "force-dynamic";
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const inputSchema = z
   .object({
-    name: z.string().trim().min(1).max(100),
+    name: z
+      .string()
+      .trim()
+      .min(1)
+      .max(100)
+      .refine(
+        (name) => name.toLowerCase() !== "backfill",
+        "Choose a different name.",
+      ),
     tag_slug: z
       .union([z.string().trim().max(100), z.null()])
       .transform((value) => value || null)
@@ -87,7 +95,9 @@ export async function PATCH(
     );
     const beforeResult = await client.query<HomieValues>(
       `SELECT id, name, tag_slug, drafted, updated_at
-         FROM dojo.homie WHERE id = $1::bigint FOR UPDATE`,
+         FROM dojo.homie
+        WHERE id = $1::bigint AND lower(btrim(name)) <> 'backfill'
+        FOR UPDATE`,
       [idResult.data],
     );
     const before = beforeResult.rows[0];
@@ -143,9 +153,7 @@ export async function PATCH(
     );
     await client.query("COMMIT");
 
-    for (const tag of ["homies", "homie-options"]) {
-      revalidateTag(tag, { expire: 0 });
-    }
+    revalidateTag("homies", { expire: 0 });
     return NextResponse.json({
       ...updated,
       updated_at: updated.updated_at

@@ -142,6 +142,19 @@ describe("POST /api/tcdb/snapshot", () => {
     });
   });
 
+  it("rejects a placeholder ID without auditing or refreshing the roster", async () => {
+    const query = jest.fn().mockResolvedValue({ rows: [] });
+    mockConnect.mockResolvedValue({ query, release: jest.fn() });
+    const res = await POST(makeRequest({ ...basePayload, homie_id: 51 }));
+    expect(res.status).toBe(404);
+    expect(query.mock.calls[1][0]).toContain(
+      "lower(btrim(name)) <> 'backfill'",
+    );
+    expect(query).toHaveBeenLastCalledWith("ROLLBACK");
+    expect(mockWriteAudit).not.toHaveBeenCalled();
+    expect(mockRevalidateTag).not.toHaveBeenCalled();
+  });
+
   describe("success", () => {
     it("persists snapshot and emits side effects", async () => {
       const release = jest.fn();

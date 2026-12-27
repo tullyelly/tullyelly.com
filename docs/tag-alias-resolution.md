@@ -87,7 +87,7 @@ Alias and public tag metadata have no cross-request cache. Direct database edits
 appear on the next refreshed server request; refresh the browser/router to replace
 a persistent layout provider snapshot. No client mount refetch or global session
 cache was added. The existing Homies directory retains its 300-second cache bound
-for names/routes/counts; the existing PATCH expires homies/homie-options after
+for names/routes/counts; the existing PATCH expires the shared homies cache after
 commit. Direct DataGrip edits do not invalidate Next caches by themselves, so
 allow that existing bound or use the existing owner-operated revalidation path.
 Fresh alias resolution still sends an old cached homie route to its current tag.

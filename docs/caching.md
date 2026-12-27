@@ -21,6 +21,9 @@ The public Homies directory caches serialized rows for five minutes under the
 nested serializer changes the meaning of cached output. A helper-only edit may
 leave the callback-based cache key unchanged. Client directory rows accept new
 server snapshots while retaining separately held unsaved edit drafts.
+The directory query excludes reserved rows named `backfill` after trimming spaces
+and folding case. The directory API, chart and snapshot picker use that same
+roster, including real Homies without tags or rankings.
 
 Database refresh and Next data-cache freshness are distinct. A committed derived
 row does not invalidate Next tags by itself. Preserve the affected data helper's

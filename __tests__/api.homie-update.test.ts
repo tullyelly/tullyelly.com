@@ -39,6 +39,7 @@ describe("PATCH /api/homies/[id] cache consistency", () => {
         return Promise.resolve({ rows: [] });
       }
       if (sql.includes("SELECT id, name, tag_slug")) {
+        expect(sql).toContain("lower(btrim(name)) <> 'backfill'");
         return Promise.resolve({
           rows: [
             {
@@ -96,10 +97,7 @@ describe("PATCH /api/homies/[id] cache consistency", () => {
       statements.findIndex((statement) => statement.includes("FOR UPDATE")),
     );
     expect(mockRevalidateTag).toHaveBeenCalledWith("homies", { expire: 0 });
-    expect(mockRevalidateTag).toHaveBeenCalledWith("homie-options", {
-      expire: 0,
-    });
-    expect(mockRevalidateTag).toHaveBeenCalledTimes(2);
+    expect(mockRevalidateTag).toHaveBeenCalledTimes(1);
     expect(release).toHaveBeenCalled();
   });
 });

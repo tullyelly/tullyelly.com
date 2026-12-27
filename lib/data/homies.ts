@@ -52,6 +52,7 @@ export async function listHomieDirectory(): Promise<HomieDirectoryRow[]> {
              r.diff_sign_changed
         FROM dojo.homie AS h
         LEFT JOIN dojo.homie_tcdb_ranking_rt AS r ON r.homie_id = h.id
+       WHERE lower(btrim(h.name)) <> 'backfill'
        ORDER BY r.card_count DESC NULLS LAST, h.name ASC, h.id ASC
     `),
   );

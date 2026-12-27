@@ -101,7 +101,9 @@ export async function POST(req: Request) {
     const insertResult = await client.query<InsertRow>(
       `
       INSERT INTO dojo.homie_tcdb_snapshot (homie_id, card_count, ranking, difference, ranking_at)
-      VALUES ($1${homieIdCast}, $2::int, $3::int, $4::int, $5::date)
+      SELECT id, $2::int, $3::int, $4::int, $5::date
+      FROM dojo.homie
+      WHERE id = $1${homieIdCast} AND lower(btrim(name)) <> 'backfill'
       RETURNING id::text AS id
       `,
       [
@@ -115,7 +117,8 @@ export async function POST(req: Request) {
 
     insertedId = insertResult.rows[0]?.id ?? null;
     if (!insertedId) {
-      throw new Error("Snapshot insert did not return an id");
+      await client.query("ROLLBACK");
+      return NextResponse.json({ error: "HOMIE_NOT_FOUND" }, { status: 404 });
     }
 
     await client.query("COMMIT");

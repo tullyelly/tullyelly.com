@@ -7,7 +7,6 @@ import PageIntro from "@/components/layout/PageIntro";
 import { canCurrentUser } from "@/lib/authz";
 import { listHomieDirectory } from "@/lib/data/homies";
 import { listChroniclePersonTagCounts } from "@/lib/chronicle-person-tags";
-import { getHomieOptions } from "./_lib/getHomieOptions";
 import { getCurrentDateIso } from "./_lib/getCurrentDate";
 import AddSnapshotButton from "./_components/AddSnapshotButton";
 import HomieDirectory from "./_components/HomieDirectory";
@@ -32,25 +31,23 @@ export const generateMetadata = makeListGenerateMetadata({
 });
 
 // Changing a nested serializer does not change unstable_cache's callback key.
-// Version the row contract so old entries with discarded dates are not reused.
+// Keep cached placeholders out of the directory, chart and snapshot picker.
 const readHomies = unstable_cache(
   listHomieDirectory,
-  ["homie-directory", "snapshot-date-v2"],
+  ["homie-directory", "public-roster-v3"],
   { revalidate: 300, tags: ["homies"] },
 );
 
 export default async function Page(_props?: {
   searchParams?: Promise<Record<string, string | undefined> | undefined>;
 }) {
-  const [rows, canCreate, canUpdate, homieOptions, currentDate, aliases] =
-    await Promise.all([
-      readHomies(),
-      canCurrentUser("tcdb.snapshot.create"),
-      canCurrentUser("tcdb.homie.update"),
-      getHomieOptions(),
-      getCurrentDateIso(),
-      getTagAliasSnapshot(),
-    ]);
+  const [rows, canCreate, canUpdate, currentDate, aliases] = await Promise.all([
+    readHomies(),
+    canCurrentUser("tcdb.snapshot.create"),
+    canCurrentUser("tcdb.homie.update"),
+    getCurrentDateIso(),
+    getTagAliasSnapshot(),
+  ]);
   const homiesByTag = new Map(
     rows.flatMap((row) => (row.tag_slug ? [[row.tag_slug, row] as const] : [])),
   );
@@ -79,7 +76,9 @@ export default async function Page(_props?: {
         actions={
           canCreate ? (
             <AddSnapshotButton
-              homieOptions={homieOptions}
+              homieOptions={rows
+                .map(({ id, name }) => ({ value: id, label: name }))
+                .sort((a, b) => a.label.localeCompare(b.label, "en"))}
               defaultRankingDate={
                 currentDate ||
                 rows.find((row) => row.ranking_at)?.ranking_at ||

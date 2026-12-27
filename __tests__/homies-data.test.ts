@@ -89,6 +89,7 @@ describe("homie directory read model", () => {
     const sql = String(queryRowsMock.mock.calls[0]?.[0]);
     expect(sql).toContain("FROM dojo.homie AS h");
     expect(sql).toContain("LEFT JOIN dojo.homie_tcdb_ranking_rt AS r");
+    expect(sql).toContain("WHERE lower(btrim(h.name)) <> 'backfill'");
     expect(sql).toContain("NULLS LAST");
   });
 });
@@ -337,6 +338,7 @@ describe("tcdb clan ranking data helpers", () => {
       unknown[],
     ];
     expect(idQuery).toContain("WHERE homie_id = $1::bigint");
+    expect(idQuery).toContain("lower(btrim(name)) <> 'backfill'");
     expect(idValues).toEqual(["34"]);
   });
 

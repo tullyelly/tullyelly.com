@@ -209,6 +209,7 @@ export async function getHomieTcdbRankingByRouteKey(
                diff_sign_changed
         FROM ${TCDB_TABLE}
         WHERE ${whereSql}
+          AND lower(btrim(name)) <> 'backfill'
         LIMIT 1
       `,
       [param],
