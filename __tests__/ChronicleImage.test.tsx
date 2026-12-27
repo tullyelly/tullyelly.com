@@ -92,3 +92,17 @@ test("encoded spaces resolve to the same image dimensions while preserving the p
     resolveChronicleImageSource("any", "/images/optimus/%2e%2e/missing.webp"),
   ).toBeNull();
 });
+
+test("the same relative Markdown filename retains its full Chronicle identity", () => {
+  for (const slug of ["bonnie", "i-got-next"]) {
+    const src = resolveChronicleImageSource(slug, "dependabots.webp");
+    expect(src).toBe(`/images/optimus/${slug}/dependabots.webp`);
+    expect(getOptimusImageMetadata(src!)).toEqual({
+      width: 1536,
+      height: 1024,
+    });
+  }
+  expect(
+    resolveChronicleImageSource("unmapped-post", "dependabots.webp"),
+  ).toBeNull();
+});

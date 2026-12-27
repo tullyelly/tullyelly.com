@@ -25,7 +25,7 @@ folders via `listOptimusImages` with `naturalImageOrder`. The generated manifest
 keeps its existing `urls` and `images` schema. A physical key never determines
 a label, slide position or saved selection.
 
-[Remote input](../lib/images/optimus-remote.json) is an array, initially empty.
+[Remote input](../lib/images/optimus-remote.json) is a tracked array of verified public WebPs.
 Each reviewed row requires these fields.
 
 | Field         | Meaning                                                                 |
@@ -65,40 +65,44 @@ local file together, regenerate and revalidate, then use normal review and
 release approvals. Keep the previous object available. Never remove a mapping
 while it is the only source of referenced bytes.
 
-For the first host check, GET
-[Dependabots](https://media.tullyelly.com/images/optimus/bonnie/dependabots.webp)
-twice without credentials or redirects. Expect 200, image/webp, 156640 bytes,
-1536 × 1024 and SHA-256
-`51a959997c763853b997c3ce459d7141c6df33ead29a960408aa3fefc3c352a7`.
-Record cache status separately. Exercise that key via `verifyRemote` with a
-temporary in-memory row derived from the original, since a mirror would skip
-the GET. Run this from the repository root after WU-1178.
+### Same filename, different artwork
+
+Both stories can use `![Dependabots](dependabots.webp)`. Match on the full
+logical path, including the Chronicle folder. The two 1536 × 1024 WebPs have
+different bytes even though their names and dimensions match.
+
+| Logical path                                  | Delivery                                                                                   |  Bytes | SHA-256                                                            |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------ | -----: | ------------------------------------------------------------------ |
+| `/images/optimus/bonnie/dependabots.webp`     | Local public file                                                                          | 156640 | `51a959997c763853b997c3ce459d7141c6df33ead29a960408aa3fefc3c352a7` |
+| `/images/optimus/i-got-next/dependabots.webp` | [Public R2 object](https://media.tullyelly.com/images/optimus/i-got-next/dependabots.webp) | 168434 | `5bdb6e01a9b265e321435d886f5f6cfd277b3bf13b51e0844a5801d4bf65a72c` |
+
+To repeat the read-only host check, run the following from the checkout.
+Each pass requires HTTP 200, WebP, the registered length, SHA-256 and decoded
+dimensions. Record the cache header separately. A cold MISS can precede a HIT.
 
 ```sh
 node --input-type=module <<'JS'
-import { readFileSync } from "node:fs";
-import { createHash } from "node:crypto";
-import { remoteImages } from "./lib/images/optimus-remote.mjs";
+import { readCatalog } from "./scripts/optimus-catalog.mjs";
 import { verifyRemote } from "./scripts/verify-optimus.mjs";
-const key = "images/optimus/bonnie/dependabots.webp";
-const original = readFileSync("public/" + key);
-const images = remoteImages([{
-  src: "/" + key, key, width: 1536, height: 1024, bytes: original.length,
-  sha256: createHash("sha256").update(original).digest("hex")
-}]);
+const src = "/images/optimus/i-got-next/dependabots.webp";
+const row = readCatalog().get(src);
+if (!row) throw Error("Missing remote mapping");
 for (let pass = 1; pass <= 2; pass++) {
-  await verifyRemote(images, async (url, options) => {
+  await verifyRemote(new Map([[src, row]]), async (url, options) => {
     const response = await fetch(url, options);
     console.log(pass, response.status, response.headers.get("cf-cache-status"));
     return response;
   });
-  console.log("Verified", images.get("/" + key));
+  console.log("Verified", row);
 }
 JS
 ```
 
-Confirm the [original site URL](https://www.tullyelly.com/images/optimus/bonnie/dependabots.webp)
-and [Bonnie Chronicle](https://www.tullyelly.com/shaolin/bonnie) still work.
+Use `npm run images:verify-remote` for the publication check. For offline
+development, use `npm run prepare:content` and the [fixture tests](validation.md#chronicle-content-profile-wu-1117).
+With both stories present locally, check `/shaolin/bonnie` and
+`/shaolin/i-got-next`, open each image and compare with its logical path.
+Do not copy the remote binary into the second folder to make the check pass.
 
 ## Asset Size Reporting
 

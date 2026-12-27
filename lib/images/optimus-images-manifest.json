@@ -899,6 +899,7 @@
     "/images/optimus/i-dont-wanna/release/release-0.webp",
     "/images/optimus/i-dont-wanna/release/release-1.webp",
     "/images/optimus/i-dont-wanna/rookies.webp",
+    "/images/optimus/i-got-next/dependabots.webp",
     "/images/optimus/i-got-next/roadtrip.webp",
     "/images/optimus/i-speak-french/bucks-n-six.webp",
     "/images/optimus/i-speak-french/early-2000/early-2000-0.webp",
@@ -6980,6 +6981,11 @@
       "src": "/images/optimus/i-dont-wanna/rookies.webp",
       "width": 1920,
       "height": 2550
+    },
+    {
+      "src": "/images/optimus/i-got-next/dependabots.webp",
+      "width": 1536,
+      "height": 1024
     },
     {
       "src": "/images/optimus/i-got-next/roadtrip.webp",

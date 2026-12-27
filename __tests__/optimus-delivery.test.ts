@@ -13,7 +13,9 @@ jest.mock("@/lib/images/optimus-remote.json", () => [
 ]);
 
 test("only mapped logical paths can fetch, failed reads are not cached and the original URL recovers", async () => {
-  const fetcher = jest.spyOn(globalThis, "fetch");
+  const fetcher = jest
+    .spyOn(globalThis, "fetch")
+    .mockRejectedValue(new Error("Unexpected request"));
   try {
     const read = (file: string) =>
       GET(

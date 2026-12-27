@@ -22,7 +22,9 @@ Identify Chronicle versus static route and inspect nearby content and scaffold d
 
 Use [logical image paths](../../../docs/images.md#logical-paths-and-remote-delivery)
 for all consumers. Check local files and the tracked remote input before calling
-an asset missing. Preserve remote-only rows, nested ordering and exact mirror
+an asset missing. Always compare the full logical path. Bonnie and i-got-next
+both use `dependabots.webp` with different bytes and storage. Never substitute
+one for the other. Preserve remote-only rows, nested ordering and exact mirror
 checks. Never put storage keys or provider URLs in MDX. Regenerate offline with
 `npm run prepare:content` and review the manifest diff. Report unverified remote
 availability in advisory reviews. Publication requires checked bytes through
