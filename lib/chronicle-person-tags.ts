@@ -1,3 +1,7 @@
+import {
+  getPersonTagUsages,
+  isChroniclePersonTagUsage,
+} from "./chronicle-tag-usages";
 import { canonicalTagSlug, type TagAliasIndex } from "@/lib/tag-aliases";
 import { allPosts } from "contentlayer/generated";
 
@@ -24,31 +28,6 @@ export type ChroniclePersonTagCount = {
   count: number;
   chronicleCount: number;
 };
-
-function isChroniclePersonTagUsage(
-  value: unknown,
-): value is ChroniclePersonTagUsage {
-  if (!value || typeof value !== "object") return false;
-  const candidate = value as Record<string, unknown>;
-  return (
-    typeof candidate.tag === "string" &&
-    typeof candidate.displayName === "string"
-  );
-}
-
-function getPersonTagUsages(
-  post: ChroniclePersonTagSource,
-  includeClanTagUsages = true,
-): ChroniclePersonTagUsage[] {
-  const usages = [
-    ...(Array.isArray(post.personTagUsages) ? post.personTagUsages : []),
-    ...(includeClanTagUsages && Array.isArray(post.clanTagUsages)
-      ? post.clanTagUsages
-      : []),
-  ];
-
-  return usages.filter(isChroniclePersonTagUsage);
-}
 
 function trimToValue(value: string): string | null {
   const trimmed = value.trim();
