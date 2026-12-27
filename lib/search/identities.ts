@@ -91,3 +91,44 @@ export function collectIdentities(
   }
   return [...subjects.values()].filter((s) => s.profile || s.archive);
 }
+
+function words(text: string) {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[\s-]+/g, " ");
+}
+
+export function rankIdentities(subjects: SearchIdentity[], query: string) {
+  const needle = words(query).trim();
+  if (!needle) return [];
+  const tokens = needle.split(" ");
+  function score(value: string, primary: boolean) {
+    const name = words(value);
+    if (name === needle) return primary ? 6 : 5;
+    if (needle.length < 3) return 0;
+    if (name.startsWith(needle)) return primary ? 4 : 3;
+    const parts = name.split(" ");
+    return tokens.every((token) => parts.some((part) => part.startsWith(token)))
+      ? primary
+        ? 2
+        : 1
+      : 0;
+  }
+  return subjects
+    .map((subject) => ({
+      subject,
+      score: subject.terms.reduce(
+        (best, term) => Math.max(best, score(term, false)),
+        score(subject.name, true),
+      ),
+    }))
+    .filter((item) => item.score > 0)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        a.subject.name.localeCompare(b.subject.name) ||
+        a.subject.slug.localeCompare(b.subject.slug),
+    )
+    .map((item) => item.subject);
+}

@@ -52,3 +52,26 @@ test("visibility and stale profiles fail closed independently", async () => {
     await verifyProfiles(collectIdentities([], new Map(), data, menu)),
   ).toEqual([]);
 });
+
+import { rankIdentities } from "@/lib/search/identities";
+test("exact names and nicknames beat prefixes without merging homonyms", () => {
+  const player = {
+    slug: "freak",
+    context: "Homie",
+    name: "Giannis Antetokounmpo",
+    terms: ["Giannis", "Greek Freak", "Greek Freak"],
+  };
+  const squad = {
+    slug: "lovefest",
+    context: "Squad",
+    name: "Giannis Lovefest",
+    terms: [],
+  };
+  const other = { ...player, slug: "another", terms: [] };
+  const matches = [squad, player, other];
+  expect(rankIdentities(matches, "  GIANNIS ")).toEqual([player, other, squad]);
+  expect(rankIdentities(matches, "giannis-lovefest")).toEqual([squad]);
+  expect(rankIdentities(matches, "GREEK   freak")).toEqual([player]);
+  expect(rankIdentities(matches, "doom vomitspit")).toEqual([]);
+  expect(rankIdentities(matches, "gi")).toEqual([]);
+});
