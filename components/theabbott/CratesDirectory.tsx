@@ -8,6 +8,7 @@ import TableSearch, { useTableSearch } from "@/components/ui/TableSearch";
 import TablePager from "@/components/ui/TablePager";
 import { PageState } from "@/components/ui/PageState";
 import {
+  clearDirectoryFields,
   useDirectoryField,
   useDirectorySearch,
 } from "@/components/directory/useDirectoryField";
@@ -124,9 +125,7 @@ export default function CratesDirectory({
             <button
               className="btn"
               onClick={() => {
-                setQ("");
-                setSort("latest");
-                setCategory("all");
+                clearDirectoryFields(["q", "sort", "category"]);
               }}
             >
               Clear filters

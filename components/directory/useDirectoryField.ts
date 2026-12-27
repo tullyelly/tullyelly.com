@@ -66,6 +66,7 @@ function navigateDirectory(query: string, replace: boolean) {
 
 export function clearDirectoryFields(keys: readonly string[]) {
   const params = new URLSearchParams(window.location.search);
+  if (!params.has("page") && !keys.some((key) => params.has(key))) return;
   for (const key of keys) params.delete(key);
   params.delete("page");
   navigateDirectory(params.toString(), false);

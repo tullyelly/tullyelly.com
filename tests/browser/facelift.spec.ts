@@ -766,3 +766,29 @@ for (const width of [390, 1440]) {
     await expect(page.getByRole("searchbox")).toHaveValue("2001 Upper Deck");
   });
 }
+
+for (const width of [375, 1440]) {
+  test(`one reset restores the complete view with Back at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await mount(
+      page,
+      "cardattack/set-collector?q=missing&category=basketball&sort=progress&page=2&pageSize=50&other=keep#results",
+    );
+    const previous = page.url();
+    await expect(
+      page
+        .getByText("No tracked sets match these filters.")
+        .filter({ visible: true }),
+    ).toBeVisible();
+    const clear = page.getByRole("button", { name: "Clear filters" });
+    await clear.press("Enter");
+    await expect(page).toHaveURL(/\?pageSize=50&other=keep#results$/);
+    await page.goBack();
+    await expect(page).toHaveURL(previous);
+    await expect(clear).toBeVisible();
+    await page.goForward();
+    await expect(clear).toHaveCount(0);
+  });
+}

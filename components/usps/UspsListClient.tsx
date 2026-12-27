@@ -2,7 +2,10 @@
 
 import type { CSSProperties } from "react";
 import { useMemo } from "react";
-import { useDirectoryField } from "@/components/directory/useDirectoryField";
+import {
+  clearDirectoryFields,
+  useDirectoryField,
+} from "@/components/directory/useDirectoryField";
 import { useDirectoryPagination } from "@/components/directory/useDirectoryPagination";
 import TablePager from "@/components/ui/TablePager";
 
@@ -163,9 +166,7 @@ export default function UspsListClient({
             <button
               className="btn"
               onClick={() => {
-                setQuery("");
-                setSort("latest");
-                setState("");
+                clearDirectoryFields(["q", "sort", "state"]);
               }}
             >
               Clear filters

@@ -1,5 +1,6 @@
 "use client";
 import {
+  clearDirectoryFields,
   useDirectoryField,
   useDirectorySearch,
 } from "@/components/directory/useDirectoryField";
@@ -102,8 +103,7 @@ export default function CategoryOverview({
                 <button
                   className="btn"
                   onClick={() => {
-                    setQuery("");
-                    setSort("name");
+                    clearDirectoryFields(["q", "sort"]);
                   }}
                 >
                   Clear filters

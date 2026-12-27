@@ -3,6 +3,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 import {
+  clearDirectoryFields,
   useDirectoryField,
   useDirectorySearch,
 } from "@/components/directory/useDirectoryField";
@@ -104,8 +105,7 @@ export default function VolleyballTournamentList({ rows }: Props) {
             <button
               className="btn"
               onClick={() => {
-                setQuery("");
-                setSort("latest");
+                clearDirectoryFields(["q", "sort"]);
               }}
             >
               Clear filters
@@ -169,7 +169,7 @@ export default function VolleyballTournamentList({ rows }: Props) {
           ))
         ) : (
           <MobileDataEmptyState>
-            {query
+            {rows.length > 0
               ? "No tournaments match your search."
               : "No volleyball tournaments have been recorded yet."}
           </MobileDataEmptyState>
@@ -227,7 +227,7 @@ export default function VolleyballTournamentList({ rows }: Props) {
             ))
           ) : (
             <TableEmptyRow colSpan={5}>
-              {query
+              {rows.length > 0
                 ? "No tournaments match your search."
                 : "No volleyball tournaments have been recorded yet."}
             </TableEmptyRow>

@@ -6,6 +6,7 @@ import TagLink from "@/components/tags/TagLink";
 import Link from "next/link";
 import { useMemo } from "react";
 import {
+  clearDirectoryFields,
   useDirectoryField,
   useDirectorySearch,
 } from "@/components/directory/useDirectoryField";
@@ -177,8 +178,7 @@ export default function TagDirectoryClient({
             <button
               className="btn"
               onClick={() => {
-                setQuery("");
-                setSort("usage");
+                clearDirectoryFields(["q", "sort"]);
               }}
             >
               Clear filters

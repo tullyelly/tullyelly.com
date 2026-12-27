@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { useDirectoryField } from "@/components/directory/useDirectoryField";
+import {
+  clearDirectoryFields,
+  useDirectoryField,
+} from "@/components/directory/useDirectoryField";
 import { useDirectoryPagination } from "@/components/directory/useDirectoryPagination";
 import TablePager from "@/components/ui/TablePager";
 
@@ -115,9 +118,7 @@ export default function TcdbTradeListClient({ rows }: Props) {
     query.length > 0 || status.length > 0 || sort !== "newest";
 
   function clearControls() {
-    setQuery("");
-    setStatus("");
-    setSort("newest");
+    clearDirectoryFields(["q", "status", "sort"]);
   }
 
   return (

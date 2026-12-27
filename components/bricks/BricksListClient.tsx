@@ -1,7 +1,10 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { useDirectoryField } from "@/components/directory/useDirectoryField";
+import {
+  clearDirectoryFields,
+  useDirectoryField,
+} from "@/components/directory/useDirectoryField";
 import { useDirectoryPagination } from "@/components/directory/useDirectoryPagination";
 import TablePager from "@/components/ui/TablePager";
 
@@ -124,8 +127,7 @@ export default function BricksListClient({
             <button
               className="btn"
               onClick={() => {
-                setQuery("");
-                setSort("default");
+                clearDirectoryFields(["q", "sort"]);
               }}
             >
               Clear filters
