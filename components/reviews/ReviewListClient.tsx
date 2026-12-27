@@ -2,7 +2,10 @@
 
 import type { CSSProperties } from "react";
 import { useMemo } from "react";
-import { useDirectoryField } from "@/components/directory/useDirectoryField";
+import {
+  clearDirectoryFields,
+  useDirectoryField,
+} from "@/components/directory/useDirectoryField";
 import { useDirectoryPagination } from "@/components/directory/useDirectoryPagination";
 import TablePager from "@/components/ui/TablePager";
 
@@ -114,6 +117,7 @@ export default function ReviewListClient({
   return (
     <div id="review-data-view" className="space-y-4" style={themeStyle}>
       <DataToolbar
+        view={{ path: detailBasePath, total: pagination.total }}
         ariaLabel="Review directory controls"
         search={
           <TableSearch
@@ -141,8 +145,7 @@ export default function ReviewListClient({
             <button
               className="btn"
               onClick={() => {
-                setQuery("");
-                setSort("latest");
+                clearDirectoryFields(["q", "sort"]);
               }}
             >
               Clear filters

@@ -6,10 +6,15 @@ import { Check, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { analytics } from "@/lib/analytics";
+import {
+  publicDirectoryUrl,
+  type PublicDirectory,
+} from "@/lib/public-directory";
 import { cn } from "@/lib/utils";
 
 type ShareButtonProps = {
   title: string;
+  view?: PublicDirectory;
   description?: string;
   className?: string;
 };
@@ -30,6 +35,7 @@ export default function ShareButton({
   title,
   description,
   className,
+  view,
 }: ShareButtonProps) {
   const [copied, setCopied] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -60,7 +66,14 @@ export default function ShareButton({
   }
 
   async function handleShare() {
-    const url = currentShareUrl();
+    const url = view
+      ? publicDirectoryUrl(view, window.location)
+      : currentShareUrl();
+    if (!url) {
+      toast({ title: "This view cannot be shared", variant: "destructive" });
+      return;
+    }
+    setCopied(false);
 
     if (typeof navigator.share === "function") {
       try {
@@ -81,7 +94,9 @@ export default function ShareButton({
     } catch {
       toast({
         title: "Could not share this page",
-        description: "Copy the address from your browser and try again.",
+        description: view
+          ? "Please try again."
+          : "Copy the address from your browser and try again.",
         variant: "destructive",
       });
     }
@@ -97,10 +112,12 @@ export default function ShareButton({
         className,
       )}
       onClick={handleShare}
-      aria-label={copied ? "Link copied" : "Share this page"}
+      aria-label={
+        copied ? "Link copied" : view ? "Share this view" : "Share this page"
+      }
     >
       {copied ? <Check aria-hidden="true" /> : <Share2 aria-hidden="true" />}
-      {copied ? "Copied" : "Share"}
+      {copied ? "Copied" : view ? "Share this view" : "Share"}
     </Button>
   );
 }

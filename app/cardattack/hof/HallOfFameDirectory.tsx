@@ -4,6 +4,7 @@ import type { ComponentProps } from "react";
 import HallOfFamers from "../tcdb-trades/_components/TcdbTradeHallOfFameTable";
 import Inductions from "../tcdb-trades/_components/TcdbTradeHallOfFameInductionsTable";
 import {
+  clearDirectoryFields,
   useDirectoryField,
   useDirectorySearch,
 } from "@/components/directory/useDirectoryField";
@@ -77,6 +78,7 @@ export default function HallOfFameDirectory({ partners, inductions }: Props) {
   return (
     <section className="space-y-5" aria-label="Hall of Fame directory">
       <DataToolbar
+        view={{ path: "/cardattack/hof", total: pagination.total }}
         search={
           <TableSearch
             label="Search Hall of Fame"
@@ -112,8 +114,7 @@ export default function HallOfFameDirectory({ partners, inductions }: Props) {
             <button
               className="btn"
               onClick={() => {
-                setQ("");
-                setSort("default");
+                clearDirectoryFields(["q", "sort"]);
               }}
             >
               Clear filters
@@ -123,27 +124,19 @@ export default function HallOfFameDirectory({ partners, inductions }: Props) {
         result={
           <DataResultCount>
             {selected.length}{" "}
-            {selected.length === 0 && q ? (
-              <PageState
-                compact
-                title="No Hall of Fame results match these filters."
-                description="Try another name, set or category."
-              />
-            ) : view === "partners" ? (
-              selected.length === 1 ? (
-                "Hall of Famer"
-              ) : (
-                "Hall of Famers"
-              )
-            ) : selected.length === 1 ? (
-              "induction"
-            ) : (
-              "inductions"
-            )}
+            {view === "partners"
+              ? selected.length === 1
+                ? "Hall of Famer"
+                : "Hall of Famers"
+              : selected.length === 1
+                ? "induction"
+                : "inductions"}
           </DataResultCount>
         }
       />
-      {selected.length === 0 && q ? (
+      {selected.length === 0 &&
+      q &&
+      (view === "partners" ? partners : inductions).length > 0 ? (
         <PageState
           compact
           title="No Hall of Fame results match these filters."

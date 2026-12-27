@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import { useMemo } from "react";
 import {
+  clearDirectoryFields,
   useDirectoryField,
   useDirectorySearch,
 } from "@/components/directory/useDirectoryField";
@@ -173,14 +174,17 @@ export default function SetCollectorListClient({
     query.length > 0 || category.length > 0 || sort !== "default";
 
   function clearControls() {
-    setQuery("");
-    setCategory("");
-    setSort("default");
+    clearDirectoryFields(["q", "category", "sort"]);
   }
 
   return (
     <div className="space-y-4" style={themeStyle}>
       <DataToolbar
+        view={{
+          path: detailBasePath,
+          total: visibleRows.length,
+          options: categories,
+        }}
         ariaLabel="Set Collector controls"
         search={
           <TableSearch

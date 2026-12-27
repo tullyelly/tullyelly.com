@@ -1,8 +1,11 @@
+import ShareButton from "@/components/share/ShareButton";
+import type { PublicDirectory } from "@/lib/public-directory";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
 type DataToolbarProps = {
+  view?: PublicDirectory;
   search?: ReactNode;
   filters?: ReactNode;
   actions?: ReactNode;
@@ -12,6 +15,7 @@ type DataToolbarProps = {
 };
 
 export default function DataToolbar({
+  view,
   search,
   filters,
   actions,
@@ -24,6 +28,8 @@ export default function DataToolbar({
   return (
     <div
       role="group"
+      data-directory-controls=""
+      tabIndex={-1}
       aria-label={ariaLabel}
       className={cn(
         "rounded-xl border border-[color:var(--border-subtle)] bg-white/70 p-3 shadow-sm",
@@ -41,6 +47,12 @@ export default function DataToolbar({
           ) : null}
         </div>
       ) : null}
+      {view && (
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink/70">
+          <ShareButton view={view} title="Directory view" />
+          <span>Includes applied search text and filters.</span>
+        </div>
+      )}
       {result ? (
         <div
           className={cn(

@@ -121,4 +121,40 @@ describe("ShareButton", () => {
       screen.getByText("Copy the address from your browser and try again."),
     ).toBeVisible();
   });
+
+  it("copies only the applied view at activation without logging the search", async () => {
+    const original = location.href;
+    const record = jest.fn();
+    setAnalyticsRecorder(record);
+    const writeText = jest.fn().mockResolvedValue(undefined);
+    setNavigatorProperty("share", undefined);
+    setNavigatorProperty("clipboard", { writeText });
+    try {
+      history.replaceState(null, "", "/shaolin?q=earlier");
+      render(
+        <ToastProvider>
+          <ShareButton
+            title="Directory view"
+            view={{ path: "/shaolin", total: 40 }}
+          />
+          <Toaster />
+        </ToastProvider>,
+      );
+      history.replaceState(
+        null,
+        "",
+        "/shaolin?q=later&sort=oldest&draft=private#secret",
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Share this view" }));
+      await screen.findByRole("button", { name: "Link copied" });
+      expect(writeText).toHaveBeenCalledWith(
+        location.origin + "/shaolin?q=later&sort=oldest",
+      );
+      expect(record.mock.calls).toEqual([
+        [{ name: "share.copy_link", props: {} }],
+      ]);
+    } finally {
+      history.replaceState(null, "", original);
+    }
+  });
 });

@@ -225,3 +225,41 @@ set return. The generated-content Jest cases check the original MDX positions.
 | ---------------- | ---------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------- |
 | 390 × 844        | [Phone archive](evidence/wu-1493/archive-390.png)    | [Phone contents](evidence/wu-1493/contents-390.png)    | [Phone set](evidence/wu-1493/set-390.png)    |
 | 1440 × 844       | [Desktop archive](evidence/wu-1493/archive-1440.png) | [Desktop contents](evidence/wu-1493/contents-1440.png) | [Desktop set](evidence/wu-1493/set-1440.png) |
+
+## Directory controls and public links
+
+Use `clearDirectoryFields` for a deliberate client reset. Supply only the
+directory's search, filters and sort. It clears the page in the same push and
+retains page size, the selected Hall of Fame view and the fragment. Typing
+replaces the current entry. Clans submits its search and uses server navigation.
+`TablePager` offers Go to page from three pages onward. Enter or Go commits one
+valid change. Changing the page, size, result count or pending state discards
+unfinished input.
+
+The optional `DataToolbar` view supplies the directory path, filtered total and
+any dynamic options. Keep [public directory rules](../lib/public-directory.ts)
+aligned with the controls. Share this view reads the applied address at activation.
+It includes search text, omits defaults and clamps the page to the result count.
+The recipient sees current public data, which can change after sharing.
+
+| Public directory                                                                   | Additional controls beyond search, order and pagination |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| /shaolin and /shaolin/tags/[tag]                                                   | Persona                                                 |
+| /shaolin/tags                                                                      | None                                                    |
+| /cardattack/set-collector and /theabbott/crates                                    | Category                                                |
+| /cardattack/lcs and /cardattack/usps                                               | State                                                   |
+| /cardattack/homies and /cardattack/clans                                           | Trend, plus sport on Clans                              |
+| /cardattack/hof                                                                    | Partners or inductions                                  |
+| /cardattack/tcdb-trades and /cardattack/tcdb-trade-partners                        | Status and recognition respectively                     |
+| /cardattack/categories, /unclejimmy/bricks and /unclejimmy/squad/volleyball        | None                                                    |
+| /theabbott/homies, /theabbott/clans, /unclejimmy/fam and /unclejimmy/squads        | None                                                    |
+| /unclejimmy/table-schema, /unclejimmy/call-a-save-point and /unclejimmy/golden-age | None                                                    |
+
+Exclude internal, admin, draft, detail and site search pages. Return links,
+tracking, edit state, unsubmitted Clans text and fragments stay out of the link.
+Ordinary Share still prefers the canonical URL. Native cancellation stops sharing.
+When native sharing is unavailable or fails, the button tries the clipboard.
+
+[Phone and desktop screenshots](evidence/wu-1494/) use the database-free
+Playwright fixtures. The Clans fixture simulates server responses. The sharing
+test captures the native payload and opens the URL in a separate browser context.

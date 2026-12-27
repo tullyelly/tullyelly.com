@@ -1,7 +1,10 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { useDirectoryField } from "@/components/directory/useDirectoryField";
+import {
+  clearDirectoryFields,
+  useDirectoryField,
+} from "@/components/directory/useDirectoryField";
 import { useDirectoryPagination } from "@/components/directory/useDirectoryPagination";
 import TablePager from "@/components/ui/TablePager";
 
@@ -97,6 +100,7 @@ export default function BricksListClient({
   return (
     <div id="bricks-data-view" className="space-y-4" style={themeStyle}>
       <DataToolbar
+        view={{ path: detailBasePath, total: pagination.total }}
         ariaLabel="Brick collection controls"
         search={
           <TableSearch
@@ -124,8 +128,7 @@ export default function BricksListClient({
             <button
               className="btn"
               onClick={() => {
-                setQuery("");
-                setSort("default");
+                clearDirectoryFields(["q", "sort"]);
               }}
             >
               Clear filters

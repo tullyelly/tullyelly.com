@@ -2,7 +2,10 @@
 
 import type { CSSProperties } from "react";
 import { useMemo } from "react";
-import { useDirectoryField } from "@/components/directory/useDirectoryField";
+import {
+  clearDirectoryFields,
+  useDirectoryField,
+} from "@/components/directory/useDirectoryField";
 import { useDirectoryPagination } from "@/components/directory/useDirectoryPagination";
 import TablePager from "@/components/ui/TablePager";
 
@@ -119,6 +122,11 @@ export default function UspsListClient({
   return (
     <div id="usps-data-view" className="space-y-4" style={themeStyle}>
       <DataToolbar
+        view={{
+          path: detailBasePath,
+          total: pagination.total,
+          options: stateOptions,
+        }}
         ariaLabel="USPS location controls"
         search={
           <TableSearch
@@ -163,9 +171,7 @@ export default function UspsListClient({
             <button
               className="btn"
               onClick={() => {
-                setQuery("");
-                setSort("latest");
-                setState("");
+                clearDirectoryFields(["q", "sort", "state"]);
               }}
             >
               Clear filters
