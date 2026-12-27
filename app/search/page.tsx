@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { makeListGenerateMetadata } from "@/lib/seo/factories";
 import DataToolbar from "@/components/ui/DataToolbar";
 import { Badge } from "@/app/ui/Badge";
-import { searchSite } from "@/lib/search/site-search";
+import { searchResults } from "@/lib/search/site-search";
 
 export const dynamic = "force-dynamic";
 
@@ -31,22 +31,32 @@ export default async function SearchPage({ searchParams }: PageProps) {
   const params = (await searchParams) ?? {};
   const rawQuery = params?.q ?? "";
   const query = rawQuery.trim();
-  const results = await searchSite(query);
+  const { results, identities } = await searchResults(query);
 
   return (
     <FullBleedPage width="standard">
-      <section className="space-y-6">
+      <section className="space-y-6 [overflow-wrap:anywhere]">
         <PageIntro
           title="Search"
           description={
             query ? (
               <>
-                Showing {results.length}{" "}
-                {results.length === 1 ? "match" : "matches"} for{" "}
-                <strong>{query}</strong>
+                Showing{" "}
+                {identities.length ? (
+                  <>
+                    {identities.length}{" "}
+                    {identities.length === 1 ? "identity" : "identities"}{" "}
+                    and{" "}
+                  </>
+                ) : null}
+                {results.length}{" "}
+                {results.length === 1
+                  ? "page or Chronicle"
+                  : "pages or Chronicles"}{" "}
+                for <strong>{query}</strong>
               </>
             ) : (
-              "Search tullyelly pages and Chronicles."
+              "Search people, groups, pages and Chronicles."
             )
           }
         />
@@ -64,6 +74,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
                 name="q"
                 aria-label="Search tullyelly"
                 placeholder="Search tullyelly"
+                key={query}
                 defaultValue={query}
                 className="form-input min-w-0 flex-1 sm:max-w-72"
               />
@@ -83,6 +94,64 @@ export default async function SearchPage({ searchParams }: PageProps) {
             ) : null
           }
         />
+        {identities.length ? (
+          <section aria-labelledby="subjects" className="space-y-2">
+            <h2 id="subjects" className="text-lg font-semibold">
+              People and groups
+            </h2>
+            <ul className="divide-y rounded-2xl border bg-white px-4">
+              {identities.map(
+                ({ slug, name, context, profile, archive, count }) => {
+                  const label = name + " (" + context + ", #" + slug + ")";
+                  const action =
+                    "inline-flex min-h-11 items-center rounded-md font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2";
+                  return (
+                    <li
+                      key={slug}
+                      className="flex flex-wrap items-center justify-between gap-x-4 py-2"
+                    >
+                      <div className="min-w-0">
+                        <strong>{name}</strong>
+                        <div className="text-sm text-muted-foreground">
+                          {context} · #{slug}
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-5">
+                        {profile ? (
+                          <Link
+                            prefetch={false}
+                            href={profile as Route}
+                            className={action}
+                          >
+                            Profile<span className="sr-only"> for {label}</span>
+                          </Link>
+                        ) : null}
+                        {archive && count ? (
+                          <Link
+                            prefetch={false}
+                            href={archive as Route}
+                            className={action}
+                          >
+                            {count} tagged{" "}
+                            {count === 1 ? "Chronicle" : "Chronicles"}
+                            <span className="sr-only"> for {label}</span>
+                          </Link>
+                        ) : count === 0 ? (
+                          <span className="text-sm text-muted-foreground">
+                            No tagged Chronicles
+                          </span>
+                        ) : null}
+                      </div>
+                    </li>
+                  );
+                },
+              )}
+            </ul>
+          </section>
+        ) : null}
+        {identities.length && results.length ? (
+          <h2 className="text-lg font-semibold">Pages and Chronicles</h2>
+        ) : null}
         {query ? (
           results.length ? (
             <ol className="space-y-3">
@@ -136,9 +205,9 @@ export default async function SearchPage({ searchParams }: PageProps) {
                 );
               })}
             </ol>
-          ) : (
+          ) : identities.length ? null : (
             <p className="text-sm text-[color:var(--text-muted,#58708c)]">
-              No matches found for {query}.
+              No matches found for {query}. Try a shorter name, nickname or tag.
             </p>
           )
         ) : (
