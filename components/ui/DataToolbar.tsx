@@ -24,6 +24,8 @@ export default function DataToolbar({
   return (
     <div
       role="group"
+      data-directory-controls=""
+      tabIndex={-1}
       aria-label={ariaLabel}
       className={cn(
         "rounded-xl border border-[color:var(--border-subtle)] bg-white/70 p-3 shadow-sm",

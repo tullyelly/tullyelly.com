@@ -58,7 +58,7 @@ export default function TablePager({
         className,
       )}
     >
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
         <div className="text-sm text-ink/70" aria-live="polite">
           {totalPages === 0
             ? "No results"
@@ -82,7 +82,59 @@ export default function TablePager({
             ))}
           </select>
         </div>
-        <div className="flex items-center gap-2">
+        {totalPages >= 3 && (
+          <form
+            key={`${currentPage}-${pageSize}-${total}-${isPending}`}
+            className="flex flex-wrap items-center gap-2 text-sm"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const input = event.currentTarget.elements.namedItem("jump");
+              if (isPending || !(input instanceof HTMLInputElement)) return;
+              const next = Number(input.value);
+              if (
+                !Number.isSafeInteger(next) ||
+                next < 1 ||
+                next > totalPages ||
+                next === currentPage
+              )
+                return;
+              const controls = event.currentTarget
+                .closest("nav")
+                ?.parentElement?.querySelector<HTMLElement>(
+                  "[data-directory-controls]",
+                );
+              onPageChange(next);
+              if (controls && controls.getBoundingClientRect().top < 0)
+                controls.focus();
+            }}
+          >
+            <label className="flex items-center gap-2">
+              Go to page
+              <input
+                name="jump"
+                className="form-input w-20"
+                type="text"
+                inputMode="numeric"
+                required
+                pattern="[1-9][0-9]*"
+                placeholder={String(currentPage)}
+                disabled={isPending}
+                onInput={(event) => {
+                  const input = event.currentTarget;
+                  input.setCustomValidity(
+                    Number(input.value) > totalPages
+                      ? `Enter a page from 1 to ${totalPages}.`
+                      : "",
+                  );
+                }}
+              />
+            </label>
+            <button className="btn text-sm" disabled={isPending} type="submit">
+              Go
+            </button>
+          </form>
+        )}
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             className="btn text-sm"

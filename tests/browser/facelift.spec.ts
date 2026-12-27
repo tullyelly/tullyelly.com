@@ -792,3 +792,33 @@ for (const width of [375, 1440]) {
     await expect(clear).toHaveCount(0);
   });
 }
+
+test("page jump waits for submission and follows browser history", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 850 });
+  await mount(page, "?sort=reverse");
+  await page.evaluate(() => (document.documentElement.style.fontSize = "125%"));
+  const jump = page.getByLabel("Go to page");
+  await jump.fill("4");
+  await jump.press("Enter");
+  await expect(page).not.toHaveURL(/page=/);
+  await jump.fill("3");
+  await expect(page).not.toHaveURL(/page=/);
+  await jump.press("Enter");
+  await expect(page).toHaveURL(/sort=reverse&page=3/);
+  await page.goBack();
+  await expect(page).toHaveURL(/sort=reverse$/);
+  await page.getByRole("searchbox").fill("missing");
+  await expect(jump).toHaveCount(0);
+});
+
+test("Clans commits just the submitted server page", async ({ page }) => {
+  await mount(page, "cardattack/clans?q=league&sort=rank");
+  await page.getByLabel("Go to page").fill("5");
+  await page.getByRole("button", { name: "Go", exact: true }).click();
+  await expect(page).toHaveURL(/q=league&sort=rank&page=5/);
+  await expect(page.getByText("Page 5 of 5", { exact: false })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/q=league&sort=rank$/);
+});

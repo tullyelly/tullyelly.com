@@ -220,11 +220,15 @@ function ClanFixture() {
       diff_sign_changed: false,
     }),
   );
-  const rows = clanRows.filter(
-    (row) =>
-      !query.get("sport") ||
-      row.identifierValue.toLowerCase() === query.get("sport"),
-  );
+  const longList = query.get("q") === "league";
+  const requestedPage = Number(query.get("page") || 1);
+  const rows = longList
+    ? [{ ...clanRows[0], name: "League " + requestedPage }]
+    : clanRows.filter(
+        (row) =>
+          !query.get("sport") ||
+          row.identifierValue.toLowerCase() === query.get("sport"),
+      );
   return (
     <main className="mx-auto max-w-[72rem] p-4">
       {location.pathname.endsWith("milwaukee-bucks") ? (
@@ -265,10 +269,10 @@ function ClanFixture() {
             serverData={{
               data: rows,
               meta: {
-                page: 1,
-                pageSize: 25,
-                total: rows.length,
-                totalPages: 1,
+                page: longList ? requestedPage : 1,
+                pageSize: 20,
+                total: longList ? 81 : rows.length,
+                totalPages: longList ? 5 : 1,
               },
             }}
           />
