@@ -82,3 +82,26 @@ describe("flattenLinks", () => {
     expect(explicitFeatured?.featured).toBe(true);
   });
 });
+
+it("extends authored keywords once and never creates missing destinations", () => {
+  const link = {
+    id: "food",
+    kind: "link" as const,
+    label: "Supper",
+    href: "/unclejimmy/table-schema",
+    keywords: ["Dining", "neighborhood"],
+  };
+  const flat = flattenLinks([
+    link,
+    { ...link, id: "hidden", hidden: true },
+    { ...link, id: "unknown", href: "/custom" },
+  ]);
+  expect(flat).toHaveLength(2);
+  expect(flat[0].label).toBe("Supper");
+  expect(flat[0].keywords).toEqual(
+    expect.arrayContaining(["Dining", "neighborhood", "Restaurant reviews"]),
+  );
+  expect(flat[0].keywords).not.toContain("dining");
+  expect(flat[1].hint).toBeUndefined();
+  expect(link.keywords).toEqual(["Dining", "neighborhood"]);
+});

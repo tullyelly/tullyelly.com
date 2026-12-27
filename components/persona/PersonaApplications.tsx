@@ -1,3 +1,4 @@
+import { DestinationLabel } from "@/components/nav/DestinationLabel";
 import Link from "next/link";
 import { flattenLinks } from "@/lib/menu.flatten";
 import type { NavItem, Persona } from "@/types/nav";
@@ -40,10 +41,13 @@ export default function PersonaApplications({
               </a>
             ) : (
               <Link
+                aria-description={link.hint}
                 href={link.href}
                 className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-border bg-white/70 px-4 py-3 link-blue"
               >
-                <span className="break-words">{link.label}</span>
+                <DestinationLabel hint={link.hint}>
+                  {link.label}
+                </DestinationLabel>
                 <span aria-hidden="true">→</span>
               </Link>
             )}

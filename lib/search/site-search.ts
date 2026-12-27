@@ -75,10 +75,13 @@ function buildPageDocuments(
       type: "page",
       title: link.label,
       href: link.href,
-      description: context,
+      description: link.hint ?? context,
       keywords: [
         ...new Set(
-          link.keywords.flatMap((tag) => equivalentTagSlugs(tag, aliases)),
+          link.keywords.flatMap((tag) => [
+            tag,
+            ...equivalentTagSlugs(tag, aliases),
+          ]),
         ),
       ],
       category: context || undefined,

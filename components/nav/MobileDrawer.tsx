@@ -3,6 +3,8 @@
 import * as React from "react";
 import * as Lucide from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { DestinationLabel } from "@/components/nav/DestinationLabel";
+import { destinationCopy } from "@/lib/menu/destination-copy";
 import Link from "next/link";
 import type { Route } from "next";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -627,6 +629,8 @@ export default function MobileDrawer({
                       );
                       const isExpanded = expandedPersona === key;
                       const buttonId = `mobile-drawer-root-${item.id}`;
+                      const hint = destinationCopy("/" + key)?.hint;
+                      const hintId = hint ? `${buttonId}-hint` : undefined;
                       const panelId = `mobile-drawer-persona-panel-${key}`;
                       return (
                         <div
@@ -642,6 +646,7 @@ export default function MobileDrawer({
                             <button
                               type="button"
                               id={buttonId}
+                              aria-describedby={hintId}
                               className={cn(
                                 drawerActionClasses,
                                 isExpanded && "rounded-b-none bg-black/5",
@@ -651,7 +656,9 @@ export default function MobileDrawer({
                               onClick={() => handleTogglePersona(key)}
                             >
                               <Icon name={item.iconKey} className="size-5" />
-                              <span className="flex-1 truncate">{label}</span>
+                              <DestinationLabel hint={hint} hintId={hintId}>
+                                {label}
+                              </DestinationLabel>
                               <Lucide.ChevronRight
                                 className={`size-4 text-[color:var(--text-muted,#58708c)] transition-transform duration-200 ${isExpanded ? "rotate-90" : ""}`}
                                 aria-hidden="true"
@@ -674,43 +681,56 @@ export default function MobileDrawer({
                                 )}
                               >
                                 {personaLinks.length ? (
-                                  personaLinks.map((link) => (
-                                    <button
-                                      type="button"
-                                      key={link.id}
-                                      id={`mobile-drawer-persona-${key}-${link.id}`}
-                                      className={cn(
-                                        drawerPersonaLinkClasses,
-                                        "pr-2",
-                                      )}
-                                      onClick={(event) =>
-                                        handleNavigate(
-                                          event,
-                                          link,
-                                          `persona:${key}`,
-                                        )
-                                      }
-                                    >
-                                      <Icon
-                                        name={link.iconKey}
-                                        className="size-5"
-                                      />
-                                      <span className="flex-1 truncate">
-                                        {link.label}
-                                      </span>
-                                      {link.external ? (
-                                        <Lucide.ExternalLink
-                                          className="size-4 text-[color:var(--text-muted,#58708c)]"
-                                          aria-hidden="true"
+                                  personaLinks.map((link) => {
+                                    const detail =
+                                      link.external || link.href === "/" + key
+                                        ? undefined
+                                        : destinationCopy(link.href)?.hint;
+                                    const detailId = detail
+                                      ? `mobile-hint-${key}-${link.id}`
+                                      : undefined;
+                                    return (
+                                      <button
+                                        type="button"
+                                        key={link.id}
+                                        aria-describedby={detailId}
+                                        id={`mobile-drawer-persona-${key}-${link.id}`}
+                                        className={cn(
+                                          drawerPersonaLinkClasses,
+                                          "pr-2",
+                                        )}
+                                        onClick={(event) =>
+                                          handleNavigate(
+                                            event,
+                                            link,
+                                            `persona:${key}`,
+                                          )
+                                        }
+                                      >
+                                        <Icon
+                                          name={link.iconKey}
+                                          className="size-5"
                                         />
-                                      ) : (
-                                        <Lucide.ChevronRight
-                                          className="size-4 text-[color:var(--text-muted,#58708c)]"
-                                          aria-hidden="true"
-                                        />
-                                      )}
-                                    </button>
-                                  ))
+                                        <DestinationLabel
+                                          hint={detail}
+                                          hintId={detailId}
+                                        >
+                                          {link.label}
+                                        </DestinationLabel>
+                                        {link.external ? (
+                                          <Lucide.ExternalLink
+                                            className="size-4 text-[color:var(--text-muted,#58708c)]"
+                                            aria-hidden="true"
+                                          />
+                                        ) : (
+                                          <Lucide.ChevronRight
+                                            className="size-4 text-[color:var(--text-muted,#58708c)]"
+                                            aria-hidden="true"
+                                          />
+                                        )}
+                                      </button>
+                                    );
+                                  })
                                 ) : (
                                   <p className="px-0 py-3 text-sm text-[color:var(--text-muted,#58708c)]">
                                     No links yet.

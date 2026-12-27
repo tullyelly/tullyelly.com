@@ -287,3 +287,75 @@ it("landing discovery preserves external destinations and covers every public pe
     }
   }
 });
+it("keeps duplicate names scoped to their persona and omits an empty section", async () => {
+  const { tree } = await getMenu();
+  const { rerender } = render(
+    <PersonaApplications tree={tree} persona="cardattack" />,
+  );
+  expect(screen.getByRole("link", { name: "Homies" })).toHaveAttribute(
+    "aria-description",
+    "Players on the cards",
+  );
+  expect(screen.getByRole("link", { name: "Trades" })).not.toHaveAttribute(
+    "aria-description",
+  );
+  rerender(<PersonaApplications tree={tree} persona="theabbott" />);
+  expect(screen.getByRole("link", { name: "Homies" })).toHaveAttribute(
+    "aria-description",
+    "Music artists",
+  );
+  rerender(<PersonaApplications tree={[]} persona="theabbott" />);
+  expect(screen.queryByRole("navigation")).toBeNull();
+});
+it.each([
+  ["restaurant reviews", "/unclejimmy/table-schema"],
+  ["video games", "/unclejimmy/call-a-save-point"],
+  ["LEGO", "/unclejimmy/bricks"],
+  ["music artists", "/theabbott/homies"],
+  ["trading cards", "/cardattack"],
+  ["Table Schema", "/unclejimmy/table-schema"],
+  ["bands", "/theabbott/clans"],
+  ["sports teams", "/cardattack/clans"],
+])("finds %s in both signed-out searches", async (query, href) => {
+  const { tree } = await getMenu();
+  expect((await searchSite(query))[0]?.href).toBe(href);
+  render(
+    <CommandMenuProvider items={tree}>
+      <CommandMenu />
+    </CommandMenuProvider>,
+  );
+  fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+  fireEvent.change(await screen.findByPlaceholderText(/find a page/i), {
+    target: { value: query },
+  });
+  await waitFor(() =>
+    expect(
+      screen.getAllByRole("option")[0].getAttribute("data-value"),
+    ).toContain(href),
+  );
+});
+it("keeps Homies distinct and respects a restricted music directory", async () => {
+  expect((await searchSite("homies")).map((item) => item.description)).toEqual(
+    expect.arrayContaining(["Music artists", "Players on the cards"]),
+  );
+  state.rows = menuCoverageRows().map((row) =>
+    row.href === "/theabbott/homies"
+      ? { ...row, feature_key: "restricted" }
+      : row,
+  );
+  expect(
+    (await searchSite("music artists")).map((item) => item.href),
+  ).not.toContain("/theabbott/homies");
+  const { tree } = await getMenu();
+  render(
+    <CommandMenuProvider items={tree}>
+      <CommandMenu />
+    </CommandMenuProvider>,
+  );
+  fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+  fireEvent.change(await screen.findByPlaceholderText(/find a page/i), {
+    target: { value: "homies" },
+  });
+  expect(await screen.findByText("Players on the cards")).toBeVisible();
+  expect(screen.queryByText("Music artists")).toBeNull();
+});

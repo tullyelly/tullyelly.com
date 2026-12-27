@@ -317,7 +317,17 @@ export default function CommandMenu() {
     return items;
   }, [byHref, featured, recentItems]);
 
-  const personaGroups = React.useMemo(() => buildPersonaGroups(flat), [flat]);
+  const personaGroups = React.useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    // cmdk can fuzzy-match across an entire keyword list. Keep exact names
+    // and everyday phrases above that noise, including repeated labels.
+    const names = flat.filter((link) => link.label.toLowerCase() === query);
+    if (names.length) return buildPersonaGroups(names);
+    const phrases = flat.filter((link) =>
+      link.keywords.some((word) => word.toLowerCase() === query),
+    );
+    return buildPersonaGroups(phrases.length ? phrases : flat);
+  }, [flat, searchQuery]);
 
   const handleSelect = React.useCallback(
     (link: FlatLink) => {
@@ -405,6 +415,7 @@ export default function CommandMenu() {
             .filter(Boolean)
             .join(" ")}
           keywords={link.keywords}
+          aria-description={link.hint}
           onSelect={() => handleSelect(link)}
           data-featured={link.featured ? "true" : undefined}
           data-testid={menuItemTestId}
@@ -416,7 +427,14 @@ export default function CommandMenu() {
           ) : null}
           <span className="min-w-0 flex-1">
             <span className="block truncate font-medium">{link.label}</span>
-            {contextText ? (
+            {link.hint ? (
+              <span className="block text-xs opacity-80">
+                <span className="sr-only">
+                  {contextText || link.persona?.label}
+                </span>
+                <span aria-hidden="true">{link.hint}</span>
+              </span>
+            ) : contextText ? (
               <span className="block truncate text-xs opacity-60">
                 {contextText}
               </span>

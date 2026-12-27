@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { DestinationLabel } from "@/components/nav/DestinationLabel";
+import { destinationCopy } from "@/lib/menu/destination-copy";
 import Link from "next/link";
 import { Menu } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -231,7 +233,7 @@ function PersonaSection({
         />
         <h2
           id={headingId}
-          className="truncate text-sm font-semibold lowercase tracking-wide"
+          className="min-w-0 break-words text-sm font-semibold lowercase tracking-wide"
         >
           {persona.label}
         </h2>
@@ -239,6 +241,7 @@ function PersonaSection({
       <div className="space-y-1">
         {links.map((link) => {
           const external = link.kind === "external";
+          const hint = external ? undefined : destinationCopy(link.href)?.hint;
           const active = isActiveHref(pathname, link.href);
           return (
             <Link
@@ -249,6 +252,7 @@ function PersonaSection({
               aria-current={active ? "page" : undefined}
               data-testid={getMenuItemTestId(persona, link)}
               data-desktop-menu-link
+              aria-description={hint}
               onClick={(event) => onLinkClick(event, persona, link)}
               className={cn(
                 "group flex min-h-10 items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-[color:var(--ink)] no-underline transition-colors",
@@ -257,7 +261,7 @@ function PersonaSection({
                   "bg-[color:var(--surface-page)] text-[color:var(--blue-contrast)]",
               )}
             >
-              <span className="min-w-0 flex-1 truncate">{link.label}</span>
+              <DestinationLabel hint={hint}>{link.label}</DestinationLabel>
               {link.badge ? (
                 <span className="rounded-full bg-[color:var(--surface-page)] px-2 py-1 text-[10px] uppercase tracking-wide text-[color:var(--blue-contrast)]">
                   {link.badge.text}
