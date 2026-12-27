@@ -118,3 +118,24 @@ Existing SQL application ownership, cache timing and server authorization remain
 unchanged. The shared stylesheet is unchanged. Desktop menu dismissal preserves focus
 when a visitor has already moved to another control or opened command search;
 the closing animation must not steal focus back to the old menu trigger.
+
+## Destination descriptions and everyday search
+
+Maintain short hints and synonyms in [destination-copy.ts](../lib/menu/destination-copy.ts).
+Use an existing internal path and check the page introduction. Explain the
+destination in a few words when the name alone leaves room for doubt. For
+example, Homies means players in cardattack and music artists in theabbott.
+Skip hints for self-explanatory labels. Add synonyms for common queries that
+the label, hint and existing keywords miss.
+
+Look up copy only while rendering an existing link or persona. Never enumerate
+the vocabulary to build navigation or decide access. The homepage keeps its
+existing five links. Menu surfaces use the filtered tree. The visible hint
+is also the control's accessible description. The label stays its name.
+Both searches use `flattenLinks`, which retains authored keywords and adds
+the hint and synonyms for internal links. Check both searches against the
+signed-out and restricted fixtures in `vitest/menu.discovery.test.tsx`.
+Command search shows exact labels first, including every matching persona.
+Without an exact label it uses exact keyword matches, then falls back to
+the existing fuzzy search if neither matches. Full site search keeps its
+existing scoring and Chronicle sources.

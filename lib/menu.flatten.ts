@@ -1,3 +1,4 @@
+import { destinationCopy } from "@/lib/menu/destination-copy";
 import type { Badge, FeatureKey, NavItem, Persona } from "@/types/nav";
 
 export type FlatPersona = {
@@ -19,6 +20,7 @@ export type FlatLink = {
   featureKey?: FeatureKey;
   persona?: FlatPersona;
   pathLabels: string[];
+  hint?: string;
   keywords: string[];
 };
 
@@ -120,6 +122,18 @@ export function flattenLinks(tree: NavItem[]): FlatLink[] {
           ...readKeywords(node),
           ...buildHrefKeywords(node.href),
         ]);
+        const copy =
+          node.kind === "link" ? destinationCopy(node.href) : undefined;
+        if (copy) {
+          const known = new Set(
+            Array.from(keywords, (word) => word.toLowerCase()),
+          );
+          for (const word of [copy.hint, ...(copy.synonyms ?? [])]) {
+            if (known.has(word.toLowerCase())) continue;
+            keywords.add(word);
+            known.add(word.toLowerCase());
+          }
+        }
         const entry: FlatLink = {
           id: node.id,
           kind: node.kind,
@@ -134,6 +148,7 @@ export function flattenLinks(tree: NavItem[]): FlatLink[] {
           featureKey: node.featureKey,
           persona: context.persona,
           pathLabels,
+          hint: copy?.hint,
           keywords: Array.from(keywords).filter(Boolean),
         };
         results.push(entry);

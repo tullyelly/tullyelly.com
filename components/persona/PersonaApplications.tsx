@@ -1,5 +1,4 @@
 import { DestinationLabel } from "@/components/nav/DestinationLabel";
-import { destinationCopy } from "@/lib/menu/destination-copy";
 import Link from "next/link";
 import { flattenLinks } from "@/lib/menu.flatten";
 import type { NavItem, Persona } from "@/types/nav";
@@ -42,11 +41,11 @@ export default function PersonaApplications({
               </a>
             ) : (
               <Link
-                aria-description={destinationCopy(link.href)?.hint}
+                aria-description={link.hint}
                 href={link.href}
                 className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-border bg-white/70 px-4 py-3 link-blue"
               >
-                <DestinationLabel hint={destinationCopy(link.href)?.hint}>
+                <DestinationLabel hint={link.hint}>
                   {link.label}
                 </DestinationLabel>
                 <span aria-hidden="true">→</span>
