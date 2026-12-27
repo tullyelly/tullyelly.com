@@ -601,6 +601,9 @@ for (const width of [375, 1440]) {
       "href",
       "/cardattack/homies",
     );
+    await expect(
+      apps.getByRole("link", { name: "Homies", exact: true }),
+    ).toHaveAccessibleDescription("Players on the cards");
     await expect(page.getByRole("link", { name: /^admin$/i })).toHaveCount(0);
     if (width < 768) {
       await page.getByRole("button", { name: "Open menu" }).click();
@@ -609,6 +612,11 @@ for (const width of [375, 1440]) {
         .click();
       await expect(
         page.getByRole("dialog").getByText("Local Card Shops", { exact: true }),
+      ).toBeVisible();
+      await expect(
+        page
+          .getByRole("dialog")
+          .getByText("Players on the cards", { exact: true }),
       ).toBeVisible();
       await page.screenshot({
         path: info.outputPath(`navigation-${width}.png`),
@@ -624,6 +632,11 @@ for (const width of [375, 1440]) {
         page
           .getByRole("link", { name: "Local Card Shops", exact: true })
           .first(),
+      ).toBeVisible();
+      await expect(
+        page
+          .getByRole("dialog")
+          .getByText("Players on the cards", { exact: true }),
       ).toBeVisible();
       await page.screenshot({
         path: info.outputPath(`navigation-${width}.png`),
@@ -653,6 +666,8 @@ for (const width of [375, 1440]) {
     ).toBe(true);
     await apps.getByRole("link", { name: /Homies/ }).click();
     await expect(page).toHaveURL(/cardattack\/homies/);
+    await page.goBack();
+    await expect(apps).toBeVisible();
   });
 }
 
