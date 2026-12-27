@@ -18,6 +18,10 @@ updates:
       time: "09:00"
       timezone: America/Chicago
     open-pull-requests-limit: 5
+    ignore:
+      # CLI 8 removed prisma generate. Revisit with the auth client migration.
+      - dependency-name: "prisma"
+        versions: ["8.x"]
     groups:
       next:
         applies-to: version-updates

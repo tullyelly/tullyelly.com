@@ -221,7 +221,11 @@ respectively. For major, minor and patch version updates, Dependabot groups
 Next.js with MDX and the bundle analyzer, React with React DOM and their types,
 and the Prisma CLI with its client and PostgreSQL adapter. `eslint-config-next`,
 `eslint-plugin-react-hooks`, `pg`, `@types/pg` and `@next-auth/prisma-adapter`
-remain independent. These groups leave security update eligibility unchanged.
+remain independent. Dependabot ignores only the `prisma` CLI's 8.x releases
+because they removed `prisma generate`. Keep the CLI, client and adapter on
+matching 7.x versions until the authentication client migration is reviewed.
+Revisit the ignore rule during that migration and review any security fixes
+that require CLI 8 separately.
 
 Each group is a review unit. Check compatibility before accepting a major upgrade.
 Normal CI and human approval still apply. Nothing merges or releases automatically.
