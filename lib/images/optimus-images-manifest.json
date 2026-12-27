@@ -360,6 +360,7 @@
     "/images/optimus/bonnibel/chromakopia.webp",
     "/images/optimus/bonnibel/updates.webp",
     "/images/optimus/bonnibel/uppies.webp",
+    "/images/optimus/bonnie/dependabots.webp",
     "/images/optimus/brandon-jennings/brandon-jennings.webp",
     "/images/optimus/brandon-jennings/dame-time.webp",
     "/images/optimus/brandon-jennings/giannis-leaderboard.webp",
@@ -4283,6 +4284,11 @@
       "src": "/images/optimus/bonnibel/uppies.webp",
       "width": 480,
       "height": 853
+    },
+    {
+      "src": "/images/optimus/bonnie/dependabots.webp",
+      "width": 1536,
+      "height": 1024
     },
     {
       "src": "/images/optimus/brandon-jennings/brandon-jennings.webp",
