@@ -14,7 +14,9 @@ jest.mock("@/lib/datetime", () => ({
 }));
 
 import SetCollectorDetailPage from "@/components/set-collector/SetCollectorDetailPage";
-import SetCollectorLandingPage from "@/components/set-collector/SetCollectorLandingPage";
+import SetCollectorLandingPage, {
+  summarizeSets,
+} from "@/components/set-collector/SetCollectorLandingPage";
 
 describe("set collector pages", () => {
   it("renders the set collector landing page with top-line stats and row links", () => {
@@ -50,7 +52,7 @@ describe("set collector pages", () => {
       screen.getByRole("heading", { name: "Set Collector" }),
     ).toBeInTheDocument();
     expect(screen.getAllByText("Tracked Sets").length).toBeGreaterThan(0);
-    expect(screen.getByText("Snapshots")).toBeInTheDocument();
+    expect(screen.getByText("1–10 away")).toBeInTheDocument();
     expect(screen.getAllByText("1991-92 Upper Deck").length).toBeGreaterThan(0);
     expect(screen.getAllByText("9.5/10").length).toBeGreaterThan(0);
     expect(screen.getAllByText("456 / 500").length).toBeGreaterThan(0);
@@ -187,4 +189,19 @@ describe("set collector pages", () => {
     ).not.toBeInTheDocument();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
+});
+
+test("uses exact shortfalls even when progress rounds up", () => {
+  const rows = [undefined, 0, 1, 5, 6, 10, 11].map((cardsMissing) => ({
+    cardsMissing,
+    percentComplete: 100,
+  }));
+  const summary = summarizeSets(rows);
+  expect(summary).toMatchObject({ complete: 1, near: 4, unmeasured: 1 });
+  expect(summary.items.map((b) => b.value)).toEqual([
+    1, 0, 0, 0, 1, 1, 0, 0, 0, 1,
+  ]);
+  expect(summarizeSets([]).items).toEqual([]);
+  expect(summarizeSets([{}]).items).toEqual([]);
+  expect(summarizeSets([{ cardsMissing: 11 }]).items).toHaveLength(10);
 });
