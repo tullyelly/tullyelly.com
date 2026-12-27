@@ -74,9 +74,6 @@ jest.mock("@/lib/authz", () => ({
 jest.mock("@/app/cardattack/homies/_lib/getCurrentDate", () => ({
   getCurrentDateIso: jest.fn().mockResolvedValue("2026-05-01"),
 }));
-jest.mock("@/app/cardattack/homies/_lib/getHomieOptions", () => ({
-  getHomieOptions: jest.fn().mockResolvedValue([]),
-}));
 jest.mock("@/lib/data/tcdb", () => ({
   getHomieTcdbRankingByRouteKey: (...args: unknown[]) =>
     mockGetHomieTcdbRankingByRouteKey(...args),

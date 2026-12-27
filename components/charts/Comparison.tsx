@@ -1,8 +1,14 @@
 "use client";
 import { Explorer } from "./Explorer";
 import { ChartState } from "./Plots";
-import { measured } from "./model";
-type Item = { id: string; name: string; value: number; detail?: string };
+import { measured, type Observation } from "./model";
+type Item = {
+  id: string;
+  name: string;
+  value: number;
+  detail?: string;
+  selectedLink?: Observation["selectedLink"];
+};
 export function Comparison({
   items,
   title,
@@ -10,7 +16,6 @@ export function Comparison({
   unit,
   testId,
   empty,
-  dataHref,
 }: {
   items: Item[];
   title: string;
@@ -18,13 +23,12 @@ export function Comparison({
   unit: string;
   testId: string;
   empty: string;
-  dataHref?: string;
 }) {
   if (!items.length) return <ChartState>{empty}</ChartState>;
-  const rows = items.map(({ id, name, value, detail }, x) => {
+  const rows = items.map(({ id, name, value, detail, selectedLink }, x) => {
     const reading = measured(value, value === 1 ? unit.slice(0, -1) : unit);
     if (detail) reading.text += " · " + detail;
-    return { id, x, label: name, tick: name, values: [reading] };
+    return { id, x, label: name, selectedLink, tick: name, values: [reading] };
   });
   return (
     <Explorer
@@ -33,7 +37,6 @@ export function Comparison({
       title={title}
       scope={scope}
       testId={testId}
-      dataHref={dataHref}
       series={[{ name: title, unit }]}
     />
   );
