@@ -54,6 +54,7 @@
     "images:optimize": "node scripts/optimize-images.mjs",
     "images:animated": "node scripts/optimize-animated-webp.mjs",
     "images:optimus": "node scripts/images-optimus.mjs",
+    "images:verify-remote": "node scripts/verify-optimus.mjs",
     "images:check": "node scripts/check-images.mjs",
     "assets:report": "node scripts/assets-report.mjs",
     "assets:check": "node scripts/assets-report.mjs --check",

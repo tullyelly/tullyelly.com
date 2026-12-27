@@ -12,6 +12,9 @@
 | .next, coverage, test-results, playwright-report, .pw-browsers | Builds and tests                | Ignored                                                    |
 | tsconfig.tsbuildinfo, .cache/eslint                            | TypeScript / lint               | Ignored                                                    |
 
+The tracked `lib/images/optimus-remote.json` is a reviewed [source input](images.md#logical-paths-and-remote-delivery).
+Remote-only records survive regeneration without a directory, network or bucket access.
+
 prepare:content runs build-info, image manifest, and Contentlayer generation.
 Dev prehooks only run build-info; see [README](../README.md).
 Never hand-edit generated documents or manifests to fix a source contract.

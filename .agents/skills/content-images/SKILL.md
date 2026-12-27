@@ -20,6 +20,15 @@ Read [required context](../../../docs/authoring.md) and the relevant procedures 
 
 Identify Chronicle versus static route and inspect nearby content and scaffold destinations. Read inference and image path contracts before editing. Preserve literal inferred props and explicit feed overrides. Inspect source assets before optimizing; the folder argument selects output, and processed inputs are removed on success. Regenerate content and inspect optimized outputs and tracked manifest changes. Run applicable static-page, image, inference, formatting, and baseline checks. Leave dev-server startup to the user.
 
+Use [logical image paths](../../../docs/images.md#logical-paths-and-remote-delivery)
+for all consumers. Check local files and the tracked remote input before calling
+an asset missing. Preserve remote-only rows, nested ordering and exact mirror
+checks. Never put storage keys or provider URLs in MDX. Regenerate offline with
+`npm run prepare:content` and review the manifest diff. Report unverified remote
+availability in advisory reviews. Publication requires checked bytes through
+readiness and the applicable profile. Catalog edits require full application
+validation. Do not upload, migrate or remove images as part of resolution.
+
 Verification is owned by [validation](../../../docs/validation.md); follow its
 baseline and applicable additional checks.
 

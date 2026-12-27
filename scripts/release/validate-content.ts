@@ -1,10 +1,12 @@
+import { checkMirrors, readCatalog, dimensions } from "../optimus-catalog.mjs";
+import { verifyRemote } from "../verify-optimus.mjs";
 /** Focused compilation and asset checks; never evaluate authored MDX or call a database. */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import matter from "gray-matter";
 import sharp from "sharp";
 import { compile, createProcessor } from "@mdx-js/mdx";
-import { checkChroniclePublication } from "../check-chronicle-publication";
+import { checkChroniclePublication } from "../chronicle-publication-source";
 import { supportedMdx, type ContentProfile } from "./content-profile";
 import {
   inferAlterEgosFromTree,
@@ -18,6 +20,7 @@ import {
 export async function validateChangedContent(
   profile: ContentProfile,
   root = process.cwd(),
+  fetcher = fetch,
 ) {
   if (profile.profile !== "content")
     throw new Error("Content profile required");
@@ -58,9 +61,23 @@ export async function validateChangedContent(
       );
     }
   }
+  const remoteOnly = checkMirrors(readCatalog(root), root);
+  await verifyRemote(
+    new Map([...remoteOnly].filter(([src]) => images.has(src))),
+    fetcher,
+  );
   for (const src of images) {
     try {
-      const metadata = await sharp(join(root, "public", src)).metadata();
+      let metadata: { width: number; height: number } | undefined =
+        remoteOnly.get(src);
+      if (!metadata) {
+        const image = sharp(join(root, "public", src), {
+          animated: true,
+          failOn: "warning",
+        });
+        metadata = dimensions(await image.metadata());
+        await image.stats();
+      }
       const record = manifest.images.find((image) => image.src === src);
       if (
         !record ||

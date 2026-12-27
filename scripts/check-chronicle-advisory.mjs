@@ -1,3 +1,4 @@
+import { readCatalog, checkMirrors } from "./optimus-catalog.mjs";
 import { readFile, readdir } from "node:fs/promises";
 import { resolve, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -8,7 +9,7 @@ import {
   selectChronicle,
   verifyProductionPayload,
 } from "./generate-snapshots.mjs";
-import { checkChroniclePublication } from "./check-chronicle-publication.ts";
+import { checkChroniclePublication } from "./chronicle-publication-source.ts";
 
 import {
   readBricksCorpus,
@@ -123,6 +124,11 @@ export async function checkAdvisory(target, payload, root = process.cwd()) {
       if (error.code !== "ENOENT") throw error;
       files = [];
     }
+    const remote = [...checkMirrors(readCatalog(root), root).keys()].filter(
+      (src) => src.startsWith(`/images/optimus/${slug}/`),
+    );
+    if (remote.length || checked.remoteAssets.length)
+      report.unavailable.push("Images: remote availability unverified offline");
     report.unusedImages = files
       .filter(
         (entry) =>
@@ -138,6 +144,7 @@ export async function checkAdvisory(target, payload, root = process.cwd()) {
             .split(sep)
             .join("/"),
       )
+      .concat(remote)
       .filter((url) => !checked.assets.includes(url))
       .sort();
   } catch (error) {

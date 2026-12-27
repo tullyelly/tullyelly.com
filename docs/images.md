@@ -16,6 +16,90 @@
 - When a request to `/_next/image` fails, the response body describes the problem (e.g., `"url" parameter is invalid`).
 - During debugging you can bypass optimization with the `unoptimized` prop on `next/image`.
 
+## Logical paths and remote delivery
+
+Keep authoring with filenames, root-relative paths and carousel folders. Use
+the same logical paths in new galleries, Bricks, volleyball and direct Next
+images. Look up dimensions via `getOptimusImageMetadata` and enumerate nested
+folders via `listOptimusImages` with `naturalImageOrder`. The generated manifest
+keeps its existing `urls` and `images` schema. A physical key never determines
+a label, slide position or saved selection.
+
+[Remote input](../lib/images/optimus-remote.json) is an array, initially empty.
+Each reviewed row requires these fields.
+
+| Field         | Meaning                                                                 |
+| ------------- | ----------------------------------------------------------------------- |
+| src           | Stable decoded site path under `/images/optimus/`                       |
+| key           | Decoded public WebP key under `images/optimus/`, possibly versioned     |
+| width, height | Positive intrinsic pixels per displayed frame after orientation         |
+| bytes, sha256 | Exact length (up to 64 MiB) and lowercase SHA-256 of the optimized WebP |
+
+Use ASCII letters, numbers, spaces inside names, dots, hyphens and underscores.
+Use literal spaces here and URL encoding such as `%20` in Markdown. Keep other
+filenames and formats local. Never store credentials, hosts, query strings or
+private originals. Duplicate identities or keys fail. Only independently verified
+public objects belong here. Optimus still produces local files only.
+
+`npm run prepare:content` merges these rows with disk metadata offline. It
+checks every mirror against the digest, size, WebP format and dimensions even
+on a cache hit. Next serves matching public files first. For a missing file the
+[route handler](../app/images/optimus/[...path]/route.ts) performs an exact
+catalog lookup. It fetches only from `https://media.tullyelly.com` (currently
+the public domain of `tullyelly-media`) without forwarding caller credentials or
+following redirects. It verifies type, byte count and digest before returning
+the same-origin image. Unknown paths return 404. Failed reads return an
+uncached 502 so a fresh request can recover. This preserves original links
+and the default Next optimizer, at the cost of a server hop and buffering the
+object. Check hosting response limits and optimized cache freshness before a
+pilot. A provider switch changes delivery configuration and keys only.
+
+### Verification and recovery
+
+Regenerate twice and inspect the tracked diff. Never edit generated output.
+Run `npm run chronicle:ready -- <slug>` and the [profile checks](validation.md#chronicle-content-profile-wu-1117).
+Offline checks establish membership and sizing only. Verify the public object
+before relying on a new mapping, even when a local mirror masks delivery.
+To roll back, restore the last reviewed catalog and any required matching
+local file together, regenerate and revalidate, then use normal review and
+release approvals. Keep the previous object available. Never remove a mapping
+while it is the only source of referenced bytes.
+
+For the first host check, GET
+[Dependabots](https://media.tullyelly.com/images/optimus/bonnie/dependabots.webp)
+twice without credentials or redirects. Expect 200, image/webp, 156640 bytes,
+1536 × 1024 and SHA-256
+`51a959997c763853b997c3ce459d7141c6df33ead29a960408aa3fefc3c352a7`.
+Record cache status separately. Exercise that key via `verifyRemote` with a
+temporary in-memory row derived from the original, since a mirror would skip
+the GET. Run this from the repository root after WU-1178.
+
+```sh
+node --input-type=module <<'JS'
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { remoteImages } from "./lib/images/optimus-remote.mjs";
+import { verifyRemote } from "./scripts/verify-optimus.mjs";
+const key = "images/optimus/bonnie/dependabots.webp";
+const original = readFileSync("public/" + key);
+const images = remoteImages([{
+  src: "/" + key, key, width: 1536, height: 1024, bytes: original.length,
+  sha256: createHash("sha256").update(original).digest("hex")
+}]);
+for (let pass = 1; pass <= 2; pass++) {
+  await verifyRemote(images, async (url, options) => {
+    const response = await fetch(url, options);
+    console.log(pass, response.status, response.headers.get("cf-cache-status"));
+    return response;
+  });
+  console.log("Verified", images.get("/" + key));
+}
+JS
+```
+
+Confirm the [original site URL](https://www.tullyelly.com/images/optimus/bonnie/dependabots.webp)
+and [Bonnie Chronicle](https://www.tullyelly.com/shaolin/bonnie) still work.
+
 ## Asset Size Reporting
 
 Run the read-only asset report when you want a quick view of repo image and media growth:

@@ -5,9 +5,13 @@ export default defineConfig({
   webServer: undefined,
   testDir: "./tests/browser",
   // Isolate Vite and Tailwind module caches between fixture bundles.
-  projects: ["lost", "facelift", "chart-sizing", "reading-return"].map(
-    (name) => ({ name, testMatch: name + ".spec.ts" }),
-  ),
+  projects: [
+    "lost",
+    "facelift",
+    "chart-sizing",
+    "reading-return",
+    "optimus",
+  ].map((name) => ({ name, testMatch: name + ".spec.ts" })),
   workers: 1,
   reporter: "list",
   use: {

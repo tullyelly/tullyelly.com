@@ -147,10 +147,12 @@ export async function checkChangedPublicationHealth(
           status,
         );
       }
-      const asset =
+      const requestSrc =
         url.pathname === "/_next/image"
           ? url.searchParams.get("url")
           : url.pathname;
+      const asset =
+        requestSrc && decodeURIComponent(requestSrc.split(/[?#]/, 1)[0]);
       if (!plan.assets.some((entry) => entry.path === asset)) continue;
       if (
         url.origin !== "https://tullyelly.com" ||
@@ -168,12 +170,18 @@ export async function checkChangedPublicationHealth(
   }
   await boundedReads(plan.assets, async (asset) => {
     if (
-      !/^\/images\/[A-Za-z0-9_./-]+$/.test(asset.path) ||
+      !/^\/images\/[A-Za-z0-9_./ -]+$/.test(asset.path) ||
       asset.path.split("/").includes("..") ||
       !/^[a-f0-9]{64}$/.test(asset.sha256)
     )
       throw new Error("code.health-publication-asset");
-    await image(read, asset.path, asset.path, asset.sha256, 64 * 1024 * 1024);
+    await image(
+      read,
+      encodeURI(asset.path),
+      asset.path,
+      asset.sha256,
+      64 * 1024 * 1024,
+    );
   });
   await boundedReads([...renderedAssets], async ([path, asset]) => {
     await image(read, path, asset);

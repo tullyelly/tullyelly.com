@@ -28,12 +28,13 @@ new recovery environment or isolated restore test is introduced. See the
 [scripts/verify-agent.mjs](../scripts/verify-agent.mjs) runs sequentially:
 
 1. workflows:check: actionlint validates GitHub Actions workflows and expression contexts.
-2. prepare:content: build info, incremental image manifest, Contentlayer build.
-3. lint: ESLint using eslint.config.mjs.
-4. typecheck:prepared: TypeScript without regenerating content.
-5. gen:prisma: Prisma client generation.
-6. test:ci:prepared: full Jest coverage in band, once.
-7. build:next: Next production build, with SKIP_DB=true scoped to that child.
+2. `npm run images:verify-remote` checks the tracked remote Optimus catalog against the manifest and public bytes.
+3. prepare:content: build info, incremental image manifest, Contentlayer build.
+4. lint: ESLint using eslint.config.mjs.
+5. typecheck:prepared: TypeScript without regenerating content.
+6. gen:prisma: Prisma client generation.
+7. test:ci:prepared: full Jest coverage in band, once.
+8. build:next: Next production build, with SKIP_DB=true scoped to that child.
 
 Jest thresholds are 85% lines/statements/functions and 80% branches, defined in
 [jest.config.cjs](../jest.config.cjs). A successful baseline covers lint,
@@ -41,8 +42,8 @@ typecheck, Jest, coverage, and build; do not rerun them individually afterward.
 `npm test` runs Jest, not Vitest or Playwright, and already passes the Jest config.
 For focused diagnosis use `npm test -- --runInBand <test-path>`.
 
-`npm run verify:source` reuses stages 1 through 6 for application-wide source
-validation without building Next. `npm run build:validated` runs stage 7 with the
+`npm run verify:source` reuses stages 1 through 7 for application-wide source
+validation without building Next. `npm run build:validated` runs stage 8 with the
 existing stage timer; it requires successful source validation in the same
 checkout and environment. It does not regenerate content or Prisma. The complete
 local command remains `npm run verify:agent` (or `npm run verify`). All three
@@ -390,6 +391,17 @@ typechecking, coverage or a validation Next build. The native production build
 and staged/public acceptance still run. Editorial/presentation regressions can
 escape this deliberately narrower profile; use a reviewed forward correction.
 
+A remote catalog change always selects application review. The application
+baseline checks all remote-only entries before regeneration. The focused
+profile checks the referenced subset after exact manifest regeneration.
+Both require public GETs with exact WebP type, digest, length, successful
+decoding and intrinsic dimensions. A verified local mirror uses local bytes.
+Publication probes use logical site paths and expected SHA-256, including
+unchanged consumers affected by a shared mapping change. Keep staged and public
+checks in place. For offline regression tests run
+`node --import tsx --test tests/optimus-remote.test.mjs tests/chronicle-advisory.test.mjs`
+and `PLAYWRIGHT_BROWSERS_PATH=.pw-browsers npx playwright test --config playwright.navigation.config.ts --project optimus`.
+
 The historical `Lint, test, build` context remains the required profile gate. Its
 job output and logs state the actual profile. The second check is `coverage` for
 application validation and `Chronicle content checks` for content validation;
@@ -412,7 +424,7 @@ back to the existing hook. A focused validation failure blocks push.
 ## Return navigation
 
 With generated content present, run the offline browser suites below. The
-configuration isolates the four Vite bundles and starts no web server. Use
+configuration isolates the Vite bundles and starts no web server. Use
 installed Playwright browsers. Set BROWSER_PATH only for an explicit engine
 binary. The reduced-motion fixture repeats URLs and link occurrences, checks
 ten Back and ten Forward steps at two widths, disables session storage at 390,

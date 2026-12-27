@@ -14,6 +14,7 @@ import { pathToFileURL } from "node:url";
 
 const sourceCommands = [
   "workflows:check",
+  "images:verify-remote",
   "prepare:content",
   "lint",
   "typecheck:prepared",
@@ -172,7 +173,7 @@ test("stage reports retain success and failure timings without environment value
     STAGE_FIXTURE: "private-fixture-value",
   });
   expect(result.status).toBe(7);
-  expect(reports).toHaveLength(3);
+  expect(reports).toHaveLength(4);
   for (const report of reports) {
     expect(report).toEqual({
       event: "stage",
@@ -183,6 +184,7 @@ test("stage reports retain success and failure timings without environment value
     expect(report.durationMs).toBeGreaterThanOrEqual(0);
   }
   expect(reports.map((report) => report.outcome)).toEqual([
+    "success",
     "success",
     "success",
     "failure",
@@ -229,7 +231,7 @@ test("a signalled stage stops subsequent commands and records failure", () => {
   ]);
 });
 
-test.each(["lint", "test:ci:prepared"])(
+test.each(["images:verify-remote", "lint", "test:ci:prepared"])(
   "full verification stops before the build when %s fails",
   (failAt) => {
     const { result, commands } = runEntry("scripts/verify-agent.mjs", failAt);
