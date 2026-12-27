@@ -37,6 +37,7 @@ test("the real R2 mapping rejects Bonnie bytes even though the filename and dime
     expect((await fallback("bonnie")).status).toBe(404);
     expect(fetcher).not.toHaveBeenCalled();
     expect((await fallback("i-got-next")).status).toBe(502);
+    expect(fetcher).toHaveBeenCalledTimes(1);
     expect(fetcher).toHaveBeenCalledWith(
       "https://media.tullyelly.com" + remote,
       expect.objectContaining({ redirect: "error", credentials: "omit" }),

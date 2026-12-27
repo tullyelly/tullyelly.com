@@ -47,7 +47,9 @@ on a cache hit. Next serves matching public files first. For a missing file the
 [route handler](../app/images/optimus/[...path]/route.ts) performs an exact
 catalog lookup. It fetches only from `https://media.tullyelly.com` (currently
 the public domain of `tullyelly-media`) without forwarding caller credentials or
-following redirects. It verifies type, byte count and digest before returning
+following redirects. A connection timeout or reset before response headers
+gets one retry within the same 15-second deadline. HTTP and integrity failures
+are never retried. It verifies type, byte count and digest before returning
 the same-origin image. Unknown paths return 404. Failed reads return an
 uncached 502 so a fresh request can recover. This preserves original links
 and the default Next optimizer, at the cost of a server hop and buffering the

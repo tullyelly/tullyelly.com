@@ -30,10 +30,16 @@ test("only mapped logical paths can fetch, failed reads are not cached and the o
     fetcher.mockResolvedValueOnce(new Response(null, { status: 404 }));
     const failure = await read("photo 2.webp");
     expect(failure.status).toBe(502);
+    expect(fetcher).toHaveBeenCalledTimes(1);
     expect(failure.headers.get("cache-control")).toBe("no-store");
     const { readFileSync } = await import("node:fs");
     const file = readFileSync("public/images/optimus/bonnie/dependabots.webp");
-    fetcher.mockResolvedValueOnce(
+    const timeout = new TypeError("fetch failed", {
+      cause: Object.assign(new Error("connection timed out"), {
+        code: "ETIMEDOUT",
+      }),
+    });
+    fetcher.mockRejectedValueOnce(timeout).mockResolvedValueOnce(
       new Response(new Uint8Array(file), {
         headers: { "content-type": "image/webp" },
       }),
@@ -43,8 +49,15 @@ test("only mapped logical paths can fetch, failed reads are not cached and the o
       "https://media.tullyelly.com/images/optimus/verified/v2.webp",
       expect.objectContaining({ redirect: "error", credentials: "omit" }),
     );
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(fetcher.mock.calls[1][1]?.signal).toBe(
+      fetcher.mock.calls[2][1]?.signal,
+    );
     expect(result.status).toBe(200);
     expect(Buffer.from(await result.arrayBuffer()).equals(file)).toBe(true);
+    fetcher.mockRejectedValue(timeout);
+    expect((await read("photo 2.webp")).status).toBe(502);
+    expect(fetcher).toHaveBeenCalledTimes(5);
   } finally {
     fetcher.mockRestore();
   }
