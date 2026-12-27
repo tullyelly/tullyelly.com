@@ -97,6 +97,10 @@ export default function TcdbTradePartnerListClient({
   return (
     <div id="trade-partner-data-view" className="space-y-4">
       <DataToolbar
+        view={{
+          path: "/cardattack/tcdb-trade-partners",
+          total: pagination.total,
+        }}
         ariaLabel="Trade partner controls"
         search={
           <TableSearch

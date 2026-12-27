@@ -100,6 +100,7 @@ export default function BricksListClient({
   return (
     <div id="bricks-data-view" className="space-y-4" style={themeStyle}>
       <DataToolbar
+        view={{ path: detailBasePath, total: pagination.total }}
         ariaLabel="Brick collection controls"
         search={
           <TableSearch

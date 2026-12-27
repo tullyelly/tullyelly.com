@@ -128,6 +128,7 @@ export default function TcdbTradeListClient({ rows }: Props) {
       aria-label="TCDb trades ledger"
     >
       <DataToolbar
+        view={{ path: "/cardattack/tcdb-trades", total: pagination.total }}
         ariaLabel="TCDb trade controls"
         search={
           <TableSearch

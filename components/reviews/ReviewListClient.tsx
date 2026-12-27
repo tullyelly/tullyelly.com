@@ -117,6 +117,7 @@ export default function ReviewListClient({
   return (
     <div id="review-data-view" className="space-y-4" style={themeStyle}>
       <DataToolbar
+        view={{ path: detailBasePath, total: pagination.total }}
         ariaLabel="Review directory controls"
         search={
           <TableSearch

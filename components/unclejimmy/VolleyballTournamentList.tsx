@@ -81,6 +81,7 @@ export default function VolleyballTournamentList({ rows }: Props) {
   return (
     <div className="space-y-4">
       <DataToolbar
+        view={{ path: directory, total: sorted.length }}
         search={
           <TableSearch
             query={query}

@@ -62,6 +62,7 @@ export default function IdentityDirectoryClient({
   return (
     <section aria-label={`${title} directory`} className="space-y-4">
       <DataToolbar
+        view={{ path: directoryHref, total: rows.length }}
         search={
           <TableSearch
             query={q}

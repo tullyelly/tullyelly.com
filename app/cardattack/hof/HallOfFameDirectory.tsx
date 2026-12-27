@@ -78,6 +78,7 @@ export default function HallOfFameDirectory({ partners, inductions }: Props) {
   return (
     <section className="space-y-5" aria-label="Hall of Fame directory">
       <DataToolbar
+        view={{ path: "/cardattack/hof", total: pagination.total }}
         search={
           <TableSearch
             label="Search Hall of Fame"

@@ -122,6 +122,11 @@ export default function UspsListClient({
   return (
     <div id="usps-data-view" className="space-y-4" style={themeStyle}>
       <DataToolbar
+        view={{
+          path: detailBasePath,
+          total: pagination.total,
+          options: stateOptions,
+        }}
         ariaLabel="USPS location controls"
         search={
           <TableSearch

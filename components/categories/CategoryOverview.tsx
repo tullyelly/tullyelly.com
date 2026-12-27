@@ -76,6 +76,7 @@ export default function CategoryOverview({
       ) : (
         <>
           <DataToolbar
+            view={{ path: "/cardattack/categories", total: rows.length }}
             search={
               <TableSearch
                 query={query}

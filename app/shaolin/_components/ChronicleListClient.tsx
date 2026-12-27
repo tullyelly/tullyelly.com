@@ -189,6 +189,11 @@ export default function ChronicleListClient({
   return (
     <div className="space-y-4" aria-label={archiveLabel}>
       <DataToolbar
+        view={{
+          path: directoryHref,
+          total: sortedRows.length,
+          options: alterEgos,
+        }}
         ariaLabel={controlsLabel}
         search={
           <TableSearch

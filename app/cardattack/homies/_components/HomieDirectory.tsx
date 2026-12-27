@@ -284,6 +284,7 @@ export default function HomieDirectory({
         }
       />
       <DataToolbar
+        view={{ path: "/cardattack/homies", total: filtered.length }}
         ariaLabel="Homie directory controls"
         search={
           <TableSearch

@@ -148,6 +148,7 @@ export default function TagDirectoryClient({
   return (
     <div className="space-y-4" aria-label="Chronicle tag directory">
       <DataToolbar
+        view={{ path: "/shaolin/tags", total: sortedRows.length }}
         ariaLabel="Tag directory controls"
         search={
           <TableSearch

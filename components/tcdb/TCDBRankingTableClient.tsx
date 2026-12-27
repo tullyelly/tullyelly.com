@@ -150,6 +150,15 @@ export default function TCDBRankingTableClient({
       role="region"
     >
       <DataToolbar
+        view={
+          currentPath === "/cardattack/clans" && !isPending
+            ? {
+                path: currentPath,
+                total: meta.total,
+                options: sportOptions?.map((option) => option.value),
+              }
+            : undefined
+        }
         ariaLabel="Ranking controls"
         search={
           <form

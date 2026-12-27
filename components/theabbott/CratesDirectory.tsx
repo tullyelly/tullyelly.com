@@ -87,6 +87,7 @@ export default function CratesDirectory({
     <section className="space-y-4" aria-label="Music appearances">
       <h2 className="text-2xl font-semibold">Music appearances</h2>
       <DataToolbar
+        view={{ path: "/theabbott/crates", total: rows.length }}
         search={
           <TableSearch
             label="Search music"

@@ -180,6 +180,11 @@ export default function SetCollectorListClient({
   return (
     <div className="space-y-4" style={themeStyle}>
       <DataToolbar
+        view={{
+          path: detailBasePath,
+          total: visibleRows.length,
+          options: categories,
+        }}
         ariaLabel="Set Collector controls"
         search={
           <TableSearch

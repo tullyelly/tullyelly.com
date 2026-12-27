@@ -124,6 +124,11 @@ export default function LcsListClient({
   return (
     <div id="lcs-data-view" className="space-y-4" style={themeStyle}>
       <DataToolbar
+        view={{
+          path: detailBasePath,
+          total: pagination.total,
+          options: stateOptions,
+        }}
         ariaLabel="Card shop controls"
         search={
           <TableSearch
