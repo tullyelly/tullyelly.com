@@ -32,6 +32,12 @@ describe("Clans landing page", () => {
     mockListTcdbClanRankings.mockReset();
 
     mockGetTcdbClanCollectionScoreboard.mockResolvedValue({
+      sportTotals: [
+        { sport: "basketball", cards: 12479 },
+        { sport: "baseball", cards: 1 },
+        { sport: "football", cards: 1 },
+        { sport: "hockey", cards: 1 },
+      ],
       tracked_clans: 18,
       total_current_cards: 12482,
       number_one_rankings: 7,
@@ -66,10 +72,13 @@ describe("Clans landing page", () => {
 
     expect(
       screen.getByText(
-        "Team collections across CardAttack, with current TCDb rankings and collection growth in one place.",
+        "Explore my team collections by sport and see where each one ranks on TCDb.",
       ),
     ).toBeInTheDocument();
 
+    expect(
+      screen.getByRole("button", { name: /Basketball.*12,479/ }),
+    ).toBeInTheDocument();
     const scoreboard = screen.getByRole("region", {
       name: "Clan collection scoreboard",
     });

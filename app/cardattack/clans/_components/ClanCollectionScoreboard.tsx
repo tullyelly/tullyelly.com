@@ -1,5 +1,7 @@
 import type { ClanCollectionScoreboard as ClanCollectionScoreboardData } from "@/lib/data/tcdb-clans";
-import { Stat, StatGrid } from "@/components/ui/StatGrid";
+import DirectoryOverview from "@/components/layout/DirectoryOverview";
+import { Comparison } from "@/components/charts/Comparison";
+import { formatClanSportLabel } from "@/lib/tcdb-clan-format";
 
 type ClanCollectionScoreboardProps = {
   summary: ClanCollectionScoreboardData;
@@ -18,18 +20,29 @@ export default function ClanCollectionScoreboard({
   ];
 
   return (
-    <section aria-label="Clan collection scoreboard">
-      <StatGrid columns={4} variant="segmented">
-        {stats.map((stat) => (
-          <Stat
-            key={stat.label}
-            variant="segmented"
-            label={stat.label}
-            value={integerFormatter.format(stat.value)}
-            valueClassName="break-words leading-none"
-          />
-        ))}
-      </StatGrid>
-    </section>
+    <DirectoryOverview
+      title="Clans"
+      description="Explore my team collections by sport and see where each one ranks on TCDb."
+      statsLabel="Clan collection scoreboard"
+      stats={stats.map(({ label, value }) => ({
+        label,
+        value: integerFormatter.format(value),
+      }))}
+      chart={
+        <Comparison
+          overview
+          items={summary.sportTotals.map(({ sport, cards }) => ({
+            id: sport,
+            name: formatClanSportLabel(sport),
+            value: cards,
+          }))}
+          title="Clan cards by sport"
+          unit="cards"
+          scope="Current card counts across all clan rankings, including teams in multiple sports."
+          testId="clan-cards"
+          empty="No clan rankings yet."
+        />
+      }
+    />
   );
 }

@@ -1,7 +1,5 @@
 import { unstable_cache } from "next/cache";
 import DataPageShell from "@/components/layout/DataPageShell";
-import PageIntro from "@/components/layout/PageIntro";
-import SectionHeader from "@/components/layout/SectionHeader";
 import TCDBRankingTable, {
   clanRankingsToTableData,
 } from "@/components/tcdb/TCDBRankingTable";
@@ -64,7 +62,7 @@ const readClanRankings = (
 
 const readClanCollectionScoreboard = unstable_cache(
   getTcdbClanCollectionScoreboard,
-  ["clan-collection-scoreboard"],
+  ["clan-collection-scoreboard-v2"],
   { revalidate: 300, tags: ["tcdb-ranking-data", "clan-ranking-data"] },
 );
 
@@ -101,24 +99,13 @@ export async function renderTcdbClanRankingsPage(
 
   return (
     <DataPageShell contentClassName="space-y-8">
-      <div style={tcdbTradePageThemeVars} className="space-y-8">
-        <PageIntro
-          eyebrow="cardattack"
-          title="Clans"
-          description="Team collections across CardAttack, with current TCDb rankings and collection growth in one place."
-        />
-
+      <div style={tcdbTradePageThemeVars} className="space-y-4">
         <ClanCollectionScoreboard summary={scoreboard} />
 
         <section aria-labelledby="clan-rankings-heading" className="space-y-4">
-          <SectionHeader
-            id="clan-rankings-heading"
-            eyebrow="collection directory"
-            title="Clan Rankings"
-            eyebrowClassName="text-[color:var(--trade-rust-deep)]/80"
-            titleClassName="text-[color:var(--trade-charcoal)]"
-          />
-
+          <h2 className="sr-only" id="clan-rankings-heading">
+            Clan Rankings
+          </h2>{" "}
           <TCDBRankingTable
             serverData={clanRankingsToTableData(data)}
             allowSort

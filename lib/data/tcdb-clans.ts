@@ -30,6 +30,7 @@ export type ClanCollectionScoreboard = {
   tracked_clans: number;
   total_current_cards: number;
   number_one_rankings: number;
+  sportTotals: { sport: string; cards: number }[];
   sports: string[];
 };
 
@@ -51,6 +52,7 @@ type DbClanCollectionScoreboard = {
   tracked_clans: number | string;
   total_current_cards: number | string;
   number_one_rankings: number | string;
+  totals: { sport: string; cards: string }[] | null;
   sports: string[] | null;
 };
 
@@ -190,14 +192,21 @@ export async function getTcdbClanCollectionScoreboard(): Promise<ClanCollectionS
   const [row] = await withDbRetry(() =>
     queryRows<DbClanCollectionScoreboard>(
       `
-        SELECT COUNT(DISTINCT r.clan_id)::text AS tracked_clans,
+        WITH rankings AS (
+          SELECT clan_id, sport, card_count, ranking FROM ${TCDB_CLAN_TABLE}
+        ), by_sport AS (
+          SELECT sport, SUM(card_count) AS cards FROM rankings GROUP BY sport
+        )
+        SELECT (SELECT jsonb_agg(jsonb_build_object('sport',sport,'cards',cards::text)
+                        ORDER BY cards DESC, sport) FROM by_sport) AS totals,
+               COUNT(DISTINCT r.clan_id)::text AS tracked_clans,
                COALESCE(SUM(r.card_count), 0)::text AS total_current_cards,
                COUNT(*) FILTER (WHERE r.ranking = 1)::text AS number_one_rankings,
                COALESCE(
                  ARRAY_AGG(DISTINCT r.sport ORDER BY r.sport),
                  ARRAY[]::text[]
                ) AS sports
-        FROM ${TCDB_CLAN_TABLE} AS r
+        FROM rankings AS r
       `,
     ),
   );
@@ -208,6 +217,7 @@ export async function getTcdbClanCollectionScoreboard(): Promise<ClanCollectionS
       total_current_cards: 0,
       number_one_rankings: 0,
       sports: [],
+      sportTotals: [],
     };
   }
 
@@ -222,6 +232,10 @@ export async function getTcdbClanCollectionScoreboard(): Promise<ClanCollectionS
       "number_one_rankings",
     ),
     sports: row.sports ?? [],
+    sportTotals: (row.totals ?? []).map(({ sport, cards }) => ({
+      sport,
+      cards: normalizeInteger(cards, "cards"),
+    })),
   };
 }
 
