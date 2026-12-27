@@ -204,21 +204,40 @@ export function HistoryPlot({
     </div>
   );
 }
-export function ComparisonPlot({ rows, selected, select, testId }: PlotProps) {
+export function ComparisonPlot({
+  rows,
+  selected,
+  select,
+  testId,
+  preview,
+}: PlotProps & { preview?: boolean }) {
   const max = Math.max(1, ...rows.map((r) => r.values[0].value ?? 0));
+  const split = preview && rows.length > 5;
+  const selectedBeyondPreview = rows.indexOf(selected) >= 5;
   return (
     <div
       data-testid={testId}
       data-chart-plot=""
-      className="grid min-w-0 grid-cols-1 gap-1"
+      style={
+        split
+          ? ({
+              "--comparison-rows": Math.ceil(rows.length / 2),
+            } as React.CSSProperties)
+          : undefined
+      }
+      className={
+        split
+          ? "grid min-w-0 grid-cols-1 gap-x-4 @2xl:grid-cols-2 @2xl:grid-flow-col @2xl:grid-rows-[repeat(var(--comparison-rows),auto)]"
+          : "grid min-w-0 grid-cols-1 gap-1"
+      }
     >
-      {rows.map((row) => {
+      {rows.map((row, i) => {
         const active = selected.id === row.id;
         const reading = row.values[0];
         return (
           <div
             key={row.id}
-            className={`relative grid min-h-11 min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 rounded-lg p-2 text-sm font-semibold text-[var(--green)] ${active ? "bg-[var(--cream)]" : ""}`}
+            className={`relative ${split && !active && i >= (selectedBeyondPreview ? 4 : 5) ? "hidden @2xl:grid" : "grid"} min-h-11 min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 rounded-lg ${preview ? "px-2 py-1" : "p-2"} text-sm font-semibold text-[var(--green)] ${active ? "bg-[var(--cream)]" : ""}`}
           >
             <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 wrap-anywhere">
               <button
