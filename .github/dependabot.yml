@@ -19,6 +19,9 @@ updates:
       timezone: America/Chicago
     open-pull-requests-limit: 5
     ignore:
+      # WU-1521: Remove when eslint-plugin-react supports ESLint 10.
+      - dependency-name: "eslint"
+        versions: ["10.x"]
       # CLI 8 removed prisma generate. Revisit with the auth client migration.
       - dependency-name: "prisma"
         versions: ["8.x"]

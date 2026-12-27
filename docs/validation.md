@@ -221,7 +221,12 @@ respectively. For major, minor and patch version updates, Dependabot groups
 Next.js with MDX and the bundle analyzer, React with React DOM and their types,
 and the Prisma CLI with its client and PostgreSQL adapter. `eslint-config-next`,
 `eslint-plugin-react-hooks`, `pg`, `@types/pg` and `@next-auth/prisma-adapter`
-remain independent. Dependabot ignores only the `prisma` CLI's 8.x releases
+remain independent. Dependabot ignores `eslint` 10.x because
+`eslint-plugin-react` 7.37.5 rejects it. ESLint 9 updates remain eligible.
+Remove the rule when the React plugin and Next.js config support ESLint 10
+([WU-1521](https://tullyelly.atlassian.net/browse/WU-1521)).
+
+Dependabot also ignores the `prisma` CLI's 8.x releases
 because they removed `prisma generate`. Keep the CLI, client and adapter on
 matching 7.x versions until the authentication client migration is reviewed.
 Revisit the ignore rule during that migration and review any security fixes
