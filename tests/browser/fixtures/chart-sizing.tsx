@@ -1,3 +1,4 @@
+import Directories from "./directories";
 import HomieTagUsageSummary from "@/app/cardattack/homies/_components/HomieTagUsageSummary";
 import Gallery from "./chart-gallery";
 import * as React from "react";
@@ -307,5 +308,11 @@ function Harness() {
 }
 
 createRoot(document.getElementById("root")!).render(
-  document.body.hasAttribute("data-gallery") ? <Gallery /> : <Harness />,
+  location.pathname.startsWith("/cardattack/") ? (
+    <Directories />
+  ) : document.body.hasAttribute("data-gallery") ? (
+    <Gallery />
+  ) : (
+    <Harness />
+  ),
 );

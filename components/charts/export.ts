@@ -68,7 +68,8 @@ async function png(
       "[data-chart-plot] svg.recharts-surface",
     ),
   );
-  if (!svgs.length) throw Error("Chart unavailable");
+  if (!svgs.length || (bars && svgs.length !== rows.length))
+    throw Error("Chart unavailable");
   const images = await Promise.all(svgs.map(renderPlot));
   const width = Math.max(520, ...images.map((i) => i.width + 40));
   const green = getComputedStyle(root).getPropertyValue("--green");

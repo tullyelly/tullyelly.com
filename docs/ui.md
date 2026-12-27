@@ -263,3 +263,13 @@ When native sharing is unavailable or fails, the button tries the clipboard.
 [Phone and desktop screenshots](evidence/wu-1494/) use the database-free
 Playwright fixtures. The Clans fixture simulates server responses. The sharing
 test captures the native payload and opens the URL in a separate browser context.
+
+## Directory overviews
+
+Adopt DirectoryOverview only after reviewing whether one comparison from
+trustworthy existing data helps readers browse the list. Start with one h1,
+one sentence and up to four whole-collection measures. Put the comparison
+beside them on desktop and below them on phones. Keep the result count
+and filters with the directory. Preserve the accessible section heading,
+anchors and authorized actions. Other directories can omit the chart.
+See the [chart examples](chart-gallery.md#directory-comparisons).

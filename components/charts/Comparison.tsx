@@ -35,6 +35,7 @@ export function Comparison({
   return (
     <Explorer
       overview={overview}
+      showSelectionDetails={items.some((item) => item.detail)}
       bars
       rows={rows}
       title={title}

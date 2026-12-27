@@ -27,7 +27,7 @@ surfaces. Spacing: 8px within field groups, 16px inside cards, 24px between rela
 modules and 32px between major sections. Focus indicators use existing tokens.
 
 Directory hierarchy: identity and concise introduction; at most three relevant
-summary values; controls and result count; compact rows/cards; pagination; any
+summary values (up to four on [opted-in directory overviews](../ui.md#directory-overviews)); controls and result count; compact rows/cards; pagination; any
 existing supporting Chronicle section. Summary numbers describe the whole
 collection; the result count describes the filtered subset. Do not silently
 recalculate whole-collection totals from the current page.

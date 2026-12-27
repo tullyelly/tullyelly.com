@@ -22,6 +22,7 @@ type Props = {
   scale?: "zero" | "rank" | "extent";
   compact?: boolean;
   overview?: boolean;
+  showSelectionDetails?: boolean;
   bars?: boolean;
   reference?: string;
   height?: number;
@@ -55,6 +56,7 @@ export function Explorer({
   scale,
   compact,
   overview,
+  showSelectionDetails,
   bars,
   reference,
   height,
@@ -130,7 +132,7 @@ export function Explorer({
             {summary}
           </div>
         )}
-        {!single &&
+        {(!single || (overview && large)) &&
           (bars ? (
             <ComparisonPlot preview={preview} {...plot} />
           ) : (
@@ -154,13 +156,15 @@ export function Explorer({
           aria-atomic="true"
           className={
             preview && !single
-              ? "text-sm"
+              ? showSelectionDetails
+                ? "text-sm [&_strong]:sr-only"
+                : "sr-only"
               : small && !single && selected === initial
                 ? "sr-only"
                 : "rounded-lg border-l-4 border-[var(--blue)] bg-[color-mix(in_srgb,var(--blue)_6%,white)] p-3"
           }
         >
-          <Values row={selected} showLink={single} />
+          <Values row={selected} showLink={single && !(overview && large)} />
         </div>
         {!bars &&
           !single &&

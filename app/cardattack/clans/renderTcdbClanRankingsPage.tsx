@@ -1,8 +1,5 @@
 import { unstable_cache } from "next/cache";
-import DataPageShell from "@/components/layout/DataPageShell";
-import TCDBRankingTable, {
-  clanRankingsToTableData,
-} from "@/components/tcdb/TCDBRankingTable";
+import ClanDirectoryPage from "./ClanDirectoryPage";
 import {
   getTcdbClanCollectionScoreboard,
   listTcdbClanRankings,
@@ -14,13 +11,6 @@ import {
   coercePage,
   coercePageSize,
 } from "@/lib/pagination";
-import { formatClanSportLabel } from "@/lib/tcdb-clan-format";
-import {
-  tcdbTradePageThemeVars,
-  tcdbTradeTableThemeStyle,
-} from "@/lib/tcdb-theme";
-import ClanCollectionScoreboard from "./_components/ClanCollectionScoreboard";
-
 export type ClanSearchParams = {
   page?: string;
   pageSize?: string;
@@ -97,36 +87,5 @@ export async function renderTcdbClanRankingsPage(
         )
       : initialData;
 
-  return (
-    <DataPageShell contentClassName="space-y-8">
-      <div style={tcdbTradePageThemeVars} className="space-y-4">
-        <ClanCollectionScoreboard summary={scoreboard} />
-
-        <section aria-labelledby="clan-rankings-heading" className="space-y-4">
-          <h2 className="sr-only" id="clan-rankings-heading">
-            Clan Rankings
-          </h2>{" "}
-          <TCDBRankingTable
-            serverData={clanRankingsToTableData(data)}
-            allowSort
-            sportOptions={scoreboard.sports.map((value) => ({
-              value,
-              label: formatClanSportLabel(value),
-            }))}
-            labels={{
-              searchPlaceholder: "Search clans",
-              searchAriaLabel: "Search clans",
-              identifierColumn: "Sport",
-              emptyMessage: "No clan rankings match your filters.",
-              emptyDatasetMessage: "No clan rankings are available yet.",
-              tableAriaLabel: "TCDB clan rankings table",
-            }}
-            theme={{
-              tableThemeStyle: tcdbTradeTableThemeStyle,
-            }}
-          />
-        </section>
-      </div>
-    </DataPageShell>
-  );
+  return <ClanDirectoryPage scoreboard={scoreboard} data={data} />;
 }

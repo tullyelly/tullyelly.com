@@ -61,7 +61,7 @@ The previous period is contextual. Exports contain the selected series and
 date window. No visitors, page rankings or other report details enter exports.
 The owner report's server form still controls authorization and the maximum
 366 completed UTC days. Return to All to see the original detailed table.
-Set Collector remains an inline progress indicator.
+Set Collector keeps its inline progress meters alongside the directory comparison.
 
 ## Fixture verification
 
@@ -73,3 +73,39 @@ and confirmed Escape restored trigger focus. Touch checks changed spacing,
 rank and series. The test also checked missing ranks, the 197:8 interval ratio,
 the 30-day CSV including an oversized integer and PNG output. These checks
 use Chromium emulation. Physical devices and screen readers remain unverified.
+
+## Directory comparisons
+
+Only Homies, Clans and Set Collector opt in. Follow the
+[adoption rule](ui.md#directory-overviews) for future manual reviews.
+Use one scale across columns, with the first five observations on the left.
+Phones preview five. Expand to select later rows, inspect exact values or
+download the full comparison. A later selection replaces the fifth preview row.
+Run `npm run test:charts -- -g "directory overview"` to capture fresh offline
+screens in `.cache/charts/directories`.
+
+### WU-1522 review
+
+At 1366 × 768 and default zoom, search, filters and the full first result
+fit on all three pages. Values below are bottom edges in CSS pixels.
+Chromium rendered the public components with example rows, site CSS and
+80px reserved above the content. These captures omit live navigation,
+authenticated controls and production data. Longer labels may change the fit.
+
+| Directory     | Search | Filters | First row | Screens                                                                                              |
+| ------------- | -----: | ------: | --------: | ---------------------------------------------------------------------------------------------------- |
+| Homies        |    475 |     473 |       686 | [Desktop](evidence/wu-1522/homies-1366.png) · [Phone](evidence/wu-1522/homies-390.png)               |
+| Clans         |    448 |     446 |       676 | [Desktop](evidence/wu-1522/clans-1366.png) · [Phone](evidence/wu-1522/clans-390.png)                 |
+| Set Collector |    462 |     460 |       722 | [Desktop](evidence/wu-1522/set-collector-1366.png) · [Phone](evidence/wu-1522/set-collector-390.png) |
+
+1. On a phone, expand Chronicle mentions, select the last name and close.
+   Follow its hashtag. Compare mentions with the distinct Chronicle count.
+2. Filter Clans by sport. Check that the result count changes while the
+   comparison still includes every sport. Counts reflect clan ranking rows.
+3. On Set Collector, compare the ten buckets with 1–10 away. Page forward,
+   share, open a set and return. Clear the category and try Back and Forward.
+
+The offline tests check both ten-row exports, selection, focus, narrow
+layouts and Set Collector history with a simulated clipboard. Mocked reads
+cover Clans filtering. Live database results and full Next.js navigation
+remain part of the manual review.
