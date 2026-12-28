@@ -106,7 +106,12 @@ export function supportedMdx(source: string): boolean {
   };
   return visit(createProcessor().parse(parsed.content) as Node);
 }
-export function references(source: string, slug: string, paths: string[]) {
+export function references(
+  source: string,
+  slug: string,
+  paths: string[],
+  publication = false,
+) {
   const used = new Set<string>();
   const parsed = matter(source);
   if (parsed.data.draft === true || parsed.data.published === false)
@@ -134,6 +139,39 @@ export function references(source: string, slug: string, paths: string[]) {
     if (node.name) {
       const value = (key: string) =>
         node.attributes?.find((a) => a.name === key)?.value;
+      if (
+        publication &&
+        [
+          "FolderImageCarousel",
+          "FruityLoops",
+          "Image",
+          "MdxImage",
+          "ChronicleImage",
+          "img",
+        ].includes(node.name)
+      ) {
+        const key =
+          node.name === "FolderImageCarousel"
+            ? "folder"
+            : node.name === "FruityLoops"
+              ? "loop"
+              : "src";
+        const attrs = node.attributes ?? [];
+        if (
+          attrs.some((a) => a.type === "mdxJsxExpressionAttribute") ||
+          attrs.filter((a) => a.name === key).length > 1 ||
+          (typeof value(key) !== "string" &&
+            !(key === "folder" && !attrs.some((a) => a.name === key)))
+        )
+          throw new Error("Uncertain publication image references");
+        if (key === "loop") {
+          const loop = String(value(key));
+          add(
+            "/images/optimus/" +
+              (loop.includes("/") ? loop : "fruity-loops/" + loop + ".webp"),
+          );
+        }
+      }
       if (node.name === "FolderImageCarousel") {
         const folder = value("folder");
         if (folder === undefined || typeof folder === "string") {

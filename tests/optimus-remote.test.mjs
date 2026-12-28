@@ -130,7 +130,18 @@ test("offline regeneration, nested mixed slides, advisory and both publication c
   put("public" + row.src, bytes);
   generate();
   assert.equal(first, manifest());
-  await verifyCatalog(root, () => assert.fail("mirror must stay local"));
+  await verifyCatalog(root, ok);
+  await assert.rejects(
+    validateChangedContent(
+      profile,
+      root,
+      async () => new Response(null, { status: 404 }),
+    ),
+    /Remote image/,
+  );
+  assert.deepEqual(checkChroniclePublication("post", root).remoteAssets, [
+    row.src,
+  ]);
   put("public" + row.src, Buffer.alloc(bytes.length));
   assert.throws(generate, /bytes differ/);
   assert.equal(first, manifest());

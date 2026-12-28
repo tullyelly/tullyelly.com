@@ -135,13 +135,19 @@ export function checkChroniclePublication(
       if (
         [
           "FolderImageCarousel",
+          "FruityLoops",
           "ChronicleImage",
           "Image",
           "MdxImage",
           "img",
         ].includes(node.name ?? "")
       ) {
-        const name = node.name === "FolderImageCarousel" ? "folder" : "src";
+        const name =
+          node.name === "FolderImageCarousel"
+            ? "folder"
+            : node.name === "FruityLoops"
+              ? "loop"
+              : "src";
         if (
           node.attributes.some(
             (a: ImageAttribute) => a.type === "mdxJsxExpressionAttribute",
@@ -156,7 +162,13 @@ export function checkChroniclePublication(
           attrs[0]?.type === "mdxJsxAttribute" ? attrs[0].value : undefined;
         if (attrs.length > 1 || (attrs.length && typeof value !== "string"))
           throw new Error("Publication image props must be literal");
-        if (name === "src") {
+        if (name === "loop") {
+          if (typeof value !== "string") throw new Error("Missing animation");
+          asset(
+            "/images/optimus/" +
+              (value.includes("/") ? value : "fruity-loops/" + value + ".webp"),
+          );
+        } else if (name === "src") {
           if (typeof value !== "string") throw new Error("Missing image src");
           asset(value);
         } else {
@@ -220,7 +232,7 @@ export function checkChroniclePublication(
     assets: [...assets].sort(),
     folders,
     ...(options.advisory ? { imageErrors } : {}),
-    remoteAssets: [...assets].filter((src) => remoteOnly.has(src)),
+    remoteAssets: [...assets].filter((src) => catalog.has(src)),
     text: [...new Set([...examples.slice(0, 3), ...examples.slice(-1)])],
   };
 }

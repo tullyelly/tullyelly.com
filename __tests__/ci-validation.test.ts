@@ -14,7 +14,7 @@ import { pathToFileURL } from "node:url";
 
 const sourceCommands = [
   "workflows:check",
-  "images:verify-remote",
+  "images:verify-affected",
   "prepare:content",
   "lint",
   "typecheck:prepared",
@@ -231,7 +231,7 @@ test("a signalled stage stops subsequent commands and records failure", () => {
   ]);
 });
 
-test.each(["images:verify-remote", "lint", "test:ci:prepared"])(
+test.each(["images:verify-affected", "lint", "test:ci:prepared"])(
   "full verification stops before the build when %s fails",
   (failAt) => {
     const { result, commands } = runEntry("scripts/verify-agent.mjs", failAt);

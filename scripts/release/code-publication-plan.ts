@@ -6,10 +6,16 @@ import { checkChroniclePublication } from "../chronicle-publication-source";
 import { createCleanSource, sourceArchiveDigest } from "./code-source";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { catalogPath } from "../optimus-catalog.mjs";
-import { remoteImages } from "../../lib/images/optimus-remote.mjs";
-import { references } from "./content-profile";
+import { publicationImpact } from "./publication-impact";
 import { tmpdir } from "node:os";
+
+export const publicationLimits = { chronicles: 100, assets: 500 } as const;
+export function exceedsPublicationLimits(plan: PublicationPlan) {
+  return (
+    plan.chronicles.length > publicationLimits.chronicles ||
+    plan.assets.length > publicationLimits.assets
+  );
+}
 
 export type PublicationPlan = {
   archive: { path: string; title: string };
@@ -102,16 +108,13 @@ export function planArchiveListing(commit: string): PublicationPlan["archive"] {
 export function planPublicationChecks(
   previousSha: string,
   commit: string,
+  report?: (
+    impact: ReturnType<typeof publicationImpact>,
+    plan: PublicationPlan,
+  ) => void,
 ): PublicationPlan {
-  if (![previousSha, commit].every((sha) => /^[a-f0-9]{40}$/.test(sha)))
-    throw new Error("code.application-sha");
-  const paths = execFileSync(
-    "git",
-    ["diff", "--name-only", "--diff-filter=AM", "-z", previousSha, commit],
-    { encoding: "utf8" },
-  )
-    .split("\0")
-    .filter(Boolean);
+  const impact = publicationImpact(previousSha, commit);
+  const { current, affected, changed } = impact;
   const plan: PublicationPlan = {
     archive: planArchiveListing(commit),
     chronicles: [],
@@ -120,74 +123,20 @@ export function planPublicationChecks(
   let source: ReturnType<typeof createCleanSource> | undefined;
   const assets = new Map<string, string>();
   try {
-    // Catalog-only replacements still affect unchanged Chronicle consumers.
-    const changed = new Set(paths);
-    const git = (...args: string[]) =>
-      execFileSync("git", args, {
-        encoding: "utf8",
-        maxBuffer: 32 * 1024 * 1024,
-      });
-    const mappings = (sha: string) =>
-      remoteImages(
-        git("ls-tree", "--name-only", sha, "--", catalogPath).trim()
-          ? JSON.parse(git("show", sha + ":" + catalogPath))
-          : [],
-      );
-    const current = mappings(commit);
-    const previous = mappings(previousSha);
-    const changedFiles = new Set(
-      git(
-        "diff",
-        "--name-only",
-        "-z",
-        previousSha,
-        commit,
-        "--",
-        "public/images/optimus",
-      ).split("\0"),
-    );
-    const affected = [
-      ...new Set([...previous.keys(), ...current.keys()]),
-    ].filter(
-      (src) =>
-        JSON.stringify(previous.get(src)) !==
-          JSON.stringify(current.get(src)) || changedFiles.has("public" + src),
-    );
-    if (affected.length) {
-      for (const src of affected) {
-        const row = current.get(src);
-        if (row) assets.set(src, row.sha256);
-        else
-          assets.set(
-            src,
-            createHash("sha256")
-              .update(
-                execFileSync("git", ["show", commit + ":public" + src], {
-                  maxBuffer: 64 * 1024 * 1024,
-                }),
-              )
-              .digest("hex"),
-          );
-      }
-      for (const path of git(
-        "ls-tree",
-        "-r",
-        "--name-only",
-        commit,
-        "--",
-        "content/chronicles",
-      ).split("\n")) {
-        const slug = path.match(
-          /^content\/chronicles\/([a-z0-9-]+)\.mdx$/,
-        )?.[1];
-        if (!slug) continue;
-        const used = references(
-          git("show", commit + ":" + path),
-          slug,
-          affected,
+    for (const src of affected) {
+      const row = current.get(src);
+      if (row) assets.set(src, row.sha256);
+      else
+        assets.set(
+          src,
+          createHash("sha256")
+            .update(
+              execFileSync("git", ["show", commit + ":public" + src], {
+                maxBuffer: 64 * 1024 * 1024,
+              }),
+            )
+            .digest("hex"),
         );
-        if (affected.some((src) => used.has(src))) changed.add(path);
-      }
     }
     for (const path of changed) {
       if (/^content\/chronicles\/[a-z0-9-]+\.mdx$/.test(path)) {
@@ -225,7 +174,7 @@ export function planPublicationChecks(
           );
       }
       if (
-        /^public\/images\/[A-Za-z0-9_./-]+\.(?:webp|png|jpe?g|gif|avif|svg)$/i.test(
+        /^public\/images\/[A-Za-z0-9_./ -]+\.(?:webp|png|jpe?g|gif|avif|svg)$/i.test(
           path,
         )
       ) {
@@ -241,7 +190,8 @@ export function planPublicationChecks(
     plan.assets = [...assets]
       .map(([path, sha256]) => ({ path, sha256 }))
       .sort((a, b) => a.path.localeCompare(b.path));
-    if (plan.chronicles.length > 100 || plan.assets.length > 500)
+    report?.(impact, plan);
+    if (exceedsPublicationLimits(plan))
       throw new Error("code.publication-plan");
     return plan;
   } finally {

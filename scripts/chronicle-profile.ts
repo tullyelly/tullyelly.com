@@ -10,6 +10,7 @@ import {
   classifyContent,
   type ContentProfile,
 } from "./release/content-profile";
+import { productionBaseline } from "./release/publication-impact";
 import { validateChangedContent } from "./release/validate-content";
 
 const git = (...args: string[]) =>
@@ -21,20 +22,7 @@ export async function selectContentProfile(fetcher: typeof fetch = fetch) {
   const target = git("rev-parse", "HEAD");
   let baseline = "unavailable";
   try {
-    const response = await fetcher("https://www.tullyelly.com/api/__version", {
-      redirect: "manual",
-      signal: AbortSignal.timeout(10000),
-      cache: "no-store",
-    });
-    if (response.status !== 200 || response.redirected)
-      throw new Error("Unverified production identity");
-    const value = (await response.json()) as { commitSha?: unknown };
-    if (
-      typeof value.commitSha !== "string" ||
-      !/^[a-f0-9]{40}$/.test(value.commitSha)
-    )
-      throw new Error("Unverified revision");
-    baseline = value.commitSha;
+    baseline = await productionBaseline(fetcher);
   } catch {
     /* Full application checks remain available offline or behind Cloudflare. */
   }

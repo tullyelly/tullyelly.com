@@ -56,6 +56,8 @@
     "images:optimus": "node scripts/images-optimus.mjs",
     "images:migrate": "node scripts/images-migrate.mjs",
     "images:verify-remote": "node scripts/verify-optimus.mjs",
+    "images:verify-affected": "node --import tsx scripts/verify-affected.ts",
+    "images:preflight": "node --import tsx scripts/publication-preflight.ts",
     "images:check": "node scripts/check-images.mjs",
     "assets:report": "node scripts/assets-report.mjs",
     "assets:check": "node scripts/assets-report.mjs --check",

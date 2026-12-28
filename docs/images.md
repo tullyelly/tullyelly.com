@@ -58,6 +58,31 @@ pilot. A provider switch changes delivery configuration and keys only.
 
 ### Verification and recovery
 
+Run these read-only checks from the repository root.
+
+| Command                                     | Scope                                                                                                                                                                                  |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run images:verify-remote -- --offline` | All catalog entries, manifest ordering and dimensions, working files and exact mirrors. No network calls.                                                                              |
+| `npm run images:verify-affected`            | Offline validation plus public checks for changed mappings, replacements, mirror changes and every mapped asset of changed or affected Chronicles, including shared and nested slides. |
+| `npm run images:verify-remote`              | Independent full public audit, including unchanged objects and local mirrors.                                                                                                          |
+| `npm run images:preflight`                  | Full committed publication plan from the current public production revision to HEAD. Lists other release changes, unchanged consumers, affected mappings, Chronicles and assets.       |
+
+The affected check uses the production revision from `/api/__version`. Unknown
+or non-ancestor baselines, dirty inputs, unclassified application changes and
+uncertain dependency analysis fall back to the full public audit. A required
+public failure always fails verification. Each audit uses at most four concurrent
+reads with the existing 15-second deadline per object. Inspect each failed
+logical path, confirm the reviewed key and hash, and check public availability.
+Keep all local recovery copies. Retry the audit after recovery.
+
+Preflight requires verified history and excludes uncommitted edits. A missing
+baseline stops preflight even if all public bytes passed. Refresh the checkout
+and production identity and rerun against the exact intended commit. Above 100
+Chronicles or 500 distinct assets, choose a smaller release target. Splitting
+commits inside the same release leaves the aggregate unchanged. The protected
+workflow still reconstructs the plan from the verified provider baseline and
+checks staging and production. A successful preflight grants no authorization.
+
 Regenerate twice and inspect the tracked diff. Never edit generated output.
 Run `npm run chronicle:ready -- <slug>` and the [profile checks](validation.md#chronicle-content-profile-wu-1117).
 Offline checks establish membership and sizing only. Verify the public object
