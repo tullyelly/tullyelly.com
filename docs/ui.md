@@ -273,3 +273,11 @@ beside them on desktop and below them on phones. Keep the result count
 and filters with the directory. Preserve the accessible section heading,
 anchors and authorized actions. Other directories can omit the chart.
 See the [chart examples](chart-gallery.md#directory-comparisons).
+
+For contextual details, supply a public visit key and one detail per
+comparison ID in the same order. Explorer validates the saved selection
+against its rows. The summary follows the same ID and falls back to the first
+item. Keep it beneath the desktop statistics and immediately after the chart
+on smaller screens. The expanded dialog has its own accessible details.
+Selection previews an item. Use an explicit link to navigate or a separate
+button to change the directory. Keep profile metadata out of chart exports.

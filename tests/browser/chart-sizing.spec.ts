@@ -743,6 +743,24 @@ for (const route of ["homies", "clans", "set-collector"]) {
     const { errors } = await mount(page, "cardattack/" + route);
     await expect(page.locator("h1")).toHaveCount(1);
     await page.waitForSelector(".recharts-bar-rectangle path");
+    const details = page.locator("[data-overview-details]");
+    await expect(details).toHaveCount(1);
+    const plot = page.locator("[data-chart-plot]");
+    const initial = await details.innerText();
+    if (route === "homies") {
+      await expect(
+        page.getByText("Chronicle mentions", { exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByText("Homie mentions", { exact: true }),
+      ).toHaveCount(0);
+    }
+    if (route === "clans")
+      await expect(details).toContainText(
+        "Best TCDb rank: #1 (tied with 1 other)",
+      );
+    await expect(page.getByText("Download", { exact: true })).toBeHidden();
+    await expect(page.getByText("View data", { exact: true })).toBeHidden();
     const folder = ".cache/charts/directories";
     await mkdir(folder, { recursive: true });
     for (const width of [1366, 390, 768, 320]) {
@@ -758,6 +776,39 @@ for (const route of ["homies", "clans", "set-collector"]) {
             requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
           ),
       );
+      const positions = await page.evaluate(() => {
+        const rect = (selector: string) =>
+          document.querySelector(selector)!.getBoundingClientRect();
+        const chart = rect("[data-chart-plot]");
+        const summary = rect("[data-overview-details]");
+        const stats = rect("dl");
+        return {
+          width: chart.width,
+          belowStats:
+            summary.top >= stats.bottom && summary.right <= chart.left,
+          belowChart: summary.top >= chart.bottom,
+        };
+      });
+      if (width === 1366) {
+        console.log(route, positions);
+        expect(positions.belowStats).toBe(true);
+        if (route === "clans") {
+          await expect(details.getByRole("link")).toHaveText("Chicago Bulls");
+          const controls = page.locator("[data-directory-controls]");
+          const top = (await controls.boundingBox())!.y;
+          await bars.nth(1).click();
+          await expect(details).toContainText("Milwaukee Brewers");
+          expect((await controls.boundingBox())!.y).toBe(top);
+          await bars.first().click();
+        }
+        if (route === "homies") expect(positions.width).toBeLessThan(672);
+        if (route !== "clans") {
+          const first = await bars.first().boundingBox();
+          const sixth = await bars.nth(5).boundingBox();
+          expect(sixth?.y).toBe(first?.y);
+          expect(sixth!.x).toBeGreaterThan(first!.x);
+        }
+      } else expect(positions.belowChart).toBe(true);
       if (width === 1366 || width === 390)
         await page.screenshot({
           path: folder + "/" + route + "-" + width + ".png",
@@ -790,6 +841,13 @@ for (const route of ["homies", "clans", "set-collector"]) {
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(width);
     }
+    const url = page.url();
+    await plot.getByRole("button").nth(1).tap();
+    expect(await details.innerText()).not.toBe(initial);
+    await plot.getByRole("button").first().press("Enter");
+    await expect(plot.getByRole("button").first()).toBeFocused();
+    expect(await details.innerText()).toBe(initial);
+    expect(page.url()).toBe(url);
     if (route !== "clans") {
       const stats = await page.locator("dl").first().innerText();
       const search = page.locator("input:visible").first();
@@ -804,6 +862,9 @@ for (const route of ["homies", "clans", "set-collector"]) {
       await open.tap();
       const dialog = page.getByRole("dialog");
       await dialog.locator("[aria-pressed]").nth(9).press("Enter");
+      await expect(dialog.locator("[data-overview-details]")).toContainText(
+        route === "homies" ? "Unranked" : "10 cards",
+      );
       await dialog.getByText("View data", { exact: true }).click();
       await expect(dialog.getByRole("listitem")).toHaveCount(10);
       await dialog.getByText("Download", { exact: true }).click();
@@ -862,5 +923,34 @@ test("Set Collector shares the page and keeps its overview through history", asy
   await page.goForward();
   await expect(filter).toHaveValue("basketball");
   expect(await stats.innerText()).toEqual(totals);
+  expect(errors).toEqual([]);
+});
+
+test("Set Collector opens the global bucket once from expansion and restores the prior view", async ({
+  page,
+}) => {
+  const before =
+    "cardattack/set-collector?q=Upper&category=basketball&sort=year&pageSize=50&page=3";
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { errors } = await mount(page, before);
+  const totals = await page.locator("dl").first().innerText();
+  await page.getByRole("button", { name: /All 10/ }).tap();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: /10 cards 2 sets/ }).tap();
+  expect(page.url()).toContain(before);
+  await dialog.getByText("View all matching sets").tap();
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/sort=year&pageSize=50&missing=10$/);
+  await expect(page.getByText("2 tracked sets", { exact: true })).toBeVisible();
+  await expect(page.locator("tbody a").first()).toHaveAttribute(
+    "href",
+    /missing%3D10/,
+  );
+  await page.goBack();
+  expect(page.url()).toContain(before);
+  await page.goForward();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  expect(page.url()).not.toContain("missing=");
+  expect(await page.locator("dl").first().innerText()).toBe(totals);
   expect(errors).toEqual([]);
 });

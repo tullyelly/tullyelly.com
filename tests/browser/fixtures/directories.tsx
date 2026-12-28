@@ -164,7 +164,9 @@ function Directory() {
 }
 export default function Directories() {
   return (
-    <main className="px-4 pt-20">
+    <main
+      className={`mx-auto px-4 pt-20 lg:pt-32 ${location.pathname.endsWith("set-collector") ? "max-w-[1184px]" : "max-w-[1016px]"}`}
+    >
       <Directory />
     </main>
   );

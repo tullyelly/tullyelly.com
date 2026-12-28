@@ -31,6 +31,8 @@ summary values (up to four on [opted-in directory overviews](../ui.md#directory-
 existing supporting Chronicle section. Summary numbers describe the whole
 collection; the result count describes the filtered subset. Do not silently
 recalculate whole-collection totals from the current page.
+Place the selected item below the desktop statistics or below the mobile
+chart. Selection alone leaves the result set unchanged.
 
 Detail hierarchy: safe directory return; identity and context; relevant dated
 summary; optional section links; relationships; history/collection content;
@@ -49,6 +51,9 @@ Do not add meaningless filters or rank artists by nonexistent card counts.
 
 Use `q`, `sort`, `page`, `pageSize` and existing domain keys (`sport`, `trend`,
 `category`, `state`, `status`, `alterEgo`). Preserve existing public query keys.
+Only Set Collector accepts `missing=1` through `missing=10`. Opening a bucket
+clears search, category and page in one step while retaining sort and page
+size. Subsequent searches and categories narrow that exact shortfall.
 Trim search for matching; case-insensitive matching includes known aliases.
 Default query values may be omitted from the URL. Invalid enum values fall back
 to defaults; positive integer pages are bounded to available results. Filter,
