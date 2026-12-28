@@ -161,6 +161,7 @@ describe("tcdb clan ranking data helpers", () => {
     ]);
 
     await expect(getTcdbClanCollectionScoreboard()).resolves.toEqual({
+      measurements: [],
       tracked_clans: 18,
       total_current_cards: 12482,
       number_one_rankings: 7,
@@ -174,6 +175,26 @@ describe("tcdb clan ranking data helpers", () => {
     expect(query).toContain("ARRAY_AGG(DISTINCT r.sport ORDER BY r.sport)");
   });
 
+  it("counts one clan in two sports once and retains the small sport", async () => {
+    queryRowsMock.mockResolvedValueOnce([
+      {
+        tracked_clans: "1",
+        total_current_cards: "10001",
+        number_one_rankings: "1",
+        sports: ["basketball", "non-sport"],
+        measurements: [
+          { ...clanRow, sport: "basketball", card_count: 10000 },
+          { ...clanRow, sport: "non-sport", card_count: 1 },
+        ],
+      },
+    ]);
+    const result = await getTcdbClanCollectionScoreboard();
+    expect(result.tracked_clans).toBe(1);
+    expect(result.measurements.map((r) => r.card_count)).toEqual([10000, 1]);
+    expect(queryRowsMock.mock.calls[0][0]).toContain(
+      "ORDER BY r.slug, r.sport",
+    );
+  });
   it("returns safe scoreboard values when no clans exist", async () => {
     queryRowsMock.mockResolvedValueOnce([
       {
@@ -185,6 +206,7 @@ describe("tcdb clan ranking data helpers", () => {
     ]);
 
     await expect(getTcdbClanCollectionScoreboard()).resolves.toEqual({
+      measurements: [],
       tracked_clans: 0,
       total_current_cards: 0,
       number_one_rankings: 0,

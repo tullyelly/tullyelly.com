@@ -1,14 +1,11 @@
+import { getTagAliasSnapshot } from "@/lib/tag-aliases-server";
+import { canonicalTagSlug } from "@/lib/tag-aliases";
+import { listChroniclePersonTagCounts } from "@/lib/chronicle-person-tags";
 import { unstable_cache } from "next/cache";
-import DataPageShell from "@/components/layout/DataPageShell";
-import PageIntro from "@/components/layout/PageIntro";
-import SectionHeader from "@/components/layout/SectionHeader";
-import TCDBRankingTable, {
-  clanRankingsToTableData,
-} from "@/components/tcdb/TCDBRankingTable";
+import ClanDirectoryPage from "./ClanDirectoryPage";
 import {
   getTcdbClanCollectionScoreboard,
   listTcdbClanRankings,
-  type ClanRankingResponse,
 } from "@/lib/data/tcdb-clans";
 import { isTrend } from "@/lib/data/tcdb";
 import {
@@ -16,13 +13,6 @@ import {
   coercePage,
   coercePageSize,
 } from "@/lib/pagination";
-import { formatClanSportLabel } from "@/lib/tcdb-clan-format";
-import {
-  tcdbTradePageThemeVars,
-  tcdbTradeTableThemeStyle,
-} from "@/lib/tcdb-theme";
-import ClanCollectionScoreboard from "./_components/ClanCollectionScoreboard";
-
 export type ClanSearchParams = {
   page?: string;
   pageSize?: string;
@@ -64,7 +54,7 @@ const readClanRankings = (
 
 const readClanCollectionScoreboard = unstable_cache(
   getTcdbClanCollectionScoreboard,
-  ["clan-collection-scoreboard"],
+  ["clan-collection-scoreboard-v4"],
   { revalidate: 300, tags: ["tcdb-ranking-data", "clan-ranking-data"] },
 );
 
@@ -79,12 +69,10 @@ export async function renderTcdbClanRankingsPage(
 
   const sort =
     raw.sort === "name" || raw.sort === "rank" ? raw.sort : undefined;
-  const [initialData, scoreboard]: [
-    ClanRankingResponse,
-    Awaited<ReturnType<typeof getTcdbClanCollectionScoreboard>>,
-  ] = await Promise.all([
+  const [initialData, scoreboard, aliases] = await Promise.all([
     readClanRankings(page, pageSize, raw.q, sport, trend, sort),
     readClanCollectionScoreboard(),
+    getTagAliasSnapshot(),
   ]);
 
   const data =
@@ -99,47 +87,22 @@ export async function renderTcdbClanRankingsPage(
         )
       : initialData;
 
-  return (
-    <DataPageShell contentClassName="space-y-8">
-      <div style={tcdbTradePageThemeVars} className="space-y-8">
-        <PageIntro
-          eyebrow="cardattack"
-          title="Clans"
-          description="Team collections across CardAttack, with current TCDb rankings and collection growth in one place."
-        />
-
-        <ClanCollectionScoreboard summary={scoreboard} />
-
-        <section aria-labelledby="clan-rankings-heading" className="space-y-4">
-          <SectionHeader
-            id="clan-rankings-heading"
-            eyebrow="collection directory"
-            title="Clan Rankings"
-            eyebrowClassName="text-[color:var(--trade-rust-deep)]/80"
-            titleClassName="text-[color:var(--trade-charcoal)]"
-          />
-
-          <TCDBRankingTable
-            serverData={clanRankingsToTableData(data)}
-            allowSort
-            sportOptions={scoreboard.sports.map((value) => ({
-              value,
-              label: formatClanSportLabel(value),
-            }))}
-            labels={{
-              searchPlaceholder: "Search clans",
-              searchAriaLabel: "Search clans",
-              identifierColumn: "Sport",
-              emptyMessage: "No clan rankings match your filters.",
-              emptyDatasetMessage: "No clan rankings are available yet.",
-              tableAriaLabel: "TCDB clan rankings table",
-            }}
-            theme={{
-              tableThemeStyle: tcdbTradeTableThemeStyle,
-            }}
-          />
-        </section>
-      </div>
-    </DataPageShell>
-  );
+  const { measurements, ...stats } = scoreboard;
+  const byTag = new Map<string, typeof measurements>();
+  for (const row of measurements) {
+    const tag = canonicalTagSlug(row.slug, aliases);
+    const group = byTag.get(tag) ?? [];
+    group.push(row);
+    byTag.set(tag, group);
+  }
+  const mentions = listChroniclePersonTagCounts(
+    [...byTag.keys()],
+    10,
+    aliases,
+    true,
+  ).map((usage) => ({
+    ...usage,
+    rankings: byTag.get(usage.tag)!,
+  }));
+  return <ClanDirectoryPage scoreboard={{ ...stats, mentions }} data={data} />;
 }

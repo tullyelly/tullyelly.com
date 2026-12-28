@@ -61,7 +61,7 @@ The previous period is contextual. Exports contain the selected series and
 date window. No visitors, page rankings or other report details enter exports.
 The owner report's server form still controls authorization and the maximum
 366 completed UTC days. Return to All to see the original detailed table.
-Set Collector remains an inline progress indicator.
+Set Collector keeps its inline progress meters alongside the directory comparison.
 
 ## Fixture verification
 
@@ -73,3 +73,61 @@ and confirmed Escape restored trigger focus. Touch checks changed spacing,
 rank and series. The test also checked missing ranks, the 197:8 interval ratio,
 the 30-day CSV including an oversized integer and PNG output. These checks
 use Chromium emulation. Physical devices and screen readers remain unverified.
+
+## Directory comparisons
+
+Only Homies, Clans and Set Collector opt in. Follow the
+[adoption rule](ui.md#directory-overviews) for future manual reviews.
+Use one scale across columns, with the first five observations on the left.
+Phones preview five. Expand to select later rows, inspect exact values or
+download the full comparison. A later selection replaces the fifth preview row.
+Run `npm run test:charts -- -g "directory overview"` to capture fresh offline
+screens in `.cache/charts/directories`.
+
+### WU-1522 review
+
+The screenshots show anonymous Chromium requests to the local Next.js
+production build using the existing database connection with read-only
+transactions. Desktop is 1366 × 768 at default zoom. Phone is 390 × 844.
+Measurements are bottom edges in CSS pixels including the site header and
+breadcrumbs. Search, filters and the full first result fit on desktop.
+
+| Directory     | Search | Filters | First row | Screens                                                                                              |
+| ------------- | -----: | ------: | --------: | ---------------------------------------------------------------------------------------------------- |
+| Homies        |    494 |     492 |       648 | [Desktop](evidence/wu-1522/homies-1366.png) · [Phone](evidence/wu-1522/homies-390.png)               |
+| Clans         |    494 |     492 |       664 | [Desktop](evidence/wu-1522/clans-1366.png) · [Phone](evidence/wu-1522/clans-390.png)                 |
+| Set Collector |    474 |     472 |       735 | [Desktop](evidence/wu-1522/set-collector-1366.png) · [Phone](evidence/wu-1522/set-collector-390.png) |
+
+1. Expand Chronicle mentions on a phone. Select the last name, close and
+   follow its hashtag. Back should restore the selected name and counts.
+2. Compare the ten most mentioned clans. Direct tags and clan snapshots
+   count toward mentions. Each published Chronicle counts once per clan.
+   Check the profile link and the separate card counts and ranks for a
+   multi-sport clan. Changing the sport filter leaves the chart unchanged.
+3. Open a Set Collector bucket from a filtered page. Compare the count,
+   share the view, follow a detail link and return. Try Clear and Back.
+
+#### Localhost investigation
+
+At the reviewed checkout (`cb7d3537`), the saved development log recorded a
+hydration mismatch. The server sent “Chronicle mentions” and compact spacing.
+The browser rendered “Homie mentions” and the standard layout. React replaced
+the compact subtree. The generated server module passed `overview: true` and
+the on-disk browser bundle included the compact path. The log cannot establish
+which client assets the original tab executed. Port 3000 was offline during
+review. The running preview on port 4179 belonged to a different checkout.
+
+The [earlier local production build](evidence/wu-1522/homies-before.png)
+hydrated correctly but revealed a second issue. Its 597px plot fell below
+the generated 42rem container query, while the original 709px fixture fit.
+The route now composes the compact comparison on the server. The split
+starts at 36rem and the fixture exercises the narrower application width.
+Fresh navigation and reload on the rebuilt route both showed two columns
+with all ten names, with no hydration error. A mobile selection beyond the
+preview remained visible after Escape. The original development session
+and browser cache could not be retested.
+
+Offline checks also cover 320px, tablet widths, enlarged text, simulated
+clipboard sharing, keyboard focus, ties and full CSV and PNG downloads.
+The built routes verified profile and set navigation with browser Back.
+Authenticated controls, physical devices and screen readers remain manual.

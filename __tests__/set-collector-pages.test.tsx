@@ -1,5 +1,5 @@
 jest.mock("contentlayer/generated", () => ({ allPosts: [] }));
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 
 jest.mock("next/image", () => ({
   __esModule: true,
@@ -14,7 +14,9 @@ jest.mock("@/lib/datetime", () => ({
 }));
 
 import SetCollectorDetailPage from "@/components/set-collector/SetCollectorDetailPage";
-import SetCollectorLandingPage from "@/components/set-collector/SetCollectorLandingPage";
+import SetCollectorLandingPage, {
+  summarizeSets,
+} from "@/components/set-collector/SetCollectorLandingPage";
 
 describe("set collector pages", () => {
   it("renders the set collector landing page with top-line stats and row links", () => {
@@ -50,7 +52,7 @@ describe("set collector pages", () => {
       screen.getByRole("heading", { name: "Set Collector" }),
     ).toBeInTheDocument();
     expect(screen.getAllByText("Tracked Sets").length).toBeGreaterThan(0);
-    expect(screen.getByText("Snapshots")).toBeInTheDocument();
+    expect(screen.getByText("1–10 away")).toBeInTheDocument();
     expect(screen.getAllByText("1991-92 Upper Deck").length).toBeGreaterThan(0);
     expect(screen.getAllByText("9.5/10").length).toBeGreaterThan(0);
     expect(screen.getAllByText("456 / 500").length).toBeGreaterThan(0);
@@ -187,4 +189,56 @@ describe("set collector pages", () => {
     ).not.toBeInTheDocument();
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
+});
+
+test("uses exact shortfalls even when progress rounds up", () => {
+  const rows = [undefined, 0, 1, 5, 6, 10, 11].map((cardsMissing) => ({
+    cardsMissing,
+    percentComplete: 100,
+  }));
+  const summary = summarizeSets(rows);
+  expect(summary).toMatchObject({ complete: 1, near: 4, unmeasured: 1 });
+  expect(summary.items.map((b) => b.value)).toEqual([
+    1, 0, 0, 0, 1, 1, 0, 0, 0, 1,
+  ]);
+  expect(summarizeSets([]).items).toEqual([]);
+  expect(summarizeSets([{}]).items).toEqual([]);
+  expect(summarizeSets([{ cardsMissing: 11 }]).items).toHaveLength(10);
+});
+
+test("selection previews globally and explicit shortfall clears only conflicting filters", () => {
+  history.replaceState(
+    null,
+    "",
+    "/cardattack/set-collector?q=Other&category=hockey&sort=year&page=3&pageSize=50",
+  );
+  const rows = [1, 6, 7].map((n) => ({
+    id: n,
+    setSlug: "set-" + n,
+    setName: "Set " + n,
+    categoryTag: "football",
+    releaseYear: 2026,
+    manufacturer: "Test",
+    tcdbSetUrl: "https://www.tcdb.com",
+    totalCards: 100,
+    snapshotCount: 1,
+    cardsMissing: n,
+  }));
+  render(<SetCollectorLandingPage rows={rows} />);
+  fireEvent.click(screen.getByRole("button", { name: /5 cards 0 sets/ }));
+  expect(screen.queryByText("View all matching sets")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /6 cards 1 set/ }));
+  expect(location.search).toContain("page=3");
+  fireEvent.click(screen.getByText("View all matching sets"));
+  expect(location.search).toBe("?sort=year&pageSize=50&missing=6");
+  expect(screen.getAllByRole("link", { name: "Set 6" })[0]).toHaveAttribute(
+    "href",
+    expect.stringContaining("missing%3D6"),
+  );
+  expect(screen.queryByText("Set 7")).toBeNull();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Remove cards missing filter" }),
+  );
+  expect(screen.getAllByText("Set 7").length).toBeGreaterThan(0);
+  history.replaceState(null, "", "/");
 });

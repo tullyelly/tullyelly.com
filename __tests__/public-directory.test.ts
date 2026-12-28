@@ -1,3 +1,4 @@
+import { safeDirectoryReturn } from "@/lib/directory-state";
 import { publicDirectoryUrl } from "@/lib/public-directory";
 const origin = "https://example.org";
 function share(path: string, search: string, pathname = path) {
@@ -39,3 +40,19 @@ test("rejects unrelated, external, private and malformed routes", () => {
     expect(share(path, "")).toBeNull();
   expect(share("/shaolin", "", "/admin")).toBeNull();
 });
+
+test.each(["1", "10", "01", "0", "-1", "11", "1.5", "x"])(
+  "shares and returns only valid shortfalls %s",
+  (missing) => {
+    for (const path of ["/cardattack/set-collector", "/cardattack/clans"]) {
+      const expected =
+        path.endsWith("set-collector") && ["1", "10"].includes(missing)
+          ? "?missing=" + missing
+          : "";
+      expect(share(path, "?missing=" + missing)).toBe(origin + path + expected);
+      expect(safeDirectoryReturn(path + "?missing=" + missing, path)).toBe(
+        path + expected,
+      );
+    }
+  },
+);

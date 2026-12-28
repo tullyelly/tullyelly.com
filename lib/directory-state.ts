@@ -15,6 +15,10 @@ export const DIRECTORY_QUERY_KEYS = [
   "order",
 ] as const;
 
+export const setShortfalls = Array.from({ length: 10 }, (_, i) =>
+  String(i + 1),
+);
+
 export function readDirectoryValue<T extends string | number>(
   params: URLSearchParams,
   key: string,
@@ -57,7 +61,7 @@ export function clampDirectoryPage(
 export function safeDirectoryReturn(
   candidate: string | null | undefined,
   directory: string,
-  keys: readonly string[] = DIRECTORY_QUERY_KEYS,
+  keys?: readonly string[],
 ): string {
   if (
     !candidate ||
@@ -78,10 +82,19 @@ export function safeDirectoryReturn(
     )
       return directory;
     const params = new URLSearchParams();
-    for (const key of keys) {
+    for (const key of keys ?? DIRECTORY_QUERY_KEYS) {
+      if (key === "missing") continue;
       const value = url.searchParams.get(key);
       if (value !== null) params.set(key, value);
     }
+    const missing = url.searchParams.get("missing");
+    if (
+      directory === "/cardattack/set-collector" &&
+      (!keys || keys.includes("missing")) &&
+      missing &&
+      setShortfalls.includes(missing)
+    )
+      params.set("missing", missing);
     const query = params.toString();
     return directory + (query ? `?${query}` : "");
   } catch {

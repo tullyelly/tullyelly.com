@@ -1,4 +1,24 @@
-import { render, screen, within } from "@testing-library/react";
+jest.mock("@/lib/tag-aliases-server", () => ({
+  getTagAliasSnapshot: async () => new Map([["milwaukee", "bucks"]]),
+}));
+jest.mock("contentlayer/generated", () => ({
+  allPosts: [
+    {
+      slug: "first",
+      personTagUsages: ["milwaukee", "bucks", "packers"].map((tag) => ({
+        tag,
+        displayName: tag,
+      })),
+    },
+    { slug: "second", clanTagUsages: [{ tag: "bucks", displayName: "Bucks" }] },
+    {
+      slug: "third",
+      draft: true,
+      personTagUsages: [{ tag: "bucks", displayName: "Bucks" }],
+    },
+  ],
+}));
+import { fireEvent, render, screen, within } from "@testing-library/react";
 
 const mockGetTcdbClanCollectionScoreboard = jest.fn();
 const mockListTcdbClanRankings = jest.fn();
@@ -32,6 +52,32 @@ describe("Clans landing page", () => {
     mockListTcdbClanRankings.mockReset();
 
     mockGetTcdbClanCollectionScoreboard.mockResolvedValue({
+      measurements: [
+        {
+          slug: "bucks",
+          name: "Bucks",
+          sport: "basketball",
+          card_count: 12479,
+          ranking: 1,
+          ranking_at: "2026-05-01",
+        },
+        {
+          slug: "packers",
+          name: "Packers",
+          sport: "football",
+          card_count: 1,
+          ranking: 0,
+          ranking_at: null,
+        },
+        {
+          slug: "packers",
+          name: "Packers",
+          sport: "non-sport",
+          card_count: 2,
+          ranking: 5,
+          ranking_at: null,
+        },
+      ],
       tracked_clans: 18,
       total_current_cards: 12482,
       number_one_rankings: 7,
@@ -66,10 +112,26 @@ describe("Clans landing page", () => {
 
     expect(
       screen.getByText(
-        "Team collections across CardAttack, with current TCDb rankings and collection growth in one place.",
+        "See which teams I write about most and where my collections rank on TCDb.",
       ),
     ).toBeInTheDocument();
 
+    expect(
+      screen.getByRole("button", { name: /Bucks.*3 mentions/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/3 mentions across 2 published Chronicles/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/12,479 cards · TCDb #1/)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Search 18 clans")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Bucks" })).toHaveAttribute(
+      "href",
+      "/cardattack/clans/bucks",
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Packers.*1 mention/ }));
+    expect(
+      screen.getByText(/Football · 1 card · Unranked/),
+    ).toBeInTheDocument();
     const scoreboard = screen.getByRole("region", {
       name: "Clan collection scoreboard",
     });
@@ -91,6 +153,7 @@ describe("Clans landing page", () => {
 
 test("clamps a stale server page while retaining the requested sort", async () => {
   mockGetTcdbClanCollectionScoreboard.mockResolvedValue({
+    measurements: [],
     tracked_clans: 1,
     total_current_cards: 2,
     number_one_rankings: 0,

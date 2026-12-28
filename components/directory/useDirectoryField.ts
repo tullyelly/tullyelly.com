@@ -52,7 +52,7 @@ export function useDirectoryField<T extends string | number>(
   return [value, update];
 }
 
-function navigateDirectory(query: string, replace: boolean) {
+export function navigateDirectory(query: string, replace: boolean) {
   const url = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
   if (
     url ===

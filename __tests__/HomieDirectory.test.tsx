@@ -34,6 +34,39 @@ describe("HomieDirectory desktop editing", () => {
     window.history.replaceState(null, "", "/cardattack/homies");
   });
 
+  it("keeps the roster total in search and shows matches inline only while filtering", async () => {
+    render(
+      <HomieDirectory
+        initialRows={[
+          giannis,
+          {
+            ...giannis,
+            id: 2,
+            name: "Other",
+            route_slug: "other",
+            tag_slug: "other",
+          },
+        ]}
+        canUpdate={false}
+      />,
+    );
+    const controls = within(
+      screen.getByRole("group", { name: "Homie directory controls" }),
+    );
+    const input = controls.getByRole("searchbox", { name: "Search homies" });
+    expect(input).toHaveAttribute("placeholder", "Search 2 homies");
+    const count = controls.getByText("2 homies");
+    expect(count).toHaveClass("sr-only");
+    fireEvent.change(input, { target: { value: "Giannis" } });
+    await waitFor(() => expect(count).toHaveTextContent("1 homie"));
+    expect(count).not.toHaveClass("sr-only");
+    fireEvent.change(input, { target: { value: "zzz" } });
+    await waitFor(() => expect(count).toHaveTextContent("0 homies"));
+    fireEvent.click(controls.getByText("Clear filters"));
+    await waitFor(() => expect(count).toHaveClass("sr-only"));
+    expect(count).toHaveTextContent("2 homies");
+  });
+
   it("toggles a focused editing table with room for the full name", () => {
     render(<HomieDirectory initialRows={[giannis]} canUpdate />);
 

@@ -1,3 +1,4 @@
+import { listChroniclePersonTagCounts } from "@/lib/chronicle-person-tags";
 jest.mock("@/components/identity/CollectionRelationships", () => ({
   __esModule: true,
   default: ({ slug }: { slug: string }) => (
@@ -292,12 +293,21 @@ describe("TCDB rankings pages", () => {
       },
     ]);
 
+    jest
+      .mocked(listChroniclePersonTagCounts)
+      .mockReturnValueOnce([{ tag: "freak", count: 12, chronicleCount: 7 }]);
     render(
       await HomiesPage({
         searchParams: Promise.resolve(undefined),
       }),
     );
 
+    expect(screen.getByText("Chronicle mentions")).toBeInTheDocument();
+    expect(screen.queryByText("Homie mentions")).toBeNull();
+    expect(screen.getByText(/500 cards · TCDb #1/)).toBeInTheDocument();
+    expect(
+      screen.getByText("12 mentions across 7 published Chronicles"),
+    ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Homies" })).toBeInTheDocument();
     expect(
       screen.queryByRole("link", { name: "Overview" }),

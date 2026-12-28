@@ -25,3 +25,16 @@ describe("HomieTagUsageSummary", () => {
     expect(screen.queryByText("Mentions by tag")).not.toBeInTheDocument();
   });
 });
+
+import HomieOverview from "@/app/cardattack/homies/_components/HomieOverview";
+test("counts only valid ranks and includes everyone in the public roster", () => {
+  render(
+    <HomieOverview
+      rows={[1, 10, 11, null, 0, -1, 1.5].map((ranking) => ({ ranking }))}
+      tagUsage={[]}
+    />,
+  );
+  expect(screen.getAllByRole("definition").map((el) => el.textContent)).toEqual(
+    ["7", "3", "2", "1"],
+  );
+});

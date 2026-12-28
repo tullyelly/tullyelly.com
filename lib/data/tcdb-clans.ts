@@ -26,10 +26,16 @@ export type ClanRankingResponse = {
   meta: RankingMeta & { sport?: string };
 };
 
+type ClanMeasurement = Pick<
+  ClanRankingRow,
+  "name" | "slug" | "sport" | "card_count" | "ranking" | "ranking_at"
+>;
+
 export type ClanCollectionScoreboard = {
   tracked_clans: number;
   total_current_cards: number;
   number_one_rankings: number;
+  measurements: ClanMeasurement[];
   sports: string[];
 };
 
@@ -51,6 +57,7 @@ type DbClanCollectionScoreboard = {
   tracked_clans: number | string;
   total_current_cards: number | string;
   number_one_rankings: number | string;
+  measurements: ClanMeasurement[] | null;
   sports: string[] | null;
 };
 
@@ -190,7 +197,12 @@ export async function getTcdbClanCollectionScoreboard(): Promise<ClanCollectionS
   const [row] = await withDbRetry(() =>
     queryRows<DbClanCollectionScoreboard>(
       `
-        SELECT COUNT(DISTINCT r.clan_id)::text AS tracked_clans,
+        SELECT jsonb_agg(jsonb_build_object(
+                 'name', r.name, 'slug', r.slug, 'sport', r.sport,
+                 'card_count', r.card_count, 'ranking', r.ranking,
+                 'ranking_at', r.ranking_at
+               ) ORDER BY r.slug, r.sport) AS measurements,
+               COUNT(DISTINCT r.clan_id)::text AS tracked_clans,
                COALESCE(SUM(r.card_count), 0)::text AS total_current_cards,
                COUNT(*) FILTER (WHERE r.ranking = 1)::text AS number_one_rankings,
                COALESCE(
@@ -208,6 +220,7 @@ export async function getTcdbClanCollectionScoreboard(): Promise<ClanCollectionS
       total_current_cards: 0,
       number_one_rankings: 0,
       sports: [],
+      measurements: [],
     };
   }
 
@@ -222,6 +235,7 @@ export async function getTcdbClanCollectionScoreboard(): Promise<ClanCollectionS
       "number_one_rankings",
     ),
     sports: row.sports ?? [],
+    measurements: row.measurements ?? [],
   };
 }
 

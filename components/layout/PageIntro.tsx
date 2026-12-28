@@ -13,6 +13,7 @@ type PageIntroProps = {
   headerClassName?: string;
   titleClassName?: string;
   showProductionLink?: boolean;
+  compactProductionLink?: boolean;
 };
 
 export default function PageIntro({
@@ -27,6 +28,7 @@ export default function PageIntro({
   headerClassName,
   titleClassName,
   showProductionLink = true,
+  compactProductionLink,
 }: PageIntroProps) {
   const hasHeaderLayout = showProductionLink || accessory || actions;
 
@@ -56,7 +58,9 @@ export default function PageIntro({
               >
                 {title}
               </h1>
-              {showProductionLink ? <ProductionPageLink /> : null}
+              {showProductionLink ? (
+                <ProductionPageLink iconOnly={compactProductionLink} />
+              ) : null}
               {accessory}
             </div>
             {actions}

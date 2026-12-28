@@ -1,6 +1,11 @@
 "use client";
 import { saveVisit, useVisit } from "@/components/nav/visit";
-import { useState, type ReactNode } from "react";
+import {
+  ExpandedOverview,
+  OverviewContext,
+  OverviewDetails,
+} from "./OverviewSelection";
+import { useContext, useState, type ReactNode } from "react";
 import * as Dialog from "@ui/dialog";
 import { Downloads } from "./Downloads";
 import { action, ChartState, ComparisonPlot, HistoryPlot } from "./Plots";
@@ -21,6 +26,8 @@ type Props = {
   data?: ReactNode;
   scale?: "zero" | "rank" | "extent";
   compact?: boolean;
+  overview?: boolean;
+  showSelectionDetails?: boolean;
   bars?: boolean;
   reference?: string;
   height?: number;
@@ -40,7 +47,7 @@ function Values({ row, showLink }: { row: Observation; showLink?: boolean }) {
   );
 }
 export function Explorer({
-  visitKey,
+  visitKey: standaloneKey,
   title,
   scope,
   rows,
@@ -53,10 +60,14 @@ export function Explorer({
   data,
   scale,
   compact,
+  overview,
+  showSelectionDetails,
   bars,
   reference,
   height,
 }: Props) {
+  const selection = useContext(OverviewContext);
+  const visitKey = selection?.visitKey ?? standaloneKey;
   const [localId, setLocalId] = useState<string>();
   const storedId = useVisit(visitKey);
   const detailsKey = visitKey ? visitKey + ":details" : undefined;
@@ -76,6 +87,7 @@ export function Explorer({
   const index = rows.indexOf(selected);
   const single = rows.length === 1;
   function body(large: boolean) {
+    const preview = overview && !large;
     const small = compact && !large;
     const plot = {
       rows,
@@ -86,7 +98,10 @@ export function Explorer({
     return (
       <div
         data-chart-body=""
-        className="grid min-w-0 grid-cols-1 gap-3 text-sm leading-relaxed wrap-anywhere text-[var(--green)] tabular-nums"
+        className={
+          (preview ? "gap-1 " : "gap-3 ") +
+          "grid min-w-0 grid-cols-1 text-sm leading-relaxed wrap-anywhere text-[var(--green)] tabular-nums"
+        }
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           {large ? (
@@ -99,9 +114,16 @@ export function Explorer({
           {large ? (
             <Dialog.Close className={action}>Close ×</Dialog.Close>
           ) : (
-            !single && (
-              <Dialog.Trigger className={action} aria-label={`Expand ${title}`}>
-                Expand ↗
+            (!single || overview) && (
+              <Dialog.Trigger
+                className={action}
+                aria-label={
+                  preview && rows.length > 5
+                    ? `All ${rows.length} · Expand ${title}`
+                    : `Expand ${title}`
+                }
+              >
+                {preview && rows.length > 5 ? `All ${rows.length}` : "Expand"} ↗
               </Dialog.Trigger>
             )
           )}
@@ -109,7 +131,7 @@ export function Explorer({
         {large ? (
           <Dialog.Description className="!m-0">{scope}</Dialog.Description>
         ) : (
-          <div>{scope}</div>
+          <div className={preview ? "sr-only" : undefined}>{scope}</div>
         )}
         {controls}
         {summary && (
@@ -117,9 +139,9 @@ export function Explorer({
             {summary}
           </div>
         )}
-        {!single &&
+        {(!single || selection || (overview && large)) &&
           (bars ? (
-            <ComparisonPlot {...plot} />
+            <ComparisonPlot preview={preview} {...plot} />
           ) : (
             <HistoryPlot
               {...plot}
@@ -136,17 +158,29 @@ export function Explorer({
             <span>{rows[rows.length - 1].label}</span>
           </div>
         )}
-        <div
-          aria-live="polite"
-          aria-atomic="true"
-          className={
-            small && !single && selected === initial
-              ? "sr-only"
-              : "rounded-lg border-l-4 border-[var(--blue)] bg-[color-mix(in_srgb,var(--blue)_6%,white)] p-3"
-          }
-        >
-          <Values row={selected} showLink={single} />
-        </div>
+        {selection ? (
+          large ? (
+            <ExpandedOverview.Provider value={true}>
+              <OverviewDetails />
+            </ExpandedOverview.Provider>
+          ) : null
+        ) : (
+          <div
+            aria-live="polite"
+            aria-atomic="true"
+            className={
+              preview && !single
+                ? showSelectionDetails
+                  ? "text-sm [&_strong]:sr-only"
+                  : "sr-only"
+                : small && !single && selected === initial
+                  ? "sr-only"
+                  : "rounded-lg border-l-4 border-[var(--blue)] bg-[color-mix(in_srgb,var(--blue)_6%,white)] p-3"
+            }
+          >
+            <Values row={selected} showLink={single && !(overview && large)} />
+          </div>
+        )}
         {!bars &&
           !single &&
           (reference ? (
@@ -199,7 +233,11 @@ export function Explorer({
               </button>
             </div>
           ))}
-        <div className="flex min-w-0 flex-wrap items-start gap-2">
+        <div
+          className={
+            preview ? "hidden" : "flex min-w-0 flex-wrap items-start gap-2"
+          }
+        >
           {(selected !== initial || reset) && (
             <button
               type="button"
@@ -213,7 +251,7 @@ export function Explorer({
             </button>
           )}
           {!small &&
-            !single &&
+            (!single || overview) &&
             rows.some((r) => r.values.some((v) => v.value !== null)) && (
               <Downloads
                 key={scope + series.map((s) => s.name).join("/")}
@@ -229,7 +267,7 @@ export function Explorer({
               View data
             </a>
           ) : (
-            (!single || data) && (
+            (!single || data || overview) && (
               <details
                 open={detailsKey && !large ? expanded : undefined}
                 onToggle={(e) => {

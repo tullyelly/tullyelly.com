@@ -15,7 +15,7 @@ import {
 import { fmtDate } from "@/lib/datetime";
 import { Card } from "@ui";
 import * as Dialog from "@ui/dialog";
-import SectionHeader from "@/components/layout/SectionHeader";
+
 import DataToolbar, { DataResultCount } from "@/components/ui/DataToolbar";
 import {
   Table,
@@ -171,7 +171,8 @@ export default function HomieDirectory({
     rows.length === 0
       ? "No homies are available yet."
       : "No homies match these filters.";
-  const hasActiveFilters = q.length > 0 || trend.length > 0 || sort !== "cards";
+  const isFiltering = q.length > 0 || trend.length > 0;
+  const hasActiveFilters = isFiltering || sort !== "cards";
   const changed = (row: HomieDirectoryRow) => {
     const draft = drafts[row.id];
     return !!draft && JSON.stringify(draft) !== JSON.stringify(values(row));
@@ -261,28 +262,25 @@ export default function HomieDirectory({
 
   return (
     <div className="space-y-4">
-      <SectionHeader
-        id="homie-directory-heading"
-        eyebrow="cardattack directory"
-        title="Homie Directory"
-        description="Search the roster or narrow it by current collection trend."
-        actions={
-          canUpdate ? (
-            <button
-              className="btn whitespace-nowrap"
-              aria-pressed={unlocked}
-              disabled={pendingIds.size > 0}
-              onClick={toggleEditing}
-            >
-              {pendingIds.size > 0
-                ? "Saving changes..."
-                : unlocked
-                  ? "Lock Editing"
-                  : "Unlock Editing"}
-            </button>
-          ) : null
-        }
-      />
+      <header className={canUpdate ? "flex justify-end" : "sr-only"}>
+        <h2 className="sr-only" id="homie-directory-heading">
+          Homie Directory
+        </h2>
+        {canUpdate ? (
+          <button
+            className="btn whitespace-nowrap"
+            aria-pressed={unlocked}
+            disabled={pendingIds.size > 0}
+            onClick={toggleEditing}
+          >
+            {pendingIds.size > 0
+              ? "Saving changes..."
+              : unlocked
+                ? "Lock Editing"
+                : "Unlock Editing"}
+          </button>
+        ) : null}
+      </header>
       <DataToolbar
         view={{ path: "/cardattack/homies", total: filtered.length }}
         ariaLabel="Homie directory controls"
@@ -293,6 +291,7 @@ export default function HomieDirectory({
               setQ(query);
             }}
             label="Search homies"
+            placeholder={`Search ${integer.format(rows.length)} homie${rows.length === 1 ? "" : "s"}`}
             ariaControls="homie-directory-data"
           />
         }
@@ -324,22 +323,25 @@ export default function HomieDirectory({
           </>
         }
         actions={
-          hasActiveFilters ? (
-            <button
-              type="button"
-              className="btn whitespace-nowrap"
-              onClick={() => {
-                clearDirectoryFields(["q", "trend", "sort"]);
-              }}
+          <>
+            <DataResultCount
+              className={isFiltering ? "whitespace-nowrap" : "sr-only"}
             >
-              Clear filters
-            </button>
-          ) : null
-        }
-        result={
-          <DataResultCount>
-            {filtered.length} homie{filtered.length === 1 ? "" : "s"}
-          </DataResultCount>
+              {integer.format(filtered.length)} homie
+              {filtered.length === 1 ? "" : "s"}
+            </DataResultCount>
+            {hasActiveFilters ? (
+              <button
+                type="button"
+                className="btn whitespace-nowrap"
+                onClick={() => {
+                  clearDirectoryFields(["q", "trend", "sort"]);
+                }}
+              >
+                Clear filters
+              </button>
+            ) : null}
+          </>
         }
       />
 

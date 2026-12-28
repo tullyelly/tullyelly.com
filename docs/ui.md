@@ -263,3 +263,21 @@ When native sharing is unavailable or fails, the button tries the clipboard.
 [Phone and desktop screenshots](evidence/wu-1494/) use the database-free
 Playwright fixtures. The Clans fixture simulates server responses. The sharing
 test captures the native payload and opens the URL in a separate browser context.
+
+## Directory overviews
+
+Adopt DirectoryOverview only after reviewing whether one comparison from
+trustworthy existing data helps readers browse the list. Start with one h1,
+one sentence and up to four whole-collection measures. Put the comparison
+beside them on desktop and below them on phones. Keep the result count
+and filters with the directory. Preserve the accessible section heading,
+anchors and authorized actions. Other directories can omit the chart.
+See the [chart examples](chart-gallery.md#directory-comparisons).
+
+For contextual details, supply a public visit key and one detail per
+comparison ID in the same order. Explorer validates the saved selection
+against its rows. The summary follows the same ID and falls back to the first
+item. Keep it beneath the desktop statistics and immediately after the chart
+on smaller screens. The expanded dialog has its own accessible details.
+Selection previews an item. Use an explicit link to navigate or a separate
+button to change the directory. Keep profile metadata out of chart exports.

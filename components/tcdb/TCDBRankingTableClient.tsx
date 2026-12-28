@@ -143,6 +143,26 @@ export default function TCDBRankingTableClient({
       : labels.emptyDatasetMessage;
   const { meta } = serverData;
 
+  const isClanDirectory = currentPath === "/cardattack/clans";
+  const result = (
+    <>
+      <DataResultCount
+        className={
+          isClanDirectory
+            ? searchQ || searchSport || searchTrend
+              ? "whitespace-nowrap"
+              : "sr-only"
+            : undefined
+        }
+      >
+        {meta.total} ranking result{meta.total === 1 ? "" : "s"}
+      </DataResultCount>
+      <span aria-live="polite" className="sr-only">
+        {isPending ? "Updating results" : "Results ready"}
+      </span>
+    </>
+  );
+
   return (
     <section
       className="space-y-4"
@@ -151,7 +171,7 @@ export default function TCDBRankingTableClient({
     >
       <DataToolbar
         view={
-          currentPath === "/cardattack/clans" && !isPending
+          isClanDirectory && !isPending
             ? {
                 path: currentPath,
                 total: meta.total,
@@ -241,36 +261,30 @@ export default function TCDBRankingTableClient({
           </>
         }
         actions={
-          hasActiveFilters ? (
-            <button
-              type="button"
-              className="btn whitespace-nowrap"
-              onClick={() =>
-                updateQuery(
-                  {
-                    q: undefined,
-                    sport: undefined,
-                    trend: undefined,
-                    ...(allowSort ? { sort: undefined } : {}),
-                  },
-                  { resetPage: true },
-                )
-              }
-            >
-              Clear filters
-            </button>
-          ) : null
-        }
-        result={
           <>
-            <DataResultCount>
-              {meta.total} ranking result{meta.total === 1 ? "" : "s"}
-            </DataResultCount>
-            <span aria-live="polite" className="sr-only">
-              {isPending ? "Updating results" : "Results ready"}
-            </span>
+            {isClanDirectory && result}
+            {hasActiveFilters ? (
+              <button
+                type="button"
+                className="btn whitespace-nowrap"
+                onClick={() =>
+                  updateQuery(
+                    {
+                      q: undefined,
+                      sport: undefined,
+                      trend: undefined,
+                      ...(allowSort ? { sort: undefined } : {}),
+                    },
+                    { resetPage: true },
+                  )
+                }
+              >
+                Clear filters
+              </button>
+            ) : null}
           </>
         }
+        result={isClanDirectory ? undefined : result}
       />
 
       <ul className="space-y-3 md:hidden">

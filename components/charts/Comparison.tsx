@@ -5,7 +5,7 @@ import { measured, type Observation } from "./model";
 type Item = {
   id: string;
   name: string;
-  value: number;
+  value: number | null;
   detail?: string;
   selectedLink?: Observation["selectedLink"];
 };
@@ -15,6 +15,7 @@ export function Comparison({
   scope,
   unit,
   testId,
+  overview,
   empty,
 }: {
   items: Item[];
@@ -22,6 +23,7 @@ export function Comparison({
   scope: string;
   unit: string;
   testId: string;
+  overview?: boolean;
   empty: string;
 }) {
   if (!items.length) return <ChartState>{empty}</ChartState>;
@@ -32,6 +34,8 @@ export function Comparison({
   });
   return (
     <Explorer
+      overview={overview}
+      showSelectionDetails={items.some((item) => item.detail)}
       bars
       rows={rows}
       title={title}
