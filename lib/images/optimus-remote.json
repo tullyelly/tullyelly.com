@@ -16,6 +16,14 @@
     "sha256": "5bdb6e01a9b265e321435d886f5f6cfd277b3bf13b51e0844a5801d4bf65a72c"
   },
   {
+    "src": "/images/optimus/i-got-next/roadtrip.webp",
+    "key": "images/optimus/i-got-next/roadtrip.956d3fcd861a6fd5ee2c4b25c09d7a9ae8f68881582010463e3ec38a0a150228.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 354142,
+    "sha256": "956d3fcd861a6fd5ee2c4b25c09d7a9ae8f68881582010463e3ec38a0a150228"
+  },
+  {
     "src": "/images/optimus/i-got-next/sticker/sticker-0.webp",
     "key": "images/optimus/i-got-next/sticker/sticker-0.e9638417d2ad725e82639989e9d76d2ec5b8a401bec3d66e18e81d3cca531e43.webp",
     "width": 1920,
