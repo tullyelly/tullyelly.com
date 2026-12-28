@@ -171,7 +171,8 @@ export default function HomieDirectory({
     rows.length === 0
       ? "No homies are available yet."
       : "No homies match these filters.";
-  const hasActiveFilters = q.length > 0 || trend.length > 0 || sort !== "cards";
+  const isFiltering = q.length > 0 || trend.length > 0;
+  const hasActiveFilters = isFiltering || sort !== "cards";
   const changed = (row: HomieDirectoryRow) => {
     const draft = drafts[row.id];
     return !!draft && JSON.stringify(draft) !== JSON.stringify(values(row));
@@ -290,6 +291,7 @@ export default function HomieDirectory({
               setQ(query);
             }}
             label="Search homies"
+            placeholder={`Search ${integer.format(rows.length)} homie${rows.length === 1 ? "" : "s"}`}
             ariaControls="homie-directory-data"
           />
         }
@@ -321,22 +323,25 @@ export default function HomieDirectory({
           </>
         }
         actions={
-          hasActiveFilters ? (
-            <button
-              type="button"
-              className="btn whitespace-nowrap"
-              onClick={() => {
-                clearDirectoryFields(["q", "trend", "sort"]);
-              }}
+          <>
+            <DataResultCount
+              className={isFiltering ? "whitespace-nowrap" : "sr-only"}
             >
-              Clear filters
-            </button>
-          ) : null
-        }
-        result={
-          <DataResultCount>
-            {filtered.length} homie{filtered.length === 1 ? "" : "s"}
-          </DataResultCount>
+              {integer.format(filtered.length)} homie
+              {filtered.length === 1 ? "" : "s"}
+            </DataResultCount>
+            {hasActiveFilters ? (
+              <button
+                type="button"
+                className="btn whitespace-nowrap"
+                onClick={() => {
+                  clearDirectoryFields(["q", "trend", "sort"]);
+                }}
+              >
+                Clear filters
+              </button>
+            ) : null}
+          </>
         }
       />
 
