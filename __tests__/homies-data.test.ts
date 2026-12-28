@@ -183,12 +183,22 @@ describe("tcdb clan ranking data helpers", () => {
         number_one_rankings: "1",
         sports: ["basketball", "non-sport"],
         totals: [
-          { sport: "basketball", cards: "10000" },
-          { sport: "non-sport", cards: "1" },
+          {
+            sport: "basketball",
+            teams: 1,
+            leader: { name: "Bucks", slug: "bucks", rank: 1, tied: 1 },
+            cards: 10000,
+          },
+          { sport: "non-sport", teams: 1, leader: null, cards: 1 },
         ],
       },
     ]);
     const result = await getTcdbClanCollectionScoreboard();
+    expect(result.sportTotals[0].leader).toMatchObject({ rank: 1, tied: 1 });
+    expect(result.sportTotals[1].leader).toBeNull();
+    expect(queryRowsMock.mock.calls[0][0]).toContain(
+      "ORDER BY sport, ranking, name, clan_id",
+    );
     expect(result.tracked_clans).toBe(1);
     expect(result.sportTotals.map((t) => t.cards)).toEqual([10000, 1]);
     expect(result.sportTotals.reduce((sum, t) => sum + t.cards, 0)).toBe(

@@ -52,6 +52,7 @@ function Directory() {
   if (location.pathname.endsWith("clans")) {
     const data = teams.map((name, i) => ({
       ...ranking(i),
+      ranking: [4, 2, 3, 1, 1, 6, 7, 8][i],
       clan_id: i + 1,
       name,
       slug: slug(name),
@@ -61,6 +62,24 @@ function Directory() {
     const sportTotals = keys
       .map((sport) => ({
         sport,
+        teams: data.filter((r) => r.sport === sport).length,
+        leader: (() => {
+          const group = data
+            .filter((r) => r.sport === sport)
+            .sort(
+              (a, b) => a.ranking - b.ranking || a.name.localeCompare(b.name),
+            );
+          const best = group[0];
+          return best
+            ? {
+                name: best.name,
+                slug: best.slug,
+                rank: best.ranking,
+                tied:
+                  group.filter((r) => r.ranking === best.ranking).length - 1,
+              }
+            : null;
+        })(),
         cards: data.reduce(
           (sum, r) => sum + (r.sport === sport ? r.card_count : 0),
           0,
@@ -74,7 +93,7 @@ function Directory() {
           sportTotals,
           tracked_clans: data.length,
           total_current_cards: data.reduce((sum, r) => sum + r.card_count, 0),
-          number_one_rankings: 1,
+          number_one_rankings: 2,
         }}
         data={{
           data,

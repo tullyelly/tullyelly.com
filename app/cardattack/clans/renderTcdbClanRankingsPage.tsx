@@ -52,7 +52,7 @@ const readClanRankings = (
 
 const readClanCollectionScoreboard = unstable_cache(
   getTcdbClanCollectionScoreboard,
-  ["clan-collection-scoreboard-v2"],
+  ["clan-collection-scoreboard-v3"],
   { revalidate: 300, tags: ["tcdb-ranking-data", "clan-ranking-data"] },
 );
 

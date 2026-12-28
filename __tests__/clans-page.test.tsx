@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 
 const mockGetTcdbClanCollectionScoreboard = jest.fn();
 const mockListTcdbClanRankings = jest.fn();
@@ -33,10 +33,15 @@ describe("Clans landing page", () => {
 
     mockGetTcdbClanCollectionScoreboard.mockResolvedValue({
       sportTotals: [
-        { sport: "basketball", cards: 12479 },
-        { sport: "baseball", cards: 1 },
-        { sport: "football", cards: 1 },
-        { sport: "hockey", cards: 1 },
+        {
+          sport: "basketball",
+          cards: 12479,
+          teams: 15,
+          leader: { slug: "bucks", name: "Bucks", rank: 1, tied: 1 },
+        },
+        { sport: "baseball", cards: 1, teams: 1, leader: null },
+        { sport: "football", cards: 1, teams: 1, leader: null },
+        { sport: "hockey", cards: 1, teams: 1, leader: null },
       ],
       tracked_clans: 18,
       total_current_cards: 12482,
@@ -79,6 +84,13 @@ describe("Clans landing page", () => {
     expect(
       screen.getByRole("button", { name: /Basketball.*12,479/ }),
     ).toBeInTheDocument();
+    expect(screen.getByText(/tied with 1 other/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Bucks" })).toHaveAttribute(
+      "href",
+      "/cardattack/clans/bucks",
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Hockey 1 card/ }));
+    expect(screen.getByText("Rank unavailable")).toBeInTheDocument();
     const scoreboard = screen.getByRole("region", {
       name: "Clan collection scoreboard",
     });

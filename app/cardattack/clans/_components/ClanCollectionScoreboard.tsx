@@ -1,3 +1,8 @@
+import OverviewProfileLink from "@/components/directory/OverviewProfileLink";
+import {
+  getTcdbClanRankingHref,
+  TCDB_CLAN_RANKINGS_PATH,
+} from "@/lib/tcdb-clan-routes";
 import type { ClanCollectionScoreboard as ClanCollectionScoreboardData } from "@/lib/data/tcdb-clans";
 import DirectoryOverview from "@/components/layout/DirectoryOverview";
 import { Comparison } from "@/components/charts/Comparison";
@@ -28,6 +33,38 @@ export default function ClanCollectionScoreboard({
         label,
         value: integerFormatter.format(value),
       }))}
+      selection={{
+        visitKey: "clan-cards",
+        items: summary.sportTotals.map(({ sport, teams, cards, leader }) => ({
+          id: sport,
+          details: (
+            <>
+              <strong>{formatClanSportLabel(sport)}</strong> · {teams}{" "}
+              {teams === 1 ? "team" : "teams"} ·{" "}
+              {integerFormatter.format(cards)} {cards === 1 ? "card" : "cards"}
+              <div>
+                {leader ? (
+                  <>
+                    Best rank:{" "}
+                    <OverviewProfileLink
+                      directory={TCDB_CLAN_RANKINGS_PATH}
+                      href={getTcdbClanRankingHref(leader)}
+                    >
+                      {leader.name}
+                    </OverviewProfileLink>{" "}
+                    #{leader.rank}
+                    {leader.tied > 0
+                      ? ` (tied with ${leader.tied} other${leader.tied === 1 ? "" : "s"})`
+                      : ""}
+                  </>
+                ) : (
+                  "Rank unavailable"
+                )}
+              </div>
+            </>
+          ),
+        })),
+      }}
       chart={
         <Comparison
           overview
