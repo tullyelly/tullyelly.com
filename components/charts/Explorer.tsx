@@ -1,6 +1,11 @@
 "use client";
 import { saveVisit, useVisit } from "@/components/nav/visit";
-import { useState, type ReactNode } from "react";
+import {
+  ExpandedOverview,
+  OverviewContext,
+  OverviewDetails,
+} from "./OverviewSelection";
+import { useContext, useState, type ReactNode } from "react";
 import * as Dialog from "@ui/dialog";
 import { Downloads } from "./Downloads";
 import { action, ChartState, ComparisonPlot, HistoryPlot } from "./Plots";
@@ -42,7 +47,7 @@ function Values({ row, showLink }: { row: Observation; showLink?: boolean }) {
   );
 }
 export function Explorer({
-  visitKey,
+  visitKey: standaloneKey,
   title,
   scope,
   rows,
@@ -61,6 +66,8 @@ export function Explorer({
   reference,
   height,
 }: Props) {
+  const selection = useContext(OverviewContext);
+  const visitKey = selection?.visitKey ?? standaloneKey;
   const [localId, setLocalId] = useState<string>();
   const storedId = useVisit(visitKey);
   const detailsKey = visitKey ? visitKey + ":details" : undefined;
@@ -132,7 +139,7 @@ export function Explorer({
             {summary}
           </div>
         )}
-        {(!single || (overview && large)) &&
+        {(!single || selection || (overview && large)) &&
           (bars ? (
             <ComparisonPlot preview={preview} {...plot} />
           ) : (
@@ -151,21 +158,29 @@ export function Explorer({
             <span>{rows[rows.length - 1].label}</span>
           </div>
         )}
-        <div
-          aria-live="polite"
-          aria-atomic="true"
-          className={
-            preview && !single
-              ? showSelectionDetails
-                ? "text-sm [&_strong]:sr-only"
-                : "sr-only"
-              : small && !single && selected === initial
-                ? "sr-only"
-                : "rounded-lg border-l-4 border-[var(--blue)] bg-[color-mix(in_srgb,var(--blue)_6%,white)] p-3"
-          }
-        >
-          <Values row={selected} showLink={single && !(overview && large)} />
-        </div>
+        {selection ? (
+          large ? (
+            <ExpandedOverview.Provider value={true}>
+              <OverviewDetails />
+            </ExpandedOverview.Provider>
+          ) : null
+        ) : (
+          <div
+            aria-live="polite"
+            aria-atomic="true"
+            className={
+              preview && !single
+                ? showSelectionDetails
+                  ? "text-sm [&_strong]:sr-only"
+                  : "sr-only"
+                : small && !single && selected === initial
+                  ? "sr-only"
+                  : "rounded-lg border-l-4 border-[var(--blue)] bg-[color-mix(in_srgb,var(--blue)_6%,white)] p-3"
+            }
+          >
+            <Values row={selected} showLink={single && !(overview && large)} />
+          </div>
+        )}
         {!bars &&
           !single &&
           (reference ? (

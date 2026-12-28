@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, within, render, screen } from "@testing-library/react";
 import DirectoryOverview from "@/components/layout/DirectoryOverview";
 import { Comparison } from "@/components/charts/Comparison";
 jest.mock("recharts", () => ({ ResponsiveContainer: () => null }));
@@ -31,4 +31,46 @@ test.each([0, 1, 4, 10])("overview with %i observations", (n) => {
   expect(
     screen.getByText(n === 0 ? "Empty" : n === 10 ? /All 10/ : /Expand/),
   ).toBeInTheDocument();
+});
+
+test("one selected summary survives expansion and recovers from a removed observation", () => {
+  const items = ["A", "B"].map((name, i) => ({ name, id: name, value: i }));
+  function view(data: typeof items) {
+    return (
+      <DirectoryOverview
+        title="People"
+        statsLabel="Roster"
+        stats={[]}
+        description="Browse."
+        selection={{
+          visitKey: "test-roster",
+          items: data.map(({ id }) => ({ id, details: "Selected " + id })),
+        }}
+        chart={
+          <Comparison
+            overview
+            items={data}
+            title="Counts"
+            scope="All"
+            testId="people"
+            unit="cards"
+            empty="Empty"
+          />
+        }
+      />
+    );
+  }
+  const { rerender } = render(view(items));
+  expect(screen.getByText("Selected A")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /B 1 card/ }));
+  expect(screen.getByText("Selected B")).toBeInTheDocument();
+  fireEvent.click(screen.getByText(/Expand/));
+  expect(
+    within(screen.getByRole("dialog")).getByText("Selected B"),
+  ).toBeInTheDocument();
+  fireEvent.click(screen.getByText(/Close/));
+  rerender(view(items.slice(0, 1)));
+  expect(screen.getByText("Selected A")).toBeInTheDocument();
+  rerender(view([]));
+  expect(screen.queryByText(/Selected/)).toBeNull();
 });
