@@ -1,3 +1,5 @@
+import ShortfallDetails from "./ShortfallDetails";
+import { setShortfalls } from "@/lib/directory-state";
 import CollectionDirectoryPage from "@/components/layout/CollectionDirectoryPage";
 import SetCollectorListClient from "@/components/set-collector/SetCollectorListClient";
 import type { SetCollectorSummaryRow } from "@/lib/set-collector-content";
@@ -15,8 +17,8 @@ type SetCollectorLandingPageProps = {
 export function summarizeSets(
   rows: Pick<SetCollectorSummaryRow, "cardsMissing">[],
 ) {
-  const buckets = Array.from({ length: 10 }, (_, i) => ({
-    id: String(i + 1),
+  const buckets = setShortfalls.map((id, i) => ({
+    id,
     name: i === 0 ? "1 card" : i + 1 + " cards",
     value: 0,
   }));
@@ -51,6 +53,13 @@ export default function SetCollectorLandingPage({
             { label: "1–10 away", value: near },
             { label: "Unmeasured", value: unmeasured },
           ]}
+          selection={{
+            visitKey: "sets-missing",
+            items: items.map(({ id, value }) => ({
+              id,
+              details: <ShortfallDetails missing={id} count={value} />,
+            })),
+          }}
           chart={
             <Comparison
               overview

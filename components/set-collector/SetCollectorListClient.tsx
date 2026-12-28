@@ -8,6 +8,7 @@ import {
   useDirectorySearch,
 } from "@/components/directory/useDirectoryField";
 import {
+  setShortfalls,
   clampDirectoryPage,
   safeDirectoryReturn,
   withDirectoryReturn,
@@ -43,6 +44,7 @@ type SetCollectorListRow = {
   snapshotCount: number;
   categoryTag?: string;
   rating?: number;
+  cardsMissing?: number;
   cardsOwned?: number;
   percentComplete?: number;
   latestSnapshotDate?: string;
@@ -119,6 +121,11 @@ export default function SetCollectorListClient({
   rowTestId = "set-collector-row",
 }: SetCollectorListClientProps) {
   const [query, setQuery] = useDirectoryField<string>("q", "");
+  const [missing, setMissing] = useDirectoryField<string>(
+    "missing",
+    "",
+    setShortfalls,
+  );
   const [category, setCategory] = useDirectoryField<string>("category", "");
   const [sort, setSort] = useDirectoryField<SetSort>("sort", "default", [
     "default",
@@ -149,7 +156,9 @@ export default function SetCollectorListClient({
   );
   const visibleRows = useMemo(() => {
     const filtered = searchedRows.filter(
-      (row) => !category || row.categoryTag === category,
+      (row) =>
+        (!category || row.categoryTag === category) &&
+        (!missing || row.cardsMissing === Number(missing)),
     );
 
     if (sort === "default") return filtered;
@@ -162,7 +171,7 @@ export default function SetCollectorListClient({
         (b.percentComplete ?? -1) - (a.percentComplete ?? -1) || a.id - b.id
       );
     });
-  }, [category, searchedRows, sort]);
+  }, [missing, category, searchedRows, sort]);
   const current = clampDirectoryPage(page, visibleRows.length, pageSize);
   const pagedRows = visibleRows.slice(
     (current - 1) * pageSize,
@@ -171,10 +180,13 @@ export default function SetCollectorListClient({
   const emptyState =
     rows.length === 0 ? emptyMessage : "No tracked sets match these filters.";
   const hasActiveControls =
-    query.length > 0 || category.length > 0 || sort !== "default";
+    missing !== "" ||
+    query.length > 0 ||
+    category.length > 0 ||
+    sort !== "default";
 
   function clearControls() {
-    clearDirectoryFields(["q", "category", "sort"]);
+    clearDirectoryFields(["q", "category", "sort", "missing"]);
   }
 
   return (
@@ -196,6 +208,16 @@ export default function SetCollectorListClient({
         }
         filters={
           <>
+            {missing && (
+              <button
+                type="button"
+                className="btn"
+                aria-label="Remove cards missing filter"
+                onClick={() => setMissing("")}
+              >
+                {missing} {missing === "1" ? "card" : "cards"} missing ×
+              </button>
+            )}
             {categories.length > 1 ? (
               <select
                 className="form-input w-full sm:w-auto"

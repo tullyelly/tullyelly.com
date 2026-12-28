@@ -1,4 +1,8 @@
-import { clampDirectoryPage, readDirectoryValue } from "./directory-state";
+import {
+  setShortfalls,
+  clampDirectoryPage,
+  readDirectoryValue,
+} from "./directory-state";
 import { PAGE_SIZE_OPTIONS } from "./pagination";
 
 export type PublicDirectory = {
@@ -17,6 +21,7 @@ const reviews = { sort: ["latest", "highest-rated", "most-visited", "a-z"] };
 const archive = { sort: ["newest", "oldest"] };
 type Fields = Partial<
   Record<
+    | "missing"
     | "sort"
     | "trend"
     | "category"
@@ -47,6 +52,7 @@ const routes: Record<string, Fields> = {
   "/cardattack/categories": { sort: ["name", "date", "ranking"] },
   "/cardattack/set-collector": {
     sort: ["default", "name", "year", "progress"],
+    missing: ["", ...setShortfalls],
   },
   "/cardattack/lcs": visits,
   "/cardattack/usps": visits,
