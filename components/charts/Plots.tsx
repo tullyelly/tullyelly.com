@@ -227,7 +227,7 @@ export function ComparisonPlot({
       }
       className={
         split
-          ? "grid min-w-0 grid-cols-1 gap-x-4 @2xl:grid-cols-2 @2xl:grid-flow-col @2xl:grid-rows-[repeat(var(--comparison-rows),auto)]"
+          ? "grid min-w-0 grid-cols-1 gap-x-4 @xl:grid-cols-2 @xl:grid-flow-col @xl:grid-rows-[repeat(var(--comparison-rows),auto)]"
           : "grid min-w-0 grid-cols-1 gap-1"
       }
     >
@@ -237,7 +237,7 @@ export function ComparisonPlot({
         return (
           <div
             key={row.id}
-            className={`relative ${split && !active && i >= (selectedBeyondPreview ? 4 : 5) ? "hidden @2xl:grid" : "grid"} min-h-11 min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 rounded-lg ${preview ? "px-2 py-1" : "p-2"} text-sm font-semibold text-[var(--green)] ${active ? "bg-[var(--cream)]" : ""}`}
+            className={`relative ${split && !active && i >= (selectedBeyondPreview ? 4 : 5) ? "hidden @xl:grid" : "grid"} min-h-11 min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 rounded-lg ${preview ? "px-2 py-1" : "p-2"} text-sm font-semibold text-[var(--green)] ${active ? "bg-[var(--cream)]" : ""}`}
           >
             <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 wrap-anywhere">
               <button

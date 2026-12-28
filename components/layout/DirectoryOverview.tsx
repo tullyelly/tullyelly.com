@@ -27,13 +27,15 @@ export default function DirectoryOverview({
 }) {
   return (
     <OverviewContext.Provider value={selection}>
-      <div className="grid min-w-0 items-start gap-y-3 pt-3 wrap-anywhere lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr] lg:gap-x-6">
+      <div className="grid min-w-0 items-start gap-y-2 pt-1 wrap-anywhere lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr] lg:gap-x-6">
         <div className="min-w-0 space-y-2">
           <PageIntro
+            compactProductionLink
             title={title}
             description={description}
             actions={actions}
-            className="space-y-2 pt-0 md:pt-0"
+            titleClassName="md:text-3xl"
+            className="space-y-1 pt-0 md:pt-0 [&>p]:text-base [&>p]:leading-6"
           />
           <section aria-label={statsLabel}>
             <StatGrid variant="segmented" columns={2} ariaLabel={statsLabel}>

@@ -19,8 +19,10 @@ export function getProductionHref(current: URL) {
 
 export default function ProductionPageLink({
   className,
+  iconOnly,
 }: {
   className?: string;
+  iconOnly?: boolean;
 } = {}) {
   const href = useSyncExternalStore(
     subscribe,
@@ -37,11 +39,13 @@ export default function ProductionPageLink({
       rel="noopener noreferrer"
       className={cn(
         "inline-flex shrink-0 items-center gap-1.5 rounded-full border border-current/25 px-3 py-1.5 text-xs font-semibold text-ink/70 no-underline transition hover:bg-ink/5 hover:text-ink",
+        iconOnly && "size-11 justify-center p-0",
         className,
       )}
+      title={iconOnly ? "View this page in production" : undefined}
       aria-label="View this page in production"
     >
-      View production
+      {!iconOnly && "View production"}
       <ExternalLink aria-hidden="true" className="size-3.5" />
     </a>
   );

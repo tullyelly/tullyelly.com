@@ -63,7 +63,7 @@ export default function CollectionDirectoryPage({
       <div
         className={
           overview
-            ? "space-y-4 px-1 pb-6 md:px-2"
+            ? "space-y-3 px-1 pb-6 md:px-2"
             : "space-y-8 px-1 py-6 md:px-2 md:py-8"
         }
         style={resolvedThemeStyle}
