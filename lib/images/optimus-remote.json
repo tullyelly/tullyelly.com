@@ -1,10 +1,42 @@
 [
   {
+    "src": "/images/optimus/i-got-next/bathtime.webp",
+    "key": "images/optimus/i-got-next/bathtime.42f706b7e1f8b21f31dabe3878b8af6557b4cb35f6cbde5435d8cff7c02cdc50.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 175436,
+    "sha256": "42f706b7e1f8b21f31dabe3878b8af6557b4cb35f6cbde5435d8cff7c02cdc50"
+  },
+  {
     "src": "/images/optimus/i-got-next/dependabots.webp",
     "key": "images/optimus/i-got-next/dependabots.webp",
     "width": 1536,
     "height": 1024,
     "bytes": 168434,
     "sha256": "5bdb6e01a9b265e321435d886f5f6cfd277b3bf13b51e0844a5801d4bf65a72c"
+  },
+  {
+    "src": "/images/optimus/i-got-next/sticker/sticker-0.webp",
+    "key": "images/optimus/i-got-next/sticker/sticker-0.e9638417d2ad725e82639989e9d76d2ec5b8a401bec3d66e18e81d3cca531e43.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 227484,
+    "sha256": "e9638417d2ad725e82639989e9d76d2ec5b8a401bec3d66e18e81d3cca531e43"
+  },
+  {
+    "src": "/images/optimus/i-got-next/sticker/sticker-1.webp",
+    "key": "images/optimus/i-got-next/sticker/sticker-1.341346f9fb920bbe122f0e93ce9a198b8dd2135e9917d5797b875a954df4f077.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 445238,
+    "sha256": "341346f9fb920bbe122f0e93ce9a198b8dd2135e9917d5797b875a954df4f077"
+  },
+  {
+    "src": "/images/optimus/i-got-next/sticker/sticker-2.webp",
+    "key": "images/optimus/i-got-next/sticker/sticker-2.e35e1653eda0ad371e998ddfac8130aa66590a4be99593a46e8985a5005c32b6.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 640808,
+    "sha256": "e35e1653eda0ad371e998ddfac8130aa66590a4be99593a46e8985a5005c32b6"
   }
 ]
