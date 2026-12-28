@@ -2,10 +2,13 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import matter from "gray-matter";
 import { Temporal } from "contentlayer2/utils";
-import { checkChroniclePublication } from "../check-chronicle-publication";
+import { checkChroniclePublication } from "../chronicle-publication-source";
 import { createCleanSource, sourceArchiveDigest } from "./code-source";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { catalogPath } from "../optimus-catalog.mjs";
+import { remoteImages } from "../../lib/images/optimus-remote.mjs";
+import { references } from "./content-profile";
 import { tmpdir } from "node:os";
 
 export type PublicationPlan = {
@@ -117,7 +120,76 @@ export function planPublicationChecks(
   let source: ReturnType<typeof createCleanSource> | undefined;
   const assets = new Map<string, string>();
   try {
-    for (const path of paths) {
+    // Catalog-only replacements still affect unchanged Chronicle consumers.
+    const changed = new Set(paths);
+    const git = (...args: string[]) =>
+      execFileSync("git", args, {
+        encoding: "utf8",
+        maxBuffer: 32 * 1024 * 1024,
+      });
+    const mappings = (sha: string) =>
+      remoteImages(
+        git("ls-tree", "--name-only", sha, "--", catalogPath).trim()
+          ? JSON.parse(git("show", sha + ":" + catalogPath))
+          : [],
+      );
+    const current = mappings(commit);
+    const previous = mappings(previousSha);
+    const changedFiles = new Set(
+      git(
+        "diff",
+        "--name-only",
+        "-z",
+        previousSha,
+        commit,
+        "--",
+        "public/images/optimus",
+      ).split("\0"),
+    );
+    const affected = [
+      ...new Set([...previous.keys(), ...current.keys()]),
+    ].filter(
+      (src) =>
+        JSON.stringify(previous.get(src)) !==
+          JSON.stringify(current.get(src)) || changedFiles.has("public" + src),
+    );
+    if (affected.length) {
+      for (const src of affected) {
+        const row = current.get(src);
+        if (row) assets.set(src, row.sha256);
+        else
+          assets.set(
+            src,
+            createHash("sha256")
+              .update(
+                execFileSync("git", ["show", commit + ":public" + src], {
+                  maxBuffer: 64 * 1024 * 1024,
+                }),
+              )
+              .digest("hex"),
+          );
+      }
+      for (const path of git(
+        "ls-tree",
+        "-r",
+        "--name-only",
+        commit,
+        "--",
+        "content/chronicles",
+      ).split("\n")) {
+        const slug = path.match(
+          /^content\/chronicles\/([a-z0-9-]+)\.mdx$/,
+        )?.[1];
+        if (!slug) continue;
+        const used = references(
+          git("show", commit + ":" + path),
+          slug,
+          affected,
+        );
+        if (affected.some((src) => used.has(src))) changed.add(path);
+      }
+    }
+    for (const path of changed) {
       if (/^content\/chronicles\/[a-z0-9-]+\.mdx$/.test(path)) {
         const data = matter(
           execFileSync("git", ["show", `${commit}:${path}`], {
@@ -146,9 +218,10 @@ export function planPublicationChecks(
         for (const asset of ready.assets)
           assets.set(
             asset,
-            createHash("sha256")
-              .update(readFileSync(join(source.directory, "public", asset)))
-              .digest("hex"),
+            current.get(asset)?.sha256 ??
+              createHash("sha256")
+                .update(readFileSync(join(source.directory, "public", asset)))
+                .digest("hex"),
           );
       }
       if (

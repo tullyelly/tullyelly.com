@@ -325,3 +325,46 @@ test.each([
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("catalog replacement probes unchanged shared consumers and the logical digest", () => {
+  const f = archiveFixture();
+  try {
+    const src = "/images/optimus/shared photo.webp";
+    for (const slug of ["one", "two"]) {
+      f.post(slug, '"2026-01-01"');
+      const path = join(f.root, `content/chronicles/${slug}.mdx`);
+      writeFileSync(
+        path,
+        readFileSync(path, "utf8") + `\n![Shared](${encodeURI(src)})\n`,
+      );
+    }
+    const mapping = {
+      src,
+      key: src.slice(1),
+      width: 10,
+      height: 10,
+      bytes: 12,
+      sha256: "a".repeat(64),
+    };
+    const path = join(f.root, "lib/images/optimus-remote.json");
+    writeFileSync(path, JSON.stringify([mapping]));
+    writeFileSync(
+      join(f.root, "lib/images/optimus-images-manifest.json"),
+      JSON.stringify({ urls: [src], images: [{ src, width: 10, height: 10 }] }),
+    );
+    const base = f.commit();
+    const sha256 = "b".repeat(64);
+    writeFileSync(
+      path,
+      JSON.stringify([{ ...mapping, key: "images/optimus/v2.webp", sha256 }]),
+    );
+    const result = f.plan(base, f.commit());
+    expect(result.status).toBe(0);
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      assets: [{ path: src, sha256 }],
+      chronicles: [{ path: "/shaolin/one" }, { path: "/shaolin/two" }],
+    });
+  } finally {
+    f.dispose();
+  }
+});

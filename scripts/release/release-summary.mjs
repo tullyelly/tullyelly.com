@@ -32,6 +32,7 @@ const labels = new Set([
   "Checking protected release credential",
   "Executing approved production operation",
   "Validating GitHub Actions workflows",
+  "Checking remote Optimus images",
   "Preparing generated content",
   "Generating build info",
   "Checking image manifest",

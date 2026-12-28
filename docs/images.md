@@ -16,6 +16,96 @@
 - When a request to `/_next/image` fails, the response body describes the problem (e.g., `"url" parameter is invalid`).
 - During debugging you can bypass optimization with the `unoptimized` prop on `next/image`.
 
+## Logical paths and remote delivery
+
+Keep authoring with filenames, root-relative paths and carousel folders. Use
+the same logical paths in new galleries, Bricks, volleyball and direct Next
+images. Look up dimensions via `getOptimusImageMetadata` and enumerate nested
+folders via `listOptimusImages` with `naturalImageOrder`. The generated manifest
+keeps its existing `urls` and `images` schema. A physical key never determines
+a label, slide position or saved selection.
+
+[Remote input](../lib/images/optimus-remote.json) is a tracked array of verified public WebPs.
+Each reviewed row requires these fields.
+
+| Field         | Meaning                                                                 |
+| ------------- | ----------------------------------------------------------------------- |
+| src           | Stable decoded site path under `/images/optimus/`                       |
+| key           | Decoded public WebP key under `images/optimus/`, possibly versioned     |
+| width, height | Positive intrinsic pixels per displayed frame after orientation         |
+| bytes, sha256 | Exact length (up to 64 MiB) and lowercase SHA-256 of the optimized WebP |
+
+Use ASCII letters, numbers, spaces inside names, dots, hyphens and underscores.
+Use literal spaces here and URL encoding such as `%20` in Markdown. Keep other
+filenames and formats local. Never store credentials, hosts, query strings or
+private originals. Duplicate identities or keys fail. Only independently verified
+public objects belong here. Optimus defaults to local output. See [public uploads](#public-uploads).
+
+`npm run prepare:content` merges these rows with disk metadata offline. It
+checks every mirror against the digest, size, WebP format and dimensions even
+on a cache hit. Next serves matching public files first. For a missing file the
+[route handler](../app/images/optimus/[...path]/route.ts) performs an exact
+catalog lookup. It fetches only from `https://media.tullyelly.com` (currently
+the public domain of `tullyelly-media`) without forwarding caller credentials or
+following redirects. A connection timeout or reset before response headers
+gets one retry within the same 15-second deadline. HTTP and integrity failures
+are never retried. It verifies type, byte count and digest before returning
+the same-origin image. Unknown paths return 404. Failed reads return an
+uncached 502 so a fresh request can recover. This preserves original links
+and the default Next optimizer, at the cost of a server hop and buffering the
+object. Check hosting response limits and optimized cache freshness before a
+pilot. A provider switch changes delivery configuration and keys only.
+
+### Verification and recovery
+
+Regenerate twice and inspect the tracked diff. Never edit generated output.
+Run `npm run chronicle:ready -- <slug>` and the [profile checks](validation.md#chronicle-content-profile-wu-1117).
+Offline checks establish membership and sizing only. Verify the public object
+before relying on a new mapping, even when a local mirror masks delivery.
+To roll back, restore the last reviewed catalog and any required matching
+local file together, regenerate and revalidate, then use normal review and
+release approvals. Keep the previous object available. Never remove a mapping
+while it is the only source of referenced bytes.
+
+### Same filename, different artwork
+
+Both stories can use `![Dependabots](dependabots.webp)`. Match on the full
+logical path, including the Chronicle folder. The two 1536 × 1024 WebPs have
+different bytes even though their names and dimensions match.
+
+| Logical path                                  | Delivery                                                                                   |  Bytes | SHA-256                                                            |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------ | -----: | ------------------------------------------------------------------ |
+| `/images/optimus/bonnie/dependabots.webp`     | Local public file                                                                          | 156640 | `51a959997c763853b997c3ce459d7141c6df33ead29a960408aa3fefc3c352a7` |
+| `/images/optimus/i-got-next/dependabots.webp` | [Public R2 object](https://media.tullyelly.com/images/optimus/i-got-next/dependabots.webp) | 168434 | `5bdb6e01a9b265e321435d886f5f6cfd277b3bf13b51e0844a5801d4bf65a72c` |
+
+To repeat the read-only host check, run the following from the checkout.
+Each pass requires HTTP 200, WebP, the registered length, SHA-256 and decoded
+dimensions. Record the cache header separately. A cold MISS can precede a HIT.
+
+```sh
+node --input-type=module <<'JS'
+import { readCatalog } from "./scripts/optimus-catalog.mjs";
+import { verifyRemote } from "./scripts/verify-optimus.mjs";
+const src = "/images/optimus/i-got-next/dependabots.webp";
+const row = readCatalog().get(src);
+if (!row) throw Error("Missing remote mapping");
+for (let pass = 1; pass <= 2; pass++) {
+  await verifyRemote(new Map([[src, row]]), async (url, options) => {
+    const response = await fetch(url, options);
+    console.log(pass, response.status, response.headers.get("cf-cache-status"));
+    return response;
+  });
+  console.log("Verified", row);
+}
+JS
+```
+
+Use `npm run images:verify-remote` for the publication check. For offline
+development, use `npm run prepare:content` and the [fixture tests](validation.md#chronicle-content-profile-wu-1117).
+With both stories present locally, check `/shaolin/bonnie` and
+`/shaolin/i-got-next`, open each image and compare with its logical path.
+Do not copy the remote binary into the second folder to make the check pass.
+
 ## Asset Size Reporting
 
 Run the read-only asset report when you want a quick view of repo image and media growth:
@@ -59,3 +149,90 @@ Override thresholds with environment variables when a branch needs a temporary o
 - `ASSETS_MAX_FILE_MB`
 - `ASSETS_MAX_ANIMATED_WEBP_MB`
 - `ASSETS_MAX_MEDIA_FILE_MB`
+
+## Public uploads
+
+Keep the local command `npm run images:optimus -- i-got-next` for local files.
+For remote delivery start directly from `public/images/source/`. The slug selects
+the destination. Keep originals backed up outside the project. Only place
+trusted inputs there and keep sensitive material out of the public tree.
+
+### Private setup in WSL
+
+In Cloudflare R2 create a dedicated user API token with Object Read & Write
+restricted to the single bucket `tullyelly-media`. Record its expiry privately.
+Use the R2 S3 access key pair and Cloudflare account ID in your Linux home.
+Run these commands in WSL under the same Linux user as Optimus.
+
+```bash
+mkdir -p ~/.aws
+(umask 077 && touch ~/.aws/tullyelly-media)
+chmod 600 ~/.aws/tullyelly-media
+nano ~/.aws/tullyelly-media
+```
+
+Use this profile, replacing the placeholders privately in the editor.
+
+```ini
+[tullyelly-media]
+aws_account_id = YOUR_CLOUDFLARE_ACCOUNT_ID
+aws_access_key_id = YOUR_R2_ACCESS_KEY_ID
+aws_secret_access_key = YOUR_R2_SECRET_ACCESS_KEY
+```
+
+Keep it out of Windows mounts, shell arguments, environment files, Git, chat
+and Jira. Run `npm run images:optimus -- --check-profile` privately. It checks
+ownership, permissions and local profile fields only. A successful conditional
+write establishes write access. The uploader uses the account's R2 endpoint,
+region `auto`, and only this profile. Before expiry, issue a replacement with
+the same scope, update the file privately, repeat the check and retire the old
+token after testing. Revoke exposed credentials immediately.
+
+### Daily review
+
+```bash
+npm run images:optimus -- i-got-next --upload --dry-run
+npm run images:optimus -- i-got-next --upload --file 'trip/2.jpg' --dry-run
+npm run images:optimus -- i-got-next --upload --file 'trip/2.jpg' --approve REVIEW_DIGEST
+npm run images:verify-remote
+npm run chronicle:ready -- i-got-next
+npm run chronicle:check -- i-got-next
+```
+
+The first preview inventories all supported inputs. Repeat `--file` for each
+selected source relative to the input root, or review the complete listed set.
+Preview optimizes in a disposable private directory, probes public URLs without
+credentials and leaves the checkout and bucket untouched. Review filenames,
+keys, hashes, dimensions, bytes, exclusions, conflicts and skips. A 404 leaves
+existence uncertain. Other unavailable responses block publication. A local
+destination conflicts. Choose a fresh name to preserve local artwork.
+For intentional remote replacements include `--replace` on both commands.
+
+**Each successful PUT immediately makes that WebP public**, even if a later
+step fails or the site is never released. Get James's explicit approval for
+the exact list first. Substitute the preview digest and repeat the same selection.
+Bare `--upload` cannot publish. The digest binds source and derivative hashes,
+logical paths, prior mappings and keys. New keys include the full SHA-256
+before `.webp`. Writes require an absent key. Identical objects skip writing.
+Canonical public reads verify type, size, hash and decoded dimensions before
+the catalog and generated manifest update. Only unchanged selected sources
+are removed after success. Sidecars and unselected files stay in place.
+
+### Recovery and release
+
+Keep the originals and the printed private recovery directory on failure.
+Copy temporary derivatives somewhere private before a reboot. After a timeout
+or partial upload, check access and public cache propagation, preview again
+and retry the approved set. A different digest requires fresh approval.
+Never overwrite or delete a conflicting object. After interruption confirm no
+uploader is running before clearing a stale `lib/images/optimus-remote.json.lock`.
+Inspect the catalog diff, regenerate with `npm run gen:images-manifest` and
+reverify. If cleanup was interrupted, check which originals remain.
+
+Review `git diff -- lib/images` and `git status --short`. Only the remote input
+and generated manifest belong in the image mapping change. Run full engineering
+validation for catalog changes and retain normal review, staging and release
+gates. To undo a replacement, recover just its previous row from
+`git show GOOD_COMMIT:lib/images/optimus-remote.json`, preserve unrelated rows,
+regenerate and repeat verification, readiness and review. Check the original
+logical URL and lightbox after cache refresh. Both physical versions remain public.

@@ -106,14 +106,31 @@ export function supportedMdx(source: string): boolean {
   };
   return visit(createProcessor().parse(parsed.content) as Node);
 }
-function references(source: string, slug: string, paths: string[]) {
+export function references(source: string, slug: string, paths: string[]) {
   const used = new Set<string>();
   const parsed = matter(source);
   if (parsed.data.draft === true || parsed.data.published === false)
     return used;
-  const visit = (node: Node & { url?: string }) => {
-    if (node.type === "image" && node.url)
-      used.add(resolveChronicleImagePath(slug, node.url));
+  const add = (src: string) =>
+    used.add(
+      decodeURIComponent(
+        resolveChronicleImagePath(slug, src).split(/[?#]/, 1)[0],
+      ),
+    );
+  if (typeof parsed.data.cover === "string") add(parsed.data.cover);
+  const definitions = new Map<string, string>();
+  const imageReferences = new Set<string>();
+  const visit = (node: Node & { url?: string; identifier?: string }) => {
+    if (node.type === "image" && node.url) add(node.url);
+    if (
+      node.type === "definition" &&
+      node.identifier &&
+      node.url &&
+      !definitions.has(node.identifier)
+    )
+      definitions.set(node.identifier, node.url);
+    if (node.type === "imageReference" && node.identifier)
+      imageReferences.add(node.identifier);
     if (node.name) {
       const value = (key: string) =>
         node.attributes?.find((a) => a.name === key)?.value;
@@ -127,13 +144,16 @@ function references(source: string, slug: string, paths: string[]) {
         ["Image", "MdxImage", "ChronicleImage", "img"].includes(node.name)
       ) {
         const src = value("src");
-        if (typeof src === "string")
-          used.add(resolveChronicleImagePath(slug, src));
+        if (typeof src === "string") add(src);
       }
     }
     (node.children ?? []).forEach(visit);
   };
   visit(createProcessor().parse(parsed.content) as Node);
+  for (const id of imageReferences) {
+    const src = definitions.get(id);
+    if (src) add(src);
+  }
   return used;
 }
 export function classifyContent(

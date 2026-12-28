@@ -41,3 +41,21 @@ test("server gallery labels use the folder itself or authored label", async () =
     )?.props.label,
   ).toBe("Family portraits");
 });
+
+test.each(["bonnie", "i-got-next"])(
+  "the %s carousel includes its own Dependabots artwork only",
+  async (slug) => {
+    const gallery = await Carousel({ folder: slug });
+    const matches = gallery?.props.slides.filter((slide: { src: string }) =>
+      slide.src.endsWith("/dependabots.webp"),
+    );
+    expect(matches).toEqual([
+      {
+        src: `/images/optimus/${slug}/dependabots.webp`,
+        width: 1536,
+        height: 1024,
+        alt: "dependabots",
+      },
+    ]);
+  },
+);

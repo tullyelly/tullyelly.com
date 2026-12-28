@@ -3,6 +3,8 @@ import path from "node:path";
 import sharp from "sharp";
 import { pathToFileURL } from "node:url";
 
+import { readCatalog, checkMirrors, dimensions } from "./optimus-catalog.mjs";
+
 const optimusRoot = path.resolve("public/images/optimus");
 const outputPath = path.resolve("lib/images/optimus-images-manifest.json");
 const cachePath = path.resolve(".cache/optimus-images-manifest.json");
@@ -53,9 +55,6 @@ async function collectFiles() {
     });
   }
 
-  files.sort((left, right) =>
-    left.src < right.src ? -1 : left.src > right.src ? 1 : 0,
-  );
   return files;
 }
 
@@ -69,7 +68,7 @@ async function readCache() {
   return {};
 }
 
-async function writeJsonAtomic(filePath, value) {
+export async function writeJsonAtomic(filePath, value) {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   const temporaryPath = `${filePath}.${process.pid}.tmp`;
   await fs.writeFile(
@@ -82,6 +81,8 @@ async function writeJsonAtomic(filePath, value) {
 
 export async function writeManifest() {
   const files = await collectFiles();
+  const catalog = readCatalog();
+  const remoteOnly = checkMirrors(catalog);
   const previousCache = await readCache();
   const nextCache = {};
   const images = [];
@@ -91,6 +92,7 @@ export async function writeManifest() {
   for (const file of files) {
     const cached = previousCache[file.src];
     if (
+      !catalog.has(file.src) &&
       cached?.size === file.size &&
       cached?.mtimeMs === file.mtimeMs &&
       Number.isInteger(cached.width) &&
@@ -115,11 +117,15 @@ export async function writeManifest() {
       });
     }
     // Normalize each frame before applying the browser's EXIF orientation.
-    const frameWidth = metadata.width;
-    const frameHeight = metadata.pageHeight ?? metadata.height;
-    const swapsAxes = metadata.orientation >= 5 && metadata.orientation <= 8;
-    const width = swapsAxes ? frameHeight : frameWidth;
-    const height = swapsAxes ? frameWidth : frameHeight;
+    const { width, height } = dimensions(metadata);
+    const mirror = catalog.get(file.src);
+    if (
+      mirror &&
+      (metadata.format !== "webp" ||
+        mirror.width !== width ||
+        mirror.height !== height)
+    )
+      throw new Error(`Invalid Optimus mirror: ${file.src}`);
     if (
       !Number.isInteger(width) ||
       !Number.isInteger(height) ||
@@ -138,17 +144,20 @@ export async function writeManifest() {
     };
     inspected += 1;
   }
-  const urls = files.map(({ src }) => src);
+  for (const { src, width, height } of remoteOnly.values())
+    images.push({ src, width, height });
+  images.sort((a, b) => (a.src < b.src ? -1 : a.src > b.src ? 1 : 0));
+  const urls = images.map(({ src }) => src);
   const manifest = { urls, images };
   const removed = Object.keys(previousCache).filter(
     (src) => nextCache[src] === undefined,
   ).length;
 
-  await writeJsonAtomic(outputPath, manifest);
   await writeJsonAtomic(cachePath, {
     version: cacheVersion,
     images: nextCache,
   });
+  await writeJsonAtomic(outputPath, manifest);
   console.log(
     `Image manifest: ${urls.length} images, ${reused} reused, ${inspected} inspected, ${removed} removed`,
   );

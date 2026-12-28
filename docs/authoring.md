@@ -45,18 +45,19 @@ dates require a chosen MDX path after the request date. Review the edited MDX
 visually; the daily helper does not run publication checks or CI/CD.
 
 Before release validation/builds, run `npm run chronicle:ready -- <intended-slug>`
-in the exact candidate checkout. This cheap source check requires the post to
+in the exact candidate checkout. This source check requires the post to
 exist with explicit `draft: false`, title, summary and date. It parses MDX and
-checks local Markdown/JSX images and literal FolderImageCarousel folders against
-files and manifest dimensions; empty carousels, missing slides, stale folder
-manifests and dynamic image props fail. Remote image URLs require separate review
-and currently fail this focused local-assets check. It neither builds Contentlayer
+checks Markdown/JSX images and literal FolderImageCarousel folders against
+files, catalog rows and manifest dimensions. Empty carousels, missing slides, stale folder
+manifests and dynamic image props fail. Keep provider URLs out of posts. Referenced remote-only
+images require verified public GETs. The advisory check remains offline and
+reports availability as unverified. It neither builds Contentlayer
 nor publishes content. Rendered staging and public verification are still required.
 
 ## Focused Chronicle checks; WU-1117
 
 The content profile accepts published Chronicles using supported literal MDX
-components and local images. It compiles MDX without evaluating authored code,
+components and existing logical image paths. Catalog edits require application review. The focused check compiles MDX without evaluating authored code,
 checks the existing inference contracts and publication metadata, and compares
 image dimensions with actual image bytes. Shared image replacements include all
 recognized consumers. Unsupported expressions/components, deletions, renames and

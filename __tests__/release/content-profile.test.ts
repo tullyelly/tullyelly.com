@@ -197,3 +197,35 @@ test("shared image replacement includes every supported consumer and rejects unr
     f.dispose();
   }
 });
+
+test("existing remote references stay eligible but catalog changes require application review", () => {
+  const f = fixture();
+  try {
+    const src = "/images/optimus/shared.webp";
+    f.put(
+      "lib/images/optimus-images-manifest.json",
+      JSON.stringify({ urls: [src], images: [{ src, width: 10, height: 10 }] }),
+    );
+    const mapping = {
+      src,
+      key: src.slice(1),
+      width: 10,
+      height: 10,
+      bytes: 12,
+      sha256: "a".repeat(64),
+    };
+    f.put("lib/images/optimus-remote.json", JSON.stringify([mapping]));
+    const base = f.commit();
+    f.put("content/chronicles/first.mdx", f.source(`![Shared](${src})`));
+    f.commit();
+    expect(f.classify(base).profile).toBe("content");
+    f.put(
+      "lib/images/optimus-remote.json",
+      JSON.stringify([{ ...mapping, key: "images/optimus/v2.webp" }]),
+    );
+    f.commit();
+    expect(f.classify(base).profile).toBe("application");
+  } finally {
+    f.dispose();
+  }
+});
