@@ -9,15 +9,12 @@ import {
 } from "@/lib/tcdb-theme";
 import ClanCollectionScoreboard from "./_components/ClanCollectionScoreboard";
 
-import type {
-  ClanCollectionScoreboard as Scoreboard,
-  ClanRankingResponse,
-} from "@/lib/data/tcdb-clans";
+import type { ClanRankingResponse } from "@/lib/data/tcdb-clans";
 export default function ClanDirectoryPage({
   scoreboard,
   data,
 }: {
-  scoreboard: Scoreboard;
+  scoreboard: React.ComponentProps<typeof ClanCollectionScoreboard>["summary"];
   data: ClanRankingResponse;
 }) {
   return (
@@ -37,7 +34,7 @@ export default function ClanDirectoryPage({
               label: formatClanSportLabel(value),
             }))}
             labels={{
-              searchPlaceholder: "Search clans",
+              searchPlaceholder: `Search ${scoreboard.tracked_clans} clan${scoreboard.tracked_clans === 1 ? "" : "s"}`,
               searchAriaLabel: "Search clans",
               identifierColumn: "Sport",
               emptyMessage: "No clan rankings match your filters.",

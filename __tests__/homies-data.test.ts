@@ -161,7 +161,7 @@ describe("tcdb clan ranking data helpers", () => {
     ]);
 
     await expect(getTcdbClanCollectionScoreboard()).resolves.toEqual({
-      sportTotals: [],
+      measurements: [],
       tracked_clans: 18,
       total_current_cards: 12482,
       number_one_rankings: 7,
@@ -182,29 +182,18 @@ describe("tcdb clan ranking data helpers", () => {
         total_current_cards: "10001",
         number_one_rankings: "1",
         sports: ["basketball", "non-sport"],
-        totals: [
-          {
-            sport: "basketball",
-            teams: 1,
-            leader: { name: "Bucks", slug: "bucks", rank: 1, tied: 1 },
-            cards: 10000,
-          },
-          { sport: "non-sport", teams: 1, leader: null, cards: 1 },
+        measurements: [
+          { ...clanRow, sport: "basketball", card_count: 10000 },
+          { ...clanRow, sport: "non-sport", card_count: 1 },
         ],
       },
     ]);
     const result = await getTcdbClanCollectionScoreboard();
-    expect(result.sportTotals[0].leader).toMatchObject({ rank: 1, tied: 1 });
-    expect(result.sportTotals[1].leader).toBeNull();
-    expect(queryRowsMock.mock.calls[0][0]).toContain(
-      "ORDER BY sport, ranking, name, clan_id",
-    );
     expect(result.tracked_clans).toBe(1);
-    expect(result.sportTotals.map((t) => t.cards)).toEqual([10000, 1]);
-    expect(result.sportTotals.reduce((sum, t) => sum + t.cards, 0)).toBe(
-      result.total_current_cards,
+    expect(result.measurements.map((r) => r.card_count)).toEqual([10000, 1]);
+    expect(queryRowsMock.mock.calls[0][0]).toContain(
+      "ORDER BY r.slug, r.sport",
     );
-    expect(queryRowsMock.mock.calls[0][0]).toContain("GROUP BY sport");
   });
   it("returns safe scoreboard values when no clans exist", async () => {
     queryRowsMock.mockResolvedValueOnce([
@@ -217,7 +206,7 @@ describe("tcdb clan ranking data helpers", () => {
     ]);
 
     await expect(getTcdbClanCollectionScoreboard()).resolves.toEqual({
-      sportTotals: [],
+      measurements: [],
       tracked_clans: 0,
       total_current_cards: 0,
       number_one_rankings: 0,

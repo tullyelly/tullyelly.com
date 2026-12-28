@@ -1,9 +1,11 @@
+import { getTagAliasSnapshot } from "@/lib/tag-aliases-server";
+import { canonicalTagSlug } from "@/lib/tag-aliases";
+import { listChroniclePersonTagCounts } from "@/lib/chronicle-person-tags";
 import { unstable_cache } from "next/cache";
 import ClanDirectoryPage from "./ClanDirectoryPage";
 import {
   getTcdbClanCollectionScoreboard,
   listTcdbClanRankings,
-  type ClanRankingResponse,
 } from "@/lib/data/tcdb-clans";
 import { isTrend } from "@/lib/data/tcdb";
 import {
@@ -52,7 +54,7 @@ const readClanRankings = (
 
 const readClanCollectionScoreboard = unstable_cache(
   getTcdbClanCollectionScoreboard,
-  ["clan-collection-scoreboard-v3"],
+  ["clan-collection-scoreboard-v4"],
   { revalidate: 300, tags: ["tcdb-ranking-data", "clan-ranking-data"] },
 );
 
@@ -67,12 +69,10 @@ export async function renderTcdbClanRankingsPage(
 
   const sort =
     raw.sort === "name" || raw.sort === "rank" ? raw.sort : undefined;
-  const [initialData, scoreboard]: [
-    ClanRankingResponse,
-    Awaited<ReturnType<typeof getTcdbClanCollectionScoreboard>>,
-  ] = await Promise.all([
+  const [initialData, scoreboard, aliases] = await Promise.all([
     readClanRankings(page, pageSize, raw.q, sport, trend, sort),
     readClanCollectionScoreboard(),
+    getTagAliasSnapshot(),
   ]);
 
   const data =
@@ -87,5 +87,22 @@ export async function renderTcdbClanRankingsPage(
         )
       : initialData;
 
-  return <ClanDirectoryPage scoreboard={scoreboard} data={data} />;
+  const { measurements, ...stats } = scoreboard;
+  const byTag = new Map<string, typeof measurements>();
+  for (const row of measurements) {
+    const tag = canonicalTagSlug(row.slug, aliases);
+    const group = byTag.get(tag) ?? [];
+    group.push(row);
+    byTag.set(tag, group);
+  }
+  const mentions = listChroniclePersonTagCounts(
+    [...byTag.keys()],
+    10,
+    aliases,
+    true,
+  ).map((usage) => ({
+    ...usage,
+    rankings: byTag.get(usage.tag)!,
+  }));
+  return <ClanDirectoryPage scoreboard={{ ...stats, mentions }} data={data} />;
 }

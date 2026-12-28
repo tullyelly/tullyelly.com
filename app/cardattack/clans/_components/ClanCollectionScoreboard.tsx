@@ -5,11 +5,19 @@ import {
 } from "@/lib/tcdb-clan-routes";
 import type { ClanCollectionScoreboard as ClanCollectionScoreboardData } from "@/lib/data/tcdb-clans";
 import DirectoryOverview from "@/components/layout/DirectoryOverview";
-import { Comparison } from "@/components/charts/Comparison";
+import ChronicleMentions, {
+  CollectionMeasurement,
+  MentionCount,
+} from "@/components/directory/ChronicleMentions";
+import type { ChroniclePersonTagCount } from "@/lib/chronicle-person-tags";
 import { formatClanSportLabel } from "@/lib/tcdb-clan-format";
 
 type ClanCollectionScoreboardProps = {
-  summary: ClanCollectionScoreboardData;
+  summary: Omit<ClanCollectionScoreboardData, "measurements"> & {
+    mentions: (ChroniclePersonTagCount & {
+      rankings: ClanCollectionScoreboardData["measurements"];
+    })[];
+  };
 };
 
 const integerFormatter = new Intl.NumberFormat("en-US");
@@ -17,6 +25,12 @@ const integerFormatter = new Intl.NumberFormat("en-US");
 export default function ClanCollectionScoreboard({
   summary,
 }: ClanCollectionScoreboardProps) {
+  const rows = summary.mentions.map(({ rankings, ...usage }) => ({
+    ...usage,
+    rankings,
+    name: rankings[0].name,
+    href: getTcdbClanRankingHref(rankings[0]),
+  }));
   const stats = [
     { label: "Clans", value: summary.tracked_clans },
     { label: "Cards", value: summary.total_current_cards },
@@ -27,59 +41,44 @@ export default function ClanCollectionScoreboard({
   return (
     <DirectoryOverview
       title="Clans"
-      description="Explore my team collections by sport and see where each one ranks on TCDb."
+      description="See which teams I write about most and where my collections rank on TCDb."
       statsLabel="Clan collection scoreboard"
       stats={stats.map(({ label, value }) => ({
         label,
         value: integerFormatter.format(value),
       }))}
       selection={{
-        visitKey: "clan-cards",
-        items: summary.sportTotals.map(({ sport, teams, cards, leader }) => ({
-          id: sport,
+        visitKey: "clan-mentions",
+        items: rows.map((row) => ({
+          id: row.tag,
           details: (
             <>
-              <strong>{formatClanSportLabel(sport)}</strong> · {teams}{" "}
-              {teams === 1 ? "team" : "teams"} ·{" "}
-              {integerFormatter.format(cards)} {cards === 1 ? "card" : "cards"}
-              <div>
-                {leader ? (
-                  <>
-                    <div>
-                      <OverviewProfileLink
-                        directory={TCDB_CLAN_RANKINGS_PATH}
-                        href={getTcdbClanRankingHref(leader)}
-                      >
-                        {leader.name}
-                      </OverviewProfileLink>
-                    </div>
-                    Best TCDb rank: #{leader.rank}
-                    {leader.tied > 0
-                      ? ` (tied with ${leader.tied} other${leader.tied === 1 ? "" : "s"})`
-                      : ""}
-                  </>
-                ) : (
-                  "Rank unavailable"
-                )}
-              </div>
+              <OverviewProfileLink
+                directory={TCDB_CLAN_RANKINGS_PATH}
+                href={row.href}
+              >
+                {row.name}
+              </OverviewProfileLink>
+              {row.rankings.map((r) => (
+                <CollectionMeasurement
+                  key={r.slug + ":" + r.sport}
+                  sport={
+                    row.rankings.length > 1
+                      ? formatClanSportLabel(r.sport)
+                      : undefined
+                  }
+                  cardCount={r.card_count}
+                  rank={r.ranking}
+                  measured={r.ranking_at}
+                />
+              ))}
+              <MentionCount {...row} />
             </>
           ),
         })),
       }}
       chart={
-        <Comparison
-          overview
-          items={summary.sportTotals.map(({ sport, cards }) => ({
-            id: sport,
-            name: formatClanSportLabel(sport),
-            value: cards,
-          }))}
-          title="Clan cards by sport"
-          unit="cards"
-          scope="Current card counts across all clan rankings, including teams in multiple sports."
-          testId="clan-cards"
-          empty="No clan rankings yet."
-        />
+        <ChronicleMentions directory={TCDB_CLAN_RANKINGS_PATH} rows={rows} />
       }
     />
   );

@@ -26,18 +26,16 @@ export type ClanRankingResponse = {
   meta: RankingMeta & { sport?: string };
 };
 
-type SportTotal = {
-  sport: string;
-  cards: number;
-  teams: number;
-  leader: { name: string; slug: string; rank: number; tied: number } | null;
-};
+type ClanMeasurement = Pick<
+  ClanRankingRow,
+  "name" | "slug" | "sport" | "card_count" | "ranking" | "ranking_at"
+>;
 
 export type ClanCollectionScoreboard = {
   tracked_clans: number;
   total_current_cards: number;
   number_one_rankings: number;
-  sportTotals: SportTotal[];
+  measurements: ClanMeasurement[];
   sports: string[];
 };
 
@@ -59,7 +57,7 @@ type DbClanCollectionScoreboard = {
   tracked_clans: number | string;
   total_current_cards: number | string;
   number_one_rankings: number | string;
-  totals: SportTotal[] | null;
+  measurements: ClanMeasurement[] | null;
   sports: string[] | null;
 };
 
@@ -199,23 +197,11 @@ export async function getTcdbClanCollectionScoreboard(): Promise<ClanCollectionS
   const [row] = await withDbRetry(() =>
     queryRows<DbClanCollectionScoreboard>(
       `
-        WITH rankings AS (
-          SELECT clan_id, name, slug, sport, card_count, ranking FROM ${TCDB_CLAN_TABLE}
-        ), by_sport AS (
-          SELECT sport, SUM(card_count) AS cards, COUNT(DISTINCT clan_id) AS teams
-          FROM rankings GROUP BY sport
-        ), leaders AS (
-          SELECT DISTINCT ON (sport) sport, name, slug, ranking,
-                 COUNT(*) OVER (PARTITION BY sport, ranking) - 1 AS tied
-          FROM rankings WHERE ranking > 0
-          ORDER BY sport, ranking, name, clan_id
-        )
-        SELECT (SELECT jsonb_agg(jsonb_build_object(
-                          'sport', sport, 'cards', cards, 'teams', teams,
-                          'leader', CASE WHEN ranking IS NOT NULL THEN
-                            jsonb_build_object('name', name, 'slug', slug, 'rank', ranking, 'tied', tied)
-                          END)
-                        ORDER BY cards DESC, sport) FROM by_sport LEFT JOIN leaders USING (sport)) AS totals,
+        SELECT jsonb_agg(jsonb_build_object(
+                 'name', r.name, 'slug', r.slug, 'sport', r.sport,
+                 'card_count', r.card_count, 'ranking', r.ranking,
+                 'ranking_at', r.ranking_at
+               ) ORDER BY r.slug, r.sport) AS measurements,
                COUNT(DISTINCT r.clan_id)::text AS tracked_clans,
                COALESCE(SUM(r.card_count), 0)::text AS total_current_cards,
                COUNT(*) FILTER (WHERE r.ranking = 1)::text AS number_one_rankings,
@@ -223,7 +209,7 @@ export async function getTcdbClanCollectionScoreboard(): Promise<ClanCollectionS
                  ARRAY_AGG(DISTINCT r.sport ORDER BY r.sport),
                  ARRAY[]::text[]
                ) AS sports
-        FROM rankings AS r
+        FROM ${TCDB_CLAN_TABLE} AS r
       `,
     ),
   );
@@ -234,7 +220,7 @@ export async function getTcdbClanCollectionScoreboard(): Promise<ClanCollectionS
       total_current_cards: 0,
       number_one_rankings: 0,
       sports: [],
-      sportTotals: [],
+      measurements: [],
     };
   }
 
@@ -249,12 +235,7 @@ export async function getTcdbClanCollectionScoreboard(): Promise<ClanCollectionS
       "number_one_rankings",
     ),
     sports: row.sports ?? [],
-    sportTotals: (row.totals ?? []).map(({ sport, cards, teams, leader }) => ({
-      sport,
-      leader,
-      teams: normalizeInteger(teams, "teams"),
-      cards: normalizeInteger(cards, "cards"),
-    })),
+    measurements: row.measurements ?? [],
   };
 }
 

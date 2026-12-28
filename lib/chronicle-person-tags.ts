@@ -1,7 +1,4 @@
-import {
-  getPersonTagUsages,
-  isChroniclePersonTagUsage,
-} from "./chronicle-tag-usages";
+import { getPersonTagUsages } from "./chronicle-tag-usages";
 import { canonicalTagSlug, type TagAliasIndex } from "@/lib/tag-aliases";
 import { allPosts } from "contentlayer/generated";
 
@@ -113,6 +110,7 @@ export function collectChroniclePersonTagCounts(
   allowedTags: readonly string[],
   limit = 10,
   aliases: TagAliasIndex = new Map(),
+  includeClanSnapshots = false,
 ): ChroniclePersonTagCount[] {
   const allowed = new Set(
     allowedTags
@@ -126,10 +124,9 @@ export function collectChroniclePersonTagCounts(
   >();
 
   for (const post of posts) {
-    if (post.draft || !Array.isArray(post.personTagUsages)) continue;
+    if (post.draft) continue;
 
-    for (const value of post.personTagUsages) {
-      if (!isChroniclePersonTagUsage(value)) continue;
+    for (const value of getPersonTagUsages(post, includeClanSnapshots)) {
       const tag = canonicalTagSlug(value.tag, aliases);
       if (!allowed.has(tag)) continue;
       const current = counts.get(tag);
@@ -159,11 +156,13 @@ export function listChroniclePersonTagCounts(
   allowedTags: readonly string[],
   limit = 10,
   aliases: TagAliasIndex = new Map(),
+  includeClanSnapshots = false,
 ): ChroniclePersonTagCount[] {
   return collectChroniclePersonTagCounts(
     allPosts as readonly ChroniclePersonTagSource[],
     allowedTags,
     limit,
     aliases,
+    includeClanSnapshots,
   );
 }
