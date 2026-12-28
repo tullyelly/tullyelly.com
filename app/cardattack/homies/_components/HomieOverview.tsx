@@ -1,6 +1,9 @@
-const formatCards = new Intl.NumberFormat("en-US").format;
+import {
+  CollectionMeasurement,
+  MentionCount,
+} from "@/components/directory/ChronicleMentions";
 import OverviewProfileLink from "@/components/directory/OverviewProfileLink";
-import { fmtDate } from "@/lib/datetime";
+
 import DirectoryOverview from "@/components/layout/DirectoryOverview";
 import type { HomieDirectoryRow } from "@/lib/data/homies";
 import type { HomieTagUsageDatum } from "./HomieTagUsageChart";
@@ -48,35 +51,12 @@ export default function HomieOverview({
               >
                 {person.name}
               </OverviewProfileLink>
-              <div>
-                {person.cardCount === null
-                  ? "Cards unavailable"
-                  : formatCards(person.cardCount) +
-                    (person.cardCount === 1 ? " card" : " cards")}{" "}
-                ·{" "}
-                {person.rank !== null &&
-                Number.isSafeInteger(person.rank) &&
-                person.rank > 0
-                  ? "TCDb #" + person.rank
-                  : "Unranked"}
-                {person.measured && (
-                  <>
-                    {" "}
-                    ·{" "}
-                    <time
-                      dateTime={person.measured}
-                      title="TCDb measurement date"
-                    >
-                      {fmtDate(person.measured, "UTC", "short")}
-                    </time>
-                  </>
-                )}
-              </div>
-              <div>
-                {person.count} {person.count === 1 ? "mention" : "mentions"}{" "}
-                across {person.chronicleCount} published{" "}
-                {person.chronicleCount === 1 ? "Chronicle" : "Chronicles"}
-              </div>
+              <CollectionMeasurement
+                cardCount={person.cardCount}
+                rank={person.rank}
+                measured={person.measured}
+              />
+              <MentionCount {...person} />
             </>
           ),
         })),
