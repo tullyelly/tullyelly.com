@@ -13,7 +13,7 @@ import { PersonaActivityChartClient } from "@/components/analytics/PersonaActivi
 import HomieCardCountSparkline from "@/components/tcdb/HomieCardCountSparkline";
 import CategoryHistoryChart from "@/components/categories/CategoryHistoryChart";
 import ClanCardCountSparkline from "@/components/tcdb/ClanCardCountSparkline";
-import HomieTagUsageChart from "@/app/cardattack/homies/_components/HomieTagUsageChart";
+import { Comparison } from "@/components/charts/Comparison";
 import SquadCommentaryChart from "@/app/unclejimmy/squad/_components/SquadCommentaryChart";
 import { tcdbTradePageThemeVars } from "@/lib/tcdb-theme";
 import "@/app/globals.css";
@@ -148,8 +148,17 @@ function Charts({ empty, compact }: { empty: boolean; compact: boolean }) {
               }))
         }
       />
-      <HomieTagUsageChart
-        rows={empty ? [] : compact ? tags.slice(0, 3) : tags}
+      <Comparison
+        testId="homie-tag-usage-chart"
+        title="Homie mentions"
+        scope="Published Chronicles"
+        empty="No homie tags have been used in published Chronicles yet."
+        unit="mentions"
+        items={(empty ? [] : compact ? tags.slice(0, 3) : tags).map((r) => ({
+          id: r.tag,
+          name: r.name,
+          value: r.count,
+        }))}
       />
       <SquadCommentaryChart
         rows={

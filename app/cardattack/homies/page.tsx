@@ -62,6 +62,9 @@ export default async function Page(_props?: {
           {
             ...usage,
             name: homie.name,
+            cardCount: homie.card_count,
+            rank: homie.ranking,
+            measured: homie.ranking_at,
             href: `/cardattack/homies/${homie.route_slug}`,
           },
         ]

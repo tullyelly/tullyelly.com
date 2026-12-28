@@ -145,6 +145,9 @@ function Directory() {
   }));
   const tagUsage = people.map((name, i) => ({
     tag: slug(name),
+    cardCount: rows[i].card_count,
+    rank: rows[i].ranking,
+    measured: rows[i].ranking_at,
     name,
     count: [302, 106, 86, 74, 52, 48, 48, 36, 17, 1][i],
     chronicleCount: 10 - i,

@@ -11,7 +11,7 @@ export default function HomieTagUsageSummary({
       <h2 className="sr-only" id="homie-tag-usage-title">
         Top Chronicle homie tags
       </h2>
-      <HomieTagUsageChart overview rows={rows} />
+      <HomieTagUsageChart rows={rows} />
     </section>
   );
 }
