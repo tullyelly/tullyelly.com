@@ -236,3 +236,56 @@ gates. To undo a replacement, recover just its previous row from
 `git show GOOD_COMMIT:lib/images/optimus-remote.json`, preserve unrelated rows,
 regenerate and repeat verification, readiness and review. Check the original
 logical URL and lightbox after cache refresh. Both physical versions remain public.
+
+## Historical Optimus migration
+
+Use a clean, reviewed source commit. Keep new intake on the [daily workflow](#public-uploads).
+Run `npm run assets:report` for totals or add `-- --inventory` for every path,
+owner, size and hold reason. Run `npm run assets:check` for the same inventory,
+conflicts and existing budgets. MiB means 1,048,576 bytes. HEAD totals measure
+file contents. Working intake, videos, ignored builds and caches, and Git
+object storage are separate. The latter includes all local refs and history.
+Only separately approved Git removal reduces current tracked bytes.
+
+Storage and eligibility overlap. The report compares HEAD blobs, index,
+working files, generated dimensions and catalog rows offline. Remote-only
+sizes come from the catalog. A mirror must match locally. Neither proves
+public availability. Chronicle references use the publication parser, including
+covers, Markdown and nested slides. Literal paths, folder references and imports
+also flag shared users. Review dynamic consumers and publication status manually.
+Hold unknowns, private or unpublished material, shared and root files, test
+dependencies, files above 4,500,000 bytes and the legacy texas-forever folder.
+
+```sh
+npm run images:migrate -- i-got-next --file roadtrip.webp --dry-run
+npm run images:migrate -- ghostbusters --dry-run
+```
+
+Supply one slug. Repeat `--file` with exact paths relative to its folder or
+omit it to select the entire folder recursively. Any held or remote-only
+selection blocks the batch. Preview reads public URLs without credentials.
+A 404 is an unverified key. An unavailable probe blocks apply. Stop on conflicts.
+Review every path, owner, byte count, dimension, hash, key and recovery commit.
+Each successful PUT is immediately public. Only after James approves that
+specific public selection, substitute its fresh digest in the matching command.
+
+```sh
+npm run images:migrate -- i-got-next --file roadtrip.webp --approve ROADTRIP_DIGEST
+npm run images:migrate -- ghostbusters --approve GHOSTBUSTERS_DIGEST
+```
+
+Re-preview after any commit, mapping, manifest or selection change. Apply
+conditionally creates immutable keys from exact Git-checked bytes, verifies
+each public response directly even for mirrors and saves mappings under the
+catalog lock only after all pass. Originals and the existing manifest stay in
+place. Review the catalog diff, regenerate offline with `npm run gen:images-manifest`
+and expect identical manifest bytes. Run full application validation.
+
+On interruption retain local files and prior mappings. Some keys can already
+be public. Repeat the same preview and compare the digest. Verified objects
+are reused. Never overwrite or delete objects. Inspect a recovery copy with
+`git show COMMIT:public/images/optimus/SLUG/FILE.webp > /tmp/recovered.webp`
+using a fresh destination and compare SHA-256. Follow the public upload lock
+and rollback guidance above. Review a clean export without the candidates
+before requesting separate Git removal. Release and deployment require their
+normal approvals.

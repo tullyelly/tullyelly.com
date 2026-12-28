@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { inventory, printInventory } from "./optimus-inventory.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -111,7 +112,7 @@ const args = process.argv.slice(2);
 const helpRequested = args.includes("-h") || args.includes("--help");
 const checkMode = args.includes("--check");
 const unknownArgs = args.filter(
-  (arg) => !["-h", "--help", "--check"].includes(arg),
+  (arg) => !["-h", "--help", "--check", "--inventory"].includes(arg),
 );
 
 function usage() {
@@ -119,6 +120,7 @@ function usage() {
   console.log("       npm run assets:check");
   console.log("");
   console.log("Options:");
+  console.log("  --inventory  List every logical path and consumer.");
   console.log("  --check  Fail when asset thresholds are exceeded.");
   console.log("  --help   Show this help.");
 }
@@ -618,9 +620,13 @@ try {
   const thresholds = loadThresholds();
   const report = await collectReport(thresholds);
   printReport(report, thresholds);
+  const migration = await inventory();
+  printInventory(migration, args.includes("--inventory"));
 
   if (checkMode) {
     const failures = checkFailures(report, thresholds);
+    if (migration.drift || migration.entries.some((e) => e.conflict))
+      failures.push("Resolve Optimus inventory conflicts.");
 
     if (failures.length > 0) {
       console.error("\nAsset size check failed:");

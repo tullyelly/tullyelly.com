@@ -399,7 +399,7 @@ decoding and intrinsic dimensions. A verified local mirror uses local bytes.
 Publication probes use logical site paths and expected SHA-256, including
 unchanged consumers affected by a shared mapping change. Keep staged and public
 checks in place. For offline regression tests run
-`node --import tsx --test tests/optimus-upload.test.mjs tests/optimus-remote.test.mjs tests/chronicle-advisory.test.mjs`
+`node --import tsx --test tests/optimus-migrate.test.mjs tests/optimus-upload.test.mjs tests/optimus-remote.test.mjs tests/chronicle-advisory.test.mjs`
 and `PLAYWRIGHT_BROWSERS_PATH=.pw-browsers npx playwright test --config playwright.navigation.config.ts --project optimus`.
 
 The historical `Lint, test, build` context remains the required profile gate. Its

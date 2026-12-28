@@ -28,7 +28,7 @@ async function sourceDigest(file) {
   return digest.digest("hex");
 }
 
-async function inspect(row, fetcher) {
+export async function inspect(row, fetcher) {
   let status;
   try {
     await verifyRemote(new Map([[row.src, row]]), async (url, options) => {
@@ -44,13 +44,19 @@ async function inspect(row, fetcher) {
   }
 }
 
-async function save(before, rows) {
+export async function save(before, rows, validateMirrors) {
   const lock = catalogPath + ".lock";
   const handle = await fs.open(lock, "wx");
   try {
     if ((await fs.readFile(catalogPath, "utf8")) !== before)
       throw new Error("Catalog changed. Preview again.");
     checkMirrors(remoteImages(rows));
+    // Existing mirrors already have manifest entries. Keep that exact manifest.
+    if (validateMirrors) {
+      await validateMirrors();
+      await writeJsonAtomic(catalogPath, rows);
+      return;
+    }
     await writeJsonAtomic(catalogPath, rows);
     try {
       await writeManifest();
@@ -197,16 +203,7 @@ export async function upload(
       "conflicts",
     );
     if (conflicts) throw new Error("Resolve conflicts before upload.");
-    const digest = hash(
-      JSON.stringify(
-        plan.map(({ name, sourceHash, row, previous }) => [
-          name,
-          sourceHash,
-          row,
-          previous,
-        ]),
-      ),
-    );
+    const digest = reviewDigest(plan);
     if (preview) {
       console.log("Public upload review digest", digest);
       return digest;
@@ -214,24 +211,10 @@ export async function upload(
     if (values.approve !== digest)
       throw new Error("Selection changed. Preview again.");
     retain = true;
-    const unavailable = plan.find(
-      (p) => p.state === "unverified (unavailable)",
-    );
-    if (unavailable) throw new Error("Unable to verify " + unavailable.row.key);
-    let put;
-    for (const { output, row, state } of plan) {
-      if (state === "identical") {
-        await verifyRemote(new Map([[row.src, row]]), fetcher);
-        continue;
-      }
-      put ??= await openStore();
-      const bytes = await fs.readFile(path.join(work, output));
-      matchBytes(row, bytes);
-      console.log("Publishing", row.key);
-      await put(row.key, bytes);
-      await verifyRemote(new Map([[row.src, row]]), fetcher);
-      console.log("Verified", row.key);
-    }
+    await publish(plan, (output) => fs.readFile(path.join(work, output)), {
+      fetcher,
+      openStore,
+    });
     await save(before, rows);
     for (const { name, sourceHash } of plan) {
       const file = path.join(input, name);
@@ -246,5 +229,41 @@ export async function upload(
   } finally {
     if (retain) console.error("Recovery derivatives retained in", work);
     else await fs.rm(work, { recursive: true, force: true });
+  }
+}
+
+export function reviewDigest(plan) {
+  return hash(
+    JSON.stringify(
+      plan.map(({ name, sourceHash, row, previous }) => [
+        name,
+        sourceHash,
+        row,
+        previous,
+      ]),
+    ),
+  );
+}
+
+export async function publish(
+  plan,
+  readBody,
+  { fetcher = fetch, openStore = connect } = {},
+) {
+  const unavailable = plan.find((p) => p.state === "unverified (unavailable)");
+  if (unavailable) throw new Error("Unable to verify " + unavailable.row.key);
+  let put;
+  for (const { output, row, state } of plan) {
+    if (state === "identical") {
+      await verifyRemote(new Map([[row.src, row]]), fetcher);
+      continue;
+    }
+    put ??= await openStore();
+    const bytes = await readBody(output);
+    matchBytes(row, bytes);
+    console.log("Publishing", row.key);
+    await put(row.key, bytes);
+    await verifyRemote(new Map([[row.src, row]]), fetcher);
+    console.log("Verified", row.key);
   }
 }

@@ -68,3 +68,18 @@ Inspect the entire source tree and preserve unrelated files.
 Review catalog and regenerated manifest diffs, run advisory and release checks
 and keep image binaries out of remote mapping commits. Public upload grants
 no Chronicle editing, deployment or migration authority.
+
+## Historical WebPs
+
+Follow [historical migration](../../../docs/images.md#historical-optimus-migration)
+only for explicit archive requests. Run `npm run assets:report -- --inventory`
+and `npm run assets:check`. Check publication, ownership and holds. Preview
+`npm run images:migrate -- SLUG --dry-run` with repeated `--file relative.webp`
+for an exact subset. Report commit, consumers, keys, dimensions, hashes,
+bytes, projected savings, skips, conflicts, recovery copy and digest.
+Never re-optimize, stage through intake, remove or untrack originals.
+Require James's explicit approval for that exact immediately public selection
+before replacing `--dry-run` with `--approve DIGEST`. On interruption report
+partial publication, re-preview and reuse only the unchanged approved plan.
+Verify public bytes even with mirrors. Review mappings and unchanged manifest.
+Require separate authorization for Git removal, review and release.
