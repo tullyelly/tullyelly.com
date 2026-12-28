@@ -757,7 +757,7 @@ for (const route of ["homies", "clans", "set-collector"]) {
     }
     if (route === "clans")
       await expect(details).toContainText(
-        "Best TCDb rank: #1 (tied with 1 other)",
+        "20 mentions across 10 published Chronicles",
       );
     await expect(page.getByText("Download", { exact: true })).toBeHidden();
     await expect(page.getByText("View data", { exact: true })).toBeHidden();
@@ -767,9 +767,7 @@ for (const route of ["homies", "clans", "set-collector"]) {
       await page.setViewportSize({ width, height: width === 1366 ? 768 : 844 });
       await page.evaluate(() => document.fonts.ready);
       const bars = page.locator("[data-chart-plot] button:visible");
-      await expect(bars).toHaveCount(
-        route === "clans" ? 4 : width >= 768 ? 10 : 5,
-      );
+      await expect(bars).toHaveCount(width >= 768 ? 10 : 5);
       await page.evaluate(
         () =>
           new Promise<void>((resolve) =>
@@ -793,16 +791,16 @@ for (const route of ["homies", "clans", "set-collector"]) {
         console.log(route, positions);
         expect(positions.belowStats).toBe(true);
         if (route === "clans") {
-          await expect(details.getByRole("link")).toHaveText("Chicago Bulls");
+          await expect(details.getByRole("link")).toHaveText("Milwaukee Bucks");
           const controls = page.locator("[data-directory-controls]");
           const top = (await controls.boundingBox())!.y;
           await bars.nth(1).click();
-          await expect(details).toContainText("Milwaukee Brewers");
+          await expect(details).toContainText("Green Bay Packers");
           expect((await controls.boundingBox())!.y).toBe(top);
           await bars.first().click();
         }
         if (route === "homies") expect(positions.width).toBeLessThan(672);
-        if (route !== "clans") {
+        {
           const first = await bars.first().boundingBox();
           const sixth = await bars.nth(5).boundingBox();
           expect(sixth?.y).toBe(first?.y);
@@ -857,13 +855,17 @@ for (const route of ["homies", "clans", "set-collector"]) {
       await search.fill("");
       await expect(page.locator("tbody tr a").first()).toBeAttached();
     }
-    if (route !== "clans") {
+    {
       const open = page.getByRole("button", { name: /All 10/ });
       await open.tap();
       const dialog = page.getByRole("dialog");
       await dialog.locator("[aria-pressed]").nth(9).press("Enter");
       await expect(dialog.locator("[data-overview-details]")).toContainText(
-        route === "homies" ? "Unranked" : "10 cards",
+        route === "clans"
+          ? "Miami Heat"
+          : route === "homies"
+            ? "Unranked"
+            : "10 cards",
       );
       await dialog.getByText("View data", { exact: true }).click();
       await expect(dialog.getByRole("listitem")).toHaveCount(10);
@@ -880,7 +882,13 @@ for (const route of ["homies", "clans", "set-collector"]) {
       await expect(open).toBeFocused();
       await expect(
         page.locator("[data-chart-plot] [aria-pressed=true]:visible"),
-      ).toContainText(route === "homies" ? "Damian" : "10 cards");
+      ).toContainText(
+        route === "clans"
+          ? "Miami Heat"
+          : route === "homies"
+            ? "Damian"
+            : "10 cards",
+      );
       if (route === "homies")
         await expect(
           page.getByRole("link", { name: "#damian-lillard" }),

@@ -94,14 +94,16 @@ breadcrumbs. Search, filters and the full first result fit on desktop.
 
 | Directory     | Search | Filters | First row | Screens                                                                                              |
 | ------------- | -----: | ------: | --------: | ---------------------------------------------------------------------------------------------------- |
-| Homies        |    494 |     492 |       707 | [Desktop](evidence/wu-1522/homies-1366.png) · [Phone](evidence/wu-1522/homies-390.png)               |
-| Clans         |    518 |     516 |       747 | [Desktop](evidence/wu-1522/clans-1366.png) · [Phone](evidence/wu-1522/clans-390.png)                 |
+| Homies        |    494 |     492 |       648 | [Desktop](evidence/wu-1522/homies-1366.png) · [Phone](evidence/wu-1522/homies-390.png)               |
+| Clans         |    494 |     492 |       664 | [Desktop](evidence/wu-1522/clans-1366.png) · [Phone](evidence/wu-1522/clans-390.png)                 |
 | Set Collector |    474 |     472 |       735 | [Desktop](evidence/wu-1522/set-collector-1366.png) · [Phone](evidence/wu-1522/set-collector-390.png) |
 
 1. Expand Chronicle mentions on a phone. Select the last name, close and
    follow its hashtag. Back should restore the selected name and counts.
-2. Select Basketball, then Football. Check the linked best ranking and ties.
-   The sport filter stays independent. Totals count cards per ranking row.
+2. Compare the ten most mentioned clans. Direct tags and clan snapshots
+   count toward mentions. Each published Chronicle counts once per clan.
+   Check the profile link and the separate card counts and ranks for a
+   multi-sport clan. Changing the sport filter leaves the chart unchanged.
 3. Open a Set Collector bucket from a filtered page. Compare the count,
    share the view, follow a detail link and return. Try Clear and Back.
 

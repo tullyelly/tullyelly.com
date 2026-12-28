@@ -25,6 +25,8 @@ const teams = [
   "Detroit Red Wings",
   "San Antonio Spurs",
   "Chicago Cubs",
+  "Boston Celtics",
+  "Miami Heat",
 ];
 const sports = [
   "basketball",
@@ -35,6 +37,8 @@ const sports = [
   "hockey",
   "basketball",
   "baseball",
+  "basketball",
+  "basketball",
 ];
 const slug = (name: string) => name.toLowerCase().replaceAll(" ", "-");
 const ranking = (i: number) => ({
@@ -52,45 +56,23 @@ function Directory() {
   if (location.pathname.endsWith("clans")) {
     const data = teams.map((name, i) => ({
       ...ranking(i),
-      ranking: [4, 2, 3, 1, 1, 6, 7, 8][i],
+      ranking: [4, 2, 3, 1, 1, 6, 7, 8, 9, 10][i],
       clan_id: i + 1,
       name,
       slug: slug(name),
       sport: sports[i],
     }));
     const keys = [...new Set(sports)].sort((a, b) => a.localeCompare(b, "en"));
-    const sportTotals = keys
-      .map((sport) => ({
-        sport,
-        teams: data.filter((r) => r.sport === sport).length,
-        leader: (() => {
-          const group = data
-            .filter((r) => r.sport === sport)
-            .sort(
-              (a, b) => a.ranking - b.ranking || a.name.localeCompare(b.name),
-            );
-          const best = group[0];
-          return best
-            ? {
-                name: best.name,
-                slug: best.slug,
-                rank: best.ranking,
-                tied:
-                  group.filter((r) => r.ranking === best.ranking).length - 1,
-              }
-            : null;
-        })(),
-        cards: data.reduce(
-          (sum, r) => sum + (r.sport === sport ? r.card_count : 0),
-          0,
-        ),
-      }))
-      .sort((a, b) => b.cards - a.cards);
     return (
       <ClanDirectoryPage
         scoreboard={{
           sports: keys,
-          sportTotals,
+          mentions: data.map((r, i) => ({
+            tag: r.slug,
+            count: 20 - i,
+            chronicleCount: 10 - i,
+            rankings: [r],
+          })),
           tracked_clans: data.length,
           total_current_cards: data.reduce((sum, r) => sum + r.card_count, 0),
           number_one_rankings: 2,
