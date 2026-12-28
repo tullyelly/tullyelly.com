@@ -45,14 +45,15 @@ export default function ClanCollectionScoreboard({
               <div>
                 {leader ? (
                   <>
-                    Best rank:{" "}
-                    <OverviewProfileLink
-                      directory={TCDB_CLAN_RANKINGS_PATH}
-                      href={getTcdbClanRankingHref(leader)}
-                    >
-                      {leader.name}
-                    </OverviewProfileLink>{" "}
-                    #{leader.rank}
+                    <div>
+                      <OverviewProfileLink
+                        directory={TCDB_CLAN_RANKINGS_PATH}
+                        href={getTcdbClanRankingHref(leader)}
+                      >
+                        {leader.name}
+                      </OverviewProfileLink>
+                    </div>
+                    Best TCDb rank: #{leader.rank}
                     {leader.tied > 0
                       ? ` (tied with ${leader.tied} other${leader.tied === 1 ? "" : "s"})`
                       : ""}
