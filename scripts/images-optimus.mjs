@@ -1,3 +1,4 @@
+import { pathToFileURL } from "node:url";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { spawn } from "node:child_process";
@@ -22,6 +23,10 @@ const hasHelpFlag = args.includes("-h") || args.includes("--help");
 const usage = () => {
   console.log("Usage: npm run images:optimus -- [folder]");
   console.log(
+    "Public delivery: <slug> --upload (--dry-run | --approve DIGEST) [--file PATH ...] [--replace]",
+  );
+  console.log("Private profile check: --check-profile");
+  console.log(
     "Optimizes still images and animated sources under public/images/source into public/images/optimus.",
   );
   console.log(
@@ -36,7 +41,7 @@ if (hasHelpFlag) {
 
 const stillExts = new Set([".jpg", ".jpeg", ".png", ".webp", ".tiff"]);
 const animatedExts = new Set([".gif", ".mp4"]);
-const supportedExts = new Set([...stillExts, ...animatedExts]);
+export const supportedExts = new Set([...stillExts, ...animatedExts]);
 const ffmpegFilter = "fps=12,scale=480:-1:flags=lanczos";
 
 const buildFfmpegArgs = (srcAbs, outAbs) => [
@@ -150,7 +155,31 @@ async function optimizeAnimated(srcAbs, inDirAbs, outDirAbs) {
   console.log(`OK ${rel}`);
 }
 
-(async () => {
+export async function optimize(file, input, output) {
+  const run = stillExts.has(path.extname(file).toLowerCase())
+    ? optimizeStill
+    : optimizeAnimated;
+  await run(file, input, output);
+}
+
+async function main() {
+  if (args.includes("--upload") || args.includes("--check-profile")) {
+    try {
+      if (args.length === 1 && args[0] === "--check-profile") {
+        const { openStore } = await import("./optimus-r2.mjs");
+        await openStore();
+        console.log("Local profile loaded. Remote permissions untested.");
+        return;
+      }
+      const { upload } = await import("./optimus-upload.mjs");
+      await upload(args, supportedExts, optimize);
+    } catch (error) {
+      console.error(error.message);
+      process.exitCode = 1;
+    }
+    return;
+  }
+
   let baseInDirAbs;
   let inDirAbs;
   let outDirAbs;
@@ -188,17 +217,7 @@ async function optimizeAnimated(srcAbs, inDirAbs, outDirAbs) {
       return;
     }
 
-    for (const file of sources) {
-      const ext = path.extname(file).toLowerCase();
-      if (stillExts.has(ext)) {
-        await optimizeStill(file, inDirAbs, outDirAbs);
-        continue;
-      }
-
-      if (animatedExts.has(ext)) {
-        await optimizeAnimated(file, inDirAbs, outDirAbs);
-      }
-    }
+    for (const file of sources) await optimize(file, inDirAbs, outDirAbs);
   } catch (err) {
     console.error(
       err?.message || `Error: unable to optimize assets in ${baseInDir}.`,
@@ -231,4 +250,6 @@ async function optimizeAnimated(srcAbs, inDirAbs, outDirAbs) {
     console.error(err?.message || "Error: unable to write image manifest.");
     process.exit(1);
   }
-})();
+}
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)
+  await main();

@@ -68,7 +68,7 @@ async function readCache() {
   return {};
 }
 
-async function writeJsonAtomic(filePath, value) {
+export async function writeJsonAtomic(filePath, value) {
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   const temporaryPath = `${filePath}.${process.pid}.tmp`;
   await fs.writeFile(
@@ -153,11 +153,11 @@ export async function writeManifest() {
     (src) => nextCache[src] === undefined,
   ).length;
 
-  await writeJsonAtomic(outputPath, manifest);
   await writeJsonAtomic(cachePath, {
     version: cacheVersion,
     images: nextCache,
   });
+  await writeJsonAtomic(outputPath, manifest);
   console.log(
     `Image manifest: ${urls.length} images, ${reused} reused, ${inspected} inspected, ${removed} removed`,
   );

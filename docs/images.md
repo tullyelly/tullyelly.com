@@ -39,7 +39,7 @@ Use ASCII letters, numbers, spaces inside names, dots, hyphens and underscores.
 Use literal spaces here and URL encoding such as `%20` in Markdown. Keep other
 filenames and formats local. Never store credentials, hosts, query strings or
 private originals. Duplicate identities or keys fail. Only independently verified
-public objects belong here. Optimus still produces local files only.
+public objects belong here. Optimus defaults to local output. See [public uploads](#public-uploads).
 
 `npm run prepare:content` merges these rows with disk metadata offline. It
 checks every mirror against the digest, size, WebP format and dimensions even
@@ -149,3 +149,90 @@ Override thresholds with environment variables when a branch needs a temporary o
 - `ASSETS_MAX_FILE_MB`
 - `ASSETS_MAX_ANIMATED_WEBP_MB`
 - `ASSETS_MAX_MEDIA_FILE_MB`
+
+## Public uploads
+
+Keep the local command `npm run images:optimus -- i-got-next` for local files.
+For remote delivery start directly from `public/images/source/`. The slug selects
+the destination. Keep originals backed up outside the project. Only place
+trusted inputs there and keep sensitive material out of the public tree.
+
+### Private setup in WSL
+
+In Cloudflare R2 create a dedicated user API token with Object Read & Write
+restricted to the single bucket `tullyelly-media`. Record its expiry privately.
+Use the R2 S3 access key pair and Cloudflare account ID in your Linux home.
+Run these commands in WSL under the same Linux user as Optimus.
+
+```bash
+mkdir -p ~/.aws
+(umask 077 && touch ~/.aws/tullyelly-media)
+chmod 600 ~/.aws/tullyelly-media
+nano ~/.aws/tullyelly-media
+```
+
+Use this profile, replacing the placeholders privately in the editor.
+
+```ini
+[tullyelly-media]
+aws_account_id = YOUR_CLOUDFLARE_ACCOUNT_ID
+aws_access_key_id = YOUR_R2_ACCESS_KEY_ID
+aws_secret_access_key = YOUR_R2_SECRET_ACCESS_KEY
+```
+
+Keep it out of Windows mounts, shell arguments, environment files, Git, chat
+and Jira. Run `npm run images:optimus -- --check-profile` privately. It checks
+ownership, permissions and local profile fields only. A successful conditional
+write establishes write access. The uploader uses the account's R2 endpoint,
+region `auto`, and only this profile. Before expiry, issue a replacement with
+the same scope, update the file privately, repeat the check and retire the old
+token after testing. Revoke exposed credentials immediately.
+
+### Daily review
+
+```bash
+npm run images:optimus -- i-got-next --upload --dry-run
+npm run images:optimus -- i-got-next --upload --file 'trip/2.jpg' --dry-run
+npm run images:optimus -- i-got-next --upload --file 'trip/2.jpg' --approve REVIEW_DIGEST
+npm run images:verify-remote
+npm run chronicle:ready -- i-got-next
+npm run chronicle:check -- i-got-next
+```
+
+The first preview inventories all supported inputs. Repeat `--file` for each
+selected source relative to the input root, or review the complete listed set.
+Preview optimizes in a disposable private directory, probes public URLs without
+credentials and leaves the checkout and bucket untouched. Review filenames,
+keys, hashes, dimensions, bytes, exclusions, conflicts and skips. A 404 leaves
+existence uncertain. Other unavailable responses block publication. A local
+destination conflicts. Choose a fresh name to preserve local artwork.
+For intentional remote replacements include `--replace` on both commands.
+
+**Each successful PUT immediately makes that WebP public**, even if a later
+step fails or the site is never released. Get James's explicit approval for
+the exact list first. Substitute the preview digest and repeat the same selection.
+Bare `--upload` cannot publish. The digest binds source and derivative hashes,
+logical paths, prior mappings and keys. New keys include the full SHA-256
+before `.webp`. Writes require an absent key. Identical objects skip writing.
+Canonical public reads verify type, size, hash and decoded dimensions before
+the catalog and generated manifest update. Only unchanged selected sources
+are removed after success. Sidecars and unselected files stay in place.
+
+### Recovery and release
+
+Keep the originals and the printed private recovery directory on failure.
+Copy temporary derivatives somewhere private before a reboot. After a timeout
+or partial upload, check access and public cache propagation, preview again
+and retry the approved set. A different digest requires fresh approval.
+Never overwrite or delete a conflicting object. After interruption confirm no
+uploader is running before clearing a stale `lib/images/optimus-remote.json.lock`.
+Inspect the catalog diff, regenerate with `npm run gen:images-manifest` and
+reverify. If cleanup was interrupted, check which originals remain.
+
+Review `git diff -- lib/images` and `git status --short`. Only the remote input
+and generated manifest belong in the image mapping change. Run full engineering
+validation for catalog changes and retain normal review, staging and release
+gates. To undo a replacement, recover just its previous row from
+`git show GOOD_COMMIT:lib/images/optimus-remote.json`, preserve unrelated rows,
+regenerate and repeat verification, readiness and review. Check the original
+logical URL and lightbox after cache refresh. Both physical versions remain public.

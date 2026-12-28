@@ -10,6 +10,8 @@ test.beforeAll(async () => {
     envDir: false,
     resolve: {
       alias: {
+        // Vite 8 wraps the CommonJS next/image default twice. Use the same Image via its named export.
+        "next/image": path.resolve("tests/browser/fixtures/next-image.ts"),
         "@/lib/cn": path.resolve("app/lib/cn.ts"),
         "@": process.cwd(),
         "@ui": path.resolve("components/ui"),
