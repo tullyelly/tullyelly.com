@@ -607,10 +607,8 @@ for (const width of [375, 1440]) {
     ).toHaveAccessibleDescription("Players on the cards");
     await expect(page.getByRole("link", { name: /^admin$/i })).toHaveCount(0);
     if (width < 768) {
-      await page.getByRole("button", { name: "Open menu" }).click();
-      await page
-        .getByRole("button", { name: "cardattack", exact: true })
-        .click();
+      await page.getByTestId("nav-mobile-trigger").click();
+      await page.getByRole("button", { name: /Trading cards/ }).click();
       await expect(
         page.getByRole("dialog").getByText("Local Card Shops", { exact: true }),
       ).toBeVisible();
@@ -619,7 +617,7 @@ for (const width of [375, 1440]) {
           .getByRole("dialog")
           .getByText("Players on the cards", { exact: true }),
       ).toBeVisible();
-      const playerLink = page.getByRole("button", {
+      const playerLink = page.getByRole("dialog").getByRole("link", {
         name: "Homies",
         exact: true,
       });

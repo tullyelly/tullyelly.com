@@ -11,7 +11,8 @@ import CommandMenu, {
   useCommandMenu,
 } from "@/components/nav/CommandMenu";
 import { NavControllerProvider } from "@/components/nav/NavController";
-import { buildMenuPayload, buildPersonaChildren } from "@/lib/menu/buildMenu";
+import MobileHeader from "@/components/app-shell/MobileHeader";
+import { buildExplore } from "@/lib/menu/explore";
 import { menuCoverageRows } from "@/vitest/fixtures/menu-coverage";
 import type { NavItem } from "@/types/nav";
 import ChronicleListClient from "@/app/shaolin/_components/ChronicleListClient";
@@ -858,12 +859,6 @@ function FixtureSearchButton() {
 }
 function NavigationFixture() {
   const [open, setOpen] = React.useState(false);
-  const [data, setData] = React.useState<Awaited<
-    ReturnType<typeof buildMenuPayload>
-  > | null>(null);
-  const [children, setChildren] = React.useState<Awaited<
-    ReturnType<typeof buildPersonaChildren>
-  > | null>(null);
   const rows = React.useMemo(
     () => menuCoverageRows().filter((r) => !r.feature_key),
     [],
@@ -886,28 +881,21 @@ function NavigationFixture() {
           href: r.href!,
         })),
     }));
-  React.useEffect(() => {
-    void buildMenuPayload(rows, "cardattack", () => false).then(setData);
-    void buildPersonaChildren(rows, () => false).then(setChildren);
-  }, [rows]);
-  if (!data || !children) return null;
+  const menu = buildExplore(tree);
   return (
     <CommandMenuProvider items={tree}>
       <NavControllerProvider>
-        <header className="bg-[#00471b] p-4">
-          <div className="hidden md:block">
-            <NavDesktop tree={tree} />
+        <header className="bg-[var(--blue)] text-white">
+          <NavDesktop tree={tree} />
+          <div className="lg:hidden">
+            <MobileHeader
+              menu={menu}
+              open={open}
+              onOpen={() => setOpen(true)}
+            />
           </div>
-          <button className="btn md:hidden" onClick={() => setOpen(true)}>
-            Open menu
-          </button>
         </header>
-        <MobileDrawer
-          open={open}
-          onOpenChange={setOpen}
-          menu={data}
-          childrenMap={children}
-        />
+        <MobileDrawer open={open} onOpenChange={setOpen} menu={menu} />
         <main className="mx-auto max-w-[72rem] space-y-6 p-4">
           <PageIntro
             title="cardattack"

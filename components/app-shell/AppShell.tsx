@@ -6,7 +6,6 @@ import type { Crumb } from "@/lib/breadcrumbs/types";
 import { cn } from "@/lib/utils";
 import type { CSSProperties } from "react";
 import type { NavItem } from "@/types/nav";
-import type { MenuPayload, PersonaChildren } from "@/lib/menu/types";
 import type { ResolvedPersona } from "@/lib/menu/persona";
 import Footer from "@/app/_components/Footer";
 import { CONTENT_GUTTER_CLASS } from "./constants";
@@ -17,8 +16,6 @@ import { isPublicE2EModeEnabled } from "@/lib/escape-hatches";
 type AppShellProps = {
   announcement?: string | null;
   menuItems: NavItem[];
-  menu: MenuPayload;
-  menuChildren: PersonaChildren;
   siteTitle: string;
   currentPersona: ResolvedPersona;
   pathname: string;
@@ -29,8 +26,6 @@ type AppShellProps = {
 export default async function AppShell({
   announcement,
   menuItems,
-  menu,
-  menuChildren,
   siteTitle,
   currentPersona,
   pathname,
@@ -92,8 +87,6 @@ export default async function AppShell({
     <ClientAppShell
       announcement={announcement}
       menuItems={menuItems}
-      menu={menu}
-      menuChildren={menuChildren}
       siteTitle={siteTitle}
       initialPersona={currentPersona}
       footerSlot={<Footer />}

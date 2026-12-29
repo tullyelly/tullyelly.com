@@ -21,11 +21,7 @@ import {
 import { axe, toHaveNoViolations } from "jest-axe";
 import { SessionProvider } from "next-auth/react";
 import { NavControllerProvider } from "@/components/nav/NavController";
-import type { PersonaItem } from "@/types/nav";
-import type { MenuPayload, PersonaChildren } from "@/lib/menu/types";
-import { buildMenuPayload, buildPersonaChildren } from "@/lib/menu/buildMenu";
-import type { MenuNodeRow } from "@/lib/menu/dbTypes";
-
+import { buildExplore } from "@/lib/menu/explore";
 type EventName = import("@/lib/analytics").EventName;
 
 type CommandMenuModule = typeof import("@/components/nav/CommandMenu");
@@ -36,8 +32,6 @@ let CommandMenu: CommandMenuModule["default"];
 let CommandMenuProvider: CommandMenuModule["CommandMenuProvider"];
 let TEST_MENU_ITEMS: (typeof import("@/lib/menu.test-data"))["TEST_MENU_ITEMS"];
 let setAnalyticsRecorder: (typeof import("@/lib/analytics"))["setAnalyticsRecorder"];
-let menuPayloadData: MenuPayload;
-let menuChildrenData: PersonaChildren;
 
 expect.extend(toHaveNoViolations);
 
@@ -95,11 +89,6 @@ beforeAll(async () => {
   CommandMenuProvider = commandMenuModule.CommandMenuProvider;
   TEST_MENU_ITEMS = menuData.TEST_MENU_ITEMS;
   setAnalyticsRecorder = analyticsModule.setAnalyticsRecorder;
-
-  const rows = createRowsFromTestItems();
-  const allowAll = () => true;
-  menuPayloadData = await buildMenuPayload(rows, "mark2", allowAll);
-  menuChildrenData = await buildPersonaChildren(rows, allowAll);
 });
 
 type Recorded = { name: EventName; props: Record<string, unknown> };
@@ -114,60 +103,7 @@ function Wrapper({ children }: { children: React.ReactNode }) {
   );
 }
 
-function createRowsFromTestItems(): MenuNodeRow[] {
-  const rows: MenuNodeRow[] = [];
-  let nextId = 1;
-  TEST_MENU_ITEMS.forEach((item, personaIndex) => {
-    if (!item || item.kind !== "persona") return;
-    const personaId = nextId++;
-    rows.push({
-      id: personaId,
-      parent_id: null,
-      persona: item.persona,
-      kind: "persona",
-      label: item.label,
-      href: null,
-      target: null,
-      icon: item.icon ?? null,
-      order_index: personaIndex,
-      feature_key: item.featureKey ?? null,
-      hidden: Boolean(item.hidden),
-      meta: null,
-      published: true,
-    });
-
-    const children = Array.isArray(item.children) ? item.children : [];
-    children.forEach((child, childIndex) => {
-      if (!child || (child.kind !== "link" && child.kind !== "external")) {
-        return;
-      }
-      rows.push({
-        id: nextId++,
-        parent_id: personaId,
-        persona: item.persona,
-        kind: "link",
-        label: child.label,
-        href: child.href ?? null,
-        target: child.kind === "external" ? (child.target ?? "_blank") : null,
-        icon: child.icon ?? null,
-        order_index: childIndex,
-        feature_key: child.featureKey ?? null,
-        hidden: Boolean(child.hidden),
-        meta: null,
-        published: true,
-      });
-    });
-  });
-  return rows;
-}
-
-function MobileDrawerHarness({
-  menu,
-  childrenMap,
-}: {
-  menu: MenuPayload;
-  childrenMap: PersonaChildren;
-}) {
+function MobileDrawerHarness() {
   const [open, setOpen] = React.useState(false);
   return (
     <>
@@ -181,8 +117,7 @@ function MobileDrawerHarness({
       <MobileDrawer
         open={open}
         onOpenChange={setOpen}
-        menu={menu}
-        childrenMap={childrenMap}
+        menu={buildExplore(TEST_MENU_ITEMS)}
       />
     </>
   );
@@ -251,10 +186,7 @@ describe("navigation analytics instrumentation", () => {
   it("tracks mobile drawer interactions and remains accessible", async () => {
     const { container } = render(
       <Wrapper>
-        <MobileDrawerHarness
-          menu={menuPayloadData}
-          childrenMap={menuChildrenData}
-        />
+        <MobileDrawerHarness />
       </Wrapper>,
     );
 
@@ -271,12 +203,11 @@ describe("navigation analytics instrumentation", () => {
     });
 
     const drillButton = await screen.findByRole("button", {
-      name: "mark2",
-      expanded: false,
+      name: /mark2/,
     });
     fireEvent.click(drillButton);
 
-    const menuItem = await screen.findByRole("button", {
+    const menuItem = await screen.findByRole("link", {
       name: "Shaolin Scrolls",
     });
     fireEvent.click(menuItem);
