@@ -1,3 +1,4 @@
+import { fixtureOptions } from "./fixture-options";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { test, expect, type Page } from "@playwright/test";
@@ -12,8 +13,7 @@ test.beforeAll(async () => {
   const { build } = await import("vite");
   const { default: tailwind } = await import("@tailwindcss/postcss");
   const result = await build({
-    configFile: false,
-    envDir: false,
+    ...fixtureOptions,
     css: { postcss: { plugins: [tailwind()] } },
     resolve: {
       alias: {

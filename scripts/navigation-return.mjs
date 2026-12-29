@@ -1,4 +1,8 @@
-import { checkReturn } from "./navigation-assertion.mjs";
+import {
+  checkReturn,
+  stablePosition,
+  returnEvidence,
+} from "./navigation-assertion.mjs";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "@playwright/test";
 const base = new URL(process.argv[2]).origin;
@@ -9,30 +13,25 @@ const browser = await { chromium, firefox, webkit }[engine].launch({
 async function measure(link) {
   await link.waitFor({ state: "attached" });
   await link.page().evaluate(() => document.fonts.ready.then(() => true));
-  let previous,
-    stable = 0;
-  for (let i = 0; i < 40; i++) {
-    await link.page().waitForTimeout(100);
-    const point = await link.evaluate((a) => {
-      const box = a.getBoundingClientRect();
-      return {
-        url: location.href,
-        href: a.href,
-        y: box.top,
-        scrollY,
-        visible: box.bottom > 0 && box.top < innerHeight,
-        focused: document.activeElement === a,
-        focus:
-          document.activeElement?.getAttribute("href") ??
-          document.activeElement?.tagName,
-        restoration: history.scrollRestoration,
-      };
-    });
-    stable = previous?.y === point.y ? stable + 1 : 0;
-    if (stable >= 6) return point;
-    previous = point;
-  }
-  throw Error("layout did not settle");
+  return stablePosition(
+    () =>
+      link.evaluate((a) => {
+        const box = a.getBoundingClientRect();
+        return {
+          url: location.href,
+          href: a.href,
+          y: box.top,
+          scrollY,
+          visible: box.bottom > 0 && box.top < innerHeight,
+          focused: document.activeElement === a,
+          focus:
+            document.activeElement?.getAttribute("href") ??
+            document.activeElement?.tagName,
+          restoration: history.scrollRestoration,
+        };
+      }),
+    (ms) => link.page().waitForTimeout(ms),
+  );
 }
 const failures = [];
 for (const width of [390, 1440])
@@ -96,7 +95,17 @@ for (const width of [390, 1440])
           return async (direction) => {
             await page[direction]();
             const after = await measure(a);
-            console.log(label, direction, after);
+            console.log(
+              label,
+              returnEvidence(
+                engine,
+                page.viewportSize(),
+                "live read-only",
+                direction,
+                before,
+                after,
+              ),
+            );
             if (process.env.SHOTS)
               await page.screenshot({
                 path:

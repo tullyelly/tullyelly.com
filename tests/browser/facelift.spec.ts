@@ -1,3 +1,4 @@
+import { fixtureOptions } from "./fixture-options";
 import { readFileSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
 import path from "node:path";
@@ -14,8 +15,7 @@ test.beforeAll(async () => {
     ),
   );
   const result = await build({
-    configFile: false,
-    envDir: false,
+    ...fixtureOptions,
     css: { postcss: { plugins: [tailwind()] } },
     resolve: {
       alias: {

@@ -1,11 +1,15 @@
+import {
+  returnEvidence,
+  checkReturn,
+} from "../../scripts/navigation-assertion.mjs";
+import { fixtureOptions } from "./fixture-options";
 import { test, expect } from "@playwright/test";
 import path from "node:path";
 let script: string;
 test.beforeAll(async () => {
   const { build } = await import("vite");
   const result = await build({
-    configFile: false,
-    envDir: false,
+    ...fixtureOptions,
     define: { "process.env.NODE_ENV": JSON.stringify("production") },
     build: {
       write: false,
@@ -23,7 +27,7 @@ test.beforeAll(async () => {
 for (const width of [390, 1440]) {
   test(
     "ten native traversals each way at " + width,
-    async ({ page, context }) => {
+    async ({ page, context, browserName }, info) => {
       await page.setViewportSize({ width, height: 844 });
       await page.emulateMedia({ reducedMotion: "reduce" });
       await context.route("**/*", (route) =>
@@ -32,6 +36,12 @@ for (const width of [390, 1440]) {
           body: "<!doctype html><main></main><script>" + script + "</script>",
         }),
       );
+      // Gecko and WebKit reject even intercepted navigations in offline mode.
+      // Every request is fulfilled in memory before enabling navigation.
+      if (browserName !== "chromium") {
+        await context.routeWebSocket("**/*", (socket) => socket.close());
+        await context.setOffline(false);
+      }
       if (width === 390)
         await context.addInitScript(() => {
           Object.defineProperty(window, "sessionStorage", {
@@ -84,6 +94,28 @@ for (const width of [390, 1440]) {
               ),
             )
             .toBeLessThanOrEqual(2);
+          const actual = await source.evaluate((el) => ({
+            focused: document.activeElement === el,
+            y: el.getBoundingClientRect().top,
+            visible:
+              el.getBoundingClientRect().bottom > 0 &&
+              el.getBoundingClientRect().top < innerHeight,
+          }));
+          const expected = { focused: index < 10, y: positions[index] };
+          await info.attach(direction + "-" + index, {
+            body: JSON.stringify(
+              returnEvidence(
+                browserName,
+                page.viewportSize(),
+                "fixture",
+                direction,
+                expected,
+                actual,
+              ),
+            ),
+            contentType: "application/json",
+          });
+          checkReturn(expected, actual);
           if (index === 0) {
             await page.keyboard.press("Tab");
             await expect(page.getByText("next", { exact: true })).toBeFocused();

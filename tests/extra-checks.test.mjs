@@ -182,3 +182,26 @@ test("stale or missing files cannot establish coverage", (t) => {
     writeFileSync(join(dir, file), "{}");
   assert.throws(() => readRun(Date.now() + 60000, dir), /stale/);
 });
+import {
+  stablePosition,
+  checkReturn,
+} from "../scripts/navigation-assertion.mjs";
+test("late drift resets readiness and still fails delayed media tolerance", async () => {
+  let ms = 0;
+  const before = { y: 10, focused: true, visible: true };
+  const after = await stablePosition(
+    () => ({ ...before, y: ms >= 600 ? 19 : 10 }),
+    (n) => {
+      ms += n;
+    },
+  );
+  assert.equal(ms, 1200);
+  assert.throws(() => checkReturn(before, after, true), /drift/);
+  await assert.rejects(
+    stablePosition(
+      () => ({ y: ms++ }),
+      () => {},
+    ),
+    /settle/,
+  );
+});

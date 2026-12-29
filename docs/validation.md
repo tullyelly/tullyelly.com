@@ -574,3 +574,25 @@ Extend collectCoverageFrom deliberately in jest.config.cjs, review ignores,
 add relevant tests and compare the next full run. The breakdown is advisory.
 Preserve thresholds and the lcov artifact. Report Vitest, Node and Playwright
 separately. Focused Chronicle checks make no coverage claim.
+
+### Browser return evidence (WU-1623)
+
+Reading fixtures attach expected and actual focus and position for each
+Back/Forward step with engine, viewport, checkout revision and source.
+Firefox and WebKit reject intercepted navigations in offline mode, so the
+fixture fulfills every request in memory and blocks sockets before enabling
+navigation there. The live read-only scripts emit the same evidence when
+separately authorized. Physical gestures remain unverified.
+
+The multi-step journey now shares the return probe's six stable intervals
+(100 ms each, 40 samples maximum). A steady target takes 700 ms of polling
+versus a fixed 950 ms wait. Simulated drift at 600 ms settled at 1200 ms
+and correctly failed at 9 px. Preserve the separate 900 ms dwell, media delay,
+2/8 px tolerances, next Tab, history, chart and sort assertions.
+
+Single local runs of both reading widths before and after evidence collection
+took 6.27 to 6.58 seconds in Chromium, 7.22 to 8.13 in Firefox and 7.36 to
+7.32 in WebKit (npm wall time, routed fixtures only). No live speedup inferred.
+WU-1587 owns the index. Keep story/passage (WU-1545/1609), filtered lists
+(WU-1557), identity search (WU-1567/1579), home/menu (WU-1587/1601) and
+physical devices (WU-1590) with their feature owners.
