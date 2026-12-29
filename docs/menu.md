@@ -137,7 +137,9 @@ the hint and synonyms for internal links. Check both searches against the
 signed-out and restricted fixtures in `vitest/menu.discovery.test.tsx`.
 The phone header, drawer action and desktop shortcut open one command menu.
 It ranks up to six current menu destinations immediately. Cached recent links
-must still occur in that menu. After 180 ms, a private uncached POST adds up
+must still occur in that menu or match a currently published Chronicle.
+The server supplies fresh Chronicle titles for up to eight recent paths.
+After 180 ms, a private uncached POST adds up
 to two identities with separate profile and archive actions and three stories.
 Changing the text or closing cancels pending work. Enter submits the entire
 query until an arrow selects a destination. Search events omit query text

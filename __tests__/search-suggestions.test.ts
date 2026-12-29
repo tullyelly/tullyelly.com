@@ -32,3 +32,26 @@ test("rejects unbounded input before reading and returns only public suggestion 
   expect(payload.items).toHaveLength(3);
   expect(JSON.stringify(payload)).not.toContain("private fixture");
 });
+
+import { POST as recents } from "@/app/api/search/recents/route";
+jest.mock("@/lib/blog", () => ({
+  getPublishedPosts: () => [
+    { url: "/shaolin/story", title: "Published" },
+    { url: "/shaolin/draft", draft: true, title: "Secret" },
+  ],
+}));
+test("recent stories require published evidence and exclude drafts and admin links", async () => {
+  const lookup = (paths: string[]) =>
+    recents(
+      new Request("https://example.org/api/search/recents", {
+        method: "POST",
+        body: JSON.stringify(paths),
+      }),
+    );
+  expect((await lookup(["/mark2/admin"])).status).toBe(400);
+  expect(
+    await (
+      await lookup(["/shaolin/story", "/shaolin/draft", "/shaolin/stale"])
+    ).json(),
+  ).toEqual([{ href: "/shaolin/story", title: "Published" }]);
+});

@@ -1075,7 +1075,13 @@ for (const width of [390, 1440]) {
         const box = page.getByRole("searchbox");
         await box.fill(term);
         await box.press("Enter");
-        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await page.waitForURL(
+          (url) =>
+            url.pathname === "/search" && url.searchParams.get("q") === term,
+        );
+        await page
+          .getByRole("heading", { level: 1, name: "Search the dojo" })
+          .waitFor();
         if (name === "empty")
           await expect(page.getByText(/No matches found/)).toBeVisible();
         else

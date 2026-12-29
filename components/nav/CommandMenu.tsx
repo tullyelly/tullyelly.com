@@ -297,6 +297,53 @@ export default function CommandMenu() {
     return map;
   }, [flat]);
 
+  const [stories, setStories] = React.useState<Map<string, FlatLink>>(
+    () => new Map(),
+  );
+  React.useEffect(() => {
+    if (!open) return;
+    const paths = recentItems
+      .map((item) => item.href)
+      .filter(
+        (path) => /^\/shaolin\/[a-z0-9-]+$/.test(path) && !byHref.has(path),
+      );
+    if (!paths.length) return;
+    const controller = new AbortController();
+    async function validate() {
+      try {
+        const response = await fetch("/api/search/recents", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(paths),
+          signal: controller.signal,
+          cache: "no-store",
+        });
+        if (!response.ok) return;
+        const data: { title: string; href: string }[] = await response.json();
+        const verified = new Map<string, FlatLink>();
+        for (const { title, href } of data)
+          if (paths.includes(href))
+            verified.set(href, {
+              id: "story:" + href,
+              kind: "link",
+              label: title,
+              href,
+              featured: false,
+              pathLabels: ["Chronicle", title],
+              keywords: [],
+            });
+        if (!controller.signal.aborted) setStories(verified);
+      } catch {
+        /* Menu recents still work offline. */
+      }
+    }
+    void validate();
+    return () => {
+      controller.abort();
+      setStories(new Map());
+    };
+  }, [byHref, open, recentItems]);
+
   const recentLinks = React.useMemo(() => {
     const items: FlatLink[] = [];
     const featuredHrefs = new Set(featured.map((link) => link.href));
@@ -305,11 +352,11 @@ export default function CommandMenu() {
       if (featuredHrefs.has(recent.href) || seenHrefs.has(recent.href))
         continue;
       seenHrefs.add(recent.href);
-      const link = byHref.get(recent.href);
+      const link = byHref.get(recent.href) ?? stories.get(recent.href);
       if (link) items.push(link);
     }
     return items;
-  }, [byHref, featured, recentItems]);
+  }, [byHref, featured, recentItems, stories]);
 
   const personaGroups = React.useMemo(() => {
     const query = normalize(searchQuery);
@@ -347,7 +394,7 @@ export default function CommandMenu() {
       });
 
       analytics.track("menu.cmdk.select", {
-        path: link.href.split(/[?#]/)[0],
+        path: link.id.startsWith("story:") ? null : link.href.split(/[?#]/)[0],
         featureKey: link.featureKey ?? null,
         persona: link.persona?.id ?? null,
       });

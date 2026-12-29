@@ -126,32 +126,42 @@ describe("CommandMenu", () => {
     expect(screen.queryByText("Hidden")).toBeNull();
   });
 
-  it("renders and navigates to a recently viewed item outside the menu", async () => {
-    window.localStorage.setItem(
-      RECENT_STORAGE_KEY,
-      JSON.stringify([
-        {
-          href: "/shaolin/a-deep-cut",
-          title: "A Deep Cut",
-          category: "Chronicle",
-        },
-      ]),
-    );
-
-    render(
-      <CommandMenuProvider items={items}>
-        <OpenMenuOnMount />
-        <CommandMenu />
-      </CommandMenuProvider>,
-    );
-
-    expect(await screen.findByText("Recently Viewed")).toBeInTheDocument();
-    const recent = await screen.findByText("A Deep Cut");
-    fireEvent.click(recent);
-
-    await waitFor(() => {
-      expect(mockRouterPush).toHaveBeenCalledWith("/shaolin/a-deep-cut");
+  it("revalidates recent Chronicles and never trusts a stale local title", async () => {
+    const previous = globalThis.fetch;
+    globalThis.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => [{ href: "/shaolin/a-deep-cut", title: "A Deep Cut" }],
     });
+    try {
+      window.localStorage.setItem(
+        RECENT_STORAGE_KEY,
+        JSON.stringify([
+          {
+            href: "/shaolin/a-deep-cut",
+            title: "Untrusted local title",
+            category: "Chronicle",
+          },
+        ]),
+      );
+
+      render(
+        <CommandMenuProvider items={items}>
+          <OpenMenuOnMount />
+          <CommandMenu />
+        </CommandMenuProvider>,
+      );
+
+      expect(await screen.findByText("Recently Viewed")).toBeInTheDocument();
+      expect(screen.queryByText("Untrusted local title")).toBeNull();
+      const recent = await screen.findByText("A Deep Cut");
+      fireEvent.click(recent);
+
+      await waitFor(() => {
+        expect(mockRouterPush).toHaveBeenCalledWith("/shaolin/a-deep-cut");
+      });
+    } finally {
+      globalThis.fetch = previous;
+    }
   });
 
   it("keeps navigation filtering and offers an encoded full-site search", async () => {
