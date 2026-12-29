@@ -110,5 +110,13 @@
     "height": 2550,
     "bytes": 640808,
     "sha256": "e35e1653eda0ad371e998ddfac8130aa66590a4be99593a46e8985a5005c32b6"
+  },
+  {
+    "src": "/images/optimus/triumph/border.webp",
+    "key": "images/optimus/triumph/border.60ba4054be728a026d60d233ebff2ed3bf30f1ad925d7463d773bcbc569c926e.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 788848,
+    "sha256": "60ba4054be728a026d60d233ebff2ed3bf30f1ad925d7463d773bcbc569c926e"
   }
 ]
