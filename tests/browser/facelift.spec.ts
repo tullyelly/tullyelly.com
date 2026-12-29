@@ -637,6 +637,7 @@ for (const width of [375, 1440]) {
       const menu = page.getByTestId("nav-desktop-menu");
       await menu.focus();
       await page.keyboard.press("Enter");
+      await page.getByTestId("topic-cardattack").click();
       await expect(
         page
           .getByRole("link", { name: "Local Card Shops", exact: true })

@@ -176,11 +176,6 @@ describe("shared database menu discovery", () => {
     },
   );
   it("desktop exposes the final links in both longer sections", async () => {
-    const menu = await buildMenuPayload(
-      menuCoverageRows(),
-      "shaolin",
-      () => false,
-    );
     const childrenMap = await buildPersonaChildren(
       menuCoverageRows(),
       () => false,
@@ -188,17 +183,19 @@ describe("shared database menu discovery", () => {
     render(
       <CommandMenuProvider items={(await getMenu()).tree}>
         <NavControllerProvider>
-          <NavDesktop menu={menu} childrenMap={childrenMap} />
+          <NavDesktop tree={(await getMenu()).tree} />
         </NavControllerProvider>
       </CommandMenuProvider>,
     );
     fireEvent.click(screen.getByTestId("nav-desktop-menu"));
-    for (const persona of ["cardattack", "unclejimmy"] as const)
+    for (const persona of ["cardattack", "unclejimmy"] as const) {
+      fireEvent.click(screen.getByTestId("topic-" + persona));
       expect(
         document.querySelector(
           `a[href="${childrenMap[persona].at(-1)!.href}"]`,
         ),
       ).toBeVisible();
+    }
   });
   it("command searches discover all new public destinations", async () => {
     const { tree } = await getMenu();

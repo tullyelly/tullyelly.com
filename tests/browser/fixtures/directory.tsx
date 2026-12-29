@@ -896,7 +896,7 @@ function NavigationFixture() {
       <NavControllerProvider>
         <header className="bg-[#00471b] p-4">
           <div className="hidden md:block">
-            <NavDesktop menu={data} childrenMap={children} />
+            <NavDesktop tree={tree} />
           </div>
           <button className="btn md:hidden" onClick={() => setOpen(true)}>
             Open menu

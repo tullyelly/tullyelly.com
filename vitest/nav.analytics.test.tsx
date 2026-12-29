@@ -209,12 +209,13 @@ describe("navigation analytics instrumentation", () => {
   it("tracks desktop menu open and click, with accessible markup", async () => {
     const { container } = render(
       <Wrapper>
-        <NavDesktop menu={menuPayloadData} childrenMap={menuChildrenData} />
+        <NavDesktop tree={TEST_MENU_ITEMS} />
       </Wrapper>,
     );
 
     const trigger = await screen.findByTestId("nav-desktop-menu");
     fireEvent.click(trigger);
+    fireEvent.click(screen.getByTestId("topic-mark2"));
 
     await waitFor(() => {
       expect(events.some((event) => event.name === "menu.desktop.open")).toBe(

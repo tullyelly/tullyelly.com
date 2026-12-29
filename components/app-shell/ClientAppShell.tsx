@@ -122,7 +122,7 @@ export default function ClientAppShell({
                   <BrandHomeLink />
                 </div>
               </div>
-              <NavDesktop menu={menu} childrenMap={menuChildren} />
+              <NavDesktop tree={menuItems} />
               <div className="lg:hidden">
                 <MobileDrawer
                   open={mobileNavOpen}
