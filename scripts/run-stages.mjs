@@ -1,9 +1,17 @@
+import { identity, record } from "./review-evidence.mjs";
 import { spawn } from "node:child_process";
 import { appendFileSync } from "node:fs";
 
 const heartbeatIntervalMs = 30_000;
 
-function runCommand(label, command, args, startedAt, envOverrides) {
+export function runCommand(
+  label,
+  command,
+  args,
+  startedAt,
+  envOverrides,
+  { quiet = false, signal } = {},
+) {
   return new Promise((resolve) => {
     // npm.cmd needs a shell on Windows. Reuse the launching npm CLI instead,
     // keeping paths and arguments literal on every platform.
@@ -12,22 +20,25 @@ function runCommand(label, command, args, startedAt, envOverrides) {
       command = process.execPath;
     }
     const child = spawn(command, args, {
-      stdio: "inherit",
+      stdio: quiet ? "ignore" : "inherit",
+      signal,
       shell: false,
-      env: { ...process.env, ...envOverrides },
+      env: quiet ? envOverrides : { ...process.env, ...envOverrides },
     });
-    const heartbeat = setInterval(() => {
-      const seconds = Math.round((Date.now() - startedAt) / 1000);
-      console.log(`... ${label} still running (${seconds}s)`);
-    }, heartbeatIntervalMs);
+    const heartbeat = quiet
+      ? undefined
+      : setInterval(() => {
+          const seconds = Math.round((Date.now() - startedAt) / 1000);
+          console.log(`... ${label} still running (${seconds}s)`);
+        }, heartbeatIntervalMs);
 
     child.on("error", (error) => {
       clearInterval(heartbeat);
       const code = ["ENOENT", "EACCES", "EPERM"].includes(error.code)
         ? error.code
         : "SPAWN_ERROR";
-      console.error(`${label}: command could not start (${code}).`);
-      resolve({ status: 1, signal: null });
+      if (!quiet) console.error(`${label}: command could not start (${code}).`);
+      resolve({ status: 1, signal: signal?.aborted ? "SIGINT" : null, code });
     });
     child.on("exit", (status, signal) => {
       clearInterval(heartbeat);
@@ -39,6 +50,15 @@ function runCommand(label, command, args, startedAt, envOverrides) {
 export async function runStages(stages) {
   const startedAt = Date.now();
 
+  let stamp;
+  if (process.env.REVIEW_RUN) {
+    try {
+      stamp = identity();
+    } catch {
+      stamp = { clean: false };
+    }
+    record("start", { label: stages[0]?.[0] }, stamp);
+  }
   for (const [label, command, args, envOverrides] of stages) {
     const stageStartedAt = Date.now();
     console.log(`\n==> ${label}`);
@@ -50,18 +70,18 @@ export async function runStages(stages) {
       envOverrides,
     );
     const seconds = ((Date.now() - stageStartedAt) / 1000).toFixed(1);
-    if (process.env.RELEASE_REPORT_PATH) {
+    const stage = {
+      event: "stage",
+      label,
+      durationMs: Date.now() - stageStartedAt,
+      outcome: result.status === 0 && !result.signal ? "success" : "failure",
+    };
+    record("stage", stage, stamp);
+    if (process.env.RELEASE_REPORT_PATH)
       appendFileSync(
         process.env.RELEASE_REPORT_PATH,
-        JSON.stringify({
-          event: "stage",
-          label,
-          durationMs: Date.now() - stageStartedAt,
-          outcome:
-            result.status === 0 && !result.signal ? "success" : "failure",
-        }) + "\n",
+        JSON.stringify(stage) + "\n",
       );
-    }
     if (result.status !== 0 || result.signal) {
       console.error(`<== ${label} failed after ${seconds}s`);
       process.exit(result.status ?? 1);

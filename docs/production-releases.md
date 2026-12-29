@@ -476,7 +476,7 @@ authorized by ordinary source deployment. Sensitive operations retain their exis
 approval procedures and share the production concurrency boundary.
 
 The earlier 2026-10-29 absent-schema inspection has been superseded: the latest
-[read-only postflight](analytics-validation.md#current-evidence-not-launch-approval)
+[read-only postflight](analytics-validation.md#earlier-preparation-snapshot-not-launch-approval)
 confirms expected analytics schema and selected applied 076/077 ledger records in
 both existing targets. Do not replay the package. Feature validation and deliberate
 activation remain pending; this does not establish launch readiness. No unrelated

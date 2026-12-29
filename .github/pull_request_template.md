@@ -12,11 +12,10 @@ WU-XXX
 
 ## Checks
 
-Follow [validation](../docs/validation.md).
-
-- [ ] `npm run verify:agent` passes (lint, typecheck, full Jest coverage, build)
-- [ ] Applicable additional checks pass; list results and unavailable prerequisites
-- [ ] Owning docs updated for behavior/procedure changes
+Paste the [review summary](../docs/validation.md#review-evidence) or link the
+exact CI run. Include revision, profile and reason, results, gaps, and what
+James should inspect. Label fixture, live and physical checks separately.
+Link updated guidance when behavior changed.
 
 ## Risk notes
 

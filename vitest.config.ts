@@ -7,6 +7,7 @@ import path from "node:path";
 const reactPlugin = react as unknown as () => PluginOption;
 
 export default defineConfig({
+  envDir: false,
   plugins: [reactPlugin()],
   css: {
     postcss: {

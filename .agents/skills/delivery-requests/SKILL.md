@@ -31,6 +31,10 @@ is provisional. A commit-only request ends after the commit and its report.
 
 ## Open or update a PR
 
+Use [review evidence](../../../docs/validation.md#review-evidence) for the
+selected profile. Paste only matching results or link the exact CI run. Keep
+owner-only checks and unknowns visible. Never rerun checks to fill the summary.
+
 Before creating a PR, establish the intended human approver (`tullyelly` for this
 repository) and the identity that will create it. These must be different.
 Git commit author/email, push identity and PR author are independent; changing

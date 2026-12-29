@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { existsSync } from "node:fs";
-import { execFileSync, execSync, spawnSync } from "node:child_process";
+import { gitPaths, localPaths } from "./change-set.cjs";
+import { execSync, spawnSync } from "node:child_process";
 import { exit } from "node:process";
 
 function run(command) {
@@ -62,42 +63,16 @@ function determineBaseCommit() {
 }
 
 const baseCommit = determineBaseCommit();
-function gitPaths(args) {
-  try {
-    return execFileSync("git", args, {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    })
-      .split("\0")
-      .filter(Boolean);
-  } catch {
-    return [];
-  }
-}
-const committed = baseCommit
-  ? gitPaths([
-      "diff",
-      "--name-only",
-      "-z",
-      "--diff-filter=ACMRTUXB",
-      `${baseCommit}..HEAD`,
-    ])
-  : gitPaths(["diff", "--name-only", "-z", "--diff-filter=ACMRTUXB", "HEAD"]);
+const options = ["--diff-filter=ACMRTUXB"];
+const committed = gitPaths(process.cwd(), [
+  "diff",
+  "--name-only",
+  "-z",
+  ...options,
+  baseCommit ? baseCommit + "..HEAD" : "HEAD",
+]);
 const local =
-  process.env.CI === "true"
-    ? []
-    : [
-        ...gitPaths(["diff", "--name-only", "-z", "--diff-filter=ACMRTUXB"]),
-        ...gitPaths([
-          "diff",
-          "--cached",
-          "--name-only",
-          "-z",
-          "--diff-filter=ACMRTUXB",
-        ]),
-        ...gitPaths(["ls-files", "--others", "--exclude-standard", "-z"]),
-      ];
-
+  process.env.CI === "true" ? [] : localPaths(process.cwd(), options);
 const supportedExtensions = new Set([
   ".js",
   ".jsx",

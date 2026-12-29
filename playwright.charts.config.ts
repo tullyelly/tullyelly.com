@@ -8,6 +8,8 @@ export default defineConfig({
   reporter: "list",
   workers: 1,
   use: {
+    offline: true,
+    serviceWorkers: "block",
     ...devices["Desktop Chrome"],
     viewport: { width: 1280, height: 900 },
     launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROME_PATH },
