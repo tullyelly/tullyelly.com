@@ -25,6 +25,7 @@ import type { TagMetadata } from "@/lib/tags-server";
 type ChronicleSectionMdxRendererProps = {
   code: string;
   chronicleSlug?: string;
+  carouselWrapperClassName?: string;
   postDate: string;
   components?: MDXComponents;
   tagMetadataBySlug?: ReadonlyMap<string, TagMetadata>;
@@ -42,6 +43,7 @@ type BoundTcdbSnapshotProps = Pick<TcdbSnapshotProps, "tag">;
 export function ChronicleSectionMdxRenderer({
   code,
   chronicleSlug,
+  carouselWrapperClassName,
   postDate,
   components,
   tagMetadataBySlug,
@@ -58,11 +60,16 @@ export function ChronicleSectionMdxRenderer({
     ...props
   }: ChronicleCarouselProps) {
     if (!chronicleSlug) return null;
-    return (
+    const carousel = (
       <FolderImageCarousel
         {...props}
         folder={resolveChronicleCarouselFolder(chronicleSlug, folder)}
       />
+    );
+    return carouselWrapperClassName ? (
+      <div className={carouselWrapperClassName}>{carousel}</div>
+    ) : (
+      carousel
     );
   }
 

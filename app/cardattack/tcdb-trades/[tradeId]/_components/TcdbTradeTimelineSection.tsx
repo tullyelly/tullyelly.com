@@ -1,15 +1,10 @@
 import { sourceSectionLabel } from "@/lib/release-section-anchor";
 import Link from "next/link";
 import type { MDXComponents } from "mdx/types";
-import type {
-  ComponentProps,
-  ComponentPropsWithoutRef,
-  ReactNode,
-} from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 import { ChronicleSectionMdxRenderer } from "@/components/chronicles/ChronicleSectionMdxRenderer";
 import { resolveChronicleImageSource } from "@/components/chronicles/ChronicleImage";
-import FolderImageCarouselServer from "@/components/media/FolderImageCarousel.server";
 import { fmtDate } from "@/lib/datetime";
 import { compileMdxToCode } from "@/lib/mdx/compile";
 import type { TcdbTradeNarrativeDay, TradeSection } from "@/lib/tcdb-trades";
@@ -183,13 +178,6 @@ export default async function TcdbTradeChronicleFeed({
         {...props}
       />
     ),
-    FolderImageCarousel: (
-      props: ComponentProps<typeof FolderImageCarouselServer>,
-    ) => (
-      <div className="mx-auto w-full max-w-[30rem]">
-        <FolderImageCarouselServer {...props} />
-      </div>
-    ),
   };
 
   if (renderableDays.length === 0) {
@@ -291,6 +279,7 @@ export default async function TcdbTradeChronicleFeed({
                           code={section.code}
                           chronicleSlug={section.postSlug}
                           postDate={section.postDate}
+                          carouselWrapperClassName="mx-auto w-full max-w-[30rem]"
                           components={tradeMdxComponents}
                         />
                       </div>
