@@ -39,7 +39,7 @@ Use ASCII letters, numbers, spaces inside names, dots, hyphens and underscores.
 Use literal spaces here and URL encoding such as `%20` in Markdown. Keep other
 filenames and formats local. Never store credentials, hosts, query strings or
 private originals. Duplicate identities or keys fail. Only independently verified
-public objects belong here. Optimus defaults to local output. See [public uploads](#public-uploads).
+public objects belong here. The bare npm command defaults to local output. See [public uploads](#public-uploads).
 
 `npm run prepare:content` merges these rows with disk metadata offline. It
 checks every mirror against the digest, size, WebP format and dimensions even
@@ -175,6 +175,29 @@ Override thresholds with environment variables when a branch needs a temporary o
 - `ASSETS_MAX_ANIMATED_WEBP_MB`
 - `ASSETS_MAX_MEDIA_FILE_MB`
 
+## Tracked image guard
+
+Run `npm run assets:check -- --staged` to compare the index with HEAD.
+For a complete branch diff supply a full base commit SHA after `--staged`.
+The pre-commit hook runs the first form. CI uses the PR base or pre-push
+commit on main before profile selection. Both ignore historical size debt.
+The separate `npm run assets:check` still enforces the full budgets.
+
+The guard flags added or changed intake files, source formats in Optimus and
+local files at remote paths in either catalog. A normal reviewed R2 addition
+changes only `lib/images/optimus-remote.json` and
+`lib/images/optimus-images-manifest.json` in the image diff. Unstage accidental
+files with `git restore --staged -- PATH` and keep private originals outside
+the public tree. New local WebPs at unmapped paths remain supported.
+
+For a deliberate local exception, obtain James's approval for the exact
+public file and reason. Add a row to `lib/images/optimus-local-exceptions.json`
+with `path` (repository relative), `blob` (the full ID printed by the guard or
+`git rev-parse :PATH`) and a nonempty `reason`. Stage it alongside the file
+and rerun the guard. Changes to the bytes require a new review. Remove the
+row when retiring the exception. Exceptions cannot waive catalog consistency,
+secret scanning, public verification or release checks.
+
 ## Public uploads
 
 Keep the local command `npm run images:optimus -- i-got-next` for local files.
@@ -214,6 +237,20 @@ the same scope, update the file privately, repeat the check and retire the old
 token after testing. Revoke exposed credentials immediately.
 
 ### Daily review
+
+“Optimus today's images” means preview public R2 delivery. Resolve the current
+America/Chicago calendar day against literal Chronicle dates, including local
+drafts. Ask James to resolve missing or ambiguous destinations. Inspect the
+whole intake and show the exact preview and immediate public exposure below.
+“Approve today's images” authorizes only that reviewed selection and digest
+in the active conversation. Preserve the slug, repeated file options and
+explicit replacement choice. If context is missing, the day changes or the
+plan drifts, preview again and wait for new approval. Never switch to Git on
+upload failure. Continue using relative Markdown filenames and carousel folders.
+
+“Optimus locally” selects the bare local command above. It processes the
+entire intake and removes processed sources on success. For existing tracked
+WebPs use [historical migration](#historical-optimus-migration).
 
 ```bash
 npm run images:optimus -- i-got-next --upload --dry-run

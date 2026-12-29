@@ -1,3 +1,4 @@
+import { execFileSync, spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import fs from "node:fs/promises";
@@ -65,6 +66,29 @@ test("reviewed nested derivatives, failure recovery, immutable replacement and r
   await fs.mkdir(source + "nested", { recursive: true });
   await fs.mkdir("lib/images", { recursive: true });
   await fs.writeFile(catalogPath, "[]");
+  const git = (...args) =>
+    execFileSync("git", args, { encoding: "utf8" }).trim();
+  git("init", "-q");
+  await fs.writeFile(".gitignore", ".cache/\npublic/images/source/\n");
+  const commit = () => {
+    git("add", "--", ".gitignore", "lib/images", "public");
+    git(
+      "-c",
+      "user.name=Fixture",
+      "-c",
+      "user.email=fixture@example.invalid",
+      "commit",
+      "-qm",
+      "Fixture",
+    );
+  };
+  commit();
+  const check = (...refs) =>
+    spawnSync(
+      process.execPath,
+      [join(cwd, "scripts/assets-report.mjs"), "--check", "--staged", ...refs],
+      { encoding: "utf8", env: { ...process.env, ASSETS_MAX_TOTAL_MB: "0" } },
+    );
   const jpeg = async (background) =>
     sharp({ create: { width: 20, height: 10, channels: 3, background } })
       .withMetadata({ orientation: 6 })
@@ -121,6 +145,7 @@ test("reviewed nested derivatives, failure recovery, immutable replacement and r
   await assert.rejects(run([]), /approval/);
   const digest = await preview();
   assert.equal(bucket.size, 0);
+  assert.equal(git("status", "--porcelain"), "");
   assert.deepEqual(await fs.readFile(first), original);
   assert.deepEqual(await fs.readdir("lib/images"), ["optimus-remote.json"]);
   await fs.writeFile(first, await jpeg("blue"));
@@ -154,6 +179,13 @@ test("reviewed nested derivatives, failure recovery, immutable replacement and r
   await assert.rejects(fs.access("public/images/optimus"));
   await fs.access(source + "private.jpg");
   await fs.access(first + ":Zone.Identifier");
+  const baseline = git("rev-parse", "HEAD");
+  commit();
+  assert.deepEqual(git("diff", "--name-only", baseline, "HEAD").split("\n"), [
+    "lib/images/optimus-images-manifest.json",
+    catalogPath,
+  ]);
+  assert.equal(check(baseline).status, 0);
   const prior = await fs.readFile(catalogPath, "utf8");
   assert.equal(JSON.parse(prior)[0].width, 10);
   await verifyCatalog(root, fetcher);
@@ -208,4 +240,60 @@ test("reviewed nested derivatives, failure recovery, immutable replacement and r
   assert.deepEqual(meta.delay, [100, 200]);
   await verifyCatalog(root, fetcher);
   await fs.access(source + "private.jpg");
+
+  // Compare the Git index with both catalogs, independent of working files.
+  const remote = "public/images/optimus/post/nested/2.webp";
+  const intake = source + "private.jpg";
+  const exceptions = "lib/images/optimus-local-exceptions.json";
+  await fs.mkdir("public/images/optimus/post/nested", { recursive: true });
+  await fs.writeFile(remote, bucket.get(writes[0]));
+  await fs.writeFile(catalogPath, "[]");
+  git("add", "-f", "--", intake, remote, catalogPath);
+  const rejected = check();
+  assert.equal(rejected.status, 1);
+  assert.ok(rejected.stderr.includes(intake));
+  assert.ok(rejected.stderr.includes(remote));
+  assert.match(rejected.stderr, /git restore --staged/);
+  git("restore", "--staged", "--", intake, catalogPath);
+  // The earlier base has no mapping. The index alone still protects this path.
+  assert.equal(check(baseline).status, 1);
+  await fs.writeFile(
+    exceptions,
+    JSON.stringify([
+      {
+        path: remote,
+        blob: git("rev-parse", ":" + remote),
+        reason: "Reviewed offline fixture",
+      },
+    ]),
+  );
+  assert.equal(check().status, 1);
+  git("add", exceptions);
+  assert.equal(check().status, 0);
+  await fs.writeFile(remote, "changed");
+  assert.equal(check().status, 0);
+  git("add", remote);
+  assert.equal(check().status, 1);
+  assert.equal(check("bad-ref").status, 1);
+});
+
+test("bare Optimus command keeps local processing and cleanup", async (t) => {
+  const root = await fs.mkdtemp(join(tmpdir(), "local-optimus-"));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const source = join(root, "public/images/source/photo.jpg");
+  await fs.mkdir(join(root, "public/images/source"), { recursive: true });
+  await fs.mkdir(join(root, "lib/images"), { recursive: true });
+  await sharp({
+    create: { width: 10, height: 20, channels: 3, background: "red" },
+  })
+    .jpeg()
+    .toFile(source);
+  execFileSync(
+    process.execPath,
+    [join(process.cwd(), "scripts/images-optimus.mjs"), "local-post"],
+    { cwd: root },
+  );
+  await fs.access(join(root, "public/images/optimus/local-post/photo.webp"));
+  await assert.rejects(fs.access(source));
+  await assert.rejects(fs.access(join(root, "lib/images/optimus-remote.json")));
 });

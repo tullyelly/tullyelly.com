@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { inventory, printInventory } from "./optimus-inventory.mjs";
+import { checkAssetDiff } from "./check-asset-diff.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -118,6 +118,7 @@ const unknownArgs = args.filter(
 function usage() {
   console.log("Usage: npm run assets:report");
   console.log("       npm run assets:check");
+  console.log("       npm run assets:check -- --staged [BASE_SHA]");
   console.log("");
   console.log("Options:");
   console.log("  --inventory  List every logical path and consumer.");
@@ -130,6 +131,15 @@ if (helpRequested) {
   process.exit(0);
 }
 
+if (args[0] === "--check" && args[1] === "--staged" && args.length <= 3) {
+  try {
+    checkAssetDiff(args[2] ?? "HEAD", optimizedTreeSourceExtensions);
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
+  }
+  process.exit(0);
+}
 if (unknownArgs.length > 0) {
   console.error(`Unknown argument: ${unknownArgs.join(", ")}`);
   usage();
@@ -620,6 +630,7 @@ try {
   const thresholds = loadThresholds();
   const report = await collectReport(thresholds);
   printReport(report, thresholds);
+  const { inventory, printInventory } = await import("./optimus-inventory.mjs");
   const migration = await inventory();
   printInventory(migration, args.includes("--inventory"));
 

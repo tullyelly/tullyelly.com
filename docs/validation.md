@@ -118,6 +118,10 @@ The validator does not execute a workflow or prove live provider configuration.
 | Copy                           | `npm run check:emdash`                                                        |
 | Server data fetching           | `npm run guard:self-fetch`                                                    |
 
+The [tracked image guard](images.md#tracked-image-guard) runs in pre-commit
+and CI before profile selection. Run `npm run assets:check -- --staged` to
+inspect the index independently of the optional size budgets.
+
 These checks are not included in verify:agent. `assets:report` is read-only;
 `assets:check` applies optional size budgets. `coverage:check` reports existing
 coverage output; it does not generate coverage. There is no changed-only coverage
