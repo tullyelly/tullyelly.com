@@ -1,4 +1,4 @@
-/** Select from the public production revision; unavailable identity uses full validation. */
+/** Select from a verified production revision; unavailable identity uses full validation. */
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   appendFileSync,
@@ -10,6 +10,8 @@ import {
   classifyContent,
   type ContentProfile,
 } from "./release/content-profile";
+import { ciProductionRevision } from "./ci-production-revision";
+import { productionRevision } from "./production-revision";
 import { validateChangedContent } from "./release/validate-content";
 
 const git = (...args: string[]) =>
@@ -19,26 +21,29 @@ const git = (...args: string[]) =>
   }).trim();
 export async function selectContentProfile(fetcher: typeof fetch = fetch) {
   const target = git("rev-parse", "HEAD");
-  let baseline = "unavailable";
-  try {
-    const response = await fetcher("https://www.tullyelly.com/api/__version", {
-      redirect: "manual",
-      signal: AbortSignal.timeout(10000),
-      cache: "no-store",
-    });
-    if (response.status !== 200 || response.redirected)
-      throw new Error("Unverified production identity");
-    const value = (await response.json()) as { commitSha?: unknown };
-    if (
-      typeof value.commitSha !== "string" ||
-      !/^[a-f0-9]{40}$/.test(value.commitSha)
-    )
-      throw new Error("Unverified revision");
-    baseline = value.commitSha;
-  } catch {
-    /* Full application checks remain available offline or behind Cloudflare. */
+  const revision = await productionRevision(fetcher);
+  if (revision.issue) console.warn("Production revision:", revision.issue);
+  let baseline = revision.sha;
+  if (revision.issue === "http-403" && process.env.GITHUB_ACTIONS === "true") {
+    const parents = git("show", "-s", "--format=%P", target).split(" ");
+    const head =
+      process.env.GITHUB_EVENT_NAME === "pull_request"
+        ? parents.length === 2
+          ? parents[1]
+          : ""
+        : target;
+    baseline = await ciProductionRevision(target, head, process.env, fetcher);
+    console.warn(
+      "CI production identity:",
+      baseline ? "verified" : "unavailable",
+    );
   }
-  const profile = classifyContent(baseline, target);
+  const profile = classifyContent(
+    baseline ?? "unavailable",
+    target,
+    process.cwd(),
+    (issue) => console.warn("Production revision:", issue),
+  );
   if (git("status", "--porcelain", "--untracked-files=no")) {
     profile.profile = "application";
     profile.reason = "uncommitted-tracked-changes";

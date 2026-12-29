@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { selectSmokeFiles } from "../scripts/smoke-files.cjs";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -43,23 +44,35 @@ test("local smoke runs failing related sources and new tests before commit", () 
           encoding: "utf8",
         },
       );
-    expect(run().status).toBe(0);
+    const select = (env: Record<string, string> = {}) =>
+      selectSmokeFiles(base, root, env);
+    expect(select()).toEqual([]);
     fs.writeFileSync(path.join(root, "source file.js"), "module.exports=2;");
-    expect(run().status).toBe(1);
+    expect(select()).toEqual(["source file.js"]);
     git("add", "source file.js");
-    expect(run().status).toBe(1);
+    expect(select()).toEqual(["source file.js"]);
+    const staged = run();
+    expect(staged.status).toBe(1);
+    expect(staged.stdout + staged.stderr).toContain("source.test.js");
     fs.writeFileSync(path.join(root, "source file.js"), "module.exports=1;");
     git("add", "source file.js");
     fs.writeFileSync(
       path.join(root, "new failing.test.js"),
       'test("new",()=>expect(true).toBe(false));',
     );
+    expect(select()).toEqual(["new failing.test.js"]);
+    expect(select({ CI: "true" })).toEqual([]);
+    expect(select({ GIT_PUSH_OPTION_COUNT: "0" })).toEqual([]);
     const result = run();
     expect(result.status).toBe(1);
     expect(result.stdout + result.stderr).toContain("new failing.test.js");
     git("add", ".");
     git("commit", "-qm", "committed failing test");
-    expect(run().status).toBe(1);
+    fs.writeFileSync(path.join(root, "other.ts"), "");
+    expect(select({ JIRA_SMOKE_COMMITTED_ONLY: "1" })).toEqual([
+      "new failing.test.js",
+    ]);
+    expect(select()).toEqual(["new failing.test.js", "other.ts"]);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

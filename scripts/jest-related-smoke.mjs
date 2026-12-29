@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { execFileSync, execSync, spawnSync } from "node:child_process";
+import { selectSmokeFiles } from "./smoke-files.cjs";
+import { execSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -23,53 +24,6 @@ function baseRef() {
   if (hasBase) return BASE;
   const ancestor = tryGit("git rev-parse --verify HEAD~1");
   return ancestor || "HEAD";
-}
-
-function gitPaths(args) {
-  try {
-    return execFileSync("git", args, {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    })
-      .split("\0")
-      .filter(Boolean);
-  } catch {
-    return [];
-  }
-}
-function changedFiles(base) {
-  const committed = gitPaths([
-    "diff",
-    "--name-only",
-    "-z",
-    "--diff-filter=AMR",
-    `${base}...HEAD`,
-  ]);
-  const committedOnly =
-    process.env.CI === "true" ||
-    process.env.GIT_PUSH_OPTION_COUNT !== undefined ||
-    process.env.JIRA_SMOKE_COMMITTED_ONLY === "1";
-  const local = committedOnly
-    ? []
-    : [
-        ...gitPaths(["diff", "--name-only", "-z", "--diff-filter=AMR"]),
-        ...gitPaths([
-          "diff",
-          "--cached",
-          "--name-only",
-          "-z",
-          "--diff-filter=AMR",
-        ]),
-        ...gitPaths(["ls-files", "--others", "--exclude-standard", "-z"]),
-      ];
-  return [...new Set([...committed, ...local])].filter((file) =>
-    existsSync(file),
-  );
-}
-
-function filterSource(files) {
-  const re = /\.(ts|tsx|js|jsx|mjs|cjs)$/i;
-  return files.filter((file) => re.test(file));
 }
 
 function detectJest() {
@@ -107,7 +61,7 @@ if (!detectJest()) {
 }
 
 const base = baseRef();
-const files = filterSource(changedFiles(base));
+const files = selectSmokeFiles(base);
 const config = resolveConfig();
 const extraArgs = process.argv.slice(2);
 

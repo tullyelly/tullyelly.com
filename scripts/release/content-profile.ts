@@ -160,6 +160,7 @@ export function classifyContent(
   baseline: string,
   target: string,
   root = process.cwd(),
+  report?: (issue: "history-unavailable" | "ancestry-failed") => void,
 ): ContentProfile {
   const result: ContentProfile = {
     policy: CONTENT_POLICY,
@@ -183,7 +184,16 @@ export function classifyContent(
   try {
     if (![baseline, target].every((s) => /^[a-f0-9]{40}$/.test(s)))
       return result;
-    git("merge-base", "--is-ancestor", baseline, target);
+    try {
+      git("merge-base", "--is-ancestor", baseline, target);
+    } catch (error) {
+      report?.(
+        error instanceof Error && "status" in error && error.status === 1
+          ? "ancestry-failed"
+          : "history-unavailable",
+      );
+      throw error;
+    }
     const changes = git(
       "diff",
       "--no-renames",

@@ -1,4 +1,9 @@
 /** Read-only preparation; no deploy credential, production build or secret retrieval. */
+import {
+  productionIdentity,
+  projectId,
+  teamId,
+} from "./production-identity.mjs";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { z } from "zod";
@@ -29,8 +34,7 @@ const required = (key: string) => {
   if (!value) throw missingConfiguration(key);
   return value;
 };
-const projectId = "prj_lyZDCv46lEtMMZ4mCsuhjxxc0ACU",
-  teamId = "team_pB5TcLa7apLtPAiVrRbcjBG3";
+
 async function main() {
   const commit = z
     .string()
@@ -80,53 +84,8 @@ async function main() {
   assertVercelProject(project, { vercel });
   if (Array.isArray(project.deployHooks) && project.deployHooks.length)
     throw new Error("code.deploy-hooks-present");
-  const deployment = z
-    .object({
-      id: z.string(),
-      projectId: z.string(),
-      target: z.string(),
-      readyState: z.string(),
-      meta: z.record(z.string(), z.unknown()),
-    })
-    .parse(await read(`/v13/deployments/${id}`));
-  const applicationSha = z
-    .string()
-    .regex(/^[a-f0-9]{40}$/)
-    .parse(
-      deployment.meta.gitCommitSha ??
-        deployment.meta.githubCommitSha ??
-        deployment.meta.releaseSha,
-    );
-  if (
-    deployment.id !== id ||
-    deployment.projectId !== projectId ||
-    deployment.target !== "production" ||
-    deployment.readyState !== "READY"
-  )
-    throw new Error("code.previous-application-identity");
-  // Baselines from the recovery era can report unknown in the application. The
-  // authoritative provider revision is recorded; every newly staged app must
-  // prove its exact revision through /api/__version before promotion.
-  const aliases = await Promise.all(
-    ["tullyelly.com", "www.tullyelly.com"].map((host) =>
-      read(`/v4/aliases/${host}`),
-    ),
-  );
-  for (const [index, value] of aliases.entries()) {
-    const alias = z
-      .object({
-        alias: z.string(),
-        projectId: z.string(),
-        deploymentId: z.string(),
-      })
-      .parse(value);
-    if (
-      alias.alias !== ["tullyelly.com", "www.tullyelly.com"][index] ||
-      alias.projectId !== projectId ||
-      alias.deploymentId !== id
-    )
-      throw new Error("code.domain-drift");
-  }
+  // Always re-read provider identity independently of CI.
+  const applicationSha: string = await productionIdentity(id, read);
   const compatibility = changedCompatibility(applicationSha, commit);
   const profile = classifyContent(applicationSha, commit);
   const ci = await trustedRequiredCi(

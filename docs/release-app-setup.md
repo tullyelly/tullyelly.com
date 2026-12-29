@@ -51,7 +51,14 @@ chat attestation. Keep the App identity and existing human `production-release`
 gate. Branch/PR publication still does not authorize deployment.
 
 The owner configures `VERCEL_RELEASE_READ_TOKEN` in the main-only
-`release-dispatch` environment for the reviewed pre-gate metadata step. The
+`release-dispatch` environment for the reviewed pre-gate metadata step and the
+[CI production identity reader](../.github/workflows/ci-production-identity.yml).
+The reader runs only from default-branch source, uses no PR code, artifacts,
+dependency install or restored caches, and exposes the credential only to
+the fixed GET requests. Keep the environment restricted to main. Never put
+this credential in the CI workflow or repository-level secrets. The reader
+creates no deployment and cannot approve or dispatch a release. See
+[validation](validation.md#production-baseline-when-hosted-ci-receives-http-403). The
 [access-token UI](https://vercel.com/kb/guide/how-do-i-use-a-vercel-api-access-token)
 provides team scope; read-only authority must come from an appropriate principal's
 [role and plan](https://vercel.com/docs/rbac/access-roles), not a token name or an
