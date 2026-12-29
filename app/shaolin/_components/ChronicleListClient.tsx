@@ -7,11 +7,13 @@ import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 import {
   clearDirectoryFields,
+  navigateDirectory,
   useDirectoryField,
   useDirectorySearch,
 } from "@/components/directory/useDirectoryField";
 import {
   clampDirectoryPage,
+  readDirectoryValue,
   safeDirectoryReturn,
   withDirectoryReturn,
 } from "@/lib/directory-state";
@@ -46,6 +48,10 @@ export type ChronicleListRow = {
   tags: string[];
   searchTerms?: string[];
   infinityStone: boolean;
+  direct?: boolean;
+  affiliated?: boolean;
+  reasons?: string[];
+  jumps?: { href: string; label: string }[];
 };
 
 type SortOrder = "newest" | "oldest";
@@ -60,6 +66,7 @@ const getChronicleSearchValues = (row: ChronicleListRow) => [
   row.slug,
   row.alterEgo,
   ...row.tags,
+  ...(row.reasons ?? []),
   ...(row.searchTerms ?? []),
 ];
 
@@ -181,6 +188,7 @@ export function ChronicleRows({
             <tr
               key={row.slug}
               id={id + "-" + row.slug}
+              data-result-key={id + "-" + row.slug}
               className="max-md:grid max-md:grid-cols-2 max-md:border-b max-md:p-2"
             >
               <TableCell className="align-top md:w-px md:whitespace-nowrap">
@@ -400,6 +408,162 @@ export default function ChronicleListClient({
         }}
         pageSizeOptions={PAGE_SIZES}
       />
+    </div>
+  );
+}
+
+export function EmbeddedChronicles({
+  rows,
+  id = "chronicles",
+  size = 10,
+}: {
+  rows: ChronicleListRow[] | null;
+  id?: string;
+  size?: number;
+}) {
+  const params = new URLSearchParams(useDirectorySearch());
+  const key = (name: string) => id + "." + name;
+  const long = (rows?.length ?? 0) > size;
+  const mixed = rows?.some((r) => r.direct) && rows.some((r) => r.affiliated);
+  const q = long ? (params.get(key("q")) ?? "") : "";
+  const order = long
+    ? readDirectoryValue<string>(params, key("sort"), "newest", [
+        "oldest",
+        "newest",
+      ])
+    : "newest";
+  const scope = mixed
+    ? readDirectoryValue<"direct" | "affiliated" | "all">(
+        params,
+        key("scope"),
+        "all",
+        ["direct", "affiliated", "all"],
+      )
+    : "all";
+  const sizes = [size, 25, 50];
+  const limit = readDirectoryValue<number>(params, key("size"), size, sizes);
+  const matches = useTableSearch(
+    rows ?? [],
+    q,
+    getChronicleSearchValues,
+  ).filter((r) => scope === "all" || r[scope]);
+  matches.sort(
+    (a, b) => (order === "oldest" ? 1 : -1) * a.date.localeCompare(b.date),
+  );
+  const page = clampDirectoryPage(
+    readDirectoryValue<number>(params, key("page"), 1),
+    matches.length,
+    limit,
+  );
+  function change(
+    field: string,
+    value: string | number = "",
+    fallback: string | number = "",
+  ) {
+    const next = new URLSearchParams(window.location.search);
+    next.delete(key("page"));
+    if (field === "reset")
+      for (const name of ["q", "scope", "sort"]) next.delete(key(name));
+    else if (value === fallback) next.delete(key(field));
+    else next.set(key(field), String(value));
+    navigateDirectory(next.toString(), field === "q");
+  }
+  if (!rows) return <p>Chronicles are unavailable.</p>;
+  if (!rows.length) return <p>No related Chronicles yet.</p>;
+  const count = (
+    <DataResultCount>
+      {matches.length} matching Chronicle{matches.length === 1 ? "" : "s"}
+    </DataResultCount>
+  );
+  return (
+    <div className="space-y-3">
+      {long || mixed ? (
+        <DataToolbar
+          ariaLabel="Chronicle controls"
+          result={count}
+          search={
+            long && (
+              <TableSearch
+                query={q}
+                onQueryChange={(v) => change("q", v)}
+                label="Search Chronicles"
+                ariaControls={id}
+              />
+            )
+          }
+          filters={
+            <>
+              {mixed && (
+                <select
+                  className="form-input"
+                  aria-label="Chronicle connection"
+                  value={scope}
+                  onChange={(e) => change("scope", e.target.value, "all")}
+                >
+                  <option value="all">All connections</option>
+                  <option value="direct">Direct only</option>
+                  <option value="affiliated">Affiliated only</option>
+                </select>
+              )}
+              {long && (
+                <select
+                  className="form-input"
+                  aria-label="Sort Chronicles"
+                  value={order}
+                  onChange={(e) => change("sort", e.target.value, "newest")}
+                >
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                </select>
+              )}
+            </>
+          }
+          actions={
+            <button
+              type="button"
+              className="btn"
+              onClick={() => change("reset")}
+            >
+              Reset Chronicles
+            </button>
+          }
+        />
+      ) : (
+        count
+      )}
+      <ChronicleRows
+        id={id}
+        rows={matches.slice((page - 1) * limit, page * limit)}
+        empty="No chronicles match these filters."
+        connection={(r) => (
+          <>
+            {r.reasons?.length ? (
+              <p className="text-sm font-medium">{r.reasons.join(" · ")}</p>
+            ) : null}
+            {r.jumps?.map((j) => (
+              <Link
+                key={j.href}
+                prefetch={false}
+                className="link-blue block py-1"
+                href={j.href as Route}
+              >
+                {j.label}
+              </Link>
+            ))}
+          </>
+        )}
+      />
+      {long && (
+        <TablePager
+          page={page}
+          total={matches.length}
+          pageSize={limit}
+          pageSizeOptions={sizes}
+          ariaLabel="Chronicle pages"
+          onPageChange={(v) => change("page", v, 1)}
+          onPageSizeChange={(v) => change("size", v, size)}
+        />
+      )}
     </div>
   );
 }

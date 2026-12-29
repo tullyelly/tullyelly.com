@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import ChronicleListClient, {
+  EmbeddedChronicles,
   type ChronicleListRow,
 } from "@/app/shaolin/_components/ChronicleListClient";
 import { ALTER_EGO_OPTIONS } from "@/lib/alterEgo";
@@ -182,4 +183,28 @@ it("puts Giannis first on i got next, including an equivalent alias", async () =
     />,
   );
   expect(screen.getAllByRole("link")[1]).toHaveTextContent("#Giannis");
+});
+it("isolates lists, clamps stale pages and preserves host fields", () => {
+  window.history.replaceState(
+    null,
+    "",
+    "/artist?page=4&q=jazz&sort=oldest&pageSize=25&a.page=99#records",
+  );
+  render(
+    <>
+      <EmbeddedChronicles rows={rows} id="a" />
+      <EmbeddedChronicles rows={rows} id="b" />
+    </>,
+  );
+  expect(screen.getByText("Page 2 of 2 • 12 total")).toBeVisible();
+  fireEvent.change(screen.getAllByRole("searchbox")[0], {
+    target: { value: "absent" },
+  });
+  expect(screen.getByText("No chronicles match these filters.")).toBeVisible();
+  expect(location.search).toBe(
+    "?page=4&q=jazz&sort=oldest&pageSize=25&a.q=absent",
+  );
+  fireEvent.click(screen.getAllByText("Reset Chronicles")[0]);
+  expect(location.hash).toBe("#records");
+  expect(screen.getAllByText("Page 1 of 2 • 12 total")).toHaveLength(2);
 });
