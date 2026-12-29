@@ -392,6 +392,270 @@
     "sha256": "cd96da797153135311a7a9f40c3b4bda0347da48012ff64b79affef6596339e0"
   },
   {
+    "src": "/images/optimus/reboot/20260118_170401-IMG_STYLE.webp",
+    "key": "images/optimus/reboot/20260118_170401-IMG_STYLE.37e63574e7678dabb1a231e4f88aceaa1d9aeedeb8d0e267b343d4a09a6628a3.webp",
+    "width": 864,
+    "height": 1184,
+    "bytes": 186664,
+    "sha256": "37e63574e7678dabb1a231e4f88aceaa1d9aeedeb8d0e267b343d4a09a6628a3"
+  },
+  {
+    "src": "/images/optimus/reboot/20260118_171230-IMG_STYLE.webp",
+    "key": "images/optimus/reboot/20260118_171230-IMG_STYLE.f15e2b9e86fa7ddf4d67e6f5e2bb4b0af58c60aaea545f7b527195942041d785.webp",
+    "width": 864,
+    "height": 1184,
+    "bytes": 252092,
+    "sha256": "f15e2b9e86fa7ddf4d67e6f5e2bb4b0af58c60aaea545f7b527195942041d785"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260117_154850637.webp",
+    "key": "images/optimus/reboot/PXL_20260117_154850637.25d156c6583269b1c20ba8c5394a2959bd3d850273ba5d6dcf11acbeb232ac58.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 1498984,
+    "sha256": "25d156c6583269b1c20ba8c5394a2959bd3d850273ba5d6dcf11acbeb232ac58"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260117_193240325.MP.webp",
+    "key": "images/optimus/reboot/PXL_20260117_193240325.MP.5b85b3f30df78a3f720db1cf7e27c581f3bc238784a5ad66eff172ef87b5c204.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 528466,
+    "sha256": "5b85b3f30df78a3f720db1cf7e27c581f3bc238784a5ad66eff172ef87b5c204"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260117_193243277.MP.webp",
+    "key": "images/optimus/reboot/PXL_20260117_193243277.MP.4446c76c142849722d5708a5c4cf47d9915d0a17fa2a1753d6f07115b83bf6d4.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 732186,
+    "sha256": "4446c76c142849722d5708a5c4cf47d9915d0a17fa2a1753d6f07115b83bf6d4"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260117_193246177.MP.webp",
+    "key": "images/optimus/reboot/PXL_20260117_193246177.MP.97cff266b58e1c1aad1dc6e3bc761c1e2b409c375154ec3ed31d0a344d02352b.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 726652,
+    "sha256": "97cff266b58e1c1aad1dc6e3bc761c1e2b409c375154ec3ed31d0a344d02352b"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260117_195945566.MP.webp",
+    "key": "images/optimus/reboot/PXL_20260117_195945566.MP.f82a57109586ad4ffdc4f52e7df9c1497a518c0603d431191f93ea9d5df213e0.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 166512,
+    "sha256": "f82a57109586ad4ffdc4f52e7df9c1497a518c0603d431191f93ea9d5df213e0"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260117_195946205.webp",
+    "key": "images/optimus/reboot/PXL_20260117_195946205.59f16dfc35d3772889c77a214ffc636c8be5387ee14f8cc3db6f8f6066214351.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 236356,
+    "sha256": "59f16dfc35d3772889c77a214ffc636c8be5387ee14f8cc3db6f8f6066214351"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260117_195946901.webp",
+    "key": "images/optimus/reboot/PXL_20260117_195946901.efdb3b360bdabd7d4b17c1380376573615ef8bd061d38c3b1b92bf240f69a8d6.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 222758,
+    "sha256": "efdb3b360bdabd7d4b17c1380376573615ef8bd061d38c3b1b92bf240f69a8d6"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260117_195948066.webp",
+    "key": "images/optimus/reboot/PXL_20260117_195948066.0f6a674456aca6b8011a0a72c9d72c35e49db2ab0cb12b8cbabe5e2fde15834e.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 184454,
+    "sha256": "0f6a674456aca6b8011a0a72c9d72c35e49db2ab0cb12b8cbabe5e2fde15834e"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260117_211732569.webp",
+    "key": "images/optimus/reboot/PXL_20260117_211732569.3fbc481ac695f841c4b4490385f4206dca89134473f24bda6be3aca3bc8646e2.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 604678,
+    "sha256": "3fbc481ac695f841c4b4490385f4206dca89134473f24bda6be3aca3bc8646e2"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260117_211734683.MP.webp",
+    "key": "images/optimus/reboot/PXL_20260117_211734683.MP.8c273481a254216617f7172d24ff02efe5509704f8e42290e5b3bfebb4d2e081.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 575778,
+    "sha256": "8c273481a254216617f7172d24ff02efe5509704f8e42290e5b3bfebb4d2e081"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260117_221220668.webp",
+    "key": "images/optimus/reboot/PXL_20260117_221220668.a395cedb55259c6d52681d1b39b546481e2a480329b13769b32a0a25373866fd.webp",
+    "width": 1920,
+    "height": 1440,
+    "bytes": 129080,
+    "sha256": "a395cedb55259c6d52681d1b39b546481e2a480329b13769b32a0a25373866fd"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260118_004522539.webp",
+    "key": "images/optimus/reboot/PXL_20260118_004522539.c2fdf5b9842912d8cce4ef804b20bb81b931c5027408f120dbbd0c74de7e6d73.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 307182,
+    "sha256": "c2fdf5b9842912d8cce4ef804b20bb81b931c5027408f120dbbd0c74de7e6d73"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260118_010010850.MP.webp",
+    "key": "images/optimus/reboot/PXL_20260118_010010850.MP.87d4597fd4406383fd8d871dae97c3fec4094590292949026deed6ba80e9bf24.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 141554,
+    "sha256": "87d4597fd4406383fd8d871dae97c3fec4094590292949026deed6ba80e9bf24"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260118_010013862.webp",
+    "key": "images/optimus/reboot/PXL_20260118_010013862.82678a8c314626403a4e7c94f1c95930ec71a2c5aba5a52665dd333f1bf6c911.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 182298,
+    "sha256": "82678a8c314626403a4e7c94f1c95930ec71a2c5aba5a52665dd333f1bf6c911"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260118_155232730.webp",
+    "key": "images/optimus/reboot/PXL_20260118_155232730.83a43f35043328fdcb3e9b59d1ede0c896607f9e747b899d5c9fa7662165d701.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 312748,
+    "sha256": "83a43f35043328fdcb3e9b59d1ede0c896607f9e747b899d5c9fa7662165d701"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260118_155233530.webp",
+    "key": "images/optimus/reboot/PXL_20260118_155233530.e8335fdaa82217a283ed1c938afe14a03af6103abed17b06365bacff943cf7e4.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 301540,
+    "sha256": "e8335fdaa82217a283ed1c938afe14a03af6103abed17b06365bacff943cf7e4"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260118_155234042.webp",
+    "key": "images/optimus/reboot/PXL_20260118_155234042.5bc75438fd6d851eb81591045171476c365e9cd3ea08f420cf83fe1bd40ca9ea.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 329100,
+    "sha256": "5bc75438fd6d851eb81591045171476c365e9cd3ea08f420cf83fe1bd40ca9ea"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260118_155234832.webp",
+    "key": "images/optimus/reboot/PXL_20260118_155234832.36ac15beb3b3e0534fff1e91a0306ccf3bde766af1f339e5be3e1bfa00e96911.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 336446,
+    "sha256": "36ac15beb3b3e0534fff1e91a0306ccf3bde766af1f339e5be3e1bfa00e96911"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260118_155235331.webp",
+    "key": "images/optimus/reboot/PXL_20260118_155235331.ea07205c9b12c6b7e8ead38865b3cb815a6ac3a2051cd5b9a8435120c390f19c.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 327642,
+    "sha256": "ea07205c9b12c6b7e8ead38865b3cb815a6ac3a2051cd5b9a8435120c390f19c"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260118_155235691.webp",
+    "key": "images/optimus/reboot/PXL_20260118_155235691.70b53561e8c6671c214e86bfd326d59a9c174d0b2fac8f42e6d7fe3a9e4821b6.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 297592,
+    "sha256": "70b53561e8c6671c214e86bfd326d59a9c174d0b2fac8f42e6d7fe3a9e4821b6"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260118_155236010.webp",
+    "key": "images/optimus/reboot/PXL_20260118_155236010.68e31dc361c8c9c9f149ed281f26bcb91e0c4b2618826eb3597ffadb9f309a28.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 259110,
+    "sha256": "68e31dc361c8c9c9f149ed281f26bcb91e0c4b2618826eb3597ffadb9f309a28"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260118_155236327.webp",
+    "key": "images/optimus/reboot/PXL_20260118_155236327.f7a26b06729cfa27b01a3557d3d3f63350781dcff8ff948c3f5b12b1095d127f.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 354880,
+    "sha256": "f7a26b06729cfa27b01a3557d3d3f63350781dcff8ff948c3f5b12b1095d127f"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260118_155237539.webp",
+    "key": "images/optimus/reboot/PXL_20260118_155237539.bf02510df3e8b3454e5371b2e111f83b0e03b04793b698c83884542319de8aa3.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 304916,
+    "sha256": "bf02510df3e8b3454e5371b2e111f83b0e03b04793b698c83884542319de8aa3"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260118_155237706.webp",
+    "key": "images/optimus/reboot/PXL_20260118_155237706.2523ecf77e76c87c4c7198a3acc52de776387d6c6adf2c327ea95e467b655f3c.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 386280,
+    "sha256": "2523ecf77e76c87c4c7198a3acc52de776387d6c6adf2c327ea95e467b655f3c"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260118_155237943.webp",
+    "key": "images/optimus/reboot/PXL_20260118_155237943.0df4582bb1292fcb4fc7c01b43b24e0b5f826561f912cd6f9e51fade758786c2.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 323384,
+    "sha256": "0df4582bb1292fcb4fc7c01b43b24e0b5f826561f912cd6f9e51fade758786c2"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260118_155238168.webp",
+    "key": "images/optimus/reboot/PXL_20260118_155238168.e1bb3e3ba3ea8e1696e24976943d0ddfe77fb0ed000aa5969d6d9c642442d621.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 324080,
+    "sha256": "e1bb3e3ba3ea8e1696e24976943d0ddfe77fb0ed000aa5969d6d9c642442d621"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260118_155239331.webp",
+    "key": "images/optimus/reboot/PXL_20260118_155239331.b9ab6ceee932beace8bca9543503787fc2f53c6e83c1ff2807b607039db895f5.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 338172,
+    "sha256": "b9ab6ceee932beace8bca9543503787fc2f53c6e83c1ff2807b607039db895f5"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260120_135837782.webp",
+    "key": "images/optimus/reboot/PXL_20260120_135837782.8ea1b13da827a9abb3ac89a32b9e07d9235c831cc605e00079c82eec2da6fd4a.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 379580,
+    "sha256": "8ea1b13da827a9abb3ac89a32b9e07d9235c831cc605e00079c82eec2da6fd4a"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260120_135839666.webp",
+    "key": "images/optimus/reboot/PXL_20260120_135839666.0627873e128fc4e0088fa2b87310ec503feb1c61729d6de535f18f2c3f3d740e.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 381006,
+    "sha256": "0627873e128fc4e0088fa2b87310ec503feb1c61729d6de535f18f2c3f3d740e"
+  },
+  {
+    "src": "/images/optimus/reboot/PXL_20260120_135841285.webp",
+    "key": "images/optimus/reboot/PXL_20260120_135841285.b4b3d315305acedf1ab5863dc6176afe11344bd5f36663338211845aa8762d48.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 321772,
+    "sha256": "b4b3d315305acedf1ab5863dc6176afe11344bd5f36663338211845aa8762d48"
+  },
+  {
+    "src": "/images/optimus/reboot/image-1768679010357.webp",
+    "key": "images/optimus/reboot/image-1768679010357.a0fafd1bc96beab8e182a4a7b73ad4c48fd28bf713c4547aefa388b02e377337.webp",
+    "width": 1920,
+    "height": 1440,
+    "bytes": 113868,
+    "sha256": "a0fafd1bc96beab8e182a4a7b73ad4c48fd28bf713c4547aefa388b02e377337"
+  },
+  {
     "src": "/images/optimus/self-care/996974/996974-0.webp",
     "key": "images/optimus/self-care/996974/996974-0.8c3002812ec6cc48c1bfd4db46f7c67634101ad25f33d36b94626f902e9f5fcc.webp",
     "width": 1920,
