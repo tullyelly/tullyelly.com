@@ -86,3 +86,21 @@ test("usage aggregation preserves authored display text without duplicating peop
       .sort(),
   ).toEqual(["King James", "the King"]);
 });
+
+test("direct comes before inherited evidence even when a group tag occurs first", async () => {
+  const { identityEvidence } = await import("@/lib/identity-chronicles");
+  const row = identityEvidence(
+    {
+      slug: "one",
+      url: "/shaolin/one",
+      title: "One",
+      summary: "",
+      date: "2026-01-01",
+      tags: ["group", "calvin", "cal"],
+    },
+    ["cal", "group"],
+    aliases,
+  );
+  expect(row.reasons).toEqual(["Direct #cal", "Via #group"]);
+  expect(row.tags).toEqual(["cal", "group"]);
+});

@@ -10,16 +10,14 @@ import RankingDetailPage, {
   formatRankingSigned,
   rankingTrendField,
 } from "@/components/tcdb/RankingDetailPage";
-import SquadMemberPosts from "@/components/unclejimmy/SquadMemberPosts";
+import ProfileChronicles from "@/components/identity/ProfileChronicles";
 import { getIdentityTaggedPosts } from "@/lib/identity-chronicles";
-import type { ChronicleTagDisplayName } from "@/lib/chronicle-person-tags";
 import { listChronicleTagDisplayNames } from "@/lib/chronicle-person-tags";
 import {
   getTcdbClanRankingsBySlug,
   listClanTcdbSnapshotHistory,
 } from "@/lib/data/tcdb-clans";
 import { buildMetadata } from "@/lib/seo/builders";
-import type { TagMetadata } from "@/lib/tags-server";
 import { getStoredTagMetadataForHrefKind } from "@/lib/tags-server";
 import { formatClanSportLabel } from "@/lib/tcdb-clan-format";
 import {
@@ -72,79 +70,6 @@ export async function generateMetadata({
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
-
-function pluralize(count: number, singular: string, plural = `${singular}s`) {
-  return `${count} ${count === 1 ? singular : plural}`;
-}
-
-function ClanChronicleDisplayNamesSection({
-  tagMetadata,
-  displayNames,
-}: {
-  tagMetadata: TagMetadata;
-  displayNames: ChronicleTagDisplayName[];
-}) {
-  const totalTagUses = displayNames.reduce(
-    (total, variant) => total + variant.count,
-    0,
-  );
-
-  return (
-    <Card
-      as="section"
-      className="border-[color:var(--trade-border)] bg-[color:var(--trade-off-white)]"
-    >
-      <div className="min-w-0">
-        <p className="text-[0.68rem] font-semibold uppercase leading-tight text-[color:var(--trade-rust-deep)] opacity-80 md:text-[0.72rem]">
-          chronicle display names for {tagMetadata.displayName.toLowerCase()}
-        </p>
-      </div>
-
-      <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        <li className="min-w-0 rounded-xl border border-[color:var(--trade-border)] bg-white px-3.5 py-3">
-          <div className="flex min-w-0 items-start justify-between gap-4">
-            <div className="min-w-0">
-              <div className="text-[0.68rem] font-semibold uppercase leading-tight text-[color:var(--trade-rust-deep)] opacity-80 md:text-[0.72rem]">
-                Default tag
-              </div>
-              <div className="mt-1 truncate text-sm font-semibold leading-none text-[color:var(--trade-blue)]">
-                #{tagMetadata.slug}
-              </div>
-            </div>
-            <div className="shrink-0 text-right">
-              <div className="text-[0.68rem] font-semibold uppercase leading-tight text-[color:var(--trade-rust-deep)] opacity-80 md:text-[0.72rem]">
-                Total uses
-              </div>
-              <div className="mt-1 text-sm font-semibold leading-none text-[color:var(--trade-charcoal)]">
-                {pluralize(totalTagUses, "mention")}
-              </div>
-            </div>
-          </div>
-        </li>
-        {displayNames.map((variant) => (
-          <li
-            key={variant.displayName}
-            className="min-w-0 rounded-xl border border-[color:var(--trade-border)] bg-white px-3.5 py-3"
-          >
-            <div className="truncate text-sm font-semibold text-[color:var(--trade-charcoal)]">
-              {variant.displayName}
-            </div>
-            <div className="mt-1 text-xs font-medium leading-snug text-[color:var(--trade-muted)]">
-              {pluralize(variant.count, "mention")} across{" "}
-              {pluralize(variant.chronicleCount, "chronicle")}
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      {displayNames.length === 0 ? (
-        <p className="mt-4 text-sm leading-6 text-[color:var(--trade-muted)]">
-          No Chronicle display names found for this clan tag yet.
-        </p>
-      ) : null}
-    </Card>
-  );
-}
 
 export default async function Page({ params }: PageProps) {
   const { slug } = await params;
@@ -291,16 +216,10 @@ export default async function Page({ params }: PageProps) {
       </div>
       <div id="clan-chronicles" className="scroll-mt-24 space-y-5">
         {chronicleTagMetadata ? (
-          <ClanChronicleDisplayNamesSection
-            tagMetadata={chronicleTagMetadata}
-            displayNames={chronicleDisplayNames}
-          />
-        ) : null}
-        {chronicleTagMetadata ? (
-          <SquadMemberPosts
+          <ProfileChronicles
             tag={chronicleTagMetadata.slug}
+            displayNames={chronicleDisplayNames}
             posts={taggedChronicles}
-            includesAffiliatedMembers={inheritedHomieTags.length > 0}
           />
         ) : null}
       </div>

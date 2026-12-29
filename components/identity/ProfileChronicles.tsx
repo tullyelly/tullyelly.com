@@ -1,0 +1,44 @@
+import { EmbeddedChronicles } from "@/app/shaolin/_components/ChronicleListClient";
+import type { getIdentityTaggedPosts } from "@/lib/identity-chronicles";
+import type { ChronicleTagDisplayName } from "@/lib/chronicle-person-tags";
+
+export default function ProfileChronicles({
+  posts,
+  displayNames,
+  tag,
+}: {
+  posts: Awaited<ReturnType<typeof getIdentityTaggedPosts>>;
+  displayNames?: ChronicleTagDisplayName[];
+  tag: string;
+}) {
+  const total = displayNames?.reduce((n, d) => n + d.count, 0);
+  return (
+    <section className="space-y-3">
+      <h2 className="text-xl font-semibold">In the Chronicles</h2>
+      {displayNames && (
+        <details className="rounded-lg border p-3 [overflow-wrap:anywhere]">
+          <summary className="cursor-pointer font-medium">
+            Names I’ve used · #{tag} ·{" "}
+            <span>
+              {total} mention{total === 1 ? "" : "s"}
+            </span>
+          </summary>
+          <ul className="mt-2 space-y-1 text-sm">
+            {displayNames.map((d) => (
+              <li key={d.displayName}>
+                <strong>{d.displayName}</strong> ·{" "}
+                <span>
+                  {d.count} mention{d.count === 1 ? "" : "s"} across{" "}
+                  {d.chronicleCount} chronicle
+                  {d.chronicleCount === 1 ? "" : "s"}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {!displayNames.length && <p>No recorded names yet.</p>}
+        </details>
+      )}
+      <EmbeddedChronicles rows={posts} />
+    </section>
+  );
+}

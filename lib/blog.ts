@@ -8,6 +8,8 @@ export type RecentBlogPost = {
 };
 
 export type TaggedPost = {
+  alterEgo?: import("./alterEgo").AlterEgo;
+  infinityStone?: boolean;
   slug: string;
   title: string;
   summary: string;
@@ -110,6 +112,8 @@ export function getTaggedPostsForTags(tags: readonly string[]): TaggedPost[] {
       slug: post.slug,
       title: post.title,
       summary: post.summary ?? "",
+      alterEgo: post.resolvedAlterEgo as import("./alterEgo").AlterEgo,
+      infinityStone: post.infinityStone,
       date: post.date,
       url: post.url,
       tags: (post.tags ?? []).map((t) => t.toLowerCase()),
