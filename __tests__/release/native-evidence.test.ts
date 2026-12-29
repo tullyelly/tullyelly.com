@@ -92,6 +92,18 @@ function evidence() {
   };
 }
 
+test("release evidence accepts 550 publication assets and rejects 551", () => {
+  const base = evidence();
+  const assets = Array.from({ length: 550 }, (_, i) => ({
+    path: `/images/${i}.webp`,
+    sha256: "a".repeat(64),
+  }));
+  const input = { ...base, publication: { ...base.publication, assets } };
+  expect(validateNativeEvidence(input).publication.assets).toHaveLength(550);
+  assets.push({ path: "/images/extra.webp", sha256: "b".repeat(64) });
+  expect(() => validateNativeEvidence(input)).toThrow();
+});
+
 test("changed paths accept dynamic Next.js routes and reject unsafe characters", () => {
   const changedPaths = [
     "app/cardattack/clans/[slug]/page.tsx",

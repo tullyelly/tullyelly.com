@@ -78,7 +78,7 @@ Keep all local recovery copies. Retry the audit after recovery.
 Preflight requires verified history and excludes uncommitted edits. A missing
 baseline stops preflight even if all public bytes passed. Refresh the checkout
 and production identity and rerun against the exact intended commit. Above 100
-Chronicles or 500 distinct assets, choose a smaller release target. Splitting
+Chronicles or 550 distinct assets, choose a smaller release target. Splitting
 commits inside the same release leaves the aggregate unchanged. The protected
 workflow still reconstructs the plan from the verified provider baseline and
 checks staging and production. A successful preflight grants no authorization.
