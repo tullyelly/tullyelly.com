@@ -1,3 +1,4 @@
+import { navigationProjects } from "./scripts/browser-projects";
 import { defineConfig } from "@playwright/test";
 
 // Only bundled, routed fixtures. No app server, global setup or seed.
@@ -5,16 +6,12 @@ export default defineConfig({
   webServer: undefined,
   testDir: "./tests/browser",
   // Isolate Vite and Tailwind module caches between fixture bundles.
-  projects: [
-    "lost",
-    "facelift",
-    "chart-sizing",
-    "reading-return",
-    "optimus",
-  ].map((name) => ({ name, testMatch: name + ".spec.ts" })),
+  projects: navigationProjects,
   workers: 1,
   reporter: "list",
   use: {
+    offline: true,
+    serviceWorkers: "block",
     browserName:
       process.env.ENGINE === "firefox"
         ? "firefox"
@@ -23,7 +20,10 @@ export default defineConfig({
           : "chromium",
     launchOptions: {
       executablePath:
-        process.env.BROWSER_PATH ?? process.env.PLAYWRIGHT_CHROME_PATH,
+        process.env.BROWSER_PATH ??
+        (["firefox", "webkit"].includes(process.env.ENGINE ?? "")
+          ? undefined
+          : process.env.PLAYWRIGHT_CHROME_PATH),
     },
   },
 });

@@ -1,4 +1,8 @@
-import { checkReturn } from "./navigation-assertion.mjs";
+import {
+  checkReturn,
+  stablePosition,
+  returnEvidence,
+} from "./navigation-assertion.mjs";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "@playwright/test";
 
@@ -30,7 +34,10 @@ for (const width of [390, 1440]) {
     const el = page.locator(selector).first();
     await el.waitFor({ state: "attached" });
     await page.evaluate(() => document.fonts.ready.then(() => true));
-    await page.waitForTimeout(950);
+    await stablePosition(
+      () => snapshot(el),
+      (ms) => page.waitForTimeout(ms),
+    );
     return el;
   }
   async function snapshot(el) {
@@ -102,7 +109,17 @@ for (const width of [390, 1440]) {
         try {
           await page.waitForURL(point.url);
           const after = await snapshot(await settled(selector));
-          console.log(engine, width, direction, index, after);
+          console.log(
+            index,
+            returnEvidence(
+              engine,
+              page.viewportSize(),
+              "live read-only",
+              direction,
+              point,
+              after,
+            ),
+          );
           assert.equal(after.sort, point.sort, "directory sort");
           assert.equal(after.chart, point.chart, "chart date");
           checkReturn(point, after);

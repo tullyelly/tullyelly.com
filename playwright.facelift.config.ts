@@ -5,6 +5,8 @@ export default defineConfig({
   reporter: "list",
   workers: 1,
   use: {
+    offline: true,
+    serviceWorkers: "block",
     ...devices["Desktop Chrome"],
     launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROME_PATH },
   },

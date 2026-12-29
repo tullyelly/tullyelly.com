@@ -1,5 +1,6 @@
 import "./lib/dns-polyfill.js";
 import { defineConfig, devices } from "@playwright/test";
+import { connectedSpecs } from "./scripts/browser-projects";
 import { loadTarget } from "./scripts/e2e-target.mjs";
 
 const effectiveDatabaseUrl = loadTarget(process.env);
@@ -54,7 +55,7 @@ const webServerEnv = {
 
 export default defineConfig({
   testDir: ".",
-  testMatch: ["e2e/**/*.spec.ts", "tests/**/*.spec.ts"],
+  ...connectedSpecs,
   reporter: [["html", { open: "never" }], ["list"]],
   retries: 1,
   use: {

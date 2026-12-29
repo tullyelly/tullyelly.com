@@ -1,3 +1,4 @@
+import { fixtureOptions } from "./fixture-options";
 import { test, expect } from "@playwright/test";
 import path from "node:path";
 
@@ -5,9 +6,8 @@ let script: string, css: string;
 test.beforeAll(async () => {
   const { build } = await import("vite");
   const result = await build({
-    configFile: false,
+    ...fixtureOptions,
     css: { postcss: { plugins: [] } },
-    envDir: false,
     resolve: {
       alias: {
         // Vite 8 wraps the CommonJS next/image default twice. Use the same Image via its named export.

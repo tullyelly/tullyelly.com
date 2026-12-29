@@ -1,3 +1,4 @@
+import { fixtureOptions } from "./fixture-options";
 import { renderFamProfiles } from "./lost-fam";
 import { test, expect, type Page } from "@playwright/test";
 import path from "node:path";
@@ -26,11 +27,14 @@ test.beforeAll(async ({ browser }) => {
   const { build } = await import("vite");
   const { default: tailwind } = await import("@tailwindcss/postcss");
   const result = await build({
-    configFile: false,
-    envDir: false,
+    ...fixtureOptions,
     css: { postcss: { plugins: [tailwind()] } },
     resolve: {
       alias: [
+        {
+          find: /^next\/image$/,
+          replacement: path.resolve("tests/browser/fixtures/next-image.ts"),
+        },
         // Keep the actual server pane. The interactive site chrome and data
         // providers have separate tests and are not loaded by this fixture.
         {

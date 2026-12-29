@@ -172,6 +172,26 @@ Install browsers with `npm run test:e2e:install`.
 Agents must not start the dev server; coordinate any needed local browser harness
 with the user. Report browser tests as unavailable when prerequisites are absent.
 
+### Offline Playwright
+
+Use `npm run test:offline` for the five navigation projects (Lost, facelift,
+chart-sizing, reading-return and Optimus) followed by Chromium motion. These
+routed fixtures block external network access and service workers. They do
+not use the connected configuration, seed, env files or a running server.
+The connected suite retains e2e and tests specs outside tests/browser.
+Use `npm run test:navigation -- --project optimus` or `npm run test:motion`
+for one fixture. Standalone Lost, facelift and chart configs retain their
+Desktop Chrome device settings and the chart viewport. Keep test:charts
+for its repository-local browser path.
+
+Prepare content once before Lost or facelift (including broad discovery).
+Use `npm run prepare:content` if the current baseline has not done so.
+Missing generated inputs or browser binaries must fail the selected check.
+Use installed Playwright browsers, or set PLAYWRIGHT_BROWSERS_PATH to the
+existing installation. BROWSER_PATH must match the selected navigation engine.
+Run `npm run test:navigation -- --list` and `npm run test:motion -- --list`
+to inspect offline discovery without starting an app.
+
 ### Animation motion preference
 
 `PLAYWRIGHT_BROWSERS_PATH=.pw-browsers npx playwright test --config
@@ -486,9 +506,9 @@ ten Back and ten Forward steps at two widths, disables session storage at 390,
 and checks focus, next Tab, selection and a fresh tab.
 
 ```sh
-PLAYWRIGHT_BROWSERS_PATH=.pw-browsers npx playwright test --config playwright.navigation.config.ts
-ENGINE=firefox npx playwright test --config playwright.navigation.config.ts --project reading-return
-ENGINE=webkit npx playwright test --config playwright.navigation.config.ts --project reading-return
+npm run test:reading
+npm run test:reading:firefox
+npm run test:reading:webkit
 ```
 
 For a running authorized application set ORIGIN to its public origin and use
@@ -509,3 +529,70 @@ keyboard links, a Homies sort, a detail, two dates on the same Chronicle
 and ten traversals each way. A missing selection or missing route fails
 the check. These scripts never center a target during return assertions.
 See [measurements and limits](navigation-evidence.md).
+
+### Choosing extra checks (WU-1620)
+
+Run `npm run checks:extra` for a read-only preview or
+`npm run --silent checks:extra -- --json` for automation. Set
+`PLAYWRIGHT_BROWSERS_PATH=.pw-browsers` for repository-local engines.
+The preview compares the local origin/main merge base (or FORMAT_CHECK_BASE),
+HEAD, index, working tree and unignored new files. Actions uses the PR base
+or push before SHA. Missing history and unfamiliar paths broaden selection.
+An empty diff selects no extras. Preview never fetches or determines release
+eligibility. The production profile selector, hooks and CI remain authoritative.
+
+Menu/search selects Vitest and facelift, collections add chart sizing,
+Chronicle imagery includes Lost, Optimus and reading journeys, and tooling
+selects Node fixtures. Shared dependencies combine projects. Application lint
+includes docs:check. WU-1531 images:verify-affected retains remote selection.
+Connected SEO, seeded E2E and database integration remain owner-operated.
+
+### Running extra checks (WU-1621)
+
+Use `npm run checks:extra -- --run` or add `--json` with npm's
+`--silent` option. Run from a reviewed checkout. The runner rebuilds the
+plan, runs each selected offline command once with SKIP_DB and an environment
+allowlist, and discards subprocess output. Rerun a failed offline command
+from the preview for diagnostics. Content preparation writes generated files.
+Changed inputs invalidate passes. Missing tools, cancellation, failures and
+owner gaps produce nonzero results. Never reuse a receipt to skip the
+required baseline, CI or hooks.
+
+### Interpreting selected coverage (WU-1622)
+
+The Jest results processor checks the current run's JSON summary and lcov
+against its start time and coverage map. Look for `Jest selected coverage`
+in application CI. For example, a run might show `"files":19`,
+`"metrics":{"lines":91.69}` and `"skipped":6`. These are selected files.
+Areas group by directory. Uncovered lists sampled zero-hit lines. Outside
+includes excluded TypeScript and other changed paths beyond instrumentation.
+Missing means selected but lacking a result. Deletes include rename sources.
+Unknown comparisons, stale artifacts and zero denominators cannot establish
+coverage. Absent instrumentation says nothing about behavioral testing.
+
+Extend collectCoverageFrom deliberately in jest.config.cjs, review ignores,
+add relevant tests and compare the next full run. The breakdown is advisory.
+Preserve thresholds and the lcov artifact. Report Vitest, Node and Playwright
+separately. Focused Chronicle checks make no coverage claim.
+
+### Browser return evidence (WU-1623)
+
+Reading fixtures attach expected and actual focus and position for each
+Back/Forward step with engine, viewport, checkout revision and source.
+Firefox and WebKit reject intercepted navigations in offline mode, so the
+fixture fulfills every request in memory and blocks sockets before enabling
+navigation there. The live read-only scripts emit the same evidence when
+separately authorized. Physical gestures remain unverified.
+
+The multi-step journey now shares the return probe's six stable intervals
+(100 ms each, 40 samples maximum). A steady target takes 700 ms of polling
+versus a fixed 950 ms wait. Simulated drift at 600 ms settled at 1200 ms
+and correctly failed at 9 px. Preserve the separate 900 ms dwell, media delay,
+2/8 px tolerances, next Tab, history, chart and sort assertions.
+
+Single local runs of both reading widths before and after evidence collection
+took 6.27 to 6.58 seconds in Chromium, 7.22 to 8.13 in Firefox and 7.36 to
+7.32 in WebKit (npm wall time, routed fixtures only). No live speedup inferred.
+WU-1587 owns the index. Keep story/passage (WU-1545/1609), filtered lists
+(WU-1557), identity search (WU-1567/1579), home/menu (WU-1587/1601) and
+physical devices (WU-1590) with their feature owners.
