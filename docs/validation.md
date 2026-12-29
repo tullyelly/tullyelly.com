@@ -391,6 +391,13 @@ ancestry, dirty tracked files or unsupported changes select full application
 validation. No force-fast switch exists. CI uses a full-history checkout and
 reruns selection on each exact PR/merged target.
 
+The anonymous www version request explicitly asks for JSON and identifies the
+validator. Redirects are refused. Stderr separates redirect, HTTP status,
+timeout, transport, invalid response or SHA, unavailable history and failed
+ancestry. The profile JSON stays unchanged. On the next ordinary eligible
+publication compare the selected baseline and target with independent release
+preparation. A local HTTP 200 cannot establish hosted access.
+
 `node --import tsx scripts/chronicle-profile.ts validate` rechecks the saved
 selection, prepares content once, requires manifest regeneration to match Git,
 compiles affected MDX, checks inference/assets and runs focused inference,

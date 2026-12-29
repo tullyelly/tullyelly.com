@@ -229,3 +229,17 @@ test("existing remote references stay eligible but catalog changes require appli
     f.dispose();
   }
 });
+
+test("a newly published Chronicle qualifies against the full baseline", () => {
+  const f = fixture();
+  try {
+    f.put("content/chronicles/second.mdx", f.source("A new story."));
+    f.commit();
+    expect(f.classify()).toMatchObject({
+      profile: "content",
+      chronicles: ["second"],
+    });
+  } finally {
+    f.dispose();
+  }
+});
