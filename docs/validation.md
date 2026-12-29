@@ -402,9 +402,35 @@ reruns selection on each exact PR/merged target.
 The anonymous www version request explicitly asks for JSON and identifies the
 validator. Redirects are refused. Stderr separates redirect, HTTP status,
 timeout, transport, invalid response or SHA, unavailable history and failed
-ancestry. The profile JSON stays unchanged. On the next ordinary eligible
-publication compare the selected baseline and target with independent release
-preparation. A local HTTP 200 cannot establish hosted access.
+ancestry. The profile JSON stays unchanged.
+
+### Production baseline when hosted CI receives HTTP 403
+
+Cloudflare Bot Fight Mode challenged the anonymous request in
+[PR 797](https://github.com/tullyelly/tullyelly.com/actions/runs/52434188159/job/162200987924).
+Only a 403 in hosted CI can use the separate
+[production identity workflow](../.github/workflows/ci-production-identity.yml).
+GitHub starts this workflow on the default branch when CI is requested. It runs
+in parallel with checkout and install. The first job uses only the pinned main
+checkout and the existing read credential. It checks the configured team,
+project, READY production deployment, revision and both aliases, then reads
+the production target again. A second job publishes just the SHA in its name.
+
+The selector anonymously reads public GitHub Actions metadata. It requires one
+successful first attempt of the expected main workflow matching the CI run ID
+and triggering head (second parent of the checked-out PR merge or the pushed
+main SHA). Both jobs must belong to that observer run and revision. The 180 s
+limit starts at workflow creation, including queue time. This bounds the age
+of the observation, but production can move afterwards. Reruns, missing or late
+results, API limits, ambiguous identity and drift leave the full gate in place.
+No polling, prior receipt, artifact download or caller-supplied baseline is used.
+The classifier still compares production to the entire checked-out target.
+
+GitHub requires the observer on main before it can run. On the next ordinary
+eligible change check for `CI production identity: verified` after a 403,
+compare the selected SHA and exact diff on PR and main, and compare the
+independent provider lookup during the next authorized release. Investigate
+any divergence against the timing of promotions or rollbacks.
 
 `node --import tsx scripts/chronicle-profile.ts validate` rechecks the saved
 selection, prepares content once, requires manifest regeneration to match Git,

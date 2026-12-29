@@ -1,0 +1,55 @@
+name: CI production identity
+run-name: Identity for CI ${{ github.event.workflow_run.id }} ${{ github.event.workflow_run.head_sha }}
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [requested]
+
+permissions: {}
+
+jobs:
+  observe:
+    if: >-
+      github.repository == 'tullyelly/tullyelly.com' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.workflow_run.path == '.github/workflows/ci.yml' &&
+      github.event.workflow_run.run_attempt == 1 &&
+      (github.event.workflow_run.event == 'pull_request' ||
+       (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    environment:
+      name: release-dispatch
+      deployment: false
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.identity.outputs.sha }}
+    steps:
+      # workflow_run uses the default branch SHA. Never use the triggering checkout.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.nvmrc
+            /scripts/read-ci-production.mjs
+            /scripts/release/production-identity.mjs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+          package-manager-cache: false
+      - id: identity
+        run: node scripts/read-ci-production.mjs
+        env:
+          VERCEL_RELEASE_READ_TOKEN: ${{ secrets.VERCEL_RELEASE_READ_TOKEN }}
+
+  revision:
+    needs: observe
+    name: Production ${{ needs.observe.outputs.sha }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    steps:
+      - run: echo "Production identity checked"

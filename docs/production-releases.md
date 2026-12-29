@@ -135,7 +135,12 @@ account cannot restrict a token to one project, document that actual scope. Keep
 Do not copy the local owner's Vercel login or expand permissions silently.
 
 The pre-gate evidence step needs a separate `VERCEL_RELEASE_READ_TOKEN` in the
-main-only `release-dispatch` environment. Vercel's documented
+main-only `release-dispatch` environment. The separate
+[CI identity workflow](validation.md#production-baseline-when-hosted-ci-receives-http-403)
+uses the same read-only credential on trusted main. It shares the deployment
+and alias checks with preparation. Release preparation always reads fresh
+provider metadata and classifies independently. CI job names and prior
+receipts cannot authorize a release. Vercel's documented
 [access-token selector](https://vercel.com/kb/guide/how-do-i-use-a-vercel-api-access-token)
 scopes access to a team; it does not promise arbitrary read permissions or a
 project-only token. The owner must use a principal with a suitable read-only role,
