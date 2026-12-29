@@ -134,5 +134,13 @@
     "height": 2550,
     "bytes": 788848,
     "sha256": "60ba4054be728a026d60d233ebff2ed3bf30f1ad925d7463d773bcbc569c926e"
+  },
+  {
+    "src": "/images/optimus/wings/cold.webp",
+    "key": "images/optimus/wings/cold.2bb3401dea914e22a8465e94a8382a580aac13422dc295dda35df23b8b530319.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 424248,
+    "sha256": "2bb3401dea914e22a8465e94a8382a580aac13422dc295dda35df23b8b530319"
   }
 ]
