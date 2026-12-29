@@ -1384,6 +1384,142 @@
     "sha256": "fb0824ae9bad15b3b37086413504b13b42082812083e85b4462b1f610e5ab8dc"
   },
   {
+    "src": "/images/optimus/more-bucks/961193/961193.webp",
+    "key": "images/optimus/more-bucks/961193/961193.e1206d248a92d0d1322281d754f9c01af98e41d2eaa5facd9d6b3d8236e1c02f.webp",
+    "width": 1920,
+    "height": 1117,
+    "bytes": 94374,
+    "sha256": "e1206d248a92d0d1322281d754f9c01af98e41d2eaa5facd9d6b3d8236e1c02f"
+  },
+  {
+    "src": "/images/optimus/more-bucks/961193/metal.webp",
+    "key": "images/optimus/more-bucks/961193/metal.58e0fb3f18405ecbd68f6767a3c697fa60983ce20a34e31b4be808f9608f5717.webp",
+    "width": 1920,
+    "height": 2672,
+    "bytes": 822074,
+    "sha256": "58e0fb3f18405ecbd68f6767a3c697fa60983ce20a34e31b4be808f9608f5717"
+  },
+  {
+    "src": "/images/optimus/more-bucks/961193/yao-lin.webp",
+    "key": "images/optimus/more-bucks/961193/yao-lin.278e9a9dab5264a071e738f3c2719d16fa4df8ec058e9e826d7cc26c2ffc25af.webp",
+    "width": 1920,
+    "height": 1386,
+    "bytes": 262518,
+    "sha256": "278e9a9dab5264a071e738f3c2719d16fa4df8ec058e9e826d7cc26c2ffc25af"
+  },
+  {
+    "src": "/images/optimus/more-bucks/962086/962086-back.webp",
+    "key": "images/optimus/more-bucks/962086/962086-back.56c323f3078522d8e9b9a2d245028d131b299f308aab002fbccaf7e0d048e373.webp",
+    "width": 1920,
+    "height": 854,
+    "bytes": 41274,
+    "sha256": "56c323f3078522d8e9b9a2d245028d131b299f308aab002fbccaf7e0d048e373"
+  },
+  {
+    "src": "/images/optimus/more-bucks/962086/962086-front.webp",
+    "key": "images/optimus/more-bucks/962086/962086-front.415d5e2474366924dd9234332e3661290b80cfe03a17c6818e126b312046e5ad.webp",
+    "width": 1920,
+    "height": 885,
+    "bytes": 57426,
+    "sha256": "415d5e2474366924dd9234332e3661290b80cfe03a17c6818e126b312046e5ad"
+  },
+  {
+    "src": "/images/optimus/more-bucks/962086/962086.webp",
+    "key": "images/optimus/more-bucks/962086/962086.12b1e9db7cff6a1538fcfe3144b6d1dedd64fa5809ea53b559f47f4e0a09fc84.webp",
+    "width": 1920,
+    "height": 847,
+    "bytes": 220110,
+    "sha256": "12b1e9db7cff6a1538fcfe3144b6d1dedd64fa5809ea53b559f47f4e0a09fc84"
+  },
+  {
+    "src": "/images/optimus/more-bucks/962086/joker-plus.webp",
+    "key": "images/optimus/more-bucks/962086/joker-plus.8480e2b8ff1e4256bd39be193f54eca1a7126f00be714be0788ecfa3b938633c.webp",
+    "width": 1920,
+    "height": 2467,
+    "bytes": 490816,
+    "sha256": "8480e2b8ff1e4256bd39be193f54eca1a7126f00be714be0788ecfa3b938633c"
+  },
+  {
+    "src": "/images/optimus/more-bucks/962086/the-rest.webp",
+    "key": "images/optimus/more-bucks/962086/the-rest.1d01d4fae998a9dee05fab31e1e8b87e6fdaa30b3ef81bb96028683f35446a6e.webp",
+    "width": 1920,
+    "height": 1921,
+    "bytes": 425072,
+    "sha256": "1d01d4fae998a9dee05fab31e1e8b87e6fdaa30b3ef81bb96028683f35446a6e"
+  },
+  {
+    "src": "/images/optimus/more-bucks/champs/bobby.webp",
+    "key": "images/optimus/more-bucks/champs/bobby.4f9ec1cc2d0e9136b4ab75583e0e064f4cc2d437c7d52f8d3dea448844a299c6.webp",
+    "width": 1920,
+    "height": 1782,
+    "bytes": 572372,
+    "sha256": "4f9ec1cc2d0e9136b4ab75583e0e064f4cc2d437c7d52f8d3dea448844a299c6"
+  },
+  {
+    "src": "/images/optimus/more-bucks/champs/jrue.webp",
+    "key": "images/optimus/more-bucks/champs/jrue.405bfd5a38b94a349675b73185a6f66e85f477db52b52807708bad9353b55463.webp",
+    "width": 1920,
+    "height": 2631,
+    "bytes": 508644,
+    "sha256": "405bfd5a38b94a349675b73185a6f66e85f477db52b52807708bad9353b55463"
+  },
+  {
+    "src": "/images/optimus/more-bucks/champs/khris.webp",
+    "key": "images/optimus/more-bucks/champs/khris.4e8a954ca593523231fcecdb62977c1e65bf2282af612602527e46628144cc91.webp",
+    "width": 1920,
+    "height": 1911,
+    "bytes": 511228,
+    "sha256": "4e8a954ca593523231fcecdb62977c1e65bf2282af612602527e46628144cc91"
+  },
+  {
+    "src": "/images/optimus/more-bucks/champs/pat.webp",
+    "key": "images/optimus/more-bucks/champs/pat.d31948a1c0108d85168d2f5371e761de1398972a39d8e7a9bc333c014497aceb.webp",
+    "width": 1588,
+    "height": 3881,
+    "bytes": 491038,
+    "sha256": "d31948a1c0108d85168d2f5371e761de1398972a39d8e7a9bc333c014497aceb"
+  },
+  {
+    "src": "/images/optimus/more-bucks/champs/splash-mountain.webp",
+    "key": "images/optimus/more-bucks/champs/splash-mountain.87e048e4213be649fce0e76a9d0a0ff5a73fc6ab01eb82a31452374b1822b844.webp",
+    "width": 1920,
+    "height": 2581,
+    "bytes": 645410,
+    "sha256": "87e048e4213be649fce0e76a9d0a0ff5a73fc6ab01eb82a31452374b1822b844"
+  },
+  {
+    "src": "/images/optimus/more-bucks/giannis-auto.webp",
+    "key": "images/optimus/more-bucks/giannis-auto.b31ca2d2daeca482a65d1d6c7fbce6e3cf83dbe6f84855b8811c17fc7a7da1cc.webp",
+    "width": 1652,
+    "height": 4080,
+    "bytes": 480602,
+    "sha256": "b31ca2d2daeca482a65d1d6c7fbce6e3cf83dbe6f84855b8811c17fc7a7da1cc"
+  },
+  {
+    "src": "/images/optimus/more-bucks/the-rest/hof.webp",
+    "key": "images/optimus/more-bucks/the-rest/hof.c89d620c1e62f2109693a63c36d3128c81bca25bc8398fbc747b27f3ec804993.webp",
+    "width": 1920,
+    "height": 2780,
+    "bytes": 483952,
+    "sha256": "c89d620c1e62f2109693a63c36d3128c81bca25bc8398fbc747b27f3ec804993"
+  },
+  {
+    "src": "/images/optimus/more-bucks/the-rest/vets.webp",
+    "key": "images/optimus/more-bucks/the-rest/vets.3310d8e9a87367b6a0fef19143485166b70f889c8d40251f79fee9aa377f054f.webp",
+    "width": 1920,
+    "height": 1839,
+    "bytes": 499544,
+    "sha256": "3310d8e9a87367b6a0fef19143485166b70f889c8d40251f79fee9aa377f054f"
+  },
+  {
+    "src": "/images/optimus/more-bucks/the-rest/wasted-youth.webp",
+    "key": "images/optimus/more-bucks/the-rest/wasted-youth.c704cc91be98826e5c15fc0168a566ce9a86510d23a02ac6fff1cc7600f19d34.webp",
+    "width": 1920,
+    "height": 2581,
+    "bytes": 587538,
+    "sha256": "c704cc91be98826e5c15fc0168a566ce9a86510d23a02ac6fff1cc7600f19d34"
+  },
+  {
     "src": "/images/optimus/reboot/20260118_170401-IMG_STYLE.webp",
     "key": "images/optimus/reboot/20260118_170401-IMG_STYLE.37e63574e7678dabb1a231e4f88aceaa1d9aeedeb8d0e267b343d4a09a6628a3.webp",
     "width": 864,
