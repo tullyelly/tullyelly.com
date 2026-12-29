@@ -3,7 +3,14 @@ import { appendFileSync } from "node:fs";
 
 const heartbeatIntervalMs = 30_000;
 
-function runCommand(label, command, args, startedAt, envOverrides) {
+export function runCommand(
+  label,
+  command,
+  args,
+  startedAt,
+  envOverrides,
+  { quiet = false, signal } = {},
+) {
   return new Promise((resolve) => {
     // npm.cmd needs a shell on Windows. Reuse the launching npm CLI instead,
     // keeping paths and arguments literal on every platform.
@@ -12,22 +19,25 @@ function runCommand(label, command, args, startedAt, envOverrides) {
       command = process.execPath;
     }
     const child = spawn(command, args, {
-      stdio: "inherit",
+      stdio: quiet ? "ignore" : "inherit",
+      signal,
       shell: false,
-      env: { ...process.env, ...envOverrides },
+      env: quiet ? envOverrides : { ...process.env, ...envOverrides },
     });
-    const heartbeat = setInterval(() => {
-      const seconds = Math.round((Date.now() - startedAt) / 1000);
-      console.log(`... ${label} still running (${seconds}s)`);
-    }, heartbeatIntervalMs);
+    const heartbeat = quiet
+      ? undefined
+      : setInterval(() => {
+          const seconds = Math.round((Date.now() - startedAt) / 1000);
+          console.log(`... ${label} still running (${seconds}s)`);
+        }, heartbeatIntervalMs);
 
     child.on("error", (error) => {
       clearInterval(heartbeat);
       const code = ["ENOENT", "EACCES", "EPERM"].includes(error.code)
         ? error.code
         : "SPAWN_ERROR";
-      console.error(`${label}: command could not start (${code}).`);
-      resolve({ status: 1, signal: null });
+      if (!quiet) console.error(`${label}: command could not start (${code}).`);
+      resolve({ status: 1, signal: signal?.aborted ? "SIGINT" : null, code });
     });
     child.on("exit", (status, signal) => {
       clearInterval(heartbeat);

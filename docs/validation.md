@@ -546,3 +546,14 @@ Chronicle imagery includes Lost, Optimus and reading journeys, and tooling
 selects Node fixtures. Shared dependencies combine projects. Application lint
 includes docs:check. WU-1531 images:verify-affected retains remote selection.
 Connected SEO, seeded E2E and database integration remain owner-operated.
+
+### Running extra checks (WU-1621)
+
+Use `npm run checks:extra -- --run` or add `--json` with npm's
+`--silent` option. Run from a reviewed checkout. The runner rebuilds the
+plan, runs each selected offline command once with SKIP_DB and an environment
+allowlist, and discards subprocess output. Rerun a failed offline command
+from the preview for diagnostics. Content preparation writes generated files.
+Changed inputs invalidate passes. Missing tools, cancellation, failures and
+owner gaps produce nonzero results. Never reuse a receipt to skip the
+required baseline, CI or hooks.

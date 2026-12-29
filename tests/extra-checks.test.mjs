@@ -97,3 +97,49 @@ test("read-only local and CI comparison includes both sides of moves", (t) => {
   );
   assert.equal(git("status", "--porcelain"), before);
 });
+import { runExtras } from "../scripts/run-extras.mjs";
+test("reports gaps and interrupts without emitting command output", async () => {
+  const signal = new AbortController().signal;
+  const preview = () => plan(["app/menu/page.tsx", "components/search.tsx"]);
+  const calls = [];
+  const report = await runExtras(
+    signal,
+    async (id, tool, args, started, env) => {
+      assert.equal(env.SKIP_DB, "true");
+      calls.push(id);
+      return { status: id === "prepare:content" ? 1 : 0, stdout: "PRIVATE" };
+    },
+    preview,
+  );
+  assert.equal(report.outcome, "failed");
+  assert.ok(!JSON.stringify(report).includes("PRIVATE"));
+  assert.equal(calls.filter((id) => id === "prepare:content").length, 1);
+  assert.ok(!calls.includes("test:e2e"));
+  assert.equal(
+    report.results.find((r) => r.id === "facelift").status,
+    "skipped",
+  );
+  for (const [result, status] of [
+    [{ signal: "SIGINT" }, "interrupted"],
+    [{ code: "ENOENT" }, "missing"],
+    [{ status: 0 }, "passed"],
+  ]) {
+    const r = await runExtras(
+      signal,
+      async () => result,
+      () => plan(["docs/sample.md"]),
+    );
+    assert.equal(r.results[0].status, status);
+  }
+  let revision = 0;
+  assert.equal(
+    (
+      await runExtras(
+        signal,
+        async () => ({ status: 0 }),
+        () => ({ ...preview(), revision: revision++ }),
+      )
+    ).stale,
+    true,
+  );
+});

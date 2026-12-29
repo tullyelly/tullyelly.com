@@ -223,8 +223,28 @@ if (
   import.meta.url === pathToFileURL(resolve(process.argv[1])).href
 ) {
   const args = process.argv.slice(2);
-  if (args.some((a) => a !== "--json"))
-    throw Error("Expected --json or no options");
-  const plan = currentPlan();
-  console.log(args.includes("--json") ? JSON.stringify(plan) : describe(plan));
+  if (args.some((a) => !["--json", "--run"].includes(a)))
+    throw Error("Expected --run or --json");
+  const json = args.includes("--json");
+  if (args.includes("--run")) {
+    const { runExtras } = await import("./run-extras.mjs");
+    const controller = new AbortController();
+    for (const name of ["SIGINT", "SIGTERM"])
+      process.once(name, () => controller.abort());
+    const report = await runExtras(controller.signal, undefined, currentPlan);
+    console.log(
+      json
+        ? JSON.stringify(report)
+        : [
+            `Provisional ${report.revision ?? "unknown"} • ${report.outcome}`,
+            ...report.results.map(
+              (r) => `${r.id} ${r.status} (${r.durationMs}ms) • ${r.reason}`,
+            ),
+          ].join("\n"),
+    );
+    if (report.outcome !== "passed") process.exitCode = 1;
+  } else {
+    const plan = currentPlan();
+    console.log(json ? JSON.stringify(plan) : describe(plan));
+  }
 }
