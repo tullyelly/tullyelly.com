@@ -1,3 +1,4 @@
+import CratesDirectory from "@/components/theabbott/CratesDirectory";
 import { fireEvent, render, screen } from "@testing-library/react";
 import ChronicleListClient, {
   EmbeddedChronicles,
@@ -207,4 +208,41 @@ it("isolates lists, clamps stale pages and preserves host fields", () => {
   fireEvent.click(screen.getAllByText("Reset Chronicles")[0]);
   expect(location.hash).toBe("#records");
   expect(screen.getAllByText("Page 1 of 2 • 12 total")).toHaveLength(2);
+});
+
+it("keeps real Crates controls and deep Chronicle state independent in both directions", () => {
+  window.history.replaceState(
+    null,
+    "",
+    "/theabbott/homies/doom?q=music&sort=title&page=2&pageSize=50&category=video&returnTo=%2Ftheabbott%2Fcrates&chronicles.page=2#identity-chronicles",
+  );
+  render(
+    <>
+      <CratesDirectory appearances={[]} artistNames={{}} />
+      <EmbeddedChronicles rows={rows} />
+    </>,
+  );
+  fireEvent.change(screen.getByLabelText("Sort music"), {
+    target: { value: "oldest" },
+  });
+  expect(screen.getByText("Page 2 of 2 • 12 total")).toBeVisible();
+  fireEvent.change(screen.getByLabelText("Search Chronicles"), {
+    target: { value: "unique" },
+  });
+  expect(screen.getByText("1 matching Chronicle")).toBeVisible();
+  expect(Object.fromEntries(new URLSearchParams(location.search))).toEqual({
+    q: "music",
+    sort: "oldest",
+    pageSize: "50",
+    category: "video",
+    returnTo: "/theabbott/crates",
+    "chronicles.q": "unique",
+  });
+  expect(location.hash).toBe("#identity-chronicles");
+});
+it("distinguishes missing data from an empty list", () => {
+  const view = render(<EmbeddedChronicles rows={null} />);
+  expect(screen.getByText("Chronicles are unavailable.")).toBeVisible();
+  view.rerender(<EmbeddedChronicles rows={[]} />);
+  expect(screen.getByText("No related Chronicles yet.")).toBeVisible();
 });

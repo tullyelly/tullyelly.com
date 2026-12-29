@@ -174,6 +174,7 @@ export function ChronicleRows({
       id={id}
       variant="bucks"
       aria-label="Chronicles table"
+      frameClassName="max-md:border-0 max-md:shadow-none"
       className="max-md:block max-md:w-full"
     >
       <THead variant="bucks" className="max-md:sr-only">
@@ -182,14 +183,14 @@ export function ChronicleRows({
         <TableHeaderCell intent="status">Alter Ego</TableHeaderCell>
         <TableHeaderCell intent="descriptive">Tags</TableHeaderCell>
       </THead>
-      <TBody className="max-md:block">
+      <TBody className="max-md:grid max-md:gap-3 max-md:[&>tr>td]:border-0">
         {rows.length ? (
           rows.map((row) => (
             <tr
               key={row.slug}
               id={id + "-" + row.slug}
               data-result-key={id + "-" + row.slug}
-              className="max-md:grid max-md:grid-cols-2 max-md:border-b max-md:p-2"
+              className="max-md:grid max-md:grid-cols-2 max-md:rounded-xl max-md:border max-md:bg-white max-md:p-1"
             >
               <TableCell className="align-top md:w-px md:whitespace-nowrap">
                 <time dateTime={row.date}>{fmtDate(row.date)}</time>
@@ -415,10 +416,12 @@ export default function ChronicleListClient({
 export function EmbeddedChronicles({
   rows,
   id = "chronicles",
+  tagDisplayNames,
   size = 10,
 }: {
   rows: ChronicleListRow[] | null;
   id?: string;
+  tagDisplayNames?: Record<string, string>;
   size?: number;
 }) {
   const params = new URLSearchParams(useDirectorySearch());
@@ -533,6 +536,7 @@ export function EmbeddedChronicles({
       )}
       <ChronicleRows
         id={id}
+        tagDisplayNames={tagDisplayNames}
         rows={matches.slice((page - 1) * limit, page * limit)}
         empty="No chronicles match these filters."
         connection={(r) => (

@@ -4,12 +4,14 @@ import type { ChronicleTagDisplayName } from "@/lib/chronicle-person-tags";
 
 export default function ProfileChronicles({
   posts,
+  identities,
   displayNames,
   tag,
 }: {
   posts: Awaited<ReturnType<typeof getIdentityTaggedPosts>>;
   displayNames?: ChronicleTagDisplayName[];
   tag: string;
+  identities?: { slug: string; displayName: string }[];
 }) {
   const total = displayNames?.reduce((n, d) => n + d.count, 0);
   return (
@@ -38,7 +40,13 @@ export default function ProfileChronicles({
           {!displayNames.length && <p>No recorded names yet.</p>}
         </details>
       )}
-      <EmbeddedChronicles rows={posts} />
+      <EmbeddedChronicles
+        rows={posts}
+        tagDisplayNames={
+          identities &&
+          Object.fromEntries(identities.map((i) => [i.slug, i.displayName]))
+        }
+      />
     </section>
   );
 }

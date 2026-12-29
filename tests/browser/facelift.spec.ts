@@ -8,17 +8,46 @@ let css: string;
 test.beforeAll(async () => {
   const { build } = await import("vite");
   const { default: tailwind } = await import("@tailwindcss/postcss");
-  const { title, url, date, summary, passages } = JSON.parse(
-    readFileSync(
-      ".contentlayer/generated/Post/chronicles__lost.mdx.json",
-      "utf8",
-    ),
-  );
+  const stories = ["lost", "madvillainy", "i-got-next"].map((slug) => {
+    const {
+      title,
+      url,
+      date,
+      summary,
+      passages,
+      tags,
+      resolvedAlterEgo,
+      infinityStone,
+    } = JSON.parse(
+      readFileSync(
+        ".contentlayer/generated/Post/chronicles__" + slug + ".mdx.json",
+        "utf8",
+      ),
+    );
+    return {
+      slug,
+      title,
+      url,
+      date,
+      summary,
+      passages,
+      tags,
+      resolvedAlterEgo,
+      infinityStone,
+    };
+  });
+  const slides = (
+    JSON.parse(readFileSync("lib/images/optimus-images-manifest.json", "utf8"))
+      .images as { src: string }[]
+  )
+    .filter((i) => i.src.includes("/madvillainy/859536/"))
+    .map((i, n) => ({ ...i, alt: "Trade photo " + (n + 1) }));
   const result = await build({
     ...fixtureOptions,
     css: { postcss: { plugins: [tailwind()] } },
     resolve: {
       alias: {
+        "next/image": path.resolve("tests/browser/fixtures/next-image.ts"),
         "contentlayer/generated": path.resolve(
           "tests/browser/fixtures/story-posts.ts",
         ),
@@ -47,7 +76,8 @@ test.beforeAll(async () => {
     },
     esbuild: { jsx: "automatic" },
     define: {
-      STORY_FIXTURE: JSON.stringify({ title, url, date, summary, passages }),
+      STORY_FIXTURE: JSON.stringify(stories),
+      SLIDES: JSON.stringify(slides),
       "process.env.NODE_ENV": JSON.stringify("production"),
       "process.env": "{}",
     },
@@ -924,5 +954,142 @@ for (const width of [390, 1440]) {
     } finally {
       await fresh.close();
     }
+  });
+}
+
+for (const width of [390, 1440]) {
+  test.describe("Connected Chronicles " + width, () => {
+    test.use({ hasTouch: width === 390, viewport: { width, height: 844 } });
+    test("review surfaces and trade galleries", async ({ page }, info) => {
+      await mount(page, "review/tag");
+      await page.route(
+        /(?:_next\/image|\/images\/optimus\/)/,
+        async (route) => {
+          const url = new URL(route.request().url());
+          const src = url.searchParams.get("url") ?? url.pathname;
+          if (
+            !/^\/images\/optimus\/madvillainy\/859536\/859536-[01]\.webp$/.test(
+              src,
+            )
+          )
+            return route.abort();
+          await new Promise((r) => setTimeout(r, 200));
+          await route.fulfill({
+            path: "public" + src,
+            contentType: "image/webp",
+          });
+        },
+      );
+      const save = async (name: string) => {
+        await expect(
+          page.getByRole("table", { name: "Chronicles table" }),
+        ).toHaveCount(1);
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+        await page.screenshot({
+          path: info.outputPath(name + "-" + width + ".png"),
+          fullPage: true,
+        });
+      };
+      await expect(
+        page.getByRole("link", { name: "#giannis antetokounmpo" }),
+      ).toBeVisible();
+      await save("tag");
+      const toggle = page
+        .locator("button[aria-expanded]")
+        .filter({ hasText: /^\+|Show fewer/ })
+        .first();
+      if (width === 390) await toggle.tap();
+      else await toggle.press("Enter");
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+      await toggle.press("Space");
+      await expect(toggle).toBeFocused();
+      for (const key of ["archive", "giannis", "bucks", "lulu", "artist"]) {
+        await page.goto("http://directory.test/review/" + key);
+        await save(key);
+        if (key === "giannis" || key === "bucks") {
+          await expect(
+            page.getByText(
+              key === "giannis" ? "Via #bucks-n-six" : "Via #freak",
+            ),
+          ).toBeVisible();
+          await page.getByLabel("Chronicle connection").selectOption("direct");
+          await page.reload();
+          await expect(page.getByLabel("Chronicle connection")).toHaveValue(
+            "direct",
+          );
+          await expect(
+            page.getByRole("link", { name: "lost", exact: true }),
+          ).toHaveCount(key === "bucks" ? 1 : 0);
+          if (key === "bucks") {
+            const lost = page.getByRole("link", { name: "lost", exact: true });
+            await lost.press("Enter");
+            await expect(page).toHaveURL(/shaolin\/lost$/);
+            await page.goBack();
+            await expect(lost).toBeFocused();
+            await expect(page.getByLabel("Chronicle connection")).toHaveValue(
+              "direct",
+            );
+            await page.goForward();
+            await expect(page).toHaveURL(/shaolin\/lost$/);
+          }
+        }
+      }
+      await page.goto(
+        "http://directory.test/cardattack/set-collector/2001-upper-deck",
+      );
+      await save("set");
+      const jump = page.getByRole("link", { name: /madvillainy.*859536/ });
+      await jump.press("Enter");
+      await expect(page).toHaveURL(/madvillainy#release-section-2$/);
+      await page.reload();
+      await expect(page.locator("#release-section-2")).toBeInViewport();
+      async function gallery() {
+        await page.getByTestId("folder-carousel-thumbnail").press("Enter");
+        const current = page
+          .getByRole("dialog")
+          .locator(".yarl__slide_current img")
+          .first();
+        for (const n of [0, 1]) {
+          if (n)
+            await page
+              .getByRole("dialog")
+              .getByRole("button", { name: "Next", exact: true })
+              .press("Enter");
+          await expect(current).toHaveAttribute(
+            "alt",
+            "Trade photo " + (n + 1),
+          );
+          await expect
+            .poll(() =>
+              current.evaluate((el) =>
+                decodeURIComponent((el as HTMLImageElement).currentSrc),
+              ),
+            )
+            .toContain("859536-" + n + ".webp");
+          await expect
+            .poll(() =>
+              current.evaluate((el) => (el as HTMLImageElement).naturalWidth),
+            )
+            .toBeGreaterThan(0);
+        }
+        await page.keyboard.press("Escape");
+      }
+      await gallery();
+      await page.getByRole("link", { name: "Trade timeline" }).press("Enter");
+      await gallery();
+      await page.goBack();
+      await page.goBack();
+      await expect(jump).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(
+        page
+          .locator("#chronicles-madvillainy")
+          .getByRole("link", { name: "#george" }),
+      ).toBeFocused();
+    });
   });
 }

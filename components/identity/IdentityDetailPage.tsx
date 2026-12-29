@@ -172,7 +172,11 @@ export default async function IdentityDetailPage({
         )}
       </div>
       <div id="identity-chronicles" className="scroll-mt-24">
-        <SquadMemberPosts tag={identity.slug} posts={posts} />
+        <SquadMemberPosts
+          identities={[identity, ...parentGroups, ...descendants]}
+          tag={identity.slug}
+          posts={posts}
+        />
       </div>
     </DataPageShell>
   );

@@ -217,6 +217,7 @@ export default async function Page({ params }: PageProps) {
       <div id="clan-chronicles" className="scroll-mt-24 space-y-5">
         {chronicleTagMetadata ? (
           <ProfileChronicles
+            identities={[chronicleTagMetadata, ...descendants]}
             tag={chronicleTagMetadata.slug}
             displayNames={chronicleDisplayNames}
             posts={taggedChronicles}

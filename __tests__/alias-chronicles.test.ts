@@ -88,7 +88,7 @@ test("usage aggregation preserves authored display text without duplicating peop
 });
 
 test("direct comes before inherited evidence even when a group tag occurs first", async () => {
-  const { identityEvidence } = await import("@/lib/identity-chronicles");
+  const { identityEvidence } = await import("@/lib/identity-evidence");
   const row = identityEvidence(
     {
       slug: "one",
@@ -105,7 +105,7 @@ test("direct comes before inherited evidence even when a group tag occurs first"
   expect(row.tags).toEqual(["cal", "group"]);
 });
 test("Lulu is a single direct match on lost without inheriting collection subjects", async () => {
-  const { identityEvidence } = await import("@/lib/identity-chronicles");
+  const { identityEvidence } = await import("@/lib/identity-evidence");
   const post = JSON.parse(
     (await import("node:fs")).readFileSync(
       ".contentlayer/generated/Post/chronicles__lost.mdx.json",
