@@ -1688,6 +1688,46 @@
     "sha256": "c704cc91be98826e5c15fc0168a566ce9a86510d23a02ac6fff1cc7600f19d34"
   },
   {
+    "src": "/images/optimus/naps/1083730.webp",
+    "key": "images/optimus/naps/1083730.92801139464059ea518a3a7d0839fdc783314cc6ffb38e55bfa97fb437bdd697.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 413140,
+    "sha256": "92801139464059ea518a3a7d0839fdc783314cc6ffb38e55bfa97fb437bdd697"
+  },
+  {
+    "src": "/images/optimus/naps/1085357/1085357-0.webp",
+    "key": "images/optimus/naps/1085357/1085357-0.d1c36c5cc5572d84824d74dd4f2f331def114451186c23c713a1ae58eece8725.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 971510,
+    "sha256": "d1c36c5cc5572d84824d74dd4f2f331def114451186c23c713a1ae58eece8725"
+  },
+  {
+    "src": "/images/optimus/naps/1085357/1085357-1.webp",
+    "key": "images/optimus/naps/1085357/1085357-1.d8676c47e18623ca0db27aa78e3f5401bd0ee1855546e0224f192926d0fbfd52.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 1205606,
+    "sha256": "d8676c47e18623ca0db27aa78e3f5401bd0ee1855546e0224f192926d0fbfd52"
+  },
+  {
+    "src": "/images/optimus/naps/fern.webp",
+    "key": "images/optimus/naps/fern.362b462a8d1da327044c66fcbbdcb002242ce23c82c89c943a2e951d73f167f9.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 168486,
+    "sha256": "362b462a8d1da327044c66fcbbdcb002242ce23c82c89c943a2e951d73f167f9"
+  },
+  {
+    "src": "/images/optimus/naps/theraflu.webp",
+    "key": "images/optimus/naps/theraflu.d180d3319da8800447c64ad3e04ffc02e6a5cda6c1dc0d1616eb9b9b4f2bc141.webp",
+    "width": 372,
+    "height": 253,
+    "bytes": 4938,
+    "sha256": "d180d3319da8800447c64ad3e04ffc02e6a5cda6c1dc0d1616eb9b9b4f2bc141"
+  },
+  {
     "src": "/images/optimus/no-bars/67/67-0.webp",
     "key": "images/optimus/no-bars/67/67-0.ada98888be2c5a896a770452355fab61a2018f23e227cc6b8db36dd805f0ebd9.webp",
     "width": 1920,
