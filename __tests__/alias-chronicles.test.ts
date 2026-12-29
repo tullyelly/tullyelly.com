@@ -104,3 +104,20 @@ test("direct comes before inherited evidence even when a group tag occurs first"
   expect(row.reasons).toEqual(["Direct #cal", "Via #group"]);
   expect(row.tags).toEqual(["cal", "group"]);
 });
+test("Lulu is a single direct match on lost without inheriting collection subjects", async () => {
+  const { identityEvidence } = await import("@/lib/identity-chronicles");
+  const post = JSON.parse(
+    (await import("node:fs")).readFileSync(
+      ".contentlayer/generated/Post/chronicles__lost.mdx.json",
+      "utf8",
+    ),
+  ) as import("@/lib/blog").TaggedPost;
+  expect(post.tags).toContain("lulu");
+  const row = identityEvidence(
+    { ...post, tags: [...post.tags, "lulu"] },
+    ["lulu"],
+    aliases,
+  );
+  expect(row.reasons).toEqual(["Direct #lulu"]);
+  expect(row.affiliated).toBe(false);
+});
