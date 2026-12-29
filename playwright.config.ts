@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 import { loadTarget } from "./scripts/e2e-target.mjs";
 
 const effectiveDatabaseUrl = loadTarget(process.env);
+if (!effectiveDatabaseUrl) throw new Error("Missing E2E test target.");
 const prepared =
   process.env.npm_lifecycle_event === "test:e2e" &&
   process.env.npm_config_ignore_scripts !== "true";

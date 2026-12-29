@@ -31,7 +31,7 @@ test("direct seed entry refuses before client creation and redacts client errors
       writeFileSync(join(root, ".env.test"), file);
       const r = spawnSync(process.execPath, ["seed.mjs"], {
         cwd: root,
-        env,
+        env: { NODE_ENV: "test", ...env },
         encoding: "utf8",
       });
       expect(r.stdout + r.stderr).not.toMatch(/fixture|postgres|127\.0\.0\.1/);
@@ -78,7 +78,7 @@ test("cold and reused lifecycle stop on preparation failure", () => {
  node(){ :; }
  ${scripts["pretest:e2e"]} && npm run build:e2e:prepared`,
       ],
-      { env: { FAIL: fail }, encoding: "utf8" },
+      { env: { NODE_ENV: "test", FAIL: fail }, encoding: "utf8" },
     );
     expect(r.status).toBe(fail === "yes" ? 1 : 0);
     expect(r.stdout.trim().split("\n")).toEqual(
