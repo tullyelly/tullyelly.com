@@ -112,6 +112,318 @@
     "sha256": "e35e1653eda0ad371e998ddfac8130aa66590a4be99593a46e8985a5005c32b6"
   },
   {
+    "src": "/images/optimus/self-care/996974/996974-0.webp",
+    "key": "images/optimus/self-care/996974/996974-0.8c3002812ec6cc48c1bfd4db46f7c67634101ad25f33d36b94626f902e9f5fcc.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 480770,
+    "sha256": "8c3002812ec6cc48c1bfd4db46f7c67634101ad25f33d36b94626f902e9f5fcc"
+  },
+  {
+    "src": "/images/optimus/self-care/996974/996974-1.webp",
+    "key": "images/optimus/self-care/996974/996974-1.9b743aa24932abb9fc864e6a7ba9726c7cb7978536c235927b8b36981e3fbaa5.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 811292,
+    "sha256": "9b743aa24932abb9fc864e6a7ba9726c7cb7978536c235927b8b36981e3fbaa5"
+  },
+  {
+    "src": "/images/optimus/self-care/abe.webp",
+    "key": "images/optimus/self-care/abe.b215c4c00a14eef5c13e5686ece00ebc6d645e3ae30300dc895055eb59480870.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 238256,
+    "sha256": "b215c4c00a14eef5c13e5686ece00ebc6d645e3ae30300dc895055eb59480870"
+  },
+  {
+    "src": "/images/optimus/self-care/basketball.webp",
+    "key": "images/optimus/self-care/basketball.23635f6b68adb48ec41afc98f54798c527625e15b57778e0cd61bbd1e5f13359.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 366046,
+    "sha256": "23635f6b68adb48ec41afc98f54798c527625e15b57778e0cd61bbd1e5f13359"
+  },
+  {
+    "src": "/images/optimus/self-care/bucks/bucks-0.webp",
+    "key": "images/optimus/self-care/bucks/bucks-0.1133b572dae83a0c430028524485283665deacc514cdbf0a8a6a5a7b1e1ad56f.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 668000,
+    "sha256": "1133b572dae83a0c430028524485283665deacc514cdbf0a8a6a5a7b1e1ad56f"
+  },
+  {
+    "src": "/images/optimus/self-care/bucks/bucks-1.webp",
+    "key": "images/optimus/self-care/bucks/bucks-1.f1f92ab1536f13e0b27a4bc9bafd06bece7ea52bf87193c718817b3697030e05.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 474552,
+    "sha256": "f1f92ab1536f13e0b27a4bc9bafd06bece7ea52bf87193c718817b3697030e05"
+  },
+  {
+    "src": "/images/optimus/self-care/bucks/bucks-2.webp",
+    "key": "images/optimus/self-care/bucks/bucks-2.22d4f7df39fe5f4bdad7124d147c911afc79e84b57805ac7358ff96deca06a30.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 551858,
+    "sha256": "22d4f7df39fe5f4bdad7124d147c911afc79e84b57805ac7358ff96deca06a30"
+  },
+  {
+    "src": "/images/optimus/self-care/bucks/bucks-3.webp",
+    "key": "images/optimus/self-care/bucks/bucks-3.e4a364c771df2f07ea80c1dcd1bc9224f2283cb37276708d4d6d92497a1a28f1.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 468782,
+    "sha256": "e4a364c771df2f07ea80c1dcd1bc9224f2283cb37276708d4d6d92497a1a28f1"
+  },
+  {
+    "src": "/images/optimus/self-care/bucks/bucks-4.webp",
+    "key": "images/optimus/self-care/bucks/bucks-4.93d5b209edb395e7a591ecf4f4c707654c5ff14abe6c538317db7ac35e91a772.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 612038,
+    "sha256": "93d5b209edb395e7a591ecf4f4c707654c5ff14abe6c538317db7ac35e91a772"
+  },
+  {
+    "src": "/images/optimus/self-care/chronicles/chronicles-0.webp",
+    "key": "images/optimus/self-care/chronicles/chronicles-0.7b0446f6f3269fab5e514d9dbf559eafd5cc25fbd37d865e81e3c325cac04aa0.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 78516,
+    "sha256": "7b0446f6f3269fab5e514d9dbf559eafd5cc25fbd37d865e81e3c325cac04aa0"
+  },
+  {
+    "src": "/images/optimus/self-care/chronicles/chronicles-1.webp",
+    "key": "images/optimus/self-care/chronicles/chronicles-1.1aba332789a8c2f5a9747f738eebb343eda1834c3645e9de50df7a3e77b68924.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 353146,
+    "sha256": "1aba332789a8c2f5a9747f738eebb343eda1834c3645e9de50df7a3e77b68924"
+  },
+  {
+    "src": "/images/optimus/self-care/chronicles/chronicles-2.webp",
+    "key": "images/optimus/self-care/chronicles/chronicles-2.5f36ea047de2b128b64938af31d3a0ecb6156fc932895ae58d8063b8551bdbd4.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 448210,
+    "sha256": "5f36ea047de2b128b64938af31d3a0ecb6156fc932895ae58d8063b8551bdbd4"
+  },
+  {
+    "src": "/images/optimus/self-care/donruss/donruss-0.webp",
+    "key": "images/optimus/self-care/donruss/donruss-0.1b53cf3f567139370e0d5a2bfb22426c75fcbb6a7b56cf11b366329d45e651ff.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 104392,
+    "sha256": "1b53cf3f567139370e0d5a2bfb22426c75fcbb6a7b56cf11b366329d45e651ff"
+  },
+  {
+    "src": "/images/optimus/self-care/donruss/donruss-1.webp",
+    "key": "images/optimus/self-care/donruss/donruss-1.a491650ce5eb17ad6678315889bcb226ab3d75560ca51f4f1ca882aeecff32fa.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 375920,
+    "sha256": "a491650ce5eb17ad6678315889bcb226ab3d75560ca51f4f1ca882aeecff32fa"
+  },
+  {
+    "src": "/images/optimus/self-care/donte/donte-0.webp",
+    "key": "images/optimus/self-care/donte/donte-0.ea5cc965e1064f902d95eba6a11a8721d74833499464b87eaa60aef10f4a554a.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 127678,
+    "sha256": "ea5cc965e1064f902d95eba6a11a8721d74833499464b87eaa60aef10f4a554a"
+  },
+  {
+    "src": "/images/optimus/self-care/donte/donte-1.webp",
+    "key": "images/optimus/self-care/donte/donte-1.7ba37e2bc659f192861740f0d73951cc5e521c5dd7e0340ba942e451ea965882.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 655214,
+    "sha256": "7ba37e2bc659f192861740f0d73951cc5e521c5dd7e0340ba942e451ea965882"
+  },
+  {
+    "src": "/images/optimus/self-care/dukeydevil.webp",
+    "key": "images/optimus/self-care/dukeydevil.09a08559cb0336cb4f77d000d1f828c5459ebfec5e2dd5cfd050713a1a1dc6b1.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 471214,
+    "sha256": "09a08559cb0336cb4f77d000d1f828c5459ebfec5e2dd5cfd050713a1a1dc6b1"
+  },
+  {
+    "src": "/images/optimus/self-care/freak.webp",
+    "key": "images/optimus/self-care/freak.192051756e6212e186c1d0bf07bd6dd833f12725da5b553481b9d14537f89de7.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 440558,
+    "sha256": "192051756e6212e186c1d0bf07bd6dd833f12725da5b553481b9d14537f89de7"
+  },
+  {
+    "src": "/images/optimus/self-care/hakeem.webp",
+    "key": "images/optimus/self-care/hakeem.b98709465f6b43130f0c26334d38cd4a041f56684bb024a6a197aabdc6a6e3e5.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 429890,
+    "sha256": "b98709465f6b43130f0c26334d38cd4a041f56684bb024a6a197aabdc6a6e3e5"
+  },
+  {
+    "src": "/images/optimus/self-care/jordan.webp",
+    "key": "images/optimus/self-care/jordan.4be0e10e4ee163c18eb8325d99e41b120b2684c8e8e8b68f156d6122b8c0ef86.webp",
+    "width": 282,
+    "height": 375,
+    "bytes": 20614,
+    "sha256": "4be0e10e4ee163c18eb8325d99e41b120b2684c8e8e8b68f156d6122b8c0ef86"
+  },
+  {
+    "src": "/images/optimus/self-care/last-box.webp",
+    "key": "images/optimus/self-care/last-box.272fec6a898c187f6e7112bb94908a678e9dbec04fad0509f76e8588b5dde888.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 161284,
+    "sha256": "272fec6a898c187f6e7112bb94908a678e9dbec04fad0509f76e8588b5dde888"
+  },
+  {
+    "src": "/images/optimus/self-care/lebron.webp",
+    "key": "images/optimus/self-care/lebron.ead37a16f4536f772d7e4c4358e02aaa0cc84125163068dc9f63a9bbb8b8fe4c.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 366926,
+    "sha256": "ead37a16f4536f772d7e4c4358e02aaa0cc84125163068dc9f63a9bbb8b8fe4c"
+  },
+  {
+    "src": "/images/optimus/self-care/lego/lego-0.webp",
+    "key": "images/optimus/self-care/lego/lego-0.af48575d907763b5b0f02a84e678742cbbb5349c9de581bb26dd7826a6180547.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 237306,
+    "sha256": "af48575d907763b5b0f02a84e678742cbbb5349c9de581bb26dd7826a6180547"
+  },
+  {
+    "src": "/images/optimus/self-care/lego/lego-1.webp",
+    "key": "images/optimus/self-care/lego/lego-1.6cf747c2c440eaeb8534ee16f8d1c9e46d724ca79ca2835e32f9c480bdab23f6.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 380322,
+    "sha256": "6cf747c2c440eaeb8534ee16f8d1c9e46d724ca79ca2835e32f9c480bdab23f6"
+  },
+  {
+    "src": "/images/optimus/self-care/mosaic.webp",
+    "key": "images/optimus/self-care/mosaic.ed7fc9141562845df23d306f47837c2ddf33afa1620bf33529e4b5caaf42c84b.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 648810,
+    "sha256": "ed7fc9141562845df23d306f47837c2ddf33afa1620bf33529e4b5caaf42c84b"
+  },
+  {
+    "src": "/images/optimus/self-care/optic/optic-0.webp",
+    "key": "images/optimus/self-care/optic/optic-0.0607190664a1c5977ebe3ff1833deee680c298be3ae0e1dd9835115ef1281343.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 107546,
+    "sha256": "0607190664a1c5977ebe3ff1833deee680c298be3ae0e1dd9835115ef1281343"
+  },
+  {
+    "src": "/images/optimus/self-care/optic/optic-1.webp",
+    "key": "images/optimus/self-care/optic/optic-1.4e6574f4a2256ac35fdd123b33614b13d4440da2551c58be95b45c03b96aef63.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 700854,
+    "sha256": "4e6574f4a2256ac35fdd123b33614b13d4440da2551c58be95b45c03b96aef63"
+  },
+  {
+    "src": "/images/optimus/self-care/optic/optic-2.webp",
+    "key": "images/optimus/self-care/optic/optic-2.3bb2dd175bf762ffe60e685365160fbf02504fdad319309d7cef2176784d586b.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 420934,
+    "sha256": "3bb2dd175bf762ffe60e685365160fbf02504fdad319309d7cef2176784d586b"
+  },
+  {
+    "src": "/images/optimus/self-care/originals.webp",
+    "key": "images/optimus/self-care/originals.e7505be51a0cf96412d7bd82647abd12aa5df6270c70617b0ed47daabb008b52.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 357848,
+    "sha256": "e7505be51a0cf96412d7bd82647abd12aa5df6270c70617b0ed47daabb008b52"
+  },
+  {
+    "src": "/images/optimus/self-care/pif/pif-0.webp",
+    "key": "images/optimus/self-care/pif/pif-0.90f4aca54833ec3ee2c57d9874a2fd366394aa379743ff7f14e475398cae49b7.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 651364,
+    "sha256": "90f4aca54833ec3ee2c57d9874a2fd366394aa379743ff7f14e475398cae49b7"
+  },
+  {
+    "src": "/images/optimus/self-care/pif/pif-1.webp",
+    "key": "images/optimus/self-care/pif/pif-1.7440406559743c3e78d9c87574df9177e2d9409fec6df4c4c58746d6e64c20a4.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 856120,
+    "sha256": "7440406559743c3e78d9c87574df9177e2d9409fec6df4c4c58746d6e64c20a4"
+  },
+  {
+    "src": "/images/optimus/self-care/pif/pif-2.webp",
+    "key": "images/optimus/self-care/pif/pif-2.8e4cfcca1dc73ff7ee8a857861e6fb383aafde305824ea6de2cbf063dfd15c73.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 790718,
+    "sha256": "8e4cfcca1dc73ff7ee8a857861e6fb383aafde305824ea6de2cbf063dfd15c73"
+  },
+  {
+    "src": "/images/optimus/self-care/pif/pif-3.webp",
+    "key": "images/optimus/self-care/pif/pif-3.014dfc22f430054c181e29c2020a453aafb23ea1c6fde2f0f909db9bf65e77ae.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 1312538,
+    "sha256": "014dfc22f430054c181e29c2020a453aafb23ea1c6fde2f0f909db9bf65e77ae"
+  },
+  {
+    "src": "/images/optimus/self-care/pif/pif-4.webp",
+    "key": "images/optimus/self-care/pif/pif-4.d6d59037a9e809bc1872e2dfeb3da7c64575c99df1a6e658b8ab28c9ef250a18.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 844084,
+    "sha256": "d6d59037a9e809bc1872e2dfeb3da7c64575c99df1a6e658b8ab28c9ef250a18"
+  },
+  {
+    "src": "/images/optimus/self-care/redd.webp",
+    "key": "images/optimus/self-care/redd.109658b4023a7253e9bfda4e342361909093fadcdb712444dc3c16f21ba55d02.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 469434,
+    "sha256": "109658b4023a7253e9bfda4e342361909093fadcdb712444dc3c16f21ba55d02"
+  },
+  {
+    "src": "/images/optimus/self-care/scheels/scheels-0.webp",
+    "key": "images/optimus/self-care/scheels/scheels-0.a424fa8aefe40ee41e8964917dda3666646ccf0e9f2f405b02903afd3a616087.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 370612,
+    "sha256": "a424fa8aefe40ee41e8964917dda3666646ccf0e9f2f405b02903afd3a616087"
+  },
+  {
+    "src": "/images/optimus/self-care/scheels/scheels-1.webp",
+    "key": "images/optimus/self-care/scheels/scheels-1.0dd256f46043546343bfebd0af4431a1c4d91eedadae9d457aac39edfdd3f2fc.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 280332,
+    "sha256": "0dd256f46043546343bfebd0af4431a1c4d91eedadae9d457aac39edfdd3f2fc"
+  },
+  {
+    "src": "/images/optimus/self-care/si-kids.webp",
+    "key": "images/optimus/self-care/si-kids.8642d2a697aec93ab38b5090477f32cb9cf52222d1662d1962872e7aa737edc8.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 658600,
+    "sha256": "8642d2a697aec93ab38b5090477f32cb9cf52222d1662d1962872e7aa737edc8"
+  },
+  {
+    "src": "/images/optimus/self-care/usps.webp",
+    "key": "images/optimus/self-care/usps.d7e404b4937c7a2bca12315a97b11847a3d1219d1f4a69ef49588b8dd60dac54.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 179912,
+    "sha256": "d7e404b4937c7a2bca12315a97b11847a3d1219d1f4a69ef49588b8dd60dac54"
+  },
+  {
     "src": "/images/optimus/tick-tick/puzzle.webp",
     "key": "images/optimus/tick-tick/puzzle.4dd278feb25be22556bd4b26d6f3c4dbf4f20eb4031cb2cae0e3215793d23838.webp",
     "width": 1920,
