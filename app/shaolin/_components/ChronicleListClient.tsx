@@ -543,6 +543,7 @@ export function EmbeddedChronicles({
             {r.jumps?.map((j) => (
               <Link
                 key={j.href}
+                aria-label={r.title + " · " + j.label}
                 prefetch={false}
                 className="link-blue block py-1"
                 href={j.href as Route}
