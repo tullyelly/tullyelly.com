@@ -112,6 +112,14 @@
     "sha256": "e35e1653eda0ad371e998ddfac8130aa66590a4be99593a46e8985a5005c32b6"
   },
   {
+    "src": "/images/optimus/tipsy-taco/tipsy-taco.webp",
+    "key": "images/optimus/tipsy-taco/tipsy-taco.95f2f3e7f39ab3442633d2edeb151a9e051cc8d2f937682a1e3face2338d00b1.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 463002,
+    "sha256": "95f2f3e7f39ab3442633d2edeb151a9e051cc8d2f937682a1e3face2338d00b1"
+  },
+  {
     "src": "/images/optimus/triumph/border.webp",
     "key": "images/optimus/triumph/border.60ba4054be728a026d60d233ebff2ed3bf30f1ad925d7463d773bcbc569c926e.webp",
     "width": 1920,
