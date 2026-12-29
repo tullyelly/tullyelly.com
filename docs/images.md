@@ -301,6 +301,40 @@ logical URL and lightbox after cache refresh. Both physical versions remain publ
 
 ## Historical Optimus migration
 
+For multiple folders, reconcile the pinned story roster against clean inventory
+and the hold ledger. Review privacy, mixed-folder ownership, dynamic consumers
+and nested trade galleries. Report exclusions without replacements. Keep one
+local JSON file outside the checkout with 1 to 500 distinct logical paths.
+
+```json
+{
+  "story": "WU-1181",
+  "batch": 1,
+  "objects": [
+    { "src": "/images/optimus/example/a.webp", "action": "upload" },
+    { "src": "/images/optimus/other/slides/a.webp", "action": "verify-only" }
+  ]
+}
+```
+
+Run `npm run images:migrate -- --batch /tmp/selection.json --dry-run`.
+Review the full output and summarize both actions, savings and recovery.
+Check the entire projected production delta against 100 Chronicles and 550
+distinct assets. Flag any required release split without expanding selection.
+Ask James once for the exact batch in this conversation. Each successful PUT
+is immediately public. Replace `--dry-run` with `--approve DIGEST` only for that
+approval. Mirrors count toward the cap and must verify even before the first
+upload. Missing mirrors, conflicts or unavailable probes block publication.
+
+On failure report verified keys and any attempted PUT with uncertain outcome.
+Re-preview, check prior successes against public bytes and resume only with
+the identical approved digest. Obtain fresh approval for any plan change.
+All mappings save together under lock. Prove recovery and rollback, identical
+manifest bytes and clean export rendering without the originals. Check direct
+and Next URLs, Chronicle readiness, gallery order, labels and desktop/mobile
+navigation before one separate combined Git removal request. Preserve review,
+staging, production preflight and protected release gates.
+
 See the [WU-1534 exception review](optimus-exceptions.md) for retained paths,
 consumer evidence and conditions for reconsidering mixed folders.
 
@@ -326,7 +360,7 @@ npm run images:migrate -- i-got-next --file roadtrip.webp --dry-run
 npm run images:migrate -- ghostbusters --dry-run
 ```
 
-Supply one slug. Repeat `--file` with exact paths relative to its folder or
+For the single-folder form, supply one slug. Repeat `--file` with exact paths relative to its folder or
 omit it to select the entire folder recursively. Any held or remote-only
 selection blocks the batch. Preview reads public URLs without credentials.
 A 404 is an unverified key. An unavailable probe blocks apply. Stop on conflicts.
