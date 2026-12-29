@@ -143,3 +143,42 @@ test("reports gaps and interrupts without emitting command output", async () => 
     true,
   );
 });
+import { readRun, scopeReport } from "../scripts/report-coverage.mjs";
+test("selected coverage distinguishes excluded, new and removed paths", () => {
+  const zero = { total: 0, pct: "Unknown" };
+  const summary = {
+    total: { lines: zero, branches: zero, functions: zero, statements: zero },
+    "lib/a.ts": { lines: { total: 2, covered: 1 } },
+  };
+  const data = scopeReport(
+    summary,
+    "SF:lib/a.ts\nDA:2,0\nend_of_record",
+    {
+      scope: "changed",
+      paths: [
+        "lib/old.ts",
+        "lib/new.ts",
+        "lib/no.ts",
+        "lib/a.ts",
+        "docs/file.md",
+      ],
+    },
+    ["lib/**/*.ts", "!lib/no.ts"],
+    [],
+    (path) => path !== "lib/old.ts",
+  );
+  assert.equal(data.metrics.lines, null);
+  assert.deepEqual(data.uncovered[0].lines, [2]);
+  assert.deepEqual(data.excluded, ["lib/no.ts"]);
+  assert.deepEqual(data.missing, ["lib/new.ts"]);
+  assert.deepEqual(data.deleted, ["lib/old.ts"]);
+  assert.equal(data.files, 1);
+});
+test("stale or missing files cannot establish coverage", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "coverage-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  assert.throws(() => readRun(Date.now(), dir));
+  for (const file of ["coverage-summary.json", "lcov.info"])
+    writeFileSync(join(dir, file), "{}");
+  assert.throws(() => readRun(Date.now() + 60000, dir), /stale/);
+});

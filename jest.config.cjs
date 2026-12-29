@@ -67,6 +67,7 @@ const customJestConfig = {
     "!scripts/**",
     "!auth.ts",
   ],
+  testResultsProcessor: "<rootDir>/scripts/report-coverage.mjs",
   coverageDirectory: "<rootDir>/coverage",
   coveragePathIgnorePatterns: [
     "/node_modules/",
@@ -103,3 +104,5 @@ module.exports = async () => {
 
   return config;
 };
+
+module.exports.coverageSelection = customJestConfig;

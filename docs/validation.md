@@ -557,3 +557,20 @@ from the preview for diagnostics. Content preparation writes generated files.
 Changed inputs invalidate passes. Missing tools, cancellation, failures and
 owner gaps produce nonzero results. Never reuse a receipt to skip the
 required baseline, CI or hooks.
+
+### Interpreting selected coverage (WU-1622)
+
+The Jest results processor checks the current run's JSON summary and lcov
+against its start time and coverage map. Look for `Jest selected coverage`
+in application CI. For example, a run might show `"files":19`,
+`"metrics":{"lines":91.69}` and `"skipped":6`. These are selected files.
+Areas group by directory. Uncovered lists sampled zero-hit lines. Outside
+includes excluded TypeScript and other changed paths beyond instrumentation.
+Missing means selected but lacking a result. Deletes include rename sources.
+Unknown comparisons, stale artifacts and zero denominators cannot establish
+coverage. Absent instrumentation says nothing about behavioral testing.
+
+Extend collectCoverageFrom deliberately in jest.config.cjs, review ignores,
+add relevant tests and compare the next full run. The breakdown is advisory.
+Preserve thresholds and the lcov artifact. Report Vitest, Node and Playwright
+separately. Focused Chronicle checks make no coverage claim.
