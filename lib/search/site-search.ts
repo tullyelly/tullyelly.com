@@ -1,7 +1,7 @@
 import "server-only";
 import type { Passages } from "../chronicle-passages";
 import { findPassages } from "./passages";
-import { normalize } from "./matching";
+import { normalize, scoreFields, correctionFor } from "./matching";
 import { getTagMetadataSnapshot } from "@/lib/tags-server";
 import {
   collectIdentities,
@@ -17,7 +17,7 @@ import { getPublishedPosts } from "@/lib/blog";
 import { flattenLinks } from "@/lib/menu.flatten";
 import { getMenu } from "@/lib/menu/getMenu";
 
-export const DEFAULT_SITE_SEARCH_LIMIT = 30;
+export const DEFAULT_SITE_SEARCH_LIMIT = Infinity;
 
 export type SiteSearchDocument = {
   source?: Passages;
@@ -46,36 +46,6 @@ function canonicalHref(href: string): string {
   const normalized = href.trim();
   if (normalized === "/") return normalized;
   return normalized.replace(/\/$/, "");
-}
-
-function scoreDocument(document: SiteSearchDocument, query: string): number {
-  const needle = normalize(query);
-  if (!needle) return 0;
-
-  let score = 0;
-  const title = normalize(document.title);
-  if (title === needle) score += 100;
-  else if (title.includes(needle)) score += 70;
-
-  const keywords = document.keywords.map(normalize);
-  if (keywords.some((value) => value === needle)) score += 50;
-  else if (keywords.some((value) => value.includes(needle))) score += 35;
-
-  if (normalize(document.description).includes(needle)) score += 20;
-  if (normalize(document.persona ?? "").includes(needle)) score += 15;
-  if (normalize(document.category ?? "").includes(needle)) score += 15;
-  if (normalize(document.href).includes(needle)) score += 5;
-
-  if (score === 0) {
-    const words = needle.split(/\s+/).filter(Boolean);
-    const fields = [title, ...keywords, normalize(document.description)];
-    if (
-      words.length > 1 &&
-      words.every((word) => fields.some((field) => field.includes(word)))
-    )
-      return 1;
-  }
-  return score;
 }
 
 function buildPageDocuments(
@@ -152,8 +122,13 @@ export function rankSiteSearchDocuments(
       normalizedQuery,
     );
     const score = Math.max(
-      scoreDocument(document, normalizedQuery),
-      exact ? 150 : excerpt ? 2 : 0,
+      scoreFields(
+        document.title,
+        document.keywords,
+        [document.description, document.persona ?? "", document.category ?? ""],
+        normalizedQuery,
+      ),
+      exact ? 150 : excerpt ? 15 : 0,
     );
     if (score <= 0) continue;
 
@@ -213,32 +188,68 @@ export async function searchResults(
       .filter((page) => !page.external)
       .map((page) => canonicalHref(page.href)),
   );
+  const stories = buildChronicleDocuments(posts, aliases);
+  let candidates: SearchIdentity[] = [];
   let identities: SearchIdentity[] = [];
   try {
-    const candidates = collectIdentities(
+    candidates = collectIdentities(
       posts,
       aliases,
       await getTagMetadataSnapshot(),
       visible,
     );
-    identities = (
-      await verifyProfiles(rankIdentities(candidates, query))
-    ).slice(0, 4);
   } catch {
     partial = true;
     console.warn("[search] Identity matches unavailable");
+  }
+  let matches = rankIdentities(candidates, query);
+  let correction: string | undefined;
+  if (
+    !matches.length &&
+    ![...stories, ...pages].some((d) => normalize(d.title) === normalize(query))
+  ) {
+    correction = correctionFor(normalize(query), [
+      ...candidates.flatMap((c) => [c.name, ...c.terms]),
+      ...pages.map((d) => d.title),
+      ...stories.map((d) => d.title),
+    ]);
+    if (correction) matches = rankIdentities(candidates, correction);
+  }
+  identities = await verifyProfiles(matches);
+  const effective = correction ?? query;
+  const exact = identities.filter((c) =>
+    [c.name, ...c.terms].some((t) => normalize(t) === normalize(effective)),
+  );
+  const subject =
+    exact.length === 1
+      ? exact[0]
+      : identities.length === 1
+        ? identities[0]
+        : undefined;
+  if (subject?.archive) {
+    for (const story of stories)
+      if (story.keywords.includes(subject.slug)) {
+        story.keywords.push(effective);
+      }
   }
   const direct = new Set(
     identities.flatMap((match) => [match.profile, match.archive]),
   );
   const results = rankSiteSearchDocuments(
-    [...pages, ...buildChronicleDocuments(posts, aliases)].filter(
+    [...pages, ...stories].filter(
       (doc) => !direct.has(canonicalHref(doc.href)),
     ),
-    query,
+    effective,
     limit,
   );
-  return { identities, results, partial };
+  for (const result of results)
+    if (
+      subject?.archive &&
+      result.keywords.includes(subject.slug) &&
+      !result.passages?.length
+    )
+      result.reason = "Tagged · " + subject.name;
+  return { identities, results, partial, correction };
 }
 
 export async function searchSite(

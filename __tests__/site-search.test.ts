@@ -206,7 +206,7 @@ test.each(["doom vomitspit", "vomitspit doom"])(
   },
 );
 
-test("direct links are bounded and removed before limiting regular results", async () => {
+test("direct links are complete and removed before limiting regular results", async () => {
   const directory = "/unclejimmy/squads";
   const data = new Map(
     Array.from({ length: 6 }, (_, i) => {
@@ -240,7 +240,7 @@ test("direct links are bounded and removed before limiting regular results", asy
   });
   mockGetPublishedPosts.mockReturnValueOnce([]);
   const { identities, results } = await searchResults("team", 1);
-  expect(identities).toHaveLength(4);
+  expect(identities).toHaveLength(6);
   expect(results.map((r) => r.href)).toEqual([directory]);
 });
 
@@ -360,4 +360,17 @@ test.each([
   const [hit] = await searchSite(query);
   expect(hit.passages).toContain("/shaolin/" + slug + "#release-section-" + n);
   expect(hit).not.toHaveProperty("source");
+});
+
+test("typos recover a name, never another trade", async () => {
+  mockGetPublishedPosts.mockReturnValue([
+    post({ title: "Giannis Lovefest", tags: ["880998"] }),
+  ]);
+  expect(await searchResults("Giannnis")).toMatchObject({
+    correction: "Giannis",
+    results: [{ title: "Giannis Lovefest" }],
+  });
+  expect(await searchSite("88099")).toEqual([]);
+  expect(await searchSite("880999")).toEqual([]);
+  expect(await searchSite("Giánnis-lovefest")).toHaveLength(1);
 });
