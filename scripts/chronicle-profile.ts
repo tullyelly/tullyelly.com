@@ -1,4 +1,5 @@
 /** Select from a verified production revision; unavailable identity uses full validation. */
+import { record } from "./review-evidence.mjs";
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   appendFileSync,
@@ -88,6 +89,20 @@ export async function validateProfile(profile: ContentProfile) {
     ...contentTests,
   ]);
 }
+async function timedValidation(profile: ContentProfile) {
+  const start = Date.now();
+  let outcome = "failure";
+  try {
+    await validateProfile(profile);
+    outcome = "success";
+  } finally {
+    record("stage", {
+      label: "Chronicle validation",
+      durationMs: Date.now() - start,
+      outcome,
+    });
+  }
+}
 async function main() {
   const mode = process.argv[2];
   if (
@@ -96,7 +111,7 @@ async function main() {
   )
     throw new Error("Usage: chronicle-profile.ts <select|validate|hook>");
   if (mode === "validate") {
-    await validateProfile(
+    await timedValidation(
       JSON.parse(readFileSync(".cache/content-profile.json", "utf8")),
     );
     return;
@@ -107,6 +122,10 @@ async function main() {
     ".cache/content-profile.json",
     JSON.stringify(profile, null, 2) + "\n",
   );
+  record("selection", {
+    profile: profile.profile,
+    reason: profile.reason.split(":")[0],
+  });
   console.log(JSON.stringify(profile));
   if (process.env.GITHUB_OUTPUT)
     appendFileSync(process.env.GITHUB_OUTPUT, `profile=${profile.profile}\n`);
@@ -115,7 +134,7 @@ async function main() {
       process.exitCode = 2;
       return;
     }
-    await validateProfile(profile);
+    await timedValidation(profile);
   }
 }
 if (/chronicle-profile\.(?:ts|cjs)$/.test(process.argv[1] ?? ""))

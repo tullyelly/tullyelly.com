@@ -1,3 +1,4 @@
+import { identity, record } from "./review-evidence.mjs";
 import { spawn } from "node:child_process";
 import { appendFileSync } from "node:fs";
 
@@ -49,6 +50,15 @@ export function runCommand(
 export async function runStages(stages) {
   const startedAt = Date.now();
 
+  let stamp;
+  if (process.env.REVIEW_RUN) {
+    try {
+      stamp = identity();
+    } catch {
+      stamp = { clean: false };
+    }
+    record("start", { label: stages[0]?.[0] }, stamp);
+  }
   for (const [label, command, args, envOverrides] of stages) {
     const stageStartedAt = Date.now();
     console.log(`\n==> ${label}`);
@@ -60,18 +70,18 @@ export async function runStages(stages) {
       envOverrides,
     );
     const seconds = ((Date.now() - stageStartedAt) / 1000).toFixed(1);
-    if (process.env.RELEASE_REPORT_PATH) {
+    const stage = {
+      event: "stage",
+      label,
+      durationMs: Date.now() - stageStartedAt,
+      outcome: result.status === 0 && !result.signal ? "success" : "failure",
+    };
+    record("stage", stage, stamp);
+    if (process.env.RELEASE_REPORT_PATH)
       appendFileSync(
         process.env.RELEASE_REPORT_PATH,
-        JSON.stringify({
-          event: "stage",
-          label,
-          durationMs: Date.now() - stageStartedAt,
-          outcome:
-            result.status === 0 && !result.signal ? "success" : "failure",
-        }) + "\n",
+        JSON.stringify(stage) + "\n",
       );
-    }
     if (result.status !== 0 || result.signal) {
       console.error(`<== ${label} failed after ${seconds}s`);
       process.exit(result.status ?? 1);

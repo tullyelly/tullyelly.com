@@ -32,6 +32,8 @@ jobs:
     name: Lint, test, build
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      REVIEW_RUN: ${{ github.run_id }}-${{ github.run_attempt }}
 
     outputs:
       profile: ${{ steps.profile.outputs.profile }}
@@ -89,6 +91,7 @@ jobs:
         run: npm run build:validated
 
       - name: Check security headers
+        id: headers
         if: steps.profile.outputs.profile != 'content'
         env:
           SKIP_DB: "true"
@@ -103,6 +106,14 @@ jobs:
           trap cleanup EXIT
           npm run wait:ci
           npm run security-headers:check -- http://127.0.0.1:4010/api/health
+
+      - name: Summarize existing validation evidence
+        if: always()
+        env:
+          REVIEW_JOB: ${{ job.status }}
+          REVIEW_HEADERS: ${{ steps.headers.outcome }}
+        run: |
+          node scripts/review-summary.mjs >> "$GITHUB_STEP_SUMMARY" || echo 'Validation summary unavailable.' >> "$GITHUB_STEP_SUMMARY"
 
       # Playwright, image checks, and SEO checks stay optional for now;
       # keep the baseline guardrail workflow focused on stable PR blockers.

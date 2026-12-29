@@ -593,3 +593,33 @@ Use a heading fragment or explicit HTML id for durable links. Preserve the old
 target when moving evidence. Run `npm run docs:check` for diagnostics and
 `node --import tsx --test tests/extra-checks.test.mjs` for broken-link,
 classification and selector fixtures. Application lint already runs the checker.
+
+## Review evidence
+
+Open the validation summary in the exact [CI run](../.github/workflows/ci.yml)
+and check the SHA, profile, reason and gaps before reviewing the diff. A PR
+merge ref may differ from the branch head. Remote reviewers should link the
+observed run and label unpublished work unknown. The summary records evidence
+only. It cannot publish, approve, substitute for a check or authorize a release.
+
+For checkout evidence, set a fresh run ID in the same shell before the usual
+selection and checks on a clean commit. For example, in Bash use
+`export REVIEW_RUN=$(node -p 'crypto.randomUUID()')`. Keep that ID for one
+validation attempt only. Include any selected extra run in the same shell.
+Use `npm run --silent review:summary` to render the existing results for
+the PR, then `unset REVIEW_RUN`. No checks run during rendering. The optional
+local journal is `.cache/review.jsonl`. Keep raw files private. The renderer
+uses known labels and numeric measurements. It treats missing selection as
+provisional and ignores mismatched attempts, revisions and dirty inputs.
+After the build, generated next-env.d.ts changes are expected.
+
+Illustrative handoffs, using the SHA and timings from the actual summary:
+
+- **Chronicle** · supported-chronicle-content, focused checks passed. James
+  reviews the changed story, images and links. No application coverage claim.
+- **Application** · application-change, source and build passed. Read Jest
+  scope separately from the offline fixture results. Review the affected
+  interaction and identify any unrun device or connected checks.
+
+Use the [delivery skill](../.agents/skills/delivery-requests/SKILL.md) for
+review publication. Report interruptions and unavailable evidence explicitly.
