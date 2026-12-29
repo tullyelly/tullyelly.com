@@ -40,6 +40,30 @@
     "sha256": "e8ce8675d5dfac9aed1f54d2d00b1359f8654d1c06609dd89fa77d314601f487"
   },
   {
+    "src": "/images/optimus/i-am-i-be/1005939/1005939-0.webp",
+    "key": "images/optimus/i-am-i-be/1005939/1005939-0.f6b00edaf40c125d091c49613053bad9344c48bd04e27b11e369cb935afd4ff5.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 569126,
+    "sha256": "f6b00edaf40c125d091c49613053bad9344c48bd04e27b11e369cb935afd4ff5"
+  },
+  {
+    "src": "/images/optimus/i-am-i-be/1005939/1005939-1.webp",
+    "key": "images/optimus/i-am-i-be/1005939/1005939-1.f145c9363b2c0d3e08ef119df8f75be751e858924b693fc31e8f5499446773ba.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 643684,
+    "sha256": "f145c9363b2c0d3e08ef119df8f75be751e858924b693fc31e8f5499446773ba"
+  },
+  {
+    "src": "/images/optimus/i-am-i-be/1005939/1005939-2.webp",
+    "key": "images/optimus/i-am-i-be/1005939/1005939-2.bd6320d1c4dd4d45d09ca63e44c15ac9b3f6bf4acb46420531f726b7f5c989d6.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 528074,
+    "sha256": "bd6320d1c4dd4d45d09ca63e44c15ac9b3f6bf4acb46420531f726b7f5c989d6"
+  },
+  {
     "src": "/images/optimus/i-got-next/bathtime.webp",
     "key": "images/optimus/i-got-next/bathtime.42f706b7e1f8b21f31dabe3878b8af6557b4cb35f6cbde5435d8cff7c02cdc50.webp",
     "width": 1920,
