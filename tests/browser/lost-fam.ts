@@ -12,6 +12,10 @@ export async function renderFamProfiles(
     resolve: {
       alias: [
         {
+          find: /^next\/image$/,
+          replacement: path.resolve("tests/browser/fixtures/next-image.ts"),
+        },
+        {
           find: /^(?:server-only|\.\/ClientAppShell|@\/lib\/breadcrumb-disable.server|@\/components\/(?:e2e\/E2EOnlyNav|breadcrumbs\/Breadcrumbs|PersistentBannerHost)|@\/app\/_components\/Footer)$/,
           replacement: path.resolve("tests/browser/fixtures/lost-shell.tsx"),
         },

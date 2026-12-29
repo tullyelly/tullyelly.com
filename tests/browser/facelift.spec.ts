@@ -15,6 +15,7 @@ test.beforeAll(async () => {
   );
   const result = await build({
     configFile: false,
+    envDir: false,
     css: { postcss: { plugins: [tailwind()] } },
     resolve: {
       alias: {

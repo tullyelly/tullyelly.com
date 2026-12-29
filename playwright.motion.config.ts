@@ -6,5 +6,10 @@ export default defineConfig({
   testMatch: "fruity-motion.spec.ts",
   workers: 1,
   reporter: "list",
-  use: { browserName: "chromium", headless: true },
+  use: {
+    offline: true,
+    serviceWorkers: "block",
+    browserName: "chromium",
+    headless: true,
+  },
 });

@@ -172,6 +172,26 @@ Install browsers with `npm run test:e2e:install`.
 Agents must not start the dev server; coordinate any needed local browser harness
 with the user. Report browser tests as unavailable when prerequisites are absent.
 
+### Offline Playwright
+
+Use `npm run test:offline` for the five navigation projects (Lost, facelift,
+chart-sizing, reading-return and Optimus) followed by Chromium motion. These
+routed fixtures block external network access and service workers. They do
+not use the connected configuration, seed, env files or a running server.
+The connected suite retains e2e and tests specs outside tests/browser.
+Use `npm run test:navigation -- --project optimus` or `npm run test:motion`
+for one fixture. Standalone Lost, facelift and chart configs retain their
+Desktop Chrome device settings and the chart viewport. Keep test:charts
+for its repository-local browser path.
+
+Prepare content once before Lost or facelift (including broad discovery).
+Use `npm run prepare:content` if the current baseline has not done so.
+Missing generated inputs or browser binaries must fail the selected check.
+Use installed Playwright browsers, or set PLAYWRIGHT_BROWSERS_PATH to the
+existing installation. BROWSER_PATH must match the selected navigation engine.
+Run `npm run test:navigation -- --list` and `npm run test:motion -- --list`
+to inspect offline discovery without starting an app.
+
 ### Animation motion preference
 
 `PLAYWRIGHT_BROWSERS_PATH=.pw-browsers npx playwright test --config
@@ -486,9 +506,9 @@ ten Back and ten Forward steps at two widths, disables session storage at 390,
 and checks focus, next Tab, selection and a fresh tab.
 
 ```sh
-PLAYWRIGHT_BROWSERS_PATH=.pw-browsers npx playwright test --config playwright.navigation.config.ts
-ENGINE=firefox npx playwright test --config playwright.navigation.config.ts --project reading-return
-ENGINE=webkit npx playwright test --config playwright.navigation.config.ts --project reading-return
+npm run test:reading
+npm run test:reading:firefox
+npm run test:reading:webkit
 ```
 
 For a running authorized application set ORIGIN to its public origin and use

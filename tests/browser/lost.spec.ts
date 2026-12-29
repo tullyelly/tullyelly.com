@@ -31,6 +31,10 @@ test.beforeAll(async ({ browser }) => {
     css: { postcss: { plugins: [tailwind()] } },
     resolve: {
       alias: [
+        {
+          find: /^next\/image$/,
+          replacement: path.resolve("tests/browser/fixtures/next-image.ts"),
+        },
         // Keep the actual server pane. The interactive site chrome and data
         // providers have separate tests and are not loaded by this fixture.
         {

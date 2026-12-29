@@ -13,6 +13,7 @@ test.beforeAll(async () => {
   const { default: tailwind } = await import("@tailwindcss/postcss");
   const result = await build({
     configFile: false,
+    envDir: false,
     css: { postcss: { plugins: [tailwind()] } },
     resolve: {
       alias: {
