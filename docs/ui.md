@@ -105,6 +105,16 @@ fallback. Persona application discovery must consume the existing filtered menu;
 never introduce a second hardcoded route/permission inventory. Shared primitives
 do not own relationship queries, release extraction, authorization or calculations.
 
+## Explore navigation
+
+Use [the shared topic model](menu.md#explore-grouping-and-maintenance) for
+both breakpoints. At lg and above the popover keeps topics beside one
+scrollable section. Below lg the sheet keeps Close and All topics above
+the scrolling list. Topic choices are buttons and destinations are native
+links. All topics restores the previous button without changing history.
+Keep the active search input focused during overlay dismissal. Test at
+320 px and in short landscape with enlarged text.
+
 ## Returning to the reader’s place
 
 Go anywhere. Explore anything. Come back to exactly where you were.

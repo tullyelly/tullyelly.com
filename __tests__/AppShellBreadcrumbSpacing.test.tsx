@@ -35,8 +35,6 @@ describe("AppShell breadcrumb spacing", () => {
   it("places the global breadcrumb before the padded page body", async () => {
     const view = await AppShell({
       menuItems: [],
-      menu: { items: [] },
-      menuChildren: {},
       siteTitle: "tullyelly",
       currentPersona: null,
       pathname: "/theabbott/crates",

@@ -86,6 +86,7 @@ export async function navigateToSlug(
     const desktopMenu = page.getByTestId("nav-desktop-menu");
     if ((await desktopMenu.count()) > 0 && (await desktopMenu.isVisible())) {
       await desktopMenu.click();
+      await page.getByTestId(`topic-${slug}`).click();
       const overview = page.getByTestId(`nav-menu-${slug}-overview`);
       await expect(overview.first()).toBeVisible();
       await overview.first().click();

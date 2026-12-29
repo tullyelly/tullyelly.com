@@ -925,3 +925,137 @@ for (const width of [390, 1440]) {
     }
   });
 }
+
+for (const width of [320, 390, 1024, 1440]) {
+  test.describe("Explore journey " + width, () => {
+    const phone = width < 1024;
+    test.use({ hasTouch: phone });
+    test("from home through Giannis to teams and back to browsing", async ({
+      page,
+    }, info) => {
+      await page.setViewportSize({ width, height: width === 1024 ? 640 : 844 });
+      await page.addInitScript(() =>
+        sessionStorage.setItem("explore-journey", "1"),
+      );
+      await mount(page);
+      const toggle = page.getByTestId(
+        phone ? "nav-mobile-trigger" : "nav-desktop-menu",
+      );
+      const panel = page.getByRole("dialog", { name: "Explore" });
+      const activate = async (el: ReturnType<Page["locator"]>) => {
+        if (phone) await el.tap();
+        else {
+          await el.focus();
+          await page.keyboard.press("Enter");
+        }
+      };
+      await activate(toggle);
+      await expect(panel).toBeVisible();
+      const count = await page.evaluate(() => history.length);
+      await activate(panel.getByTestId("topic-cardattack"));
+      await expect(panel.getByText("Players on the cards")).toBeVisible();
+      expect(await page.evaluate(() => history.length)).toBe(count);
+      await expect(panel.locator("[aria-current]")).toHaveCount(0);
+      await activate(panel.getByRole("link", { name: "Homies", exact: true }));
+      await expect(page).toHaveURL(/cardattack\/homies$/);
+      const player = page
+        .getByRole("link", { name: /^Giannis Antetokounmpo/ })
+        .first();
+      await activate(player);
+      await expect(page.getByRole("heading", { level: 1 })).toContainText(
+        "Giannis",
+      );
+      await activate(toggle);
+      await expect(panel.getByText("Sports teams")).toBeVisible();
+      await expect(panel.locator("[aria-current]")).toHaveCount(0);
+      await page.mouse.move(0, 0);
+      await page.screenshot({
+        path: info.outputPath("explore-" + width + ".png"),
+        animations: "disabled",
+      });
+      await activate(panel.getByRole("link", { name: "Clans", exact: true }));
+      await expect(page).toHaveURL(/cardattack\/clans$/);
+      await page.goBack();
+      await expect(panel).toHaveCount(0);
+      await activate(toggle);
+      if (phone)
+        await activate(panel.getByRole("button", { name: "All topics" }));
+      await activate(panel.getByTestId("topic-theabbott"));
+      await expect(panel.getByText("Music artists")).toBeVisible();
+      if (phone)
+        await activate(panel.getByRole("button", { name: "All topics" }));
+      await activate(panel.getByTestId("topic-unclejimmy"));
+      await expect(panel.getByText("Restaurant reviews")).toBeVisible();
+      if (phone)
+        await activate(panel.getByRole("button", { name: "All topics" }));
+      await expect(
+        panel.getByRole("link", { name: "Chronicle tags" }),
+      ).toHaveAttribute("href", "/shaolin/tags");
+      await page.keyboard.press("Control+k");
+      await expect(page.getByPlaceholder(/find a page/i)).toBeFocused();
+      await expect(panel).toHaveCount(0);
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await activate(toggle);
+      await page.setViewportSize({ width: phone ? 1100 : 600, height: 360 });
+      await expect(panel).toHaveCount(0);
+      await expect(
+        page.getByRole("link", { name: "Chronicles", exact: true }),
+      ).toHaveAttribute("href", "/shaolin");
+    });
+  });
+}
+
+test("Explore journey preserves a filtered player visit through history", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    sessionStorage.setItem("explore-journey", "1"),
+  );
+  await mount(page, "cardattack/homies?q=greek&sort=name");
+  const player = page
+    .getByRole("link", { name: /^Giannis Antetokounmpo/ })
+    .first();
+  await player.focus();
+  const y = (await player.boundingBox())!.y;
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Giannis",
+  );
+  await page.goBack();
+  await expect(page.getByRole("searchbox")).toHaveValue("greek");
+  await expect(player).toBeFocused();
+  expect(Math.abs((await player.boundingBox())!.y - y)).toBeLessThanOrEqual(2);
+  await page.goForward();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Giannis",
+  );
+  await page.getByTestId("nav-desktop-menu").click();
+  await expect(page.getByTestId("topic-cardattack")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
+test("Explore journey in short landscape with enlarged text", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 640, height: 320 });
+  await mount(page, "navigation-fixture");
+  await page.addStyleTag({ content: "html { font-size: 200% }" });
+  await page.getByTestId("nav-mobile-trigger").click();
+  await page.getByTestId("topic-unclejimmy").click();
+  const panel = page.getByRole("dialog");
+  const last = panel.getByRole("link").last();
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport();
+  await expect(
+    panel.getByRole("button", { name: "Close menu" }),
+  ).toBeInViewport();
+  await panel.getByRole("button", { name: "All topics" }).click();
+  await expect(page.getByTestId("topic-unclejimmy")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("nav-mobile-trigger")).toBeFocused();
+  await page.getByTestId("nav-mobile-search").click();
+  await expect(page.getByPlaceholder(/find a page/i)).toBeFocused();
+});

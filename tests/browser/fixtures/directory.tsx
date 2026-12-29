@@ -857,7 +857,7 @@ function FixtureSearchButton() {
     </button>
   );
 }
-function NavigationFixture() {
+function NavigationFixture({ children }: { children?: React.ReactNode }) {
   const [open, setOpen] = React.useState(false);
   const rows = React.useMemo(
     () => menuCoverageRows().filter((r) => !r.feature_key),
@@ -896,14 +896,17 @@ function NavigationFixture() {
           </div>
         </header>
         <MobileDrawer open={open} onOpenChange={setOpen} menu={menu} />
-        <main className="mx-auto max-w-[72rem] space-y-6 p-4">
-          <PageIntro
-            title="cardattack"
-            description="The collecting vault and its applications."
-          />
-          <FixtureSearchButton />
-          <PersonaApplications tree={tree} persona="cardattack" />
-        </main>
+        <ReadingReturn />
+        {children ?? (
+          <main className="mx-auto max-w-[72rem] space-y-6 p-4">
+            <PageIntro
+              title="cardattack"
+              description="The collecting vault and its applications."
+            />
+            <FixtureSearchButton />
+            <PersonaApplications tree={tree} persona="cardattack" />
+          </main>
+        )}
         <CommandMenu />
       </NavControllerProvider>
     </CommandMenuProvider>
@@ -911,7 +914,13 @@ function NavigationFixture() {
 }
 
 createRoot(document.getElementById("root")!).render(
-  location.pathname === "/navigation-fixture" ? (
+  sessionStorage.getItem("explore-journey") &&
+    location.pathname.startsWith("/cardattack/homies") ? (
+    <NavigationFixture>
+      <HomieFixture />
+    </NavigationFixture>
+  ) : location.pathname === "/navigation-fixture" ||
+    sessionStorage.getItem("explore-journey") ? (
     <NavigationFixture />
   ) : location.pathname.startsWith("/mark2/shaolin-scrolls") ? (
     <ScrollFixture />

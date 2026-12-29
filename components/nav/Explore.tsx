@@ -38,7 +38,7 @@ export function Topics({
 }: {
   menu: ExploreMenu;
   selected?: Topic;
-  onSelect: (topic: Topic, button: HTMLButtonElement) => void;
+  onSelect: (topic: Topic) => void;
 }) {
   return menu.sections.map((topic) => (
     <button
@@ -52,7 +52,7 @@ export function Topics({
         topic === selected &&
           "bg-[color:var(--blue)] !text-white hover:bg-[color:var(--blue)]",
       )}
-      onClick={(e) => onSelect(topic, e.currentTarget)}
+      onClick={() => onSelect(topic)}
     >
       <span className="flex-1 font-semibold">
         {topic.title}
@@ -121,7 +121,8 @@ export function Destinations({
               aria-current={current === link ? "page" : undefined}
               className={cn(
                 row,
-                current === link && "bg-[color:var(--surface-page)] underline",
+                "!text-[color:var(--ink)] !no-underline",
+                current === link && "bg-[color:var(--surface-page)] !underline",
               )}
               onClick={(e) => click(e, link)}
             >

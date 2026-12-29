@@ -1,3 +1,4 @@
+import MobileHeader from "@/components/app-shell/MobileHeader";
 import PersonaApplications from "@/components/persona/PersonaApplications";
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -324,3 +325,70 @@ it("keeps Homies distinct and respects a restricted music directory", async () =
   expect(await screen.findByText("Players on the cards")).toBeVisible();
   expect(screen.queryByText("Music artists")).toBeNull();
 });
+
+for (const mobile of [false, true]) {
+  it.each(["guest", "restricted", "admin", "empty"])(
+    "matches the filtered inventory for %s on " +
+      (mobile ? "phone" : "desktop"),
+    async (viewer) => {
+      const rows = menuCoverageRows();
+      const sample = rows.find((row) => row.href === "/theabbott/homies")!;
+      rows.push({
+        ...sample,
+        id: 900,
+        label: "new app",
+        href: "/theabbott/new",
+      });
+      if (viewer === "restricted") {
+        sample.hidden = true;
+        state.caps.add("admin.app.view");
+      }
+      if (viewer === "admin")
+        state.caps = new Set(["admin.app.view", "admin.membership.manage"]);
+      state.rows = viewer === "empty" ? [] : rows;
+      const { tree } = await getMenu();
+      const menu = buildExplore(tree);
+      const expected = tree
+        .flatMap((root) => ("children" in root ? (root.children ?? []) : []))
+        .flatMap((link) =>
+          "href" in link
+            ? [[link.href, link.kind === "external" ? link.target : ""]]
+            : [],
+        );
+      render(
+        <CommandMenuProvider items={tree}>
+          <NavControllerProvider>
+            {mobile ? (
+              <>
+                <MobileHeader menu={menu} open onOpen={() => {}} />
+                <MobileDrawer open menu={menu} onOpenChange={vi.fn()} />
+              </>
+            ) : (
+              <NavDesktop tree={tree} />
+            )}
+          </NavControllerProvider>
+        </CommandMenuProvider>,
+      );
+      const links = (selector: string) =>
+        Array.from(document.querySelectorAll<HTMLAnchorElement>(selector))
+          .filter((a) => a.getAttribute("href") !== "/")
+          .map((a) => [a.getAttribute("href"), a.target]);
+      const actual = links("nav a");
+      if (!mobile && menu.sections.length)
+        fireEvent.click(screen.getByTestId("nav-desktop-menu"));
+      actual.push(...links('[role="dialog"] a'));
+      for (const section of menu.sections) {
+        fireEvent.click(screen.getByTestId("topic-" + section.persona));
+        actual.push(
+          ...links('[role="dialog"] a').filter(
+            ([url]) => !menu.archive.some((link) => link.href === url),
+          ),
+        );
+        if (mobile)
+          fireEvent.click(screen.getByRole("button", { name: "All topics" }));
+      }
+      expect(actual).toHaveLength(expected.length);
+      expect(actual).toEqual(expect.arrayContaining(expected));
+    },
+  );
+}

@@ -74,7 +74,7 @@ test.describe.skip("menu navigation analytics (quarantine)", () => {
       () => typeof (window as any).__analytics !== "undefined",
     );
     await page.waitForSelector(
-      '[data-testid="nav-desktop"], [data-testid="nav-mobile"]',
+      '[data-testid="nav-desktop"], [data-testid="nav-mobile-trigger"]',
     );
     await flushEvents(page);
   }
@@ -84,12 +84,8 @@ test.describe.skip("menu navigation analytics (quarantine)", () => {
   }) => {
     await preparePage(page, desktopViewport);
 
-    const trigger = page.getByTestId("nav-top-mark2");
-    await expect(trigger).toBeVisible();
-    await trigger.dispatchEvent("pointerenter");
-    await trigger.dispatchEvent("mouseenter");
-    const menu = page.locator('[data-persona-menu="persona.mark2"]');
-    await expect(menu).toHaveAttribute("data-state", "open");
+    await page.getByTestId("nav-desktop-menu").click();
+    await page.getByTestId("topic-mark2").click();
     await expect(
       page.getByTestId("menu-item-menu.mark2.scrolls"),
     ).toBeVisible();
@@ -111,7 +107,7 @@ test.describe.skip("menu navigation analytics (quarantine)", () => {
   test("mobile navigation emits analytics and passes axe", async ({ page }) => {
     await preparePage(page, mobileViewport);
 
-    const openButton = page.getByLabel("Open menu");
+    const openButton = page.getByTestId("nav-mobile-trigger");
     await expect(openButton).toBeVisible();
     await openButton.click();
     const drawer = page.getByTestId("nav-mobile-drawer");
@@ -119,10 +115,7 @@ test.describe.skip("menu navigation analytics (quarantine)", () => {
 
     await expectNoSeriousViolations(page, '[data-testid="nav-mobile-drawer"]');
 
-    const firstAccordion = drawer
-      .locator('[data-testid^="mobile-accordion-"]')
-      .first();
-    await firstAccordion.click();
+    await drawer.getByTestId("topic-mark2").click();
     await drawer.locator('[data-testid^="menu-item-"]').first().click();
     await page.waitForURL("**/menu-test/target");
     await expect(page.getByTestId("menu-test-target-heading")).toBeVisible();

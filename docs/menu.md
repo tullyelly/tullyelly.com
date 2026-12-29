@@ -65,10 +65,43 @@ refresh of every rendered menu.
 
 ## Mobile and protected discovery
 
-The mobile drawer preserves quick Shaolin landing access beneath Home and exposes
-allowed non-landing Shaolin children in its ordinary persona accordion, including
-Chronicle tags. Both controls use distinct IDs; the accordion omits the landing
-link already provided above. Future allowed children flow from the shared menu.
+The header uses the same filtered tree as command search and the persona
+directories. Chronicles opens the published Shaolin landing directly. Its
+remaining links, including tags, appear beside the five topic choices in
+Explore. Account controls stay separate. On phones use All topics to reach
+them from a detail view.
+
+### Explore grouping and maintenance
+
+[Explore](../lib/menu/explore.ts) groups existing links under Trading cards
+(cardattack), Music (theabbott), Family, hobbies & reviews (unclejimmy),
+Plans & prototypes (mark2) and About the site (tullyelly), in that order.
+Collection, Trading and Places divide the card links. Family, Hobbies and
+Reviews divide Uncle Jimmy's. The original labels and hints distinguish
+players from artists and teams from music groups.
+
+Publish an application beneath its existing owner through the usual reviewed
+menu process. Unknown links appear in that topic's Explore group automatically.
+For a more specific grouping adjust groupFor and extend the
+[discovery fixture](../vitest/menu.discovery.test.tsx). Keep source order
+within groups. Empty groups disappear. Neither a missing landing nor an
+unavailable child can be restored from the vocabulary.
+
+On open, compare the current path with allowed internal links, ignoring
+query, fragment and trailing slash. Exact links alone get the current-page
+marker. A detail uses the longest matching directory at a segment boundary.
+Persona roots, /stats and /credits match exactly. Home, Search and unknown
+paths start with no selection. The two layouts share the CommandMenu opener.
+When integrating WU-1564 keep one nav-mobile-search button in MobileHeader
+and the shared search provider. Keep the drawer free of search inputs.
+
+[Desktop](evidence/wu-1580/explore-1440.png) and
+[phone](evidence/wu-1580/explore-390.png) show the signed-out Chromium
+fixture on the Giannis profile. To review, start at home, choose Trading cards
+and Homies, then open Giannis and reopen Explore. Choose Clans, go Back,
+then compare Music and Homies. Find restaurant reviews under Family, hobbies
+& reviews. Return to the topics for Chronicle tags. Try Escape and Ctrl or
+Command + K from inside Explore.
 
 Analytics administration lives in the request-scoped Admin layout, behind
 `admin.app.view`, owner session identity and strict `admin.analytics.manage`.
@@ -110,7 +143,7 @@ Unclejimmy Fam, Squads, the legacy squad, volleyball, Bricks and review director
 Shaolin Chronicles/tags; Mark2 Scrolls; and all five release logs. Entity details
 and compatibility aliases remain reachable through their directories rather than
 becoming top-level menu entries. Home persona cards, menu breadcrumbs, mobile
-accordion and command/site search continue using their existing contracts.
+drill-down and command/site search continue using their existing contracts.
 
 No menu SQL is required by this facelift. This is a code/fixture coverage audit,
 not evidence that an earlier migration was applied to either connected database.
