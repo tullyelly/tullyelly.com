@@ -7,7 +7,7 @@ Google sign-in uses NextAuth with Prisma restricted to the `auth` schema.
 
 ## Getting started
 
-Use Node 22.20.0 (.nvmrc and CI/release baseline) and npm:
+Use [the repository Node version](.nvmrc) and npm:
 
 ```bash
 npm ci
@@ -47,7 +47,7 @@ production changes require explicit authorization.
 Read [AGENTS.md](AGENTS.md) for agent constraints,
 [CONTRIBUTING.md](CONTRIBUTING.md) for contribution workflow, and the
 [docs index](docs/README.md) for contracts and procedures.
-[Validation](docs/validation.md) owns commands, coverage, hooks, and CI details.
+[Validation](docs/validation.md#choose-checks) owns commands, coverage, hooks, and CI details.
 
 ## Troubleshooting
 

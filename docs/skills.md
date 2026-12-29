@@ -62,6 +62,8 @@ or new installation is needed for this initiative.
 
 > For tullyelly.com or WU Jira requests, read AGENTS.md from tullyelly/tullyelly.com on GitHub main, unless I specify another ref. Follow the relevant linked skills and guides. Use live Jira and GitHub evidence. For WU issues, check duplicates, complete applicable fields and verify saved values. Only set Sprint or Fix Version when I direct that field. Keep previews read-only. If access is missing, say what you could not verify and give a short handoff. Leave database writes to me unless I explicitly authorize and activate the scoped protected Bricks or CardAttack operation. Preserve release approvals.
 
+[Choose validation checks](validation.md#choose-checks) for the current change.
+
 ## When a step is unavailable
 
 Give a short handoff: requested outcome; issue/file/date; source/ref checked;
@@ -73,4 +75,4 @@ See the [capability review and fixtures](shared-skills-capability-review.md) for
 reviewed files, retained behavior and checkout/remote comparisons.
 
 [Cross-assistant acceptance](shared-skills-acceptance.md) contains the identical
-read-only prompt, candidate evidence and pending post-merge observation table.
+read-only prompt, candidate evidence and recorded post-merge observations.

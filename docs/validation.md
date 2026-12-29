@@ -1,5 +1,40 @@
 # Validation and CI
 
+## Choose checks
+
+Start with [AGENTS.md](../AGENTS.md) and the [skill index](skills.md).
+Remote readers can inspect the diff, [CI](../.github/workflows/ci.yml) and
+existing results at the intended SHA. Mark checkout-only checks unverified.
+In a checkout use [Node](../.nvmrc) and the locked npm dependencies.
+Preview extras first. The [selector](../scripts/chronicle-profile.ts) alone
+chooses the final profile against production.
+
+<!-- checks:start -->
+
+| Change                   | Role      | Run                                                            | What to review                                                                                                                  |
+| ------------------------ | --------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Any edit                 | Preview   | `npm run checks:extra`                                         | Reasons, prerequisites and gaps from the [mapping](../scripts/extra-checks.mjs)                                                 |
+| Eligible Chronicle       | Automatic | `node --import tsx scripts/chronicle-profile.ts select`        | After commit, hooks and CI validate the [focused profile](#chronicle-content-profile-wu-1117)                                   |
+| Engineering or uncertain | Baseline  | `npm run verify:agent`                                         | [Stages](#required-baseline) include lint with docs:check and [selected Jest coverage](#interpreting-selected-coverage-wu-1622) |
+| Tooling or docs          | Extra     | `npm run format:check`                                         | Check changed files and applicable Node fixtures                                                                                |
+| Menu or search           | Extra     | `npm run test:components`                                      | Vitest plus selected browser fixtures                                                                                           |
+| Image tooling            | Offline   | `node --import tsx --test tests/optimus-verification.test.mjs` | Mocked storage, no upload                                                                                                       |
+| Bricks or CardAttack     | Extra     | `npm run test:bricks` and `npm run test:cardattack`            | Node mocks only                                                                                                                 |
+| Reading return           | Extra     | `npm run test:reading`                                         | Focused Chromium fixture, installed browser required                                                                            |
+| Optimus                  | Offline   | `npm run test:navigation -- --project optimus`                 | Routed fixture                                                                                                                  |
+| Shared browser changes   | Offline   | `npm run test:offline`                                         | All navigation projects and motion after [preparation](#offline-playwright)                                                     |
+| Connected application    | Owner     | `npm run test:e2e`                                             | James only, [database prerequisites](#browser-prerequisites)                                                                    |
+
+<!-- checks:end -->
+
+Run [selected safe extras](#running-extra-checks-wu-1621) once in a reviewed
+checkout. For a routine Chronicle check the article and changed media. For
+menu/search review keyboard and narrow layouts. For tooling inspect failures
+and diagnostics. For database changes use mocks and the [manual handoff](manual-migrations.md).
+Keep [live read-only navigation](#return-navigation) separate from fixtures
+and physical gestures. [WU-1587](https://tullyelly.atlassian.net/browse/WU-1587)
+owns the cross-site journey index.
+
 See [the December validation measurements](evidence/wu-1618-validation.md) for
 application timings, local fixture comparisons and pending hosted observations.
 
@@ -33,7 +68,7 @@ new recovery environment or isolated restore test is introduced. See the
 1. workflows:check: actionlint validates GitHub Actions workflows and expression contexts.
 2. `npm run images:verify-affected` checks the entire offline Optimus inventory and verifies affected public objects, with a full audit on uncertain scope.
 3. prepare:content: build info, incremental image manifest, Contentlayer build.
-4. lint: ESLint using eslint.config.mjs.
+4. lint: ESLint followed by docs:check.
 5. typecheck:prepared: TypeScript without regenerating content.
 6. gen:prisma: Prisma client generation.
 7. test:ci:prepared: full Jest coverage in band, once.
@@ -57,7 +92,7 @@ and new non-ignored JavaScript/TypeScript sources and tests. Each existing path
 is checked once by [the smoke selector](../scripts/smoke-files.cjs).
 The temporary Git fixture exercises selection directly and launches real Jest
 for staged source and untracked test failures. CI and explicit committed-only runs exclude local edits. Running it immediately before the full suite adds no test coverage,
-so it is no longer part of the complete baseline. No content-only bypass exists.
+so it is no longer part of the complete baseline. Only the automatic Chronicle profile can select focused validation.
 
 `npm run james` runs lint, then typecheck (including content preparation),
 then test:prepared. A failure stops subsequent commands. Standalone npm test
@@ -113,7 +148,6 @@ The validator does not execute a workflow or prove live provider configuration.
 
 | Change                         | Additional verification                                                       |
 | ------------------------------ | ----------------------------------------------------------------------------- |
-| Documentation/context          | `npm run docs:check`; Prettier check of changed files                         |
 | Supported formatted files      | `npm run format:check`; see file selection below                              |
 | Route metadata                 | `npm run lint:metadata`                                                       |
 | Static MDX                     | `npm run validate-frontmatter` and `npm run validate-seo`                     |
@@ -130,7 +164,7 @@ The [tracked image guard](images.md#tracked-image-guard) runs in pre-commit
 and CI before profile selection. Run `npm run assets:check -- --staged` to
 inspect the index independently of the optional size budgets.
 
-These checks are not included in verify:agent. `assets:report` is read-only;
+For isolated documentation diagnosis use `npm run docs:check`. Lint already runs it. `assets:report` is read-only;
 `assets:check` applies optional size budgets. `coverage:check` reports existing
 coverage output; it does not generate coverage. There is no changed-only coverage
 script; use test:smoke for quick feedback, then full coverage for the gate.
@@ -146,7 +180,7 @@ still apply and the command never rewrites files.
 
 The WU-1210 runtime/readiness and release suites use mocked database/provider
 responses. Run the existing pinned CLI contract using Node from `.nvmrc` and
-Vercel CLI 63.1.2: `node scripts/release/check-cli.mjs`. Its API server and
+the [pinned Vercel CLI](../scripts/release/check-cli.mjs): `node scripts/release/check-cli.mjs`. Its API server and
 credentials are synthetic and loopback-only; it checks the non-secret runtime
 collection override, source upload, polling, provenance and exact-ID promotion
 without a real deployment. A different local Node version must not bypass its
@@ -236,7 +270,7 @@ SKIP_COVERAGE_GUARD=1 bypasses the whole hook, only when needed, and does not
 waive required validation. [Coverage guard](coverage-guard.md) tracks gate policy.
 
 [ci.yml](../.github/workflows/ci.yml) runs on pushes to main and PRs targeting
-main, using Node 22.20.0 from .nvmrc, matching all release workflows. Its
+main, using [Node from .nvmrc](../.nvmrc), matching all release workflows. Its
 `guardrails` job retains the exact `Lint, test, build` profile-gate name. For
 application scope it runs
 verify:source with SKIP_DB=true, uploads `coverage-lcov` (missing lcov fails the
@@ -247,12 +281,8 @@ formatting, metadata, Playwright, images, and SEO are not CI baseline steps.
 All workflows use ubuntu-24.04 and select the application Node version through
 node-version-file: .nvmrc. External Actions use full commit SHA pins with release
 version comments, including the shared setup action. Their Node 24 action runtime
-is independent of the application's Node 22 runtime. The reviewed upstream versions
-are [checkout 7.0.1](https://github.com/actions/checkout/releases/tag/v7.0.1),
-[setup-node 7.2.0](https://github.com/actions/setup-node/releases/tag/v7.2.0),
-[cache 6.1.0](https://github.com/actions/cache/releases/tag/v6.1.0),
-[upload-artifact 7.0.2](https://github.com/actions/upload-artifact/releases/tag/v7.0.2)
-and [download-artifact 8.0.2](https://github.com/actions/download-artifact/releases/tag/v8.0.2).
+is independent of the application's Node 22 runtime. Find current pins in [CI](../.github/workflows/ci.yml),
+[setup](../.github/actions/setup/action.yml) and the [workflows](../.github/workflows).
 Artifact names, ZIP layout, extraction paths, checksums, hidden-file settings and
 retention policies remain part of the existing protected release contracts.
 
@@ -278,9 +308,8 @@ Normal CI and human approval still apply. Nothing merges or releases automatical
 Review Action release notes, resolved commit SHAs and artifact compatibility
 before updating pins. See [Dependabot group options](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#groups).
 
-Application runtime upgrades require coordinated changes: release preflight requires
-exactly Node 22.20.0 and the Vercel target validators require 22.x. Changing .nvmrc
-alone does not update those contracts or the provider runtime. Keep mocked database
+Coordinate runtime changes across [.nvmrc](../.nvmrc), the
+[release checks](../scripts/release/check-cli.mjs) and provider settings. Keep mocked database
 fixture isolation explicit as described below; never globally reset Jest's database
 safety flag to accommodate a runtime or workflow update.
 
@@ -313,7 +342,7 @@ and commit in the key. It uses the shared setup's resolved Node output and hashe
 commit. Application-profile Next validation still builds every time and owns source
 dependency invalidation, following its
 [CI cache guidance](https://nextjs.org/docs/app/guides/ci-build-caching).
-Next 16.1.6 disables Turbopack build persistence by default, so CI explicitly sets
+CI sets
 NEXT_BUILD_CACHE=1 to enable experimental.turbopackFileSystemCacheForBuild in
 next.config.mjs. Other builds retain the default unless they opt in. This is an
 [experimental build cache](https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopackFileSystemCache)
@@ -339,55 +368,12 @@ costs are not silently bypassed by this change.
 
 ### Required checks and safe rollout
 
-Read-only inspection on October 13, 2026 found active ruleset
-[main-fundamentals](https://github.com/tullyelly/tullyelly.com/rules/7502483)
-requiring `Lint, test, build` from GitHub Actions (integration 15368), with strict
-up-to-date checks. The release validator in scripts/release/manifest.ts expects
-that exact name; its contract is unchanged. Classic branch-protection inspection
-returned 403, so an owner must verify those settings separately. No GitHub
-configuration was modified.
-
-The WU-1117 profile rollout below supersedes the old unconditional coverage-check
-recommendation. The required combined profile gate remains; application coverage
-still runs exactly once in its CI job. Live enforcement is distinct from workflow
-code and must match the reviewed profile contract.
+Keep the required profile gate and application coverage checks intact.
+See the [historical rollout](evidence/validation-rollout.md).
 
 ### Story 1.1 timing evidence
 
-Use the existing `<== ... completed in ...` and `All stages completed in ...`
-log lines. Do not dispatch workflows for benchmarking. The successful main push
-at `adfc1435e251c2edb55383c485d3711fa01230e7` ran both workflows on the same inputs:
-
-| Before evidence                                                                                                       | Recorded duration           |
-| --------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| [CI run 38333384135](https://github.com/tullyelly/tullyelly.com/actions/runs/38333384135), complete validation stages | 197.4 s                     |
-| CI preparation / lint / Jest / Next build                                                                             | 10.6 / 26.4 / 99.8 / 43.2 s |
-| [Coverage run 38333384087](https://github.com/tullyelly/tullyelly.com/actions/runs/38333384087), preparation / Jest   | 7.1 / 32.289 s              |
-| Coverage workflow job, including checkout/install/upload/cleanup                                                      | 225 s                       |
-
-Both logs report 211 passing suites, 1,251 passing tests and six opt-in skipped
-tests. The separate coverage job's recorded work is eliminated by construction;
-this is not a measured reduction in CI critical-path time, since the old jobs ran
-concurrently. The CI Jest invocation was in band and coverage used workers, so
-their durations are not interchangeable. No after-change GitHub run exists until
-these local changes are published through the ordinary review process. Local
-validation durations must be labeled as local, with cache state and runner
-differences; they do not establish a hosted speedup.
-
-After the change, `CI=true SKIP_DB=true NEXT_BUILD_CACHE=1
-NEXT_TELEMETRY_DISABLED=1 npm run verify:agent` passed locally in **143.0 s**:
-preparation 5.7 s, lint 29.3 s, TypeScript 4.8 s, Prisma 2.1 s, Jest 52.2 s and
-Next build 48.6 s. The existing log is `.cache/story-1-1-verify.log`; no separate
-telemetry collector was added. This WSL run used installed Node 22.18.0, existing
-dependencies, local environment files, an existing image cache (2,183 reused,
-four inspected) and ESLint's first run after changing its cache strategy. It
-created `.next/cache/turbopack`; the workflow's exact Node 22.20.0 and hosted cache
-restore/save behavior remain untested until ordinary CI runs. It passed 212 suites
-and 1,263 tests, including 12 Story 1.1 regression cases; two suites and six opt-in
-tests were skipped. Coverage was 88.63% statements, 81.90% branches, 86.79%
-functions and 90.06% lines, above the unchanged thresholds. Workflow validation,
-docs, explicit changed-file Prettier and diff checks passed. The initial sandboxed
-fixture run hit subprocess EPERM; validation passed after local sandbox escalation.
+See [archived timings](evidence/validation-rollout.md#story-11-timing-evidence).
 
 For CI failures inspect complete logs and the failing SHA, compare current
 history, and reproduce before changing code. A local pass does not clear a remote
