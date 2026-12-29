@@ -4,13 +4,7 @@ import { GitHubApiError } from "./app";
 export const PUBLICATION_TIMEOUT_MS = 10 * 60 * 1000;
 export type SafeFailure = {
   category:
-    | "api"
-    | "timeout"
-    | "signal"
-    | "exit"
-    | "buffer"
-    | "process"
-    | "validation";
+    "api" | "timeout" | "signal" | "exit" | "buffer" | "process" | "validation";
   apiCategory?: GitHubApiError["classification"];
   httpStatus?: number;
   exitCode?: number;
@@ -21,7 +15,6 @@ export type SafeFailure = {
     | "git-push"
     | "hook-lint"
     | "hook-typecheck"
-    | "hook-smoke"
     | "hook-coverage"
     | "hook-complete";
   hookExitCode?: number;
@@ -107,7 +100,6 @@ export class PublicationProcessError extends Error {
       const phases: Record<string, NonNullable<SafeFailure["lastPhase"]>> = {
         "🧹 Linting…": "hook-lint",
         "🔎 Type checking…": "hook-typecheck",
-        "🧪 Smoke tests (related only)…": "hook-smoke",
         "🛡️ Full coverage suite…": "hook-coverage",
         "✅ Test suites passed.": "hook-complete",
       };
@@ -160,11 +152,7 @@ export type PublicationReport = {
   publication: "confirmed" | "not-published" | "unknown";
   push: "not-attempted" | "succeeded" | "failed";
   verification:
-    | "not-attempted"
-    | "matched"
-    | "mismatched"
-    | "absent"
-    | "unavailable";
+    "not-attempted" | "matched" | "mismatched" | "absent" | "unavailable";
   remoteSha?: string;
 };
 export async function publishExactCommit(

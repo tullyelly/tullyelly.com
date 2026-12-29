@@ -1,5 +1,8 @@
 # Validation and CI
 
+See [the December validation measurements](evidence/wu-1618-validation.md) for
+application timings, local fixture comparisons and pending hosted observations.
+
 ## Analytics validation ownership
 
 Under the current WU-1205 policy, database access by Cipher and delegated agents
@@ -49,11 +52,16 @@ checkout and environment. It does not regenerate content or Prisma. The complete
 local command remains `npm run verify:agent` (or `npm run verify`). All three
 entry points share [validation stages](../scripts/validation-stages.mjs) and
 [run-stages](../scripts/run-stages.mjs); no second timing system is introduced.
-The related smoke suite remains available through `npm run test:smoke` and the
-pre-push hook. Local runs select committed branch changes plus staged, unstaged
+The related smoke suite remains available through `npm run test:smoke`. Local runs select committed branch changes plus staged, unstaged
 and new non-ignored JavaScript/TypeScript sources and tests. Each existing path
-is checked once. CI and pre-push retain committed-change selection. Running it immediately before the full suite adds no test coverage,
+is checked once by [the smoke selector](../scripts/smoke-files.cjs).
+The temporary Git fixture exercises selection directly and launches real Jest
+for staged source and untracked test failures. CI and explicit committed-only runs exclude local edits. Running it immediately before the full suite adds no test coverage,
 so it is no longer part of the complete baseline. No content-only bypass exists.
+
+`npm run james` runs lint, then typecheck (including content preparation),
+then test:prepared. A failure stops subsequent commands. Standalone npm test
+still prepares its own inputs.
 
 The shared runner reuses the launching npm CLI through Node without shell parsing,
 including npm.cmd invocations on Windows. Stage environment overrides apply only
@@ -70,7 +78,7 @@ Jest removes repository-local Git variables inherited from a Git hook before
 loading tests, including the publishing repository/index/object paths and inline
 Git configuration/auth headers. Temporary Git fixtures therefore operate on their
 own repositories. The cleanup occurs only in the Jest child process; it does not
-remove the parent push's scoped authentication or skip smoke/coverage hooks.
+remove the parent push's scoped authentication or skip coverage hooks.
 A real temporary-repository regression checks that a hook-shaped environment
 cannot change the publishing repository's HEAD, index or bare setting.
 
@@ -148,11 +156,19 @@ integration suites; their guards remain intact.
 
 ## Browser prerequisites
 
-[playwright.config.ts](../playwright.config.ts) loads .env.test and requires
-TEST_DATABASE_URL or DATABASE_URL. `npm run test:e2e` invokes pretest:e2e,
-prepares content and seeds the test DB; the configured webServer builds and starts
-an E2E production server at 127.0.0.1:4321 unless one is reused. Install browsers
-with `npm run test:e2e:install`. Do not run seeding against production.
+Connected Playwright is owner-only. The default is refusal. James must verify
+that port 5432 on 127.0.0.1 is a disposable local PostgreSQL instance, never a
+tunnel, with a restricted tullyelly_ci login and tullyelly_test database.
+TEST_DATABASE_URL must explicitly name that exact endpoint, role, port and
+database with a nonempty URL-unreserved password and no options. Shell and
+.env.test database values must agree, including DATABASE_URL if set. CI has
+no exception. SKIP_DB=true skips seeding only. Never reuse a server unless the
+owner verified the same fixture and inputs. No connected run without this setup.
+
+`npm run test:e2e` prepares once before seeding. [Playwright](../playwright.config.ts)
+reuses that preparation for a cold build or reuses the verified server at
+127.0.0.1:4321. Standalone build:e2e and start:e2e prepare independently.
+Install browsers with `npm run test:e2e:install`.
 Agents must not start the dev server; coordinate any needed local browser harness
 with the user. Report browser tests as unavailable when prerequisites are absent.
 
@@ -195,7 +211,7 @@ those checks.
 [pre-commit](../.husky/pre-commit) runs lint-staged (secretlint, formatting,
 ESLint, MD punctuation fixing). [pre-push](../.husky/pre-push) first selects the
 profile below. Its application path runs lint,
-typecheck, related smoke, and full thresholded coverage. It skips when CI=true;
+typecheck and one full thresholded coverage pass. It skips when CI=true;
 SKIP_COVERAGE_GUARD=1 bypasses the whole hook, only when needed, and does not
 waive required validation. [Coverage guard](coverage-guard.md) tracks gate policy.
 
@@ -295,9 +311,9 @@ remotely after the protected human gate; see
 [production releases](production-releases.md#native-source-production-path).
 Analytics and credential-maintenance workflows retain separate full validation
 and Vercel builds. npm ci's postinstall and validation both generate Prisma. For application scope the pre-push
-hook still runs smoke followed by the canonical in-band coverage command and
+hook runs the canonical in-band coverage command and
 reuses the preparation already completed by typecheck;
-its release-publication stage markers remain intact. Next's Contentlayer plugin
+publication reports lint, typecheck, coverage and completion markers. Next's Contentlayer plugin
 may also perform its own generation during production builds. These remaining
 costs are not silently bypassed by this change.
 
@@ -386,6 +402,39 @@ revision and classifies its complete diff to HEAD. Unavailable identity, missing
 ancestry, dirty tracked files or unsupported changes select full application
 validation. No force-fast switch exists. CI uses a full-history checkout and
 reruns selection on each exact PR/merged target.
+
+The anonymous www version request explicitly asks for JSON and identifies the
+validator. Redirects are refused. Stderr separates redirect, HTTP status,
+timeout, transport, invalid response or SHA, unavailable history and failed
+ancestry. The profile JSON stays unchanged.
+
+### Production baseline when hosted CI receives HTTP 403
+
+Cloudflare Bot Fight Mode challenged the anonymous request in
+[PR 797](https://github.com/tullyelly/tullyelly.com/actions/runs/52434188159/job/162200987924).
+Only a 403 in hosted CI can use the separate
+[production identity workflow](../.github/workflows/ci-production-identity.yml).
+GitHub starts this workflow on the default branch when CI is requested. It runs
+in parallel with checkout and install. The first job uses only the pinned main
+checkout and the existing read credential. It checks the configured team,
+project, READY production deployment, revision and both aliases, then reads
+the production target again. A second job publishes just the SHA in its name.
+
+The selector anonymously reads public GitHub Actions metadata. It requires one
+successful first attempt of the expected main workflow matching the CI run ID
+and triggering head (second parent of the checked-out PR merge or the pushed
+main SHA). Both jobs must belong to that observer run and revision. The 180 s
+limit starts at workflow creation, including queue time. This bounds the age
+of the observation, but production can move afterwards. Reruns, missing or late
+results, API limits, ambiguous identity and drift leave the full gate in place.
+No polling, prior receipt, artifact download or caller-supplied baseline is used.
+The classifier still compares production to the entire checked-out target.
+
+GitHub requires the observer on main before it can run. On the next ordinary
+eligible change check for `CI production identity: verified` after a 403,
+compare the selected SHA and exact diff on PR and main, and compare the
+independent provider lookup during the next authorized release. Investigate
+any divergence against the timing of promotions or rollbacks.
 
 `node --import tsx scripts/chronicle-profile.ts validate` rechecks the saved
 selection, prepares content once, requires manifest regeneration to match Git,

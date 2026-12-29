@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { catalogPath } from "../optimus-catalog.mjs";
 import { remoteImages } from "../../lib/images/optimus-remote.mjs";
+import { productionRevision } from "../production-revision";
 import { references } from "./content-profile";
 
 export function publicationGit(...args: string[]) {
@@ -13,17 +14,10 @@ export function publicationGit(...args: string[]) {
 }
 
 export async function productionBaseline(fetcher = fetch) {
-  const response = await fetcher("https://www.tullyelly.com/api/__version", {
-    redirect: "manual",
-    signal: AbortSignal.timeout(10000),
-    cache: "no-store",
-  });
-  if (response.status !== 200 || response.redirected)
-    throw new Error("Unverified production identity");
-  const { commitSha } = (await response.json()) as { commitSha?: unknown };
-  if (typeof commitSha !== "string" || !/^[a-f0-9]{40}$/.test(commitSha))
-    throw new Error("Unverified production revision");
-  return commitSha;
+  const revision = await productionRevision(fetcher);
+  if (!revision.sha)
+    throw new Error("Unverified production revision: " + revision.issue);
+  return revision.sha;
 }
 
 export function assertBaseline(baseline: string, target: string) {
