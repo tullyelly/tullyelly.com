@@ -16,8 +16,8 @@ export async function ChroniclePostTailCards({
   return (
     <div className="w-full space-y-6">
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <BlogBoiCard />
-        <InfinityStonesCard />
+        <BlogBoiCard excludeSlug={currentPost?.slug} />
+        <InfinityStonesCard excludeSlug={currentPost?.slug} />
       </div>
       {currentPost && posts ? (
         <RelatedChronicles currentPost={currentPost} posts={posts} />

@@ -1,3 +1,4 @@
+import { ChroniclePreview } from "@/app/shaolin/_components/ChronicleListClient";
 import FullBleedPage from "@/components/layout/FullBleedPage";
 import PageIntro from "@/components/layout/PageIntro";
 import Link from "next/link";
@@ -156,6 +157,36 @@ export default async function SearchPage({ searchParams }: PageProps) {
           results.length ? (
             <ol className="space-y-3">
               {results.map((result) => {
+                if (result.type === "chronicle") {
+                  const matched = result.keywords.filter((t) =>
+                    t.toLowerCase().includes(query.toLowerCase()),
+                  );
+                  return (
+                    <li
+                      key={result.href}
+                      className="rounded-2xl border bg-white p-4"
+                    >
+                      <ChroniclePreview
+                        row={{
+                          url: result.href,
+                          title: result.title,
+                          summary: result.description,
+                          date: result.date,
+                          alterEgo:
+                            result.persona as import("@/lib/alterEgo").AlterEgo,
+                          infinityStone: result.infinityStone,
+                        }}
+                      >
+                        <Badge>Chronicle</Badge>
+                        {matched.length > 0 && (
+                          <span className="ml-2 text-sm">
+                            {matched.map((t) => "#" + t).join(" · ")}
+                          </span>
+                        )}
+                      </ChroniclePreview>
+                    </li>
+                  );
+                }
                 const linkContent = (
                   <>
                     <span className="flex items-center gap-2">
@@ -163,7 +194,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
                         {result.title}
                       </span>
                       <Badge className="bg-[color:var(--surface-subtle,#f8fafc)] text-[color:var(--text-muted,#58708c)] ring-[color:var(--border-subtle,#d1d5db)]">
-                        {result.type === "chronicle" ? "Chronicle" : "Page"}
+                        Page
                       </Badge>
                     </span>
                     <span className="mt-1 text-xs text-[color:var(--text-muted,#58708c)]">

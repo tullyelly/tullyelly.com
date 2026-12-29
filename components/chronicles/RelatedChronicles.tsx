@@ -1,8 +1,8 @@
-import Link from "next/link";
+import { ChroniclePreview } from "@/app/shaolin/_components/ChronicleListClient";
+
 import type { Post } from "contentlayer/generated";
 import { Card } from "@ui";
 
-import { fmtDate } from "@/lib/datetime";
 import {
   getRelatedChronicles,
   type RelatedChronicle,
@@ -38,20 +38,17 @@ export function RelatedChronicles({
       <ul className="mt-3 divide-y divide-border">
         {related.map((post) => (
           <li key={post.id} className="py-3 first:pt-0 last:pb-0">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-              <Link className="link-blue font-semibold" href={post.href}>
-                {post.title}
-              </Link>
-              <time
-                className="text-xs text-muted-foreground"
-                dateTime={post.date}
-              >
-                {fmtDate(post.date)}
-              </time>
-            </div>
-            <p className="mt-1 text-sm leading-6 text-muted-foreground">
-              {post.summary}
-            </p>
+            <ChroniclePreview
+              row={{
+                title: post.title,
+                url: post.href,
+                summary: post.summary,
+                date: post.date,
+                alterEgo: post.persona as import("@/lib/alterEgo").AlterEgo,
+                infinityStone: posts.find((p) => p.slug === post.id)
+                  ?.infinityStone,
+              }}
+            />{" "}
             <p className="mt-1 text-xs text-muted-foreground">
               Related by {reasonLabel(post)}
             </p>

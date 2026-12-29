@@ -5,6 +5,8 @@ export type RecentBlogPost = {
   slug: string;
   title: string;
   publishedAt: string;
+  infinityStone?: boolean;
+  persona?: string;
 };
 
 export type TaggedPost = {
@@ -48,6 +50,8 @@ export async function getRecentBlogPosts(limit = 5): Promise<RecentBlogPost[]> {
     .map((post) => ({
       slug: post.slug,
       title: post.title,
+      infinityStone: post.infinityStone,
+      persona: post.resolvedAlterEgo,
       publishedAt: new Date(post.date).toISOString(),
     }));
 }
@@ -58,6 +62,8 @@ export async function getInfinityStonePosts(): Promise<RecentBlogPost[]> {
     .map((post) => ({
       slug: post.slug,
       title: post.title,
+      infinityStone: post.infinityStone,
+      persona: post.resolvedAlterEgo,
       publishedAt: new Date(post.date).toISOString(),
     }));
 }

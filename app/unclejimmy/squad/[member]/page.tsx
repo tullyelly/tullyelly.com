@@ -1,3 +1,4 @@
+import { ChroniclePreview } from "@/app/shaolin/_components/ChronicleListClient";
 import DataPageShell from "@/components/layout/DataPageShell";
 import PageIntro from "@/components/layout/PageIntro";
 import Image from "next/image";
@@ -16,7 +17,7 @@ import {
   SHARED_TWITTER_FIELDS,
 } from "@/lib/seo/constants";
 import { getIdentityTaggedPosts } from "@/lib/identity-chronicles";
-import { fmtDate, fmtDateTime } from "@/lib/datetime";
+import { fmtDateTime } from "@/lib/datetime";
 
 type Params = { member: string };
 
@@ -129,17 +130,9 @@ export default async function Page({ params }: { params: Promise<Params> }) {
             <ul className="flex flex-1 flex-col justify-between py-3">
               {spotlightPosts.map((post) => (
                 <li key={post.slug}>
-                  <Link
-                    href={post.url as Route}
-                    className="flex items-baseline gap-3 px-5 py-2 transition-colors hover:bg-[var(--cream)]"
-                  >
-                    <span className="truncate text-xl text-brand-greatLakesBlue underline decoration-current underline-offset-2">
-                      {post.title}
-                    </span>
-                    <span className="ml-auto whitespace-nowrap text-base text-brand-greatLakesBlue underline decoration-current underline-offset-2">
-                      {fmtDate(post.date)}
-                    </span>
-                  </Link>
+                  <div className="px-5 py-2">
+                    <ChroniclePreview row={{ ...post, summary: undefined }} />
+                  </div>
                 </li>
               ))}
               <li>

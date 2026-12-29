@@ -23,6 +23,8 @@ export type SiteSearchDocument = {
   description: string;
   keywords: string[];
   category?: string;
+  date?: string;
+  infinityStone?: boolean;
   persona?: string;
   external?: boolean;
   target?: "_self" | "_blank";
@@ -107,6 +109,8 @@ function buildChronicleDocuments(
     .filter((post) => !post.draft)
     .map((post) => ({
       type: "chronicle" as const,
+      date: post.date,
+      infinityStone: post.infinityStone,
       title: post.title,
       href: post.url,
       description: post.summary,
