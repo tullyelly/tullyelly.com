@@ -1520,6 +1520,142 @@
     "sha256": "c704cc91be98826e5c15fc0168a566ce9a86510d23a02ac6fff1cc7600f19d34"
   },
   {
+    "src": "/images/optimus/no-bars/67/67-0.webp",
+    "key": "images/optimus/no-bars/67/67-0.ada98888be2c5a896a770452355fab61a2018f23e227cc6b8db36dd805f0ebd9.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 329598,
+    "sha256": "ada98888be2c5a896a770452355fab61a2018f23e227cc6b8db36dd805f0ebd9"
+  },
+  {
+    "src": "/images/optimus/no-bars/67/67-1.webp",
+    "key": "images/optimus/no-bars/67/67-1.fd40e581a59d2d904dd106146f8436819bc8ada87848596a178b085971a7677d.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 316010,
+    "sha256": "fd40e581a59d2d904dd106146f8436819bc8ada87848596a178b085971a7677d"
+  },
+  {
+    "src": "/images/optimus/no-bars/67/67-2.webp",
+    "key": "images/optimus/no-bars/67/67-2.2e170063c61e53075ad2499e115dc768c5a51d869faf9c896e55e88e0c07927e.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 280802,
+    "sha256": "2e170063c61e53075ad2499e115dc768c5a51d869faf9c896e55e88e0c07927e"
+  },
+  {
+    "src": "/images/optimus/no-bars/67/67-3.webp",
+    "key": "images/optimus/no-bars/67/67-3.5bbc3f43b7d48546de6cf37c549ce2c6730ae4bc28c3f4cbe8e93ed5a292f506.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 431730,
+    "sha256": "5bbc3f43b7d48546de6cf37c549ce2c6730ae4bc28c3f4cbe8e93ed5a292f506"
+  },
+  {
+    "src": "/images/optimus/no-bars/block/block-0.webp",
+    "key": "images/optimus/no-bars/block/block-0.e5e82580e97697ec95f8d10f5fb958553735f3d4f0f0e261ac93676df8c1c726.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 481516,
+    "sha256": "e5e82580e97697ec95f8d10f5fb958553735f3d4f0f0e261ac93676df8c1c726"
+  },
+  {
+    "src": "/images/optimus/no-bars/block/block-1.webp",
+    "key": "images/optimus/no-bars/block/block-1.69484cd9f027794727aeacd147807ac7be5b2898223baf54042b762a4ad3c60b.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 394010,
+    "sha256": "69484cd9f027794727aeacd147807ac7be5b2898223baf54042b762a4ad3c60b"
+  },
+  {
+    "src": "/images/optimus/no-bars/celly/celly-0.webp",
+    "key": "images/optimus/no-bars/celly/celly-0.1b79335859dd8f432384c8fa4a5196e5d28a3d46c24577303347019ac0f39db7.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 497930,
+    "sha256": "1b79335859dd8f432384c8fa4a5196e5d28a3d46c24577303347019ac0f39db7"
+  },
+  {
+    "src": "/images/optimus/no-bars/celly/celly-1.webp",
+    "key": "images/optimus/no-bars/celly/celly-1.86b0d479e4a707aa32791955098ee943c187a0d0869b0498ab044044caff23e4.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 504062,
+    "sha256": "86b0d479e4a707aa32791955098ee943c187a0d0869b0498ab044044caff23e4"
+  },
+  {
+    "src": "/images/optimus/no-bars/dink/dink-0.webp",
+    "key": "images/optimus/no-bars/dink/dink-0.988db83ebcc5aba0c5c1fc31a0f795be375e751dcea581cc70869690466e6136.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 495208,
+    "sha256": "988db83ebcc5aba0c5c1fc31a0f795be375e751dcea581cc70869690466e6136"
+  },
+  {
+    "src": "/images/optimus/no-bars/dink/dink-1.webp",
+    "key": "images/optimus/no-bars/dink/dink-1.7d05dc763b79e5a0a469519b6f0fce8f7e493db40e3f2b46627fe8e3bff04230.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 367144,
+    "sha256": "7d05dc763b79e5a0a469519b6f0fce8f7e493db40e3f2b46627fe8e3bff04230"
+  },
+  {
+    "src": "/images/optimus/no-bars/hammer.webp",
+    "key": "images/optimus/no-bars/hammer.d3bd0d23e6b9141836aa529fc852440a7072a704873ed05112b98b078b858e64.webp",
+    "width": 964,
+    "height": 1280,
+    "bytes": 184982,
+    "sha256": "d3bd0d23e6b9141836aa529fc852440a7072a704873ed05112b98b078b858e64"
+  },
+  {
+    "src": "/images/optimus/no-bars/wing/wing-0.webp",
+    "key": "images/optimus/no-bars/wing/wing-0.805fff03072e99967a2ae5a2b5bb114e78299db44572bcd0522e14f0771459bf.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 464800,
+    "sha256": "805fff03072e99967a2ae5a2b5bb114e78299db44572bcd0522e14f0771459bf"
+  },
+  {
+    "src": "/images/optimus/no-bars/wing/wing-1.webp",
+    "key": "images/optimus/no-bars/wing/wing-1.a4864e3011b377d9a581e0de7adafd241c866d806b93038280fd2f40ea2214f0.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 516112,
+    "sha256": "a4864e3011b377d9a581e0de7adafd241c866d806b93038280fd2f40ea2214f0"
+  },
+  {
+    "src": "/images/optimus/no-bars/wing/wing-2.webp",
+    "key": "images/optimus/no-bars/wing/wing-2.8b868c3148ac6e9b7c1275226309bcaf25b94b21de95a1407300a44117cfd014.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 540298,
+    "sha256": "8b868c3148ac6e9b7c1275226309bcaf25b94b21de95a1407300a44117cfd014"
+  },
+  {
+    "src": "/images/optimus/no-bars/wing/wing-4.webp",
+    "key": "images/optimus/no-bars/wing/wing-4.186750a4e0c2e49971ff1613287858ed358381eb4ee1ec02b093d195e44da58a.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 545542,
+    "sha256": "186750a4e0c2e49971ff1613287858ed358381eb4ee1ec02b093d195e44da58a"
+  },
+  {
+    "src": "/images/optimus/no-bars/wing/wing-5.webp",
+    "key": "images/optimus/no-bars/wing/wing-5.88113ae7c9b35c8ef6a2c1d3dfe60f34f4b68234432402479cb74ae44fa9c190.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 560096,
+    "sha256": "88113ae7c9b35c8ef6a2c1d3dfe60f34f4b68234432402479cb74ae44fa9c190"
+  },
+  {
+    "src": "/images/optimus/no-bars/wing/wing-6.webp",
+    "key": "images/optimus/no-bars/wing/wing-6.d6fa363b08db56839b43232392b4e39ce55e8ef28a7741404b8cdd59c0b2ec34.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 536454,
+    "sha256": "d6fa363b08db56839b43232392b4e39ce55e8ef28a7741404b8cdd59c0b2ec34"
+  },
+  {
     "src": "/images/optimus/reboot/20260118_170401-IMG_STYLE.webp",
     "key": "images/optimus/reboot/20260118_170401-IMG_STYLE.37e63574e7678dabb1a231e4f88aceaa1d9aeedeb8d0e267b343d4a09a6628a3.webp",
     "width": 864,
