@@ -41,7 +41,7 @@ export default function ClientAppShell({
   const pathname = usePathname();
   const currentPersona = React.useMemo<PersonaSummary>(() => {
     const resolved = resolvePersonaForPath(menuItems, pathname ?? "/");
-    return (resolved ?? initialPersona) as PersonaSummary;
+    return (pathname ? resolved : initialPersona) as PersonaSummary;
   }, [menuItems, pathname, initialPersona]);
 
   const [mobileNavOpen, setMobileNavOpenState] = React.useState(false);

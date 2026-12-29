@@ -86,3 +86,46 @@ it("keeps new links intact and ignores hidden subtrees", () => {
   ]);
   expect(buildExplore([]).sections).toEqual([]);
 });
+
+import { exploreContext } from "@/lib/menu/explore";
+const contextMenu = buildExplore(
+  (["cardattack", "theabbott", "tullyelly", "shaolin"] as const).map(
+    (persona) => ({
+      kind: "persona",
+      id: persona,
+      label: persona,
+      persona,
+      children: [
+        "/" + persona,
+        ...(persona === "tullyelly"
+          ? ["/stats", "/credits"]
+          : persona === "shaolin"
+            ? ["/shaolin/tags"]
+            : ["/" + persona + "/homies"]),
+      ].map((href) => ({ kind: "link", href, id: href, label: href })),
+    }),
+  ),
+);
+it.each([
+  "/",
+  "/search?q=Giannis",
+  "/unknown",
+  "/cardattack/homies-extra",
+  "/cardattack/clans/kings",
+  "/mark2/admin",
+  "/stats/missing",
+])("starts neutral at %s", (path) => {
+  expect(exploreContext(contextMenu, path)).toBeNull();
+});
+it("resolves each location afresh and marks only exact links", () => {
+  for (const persona of ["cardattack", "theabbott"]) {
+    expect(
+      exploreContext(contextMenu, "/" + persona + "/homies/giannis/?a#x"),
+    ).toEqual({ persona, current: null });
+  }
+  for (const href of ["/stats", "/credits", "/shaolin", "/shaolin/tags"]) {
+    expect(exploreContext(contextMenu, href + "/?a#x")?.current?.href).toBe(
+      href,
+    );
+  }
+});

@@ -1,3 +1,4 @@
+import { __normalizeMenuPath } from "@/lib/menu.index";
 import type { NavItem, Persona } from "@/types/nav";
 
 export type Destination = Extract<NavItem, { kind: "link" | "external" }>;
@@ -97,3 +98,37 @@ export function buildExplore(tree: NavItem[]) {
   };
 }
 export type ExploreMenu = ReturnType<typeof buildExplore>;
+
+// Landing pages are exact-only. Otherwise a missing directory would
+// silently inherit its parent persona, even after access was removed.
+export function exploreContext(menu: ExploreMenu, pathname: string) {
+  const path = __normalizeMenuPath(pathname);
+  if (!path || path === "/" || path === "/search") return null;
+  let best: { persona: Persona; current: Destination | null } | null = null;
+  let length = 0;
+  for (const section of [
+    ...menu.sections,
+    {
+      persona: "shaolin" as const,
+      groups: [{ links: [menu.chronicles, ...menu.archive] }],
+    },
+  ]) {
+    for (const group of section.groups) {
+      for (const link of group.links) {
+        if (link?.kind !== "link") continue;
+        const href = __normalizeMenuPath(link.href);
+        if (!href) continue;
+        if (path === href) return { persona: section.persona, current: link };
+        if (
+          href.length > length &&
+          href.startsWith("/" + section.persona + "/") &&
+          path.startsWith(href + "/")
+        ) {
+          best = { persona: section.persona, current: null };
+          length = href.length;
+        }
+      }
+    }
+  }
+  return best;
+}
