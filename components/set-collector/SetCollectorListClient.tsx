@@ -192,6 +192,7 @@ export default function SetCollectorListClient({
   return (
     <div className="space-y-4" style={themeStyle}>
       <DataToolbar
+        siteQuery={query}
         view={{
           path: detailBasePath,
           total: visibleRows.length,

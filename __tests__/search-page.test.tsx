@@ -121,3 +121,20 @@ test("pages beyond thirty and clamps stale pages after filtering", async () => {
     "/search?q=remember&type=chronicle&page=2",
   );
 });
+
+test("builds public navigation from validated search fields alone", async () => {
+  mockSearchSite.mockResolvedValue({ identities: [], results: [] });
+  const params = {
+    q: "a & b",
+    type: "bogus",
+    page: "-1",
+    order: "unknown",
+    returnTo: "https://example.org",
+  };
+  render(await SearchPage({ searchParams: Promise.resolve(params) }));
+  expect(screen.getByRole("link", { name: /^Chronicles/ })).toHaveAttribute(
+    "href",
+    "/search?q=a+%26+b&type=chronicle",
+  );
+  expect(screen.queryByText("Share this view")).toBeNull();
+});

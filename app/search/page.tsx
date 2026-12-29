@@ -231,6 +231,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
                   return (
                     <li
                       key={slug}
+                      data-result-key={"identity-" + slug}
                       className="flex flex-wrap items-center justify-between gap-x-4 py-2"
                     >
                       <div className="min-w-0">
@@ -304,6 +305,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
                 return (
                   <li
                     key={result.href}
+                    data-result-key={result.id}
                     className="grid gap-2 rounded-xl border-b border-black/10 px-4 py-3 odd:bg-white/80 even:bg-[var(--surface-card)] sm:grid-cols-[8rem_1fr] sm:rounded-none"
                   >
                     <div className="flex flex-wrap items-center gap-2 text-xs text-ink/75 sm:flex-col sm:items-start">
