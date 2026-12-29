@@ -16,6 +16,8 @@ import {
   CommandShortcut,
 } from "@/components/ui/command";
 import * as Lucide from "lucide-react";
+import { useSearchSuggestions } from "@/components/navigation/useSearchSuggestions";
+import { normalize, scoreFields } from "@/lib/search/matching";
 import { analytics } from "@/lib/analytics";
 import { flattenLinks, type FlatLink } from "@/lib/menu.flatten";
 import {
@@ -94,6 +96,7 @@ export function CommandMenuProvider({
 
     const candidates = [
       previous,
+      document.querySelector<HTMLElement>('[data-testid="nav-mobile-search"]'),
       document.querySelector<HTMLElement>('[data-testid="nav-desktop-search"]'),
       document.querySelector<HTMLElement>("main"),
     ];
@@ -107,6 +110,7 @@ export function CommandMenuProvider({
       const hadTabIndex = target.hasAttribute("tabindex");
       if (target.tagName === "MAIN" && !hadTabIndex) target.tabIndex = -1;
       target.focus({ preventScroll: true });
+      if (document.activeElement !== target) continue;
       if (target.tagName === "MAIN" && !hadTabIndex) {
         target.addEventListener(
           "blur",
@@ -240,6 +244,8 @@ export default function CommandMenu() {
   const prevOpenRef = React.useRef(open);
   const lastSearchLen = React.useRef<number | null>(null);
   const [searchQuery, setSearchQuery] = React.useState("");
+  const suggestions = useSearchSuggestions(open ? searchQuery : "");
+  const deliberate = React.useRef(false);
   const openViaTest = React.useCallback(() => setOpen(true), [setOpen]);
 
   React.useEffect(() => {
@@ -300,33 +306,32 @@ export default function CommandMenu() {
         continue;
       seenHrefs.add(recent.href);
       const link = byHref.get(recent.href);
-      items.push(
-        link ?? {
-          id: `recent:${recent.href}`,
-          kind: "link",
-          label: recent.title,
-          href: recent.href,
-          featured: false,
-          pathLabels: recent.category
-            ? [recent.category, recent.title]
-            : [recent.title],
-          keywords: [recent.title, recent.category ?? ""].filter(Boolean),
-        },
-      );
+      if (link) items.push(link);
     }
     return items;
   }, [byHref, featured, recentItems]);
 
   const personaGroups = React.useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    // cmdk can fuzzy-match across an entire keyword list. Keep exact names
-    // and everyday phrases above that noise, including repeated labels.
-    const names = flat.filter((link) => link.label.toLowerCase() === query);
-    if (names.length) return buildPersonaGroups(names);
-    const phrases = flat.filter((link) =>
-      link.keywords.some((word) => word.toLowerCase() === query),
-    );
-    return buildPersonaGroups(phrases.length ? phrases : flat);
+    const query = normalize(searchQuery);
+    if (!query) return [];
+    const ranked = flat
+      .map((link) => ({
+        link,
+        score: scoreFields(
+          link.label,
+          link.keywords,
+          [link.href, link.hint ?? "", link.persona?.label ?? ""],
+          query,
+        ),
+      }))
+      .filter((item) => item.score > 0)
+      .sort(
+        (a, b) =>
+          b.score - a.score ||
+          a.link.label.localeCompare(b.link.label) ||
+          a.link.href.localeCompare(b.link.href),
+      );
+    return buildPersonaGroups(ranked.slice(0, 6).map((item) => item.link));
   }, [flat, searchQuery]);
 
   const handleSelect = React.useCallback(
@@ -342,7 +347,7 @@ export default function CommandMenu() {
       });
 
       analytics.track("menu.cmdk.select", {
-        path: link.href,
+        path: link.href.split(/[?#]/)[0],
         featureKey: link.featureKey ?? null,
         persona: link.persona?.id ?? null,
       });
@@ -516,6 +521,21 @@ export default function CommandMenu() {
       }}
     >
       <Command
+        shouldFilter={false}
+        onKeyDownCapture={(event) => {
+          if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key))
+            deliberate.current = true;
+          if (
+            event.key === "Enter" &&
+            searchQuery.trim() &&
+            !deliberate.current &&
+            !event.nativeEvent.isComposing
+          ) {
+            event.preventDefault();
+            event.stopPropagation();
+            handleSiteSearch();
+          }
+        }}
         data-testid="cmdk"
         data-state={open ? "open" : "closed"}
         className="bg-[var(--surface)] text-[var(--text)]"
@@ -523,6 +543,7 @@ export default function CommandMenu() {
         <CommandInput
           placeholder="Find a page or search tullyelly…"
           onValueChange={(value) => {
+            deliberate.current = false;
             setSearchQuery(value);
             const trimmed = value.trim();
             const length = trimmed.length;
@@ -531,7 +552,12 @@ export default function CommandMenu() {
             analytics.track("menu.cmdk.search", { qLen: length });
           }}
         />
-        <CommandList>
+        <span role="status" className="sr-only">
+          {suggestions
+            ? suggestions.items.length + " additional suggestions"
+            : ""}
+        </span>
+        <CommandList className="max-h-[min(52dvh,26rem)]">
           <CommandEmpty>
             {searchQuery.trim()
               ? "No navigation matches."
@@ -543,6 +569,35 @@ export default function CommandMenu() {
               {index < sections.length - 1 ? <CommandSeparator /> : null}
             </React.Fragment>
           ))}
+          {suggestions?.items.length ? (
+            <CommandGroup
+              heading={
+                suggestions.correction
+                  ? "Matches for " + suggestions.correction
+                  : "People and Chronicles"
+              }
+            >
+              {suggestions.items.map((item) => (
+                <CommandItem
+                  key={item.href}
+                  value={item.href}
+                  onSelect={() => {
+                    setOpen(false);
+                    router.push(item.href as Route);
+                  }}
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium">
+                      {item.title}
+                    </span>
+                    <span className="block text-xs opacity-80">
+                      {item.detail}
+                    </span>
+                  </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          ) : null}
           {searchQuery.trim() ? (
             <div className="sticky bottom-0 mt-2 border-t border-black/10 bg-[var(--surface)] pt-2">
               <CommandGroup heading="Search the whole site" className="mb-0">

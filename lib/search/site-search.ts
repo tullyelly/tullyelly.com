@@ -125,7 +125,12 @@ export function rankSiteSearchDocuments(
       scoreFields(
         document.title,
         document.keywords,
-        [document.description, document.persona ?? "", document.category ?? ""],
+        [
+          document.type === "page" ? document.href : "",
+          document.description,
+          document.persona ?? "",
+          document.category ?? "",
+        ],
         normalizedQuery,
       ),
       exact ? 150 : excerpt ? 15 : 0,
