@@ -1,5 +1,8 @@
 # Validation and CI
 
+See [the December validation measurements](evidence/wu-1618-validation.md) for
+application timings, local fixture comparisons and pending hosted observations.
+
 ## Analytics validation ownership
 
 Under the current WU-1205 policy, database access by Cipher and delegated agents
