@@ -772,7 +772,7 @@ have completed; actual production release remains separately authorized.
 The publisher keeps its existing Git command, hooks, ten-minute timeout, App scope,
 SHA/ancestry checks and single-write policy. It does not change Jest worker settings.
 After a Git failure it reports numeric exit status, known signals, timing, the last
-recognized pre-push marker (`hook-lint`, `hook-typecheck`, `hook-smoke`,
+recognized pre-push marker (`hook-lint`, `hook-typecheck`,
 `hook-coverage`, `hook-complete`) or `git-push` when no marker was recognized.
 The marker identifies the last observed phase, not necessarily the root cause.
 

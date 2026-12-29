@@ -61,15 +61,6 @@ else
   fi
 fi
 
-echo "🧪 Smoke tests (related only)…"
-run_workspace_script test:smoke
-if has_npm_script test:smoke; then
-  JIRA_SMOKE_COMMITTED_ONLY=1 npm run -s test:smoke
-else
-  echo "❌ No test:smoke script found. Blocking push."
-  exit 1
-fi
-
 echo "🛡️ Full coverage suite…"
 run_workspace_script test:ci:prepared
 if has_npm_script test:ci:prepared; then

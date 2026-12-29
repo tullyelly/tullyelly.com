@@ -15,6 +15,6 @@ strict/up-to-date and workflow ownership protections through any owner-reviewed
 settings transition. Repository code does not change GitHub settings.
 
 Pre-push uses the same profile selector and blocks failed content checks. The
-application fallback retains lint/typecheck/smoke/coverage. The existing emergency
+application fallback retains lint, typecheck and one full coverage pass. The existing emergency
 SKIP_COVERAGE_GUARD=1 bypass never waives required validation. Hooks skip in CI.
 See [rollout](validation.md#chronicle-content-profile-wu-1117) for the contract.

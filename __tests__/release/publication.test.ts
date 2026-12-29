@@ -175,7 +175,6 @@ describe("evidence-only Git output diagnostics", () => {
   test.each([
     ["🧹 Linting…", "hook-lint"],
     ["🔎 Type checking…", "hook-typecheck"],
-    ["🧪 Smoke tests (related only)…", "hook-smoke"],
     ["🛡️ Full coverage suite…", "hook-coverage"],
     ["✅ Test suites passed.", "hook-complete"],
   ])("recognizes %s without retaining output", (marker, phase) => {

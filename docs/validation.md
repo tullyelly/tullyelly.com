@@ -49,11 +49,14 @@ checkout and environment. It does not regenerate content or Prisma. The complete
 local command remains `npm run verify:agent` (or `npm run verify`). All three
 entry points share [validation stages](../scripts/validation-stages.mjs) and
 [run-stages](../scripts/run-stages.mjs); no second timing system is introduced.
-The related smoke suite remains available through `npm run test:smoke` and the
-pre-push hook. Local runs select committed branch changes plus staged, unstaged
+The related smoke suite remains available through `npm run test:smoke`. Local runs select committed branch changes plus staged, unstaged
 and new non-ignored JavaScript/TypeScript sources and tests. Each existing path
-is checked once. CI and pre-push retain committed-change selection. Running it immediately before the full suite adds no test coverage,
+is checked once. CI and explicit committed-only runs exclude local edits. Running it immediately before the full suite adds no test coverage,
 so it is no longer part of the complete baseline. No content-only bypass exists.
+
+`npm run james` runs lint, then typecheck (including content preparation),
+then test:prepared. A failure stops subsequent commands. Standalone npm test
+still prepares its own inputs.
 
 The shared runner reuses the launching npm CLI through Node without shell parsing,
 including npm.cmd invocations on Windows. Stage environment overrides apply only
@@ -70,7 +73,7 @@ Jest removes repository-local Git variables inherited from a Git hook before
 loading tests, including the publishing repository/index/object paths and inline
 Git configuration/auth headers. Temporary Git fixtures therefore operate on their
 own repositories. The cleanup occurs only in the Jest child process; it does not
-remove the parent push's scoped authentication or skip smoke/coverage hooks.
+remove the parent push's scoped authentication or skip coverage hooks.
 A real temporary-repository regression checks that a hook-shaped environment
 cannot change the publishing repository's HEAD, index or bare setting.
 
@@ -199,7 +202,7 @@ those checks.
 [pre-commit](../.husky/pre-commit) runs lint-staged (secretlint, formatting,
 ESLint, MD punctuation fixing). [pre-push](../.husky/pre-push) first selects the
 profile below. Its application path runs lint,
-typecheck, related smoke, and full thresholded coverage. It skips when CI=true;
+typecheck and one full thresholded coverage pass. It skips when CI=true;
 SKIP_COVERAGE_GUARD=1 bypasses the whole hook, only when needed, and does not
 waive required validation. [Coverage guard](coverage-guard.md) tracks gate policy.
 
@@ -299,9 +302,9 @@ remotely after the protected human gate; see
 [production releases](production-releases.md#native-source-production-path).
 Analytics and credential-maintenance workflows retain separate full validation
 and Vercel builds. npm ci's postinstall and validation both generate Prisma. For application scope the pre-push
-hook still runs smoke followed by the canonical in-band coverage command and
+hook runs the canonical in-band coverage command and
 reuses the preparation already completed by typecheck;
-its release-publication stage markers remain intact. Next's Contentlayer plugin
+publication reports lint, typecheck, coverage and completion markers. Next's Contentlayer plugin
 may also perform its own generation during production builds. These remaining
 costs are not silently bypassed by this change.
 
