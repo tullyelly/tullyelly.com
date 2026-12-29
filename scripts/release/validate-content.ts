@@ -1,5 +1,5 @@
-import { checkMirrors, readCatalog, dimensions } from "../optimus-catalog.mjs";
-import { verifyRemote } from "../verify-optimus.mjs";
+import { dimensions } from "../optimus-catalog.mjs";
+import { validateCatalog, verifyRemote } from "../verify-optimus.mjs";
 /** Focused compilation and asset checks; never evaluate authored MDX or call a database. */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -61,15 +61,15 @@ export async function validateChangedContent(
       );
     }
   }
-  const remoteOnly = checkMirrors(readCatalog(root), root);
+  const catalog = await validateCatalog(root);
   await verifyRemote(
-    new Map([...remoteOnly].filter(([src]) => images.has(src))),
+    new Map([...catalog].filter(([src]) => images.has(src))),
     fetcher,
   );
   for (const src of images) {
     try {
       let metadata: { width: number; height: number } | undefined =
-        remoteOnly.get(src);
+        catalog.get(src);
       if (!metadata) {
         const image = sharp(join(root, "public", src), {
           animated: true,

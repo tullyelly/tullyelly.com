@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { checkAssetDiff } from "./check-asset-diff.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -111,14 +112,16 @@ const args = process.argv.slice(2);
 const helpRequested = args.includes("-h") || args.includes("--help");
 const checkMode = args.includes("--check");
 const unknownArgs = args.filter(
-  (arg) => !["-h", "--help", "--check"].includes(arg),
+  (arg) => !["-h", "--help", "--check", "--inventory"].includes(arg),
 );
 
 function usage() {
   console.log("Usage: npm run assets:report");
   console.log("       npm run assets:check");
+  console.log("       npm run assets:check -- --staged [BASE_SHA]");
   console.log("");
   console.log("Options:");
+  console.log("  --inventory  List every logical path and consumer.");
   console.log("  --check  Fail when asset thresholds are exceeded.");
   console.log("  --help   Show this help.");
 }
@@ -128,6 +131,15 @@ if (helpRequested) {
   process.exit(0);
 }
 
+if (args[0] === "--check" && args[1] === "--staged" && args.length <= 3) {
+  try {
+    checkAssetDiff(args[2] ?? "HEAD", optimizedTreeSourceExtensions);
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
+  }
+  process.exit(0);
+}
 if (unknownArgs.length > 0) {
   console.error(`Unknown argument: ${unknownArgs.join(", ")}`);
   usage();
@@ -618,9 +630,14 @@ try {
   const thresholds = loadThresholds();
   const report = await collectReport(thresholds);
   printReport(report, thresholds);
+  const { inventory, printInventory } = await import("./optimus-inventory.mjs");
+  const migration = await inventory();
+  printInventory(migration, args.includes("--inventory"));
 
   if (checkMode) {
     const failures = checkFailures(report, thresholds);
+    if (migration.drift || migration.entries.some((e) => e.conflict))
+      failures.push("Resolve Optimus inventory conflicts.");
 
     if (failures.length > 0) {
       console.error("\nAsset size check failed:");

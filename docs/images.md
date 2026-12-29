@@ -39,7 +39,7 @@ Use ASCII letters, numbers, spaces inside names, dots, hyphens and underscores.
 Use literal spaces here and URL encoding such as `%20` in Markdown. Keep other
 filenames and formats local. Never store credentials, hosts, query strings or
 private originals. Duplicate identities or keys fail. Only independently verified
-public objects belong here. Optimus defaults to local output. See [public uploads](#public-uploads).
+public objects belong here. The bare npm command defaults to local output. See [public uploads](#public-uploads).
 
 `npm run prepare:content` merges these rows with disk metadata offline. It
 checks every mirror against the digest, size, WebP format and dimensions even
@@ -57,6 +57,31 @@ object. Check hosting response limits and optimized cache freshness before a
 pilot. A provider switch changes delivery configuration and keys only.
 
 ### Verification and recovery
+
+Run these read-only checks from the repository root.
+
+| Command                                     | Scope                                                                                                                                                                                  |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run images:verify-remote -- --offline` | All catalog entries, manifest ordering and dimensions, working files and exact mirrors. No network calls.                                                                              |
+| `npm run images:verify-affected`            | Offline validation plus public checks for changed mappings, replacements, mirror changes and every mapped asset of changed or affected Chronicles, including shared and nested slides. |
+| `npm run images:verify-remote`              | Independent full public audit, including unchanged objects and local mirrors.                                                                                                          |
+| `npm run images:preflight`                  | Full committed publication plan from the current public production revision to HEAD. Lists other release changes, unchanged consumers, affected mappings, Chronicles and assets.       |
+
+The affected check uses the production revision from `/api/__version`. Unknown
+or non-ancestor baselines, dirty inputs, unclassified application changes and
+uncertain dependency analysis fall back to the full public audit. A required
+public failure always fails verification. Each audit uses at most four concurrent
+reads with the existing 15-second deadline per object. Inspect each failed
+logical path, confirm the reviewed key and hash, and check public availability.
+Keep all local recovery copies. Retry the audit after recovery.
+
+Preflight requires verified history and excludes uncommitted edits. A missing
+baseline stops preflight even if all public bytes passed. Refresh the checkout
+and production identity and rerun against the exact intended commit. Above 100
+Chronicles or 500 distinct assets, choose a smaller release target. Splitting
+commits inside the same release leaves the aggregate unchanged. The protected
+workflow still reconstructs the plan from the verified provider baseline and
+checks staging and production. A successful preflight grants no authorization.
 
 Regenerate twice and inspect the tracked diff. Never edit generated output.
 Run `npm run chronicle:ready -- <slug>` and the [profile checks](validation.md#chronicle-content-profile-wu-1117).
@@ -150,6 +175,29 @@ Override thresholds with environment variables when a branch needs a temporary o
 - `ASSETS_MAX_ANIMATED_WEBP_MB`
 - `ASSETS_MAX_MEDIA_FILE_MB`
 
+## Tracked image guard
+
+Run `npm run assets:check -- --staged` to compare the index with HEAD.
+For a complete branch diff supply a full base commit SHA after `--staged`.
+The pre-commit hook runs the first form. CI uses the PR base or pre-push
+commit on main before profile selection. Both ignore historical size debt.
+The separate `npm run assets:check` still enforces the full budgets.
+
+The guard flags added or changed intake files, source formats in Optimus and
+local files at remote paths in either catalog. A normal reviewed R2 addition
+changes only `lib/images/optimus-remote.json` and
+`lib/images/optimus-images-manifest.json` in the image diff. Unstage accidental
+files with `git restore --staged -- PATH` and keep private originals outside
+the public tree. New local WebPs at unmapped paths remain supported.
+
+For a deliberate local exception, obtain James's approval for the exact
+public file and reason. Add a row to `lib/images/optimus-local-exceptions.json`
+with `path` (repository relative), `blob` (the full ID printed by the guard or
+`git rev-parse :PATH`) and a nonempty `reason`. Stage it alongside the file
+and rerun the guard. Changes to the bytes require a new review. Remove the
+row when retiring the exception. Exceptions cannot waive catalog consistency,
+secret scanning, public verification or release checks.
+
 ## Public uploads
 
 Keep the local command `npm run images:optimus -- i-got-next` for local files.
@@ -189,6 +237,20 @@ the same scope, update the file privately, repeat the check and retire the old
 token after testing. Revoke exposed credentials immediately.
 
 ### Daily review
+
+“Optimus today's images” means preview public R2 delivery. Resolve the current
+America/Chicago calendar day against literal Chronicle dates, including local
+drafts. Ask James to resolve missing or ambiguous destinations. Inspect the
+whole intake and show the exact preview and immediate public exposure below.
+“Approve today's images” authorizes only that reviewed selection and digest
+in the active conversation. Preserve the slug, repeated file options and
+explicit replacement choice. If context is missing, the day changes or the
+plan drifts, preview again and wait for new approval. Never switch to Git on
+upload failure. Continue using relative Markdown filenames and carousel folders.
+
+“Optimus locally” selects the bare local command above. It processes the
+entire intake and removes processed sources on success. For existing tracked
+WebPs use [historical migration](#historical-optimus-migration).
 
 ```bash
 npm run images:optimus -- i-got-next --upload --dry-run
@@ -236,3 +298,59 @@ gates. To undo a replacement, recover just its previous row from
 `git show GOOD_COMMIT:lib/images/optimus-remote.json`, preserve unrelated rows,
 regenerate and repeat verification, readiness and review. Check the original
 logical URL and lightbox after cache refresh. Both physical versions remain public.
+
+## Historical Optimus migration
+
+See the [WU-1534 exception review](optimus-exceptions.md) for retained paths,
+consumer evidence and conditions for reconsidering mixed folders.
+
+Use a clean, reviewed source commit. Keep new intake on the [daily workflow](#public-uploads).
+Run `npm run assets:report` for totals or add `-- --inventory` for every path,
+owner, size and hold reason. Run `npm run assets:check` for the same inventory,
+conflicts and existing budgets. MiB means 1,048,576 bytes. HEAD totals measure
+file contents. Working intake, videos, ignored builds and caches, and Git
+object storage are separate. The latter includes all local refs and history.
+Only separately approved Git removal reduces current tracked bytes.
+
+Storage and eligibility overlap. The report compares HEAD blobs, index,
+working files, generated dimensions and catalog rows offline. Remote-only
+sizes come from the catalog. A mirror must match locally. Neither proves
+public availability. Chronicle references use the publication parser, including
+covers, Markdown and nested slides. Literal paths, folder references and imports
+also flag shared users. Review dynamic consumers and publication status manually.
+Hold unknowns, private or unpublished material, shared and root files, test
+dependencies, files above 4,500,000 bytes and the legacy texas-forever folder.
+
+```sh
+npm run images:migrate -- i-got-next --file roadtrip.webp --dry-run
+npm run images:migrate -- ghostbusters --dry-run
+```
+
+Supply one slug. Repeat `--file` with exact paths relative to its folder or
+omit it to select the entire folder recursively. Any held or remote-only
+selection blocks the batch. Preview reads public URLs without credentials.
+A 404 is an unverified key. An unavailable probe blocks apply. Stop on conflicts.
+Review every path, owner, byte count, dimension, hash, key and recovery commit.
+Each successful PUT is immediately public. Only after James approves that
+specific public selection, substitute its fresh digest in the matching command.
+
+```sh
+npm run images:migrate -- i-got-next --file roadtrip.webp --approve ROADTRIP_DIGEST
+npm run images:migrate -- ghostbusters --approve GHOSTBUSTERS_DIGEST
+```
+
+Re-preview after any commit, mapping, manifest or selection change. Apply
+conditionally creates immutable keys from exact Git-checked bytes, verifies
+each public response directly even for mirrors and saves mappings under the
+catalog lock only after all pass. Originals and the existing manifest stay in
+place. Review the catalog diff, regenerate offline with `npm run gen:images-manifest`
+and expect identical manifest bytes. Run full application validation.
+
+On interruption retain local files and prior mappings. Some keys can already
+be public. Repeat the same preview and compare the digest. Verified objects
+are reused. Never overwrite or delete objects. Inspect a recovery copy with
+`git show COMMIT:public/images/optimus/SLUG/FILE.webp > /tmp/recovered.webp`
+using a fresh destination and compare SHA-256. Follow the public upload lock
+and rollback guidance above. Review a clean export without the candidates
+before requesting separate Git removal. Release and deployment require their
+normal approvals.

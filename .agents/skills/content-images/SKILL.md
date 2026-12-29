@@ -50,15 +50,26 @@ Follow [public uploads](../../../docs/images.md#public-uploads). Resolve today's
 Chicago Chronicle from the checkout and confirm ambiguous destinations.
 Inspect the entire source tree and preserve unrelated files.
 
-- “Optimus today's images” keeps the existing local-only command and cleanup.
-- “Preview today's image uploads” runs `npm run images:optimus -- SLUG --upload --dry-run`.
-  Report the selection, public keys, sizes, hashes, skips, exclusions and uncertainty.
-- “Optimus today's images and upload them” starts with that preview. Narrow
-  scope with repeated `--file` arguments. Show the exact list and warn that each
-  PUT is immediately public. Wait for explicit approval of that selection.
-  Repeat with `--approve DIGEST` in place of `--dry-run`. Require explicit
-  replacement intent before using `--replace`. Never infer consent from folder
-  contents. Leave private setup and renewal to James. Never inspect secrets.
+- “Optimus today's images”, “Preview today's image uploads” and “Optimus today's
+  images and upload them” start with
+  `npm run images:optimus -- SLUG --upload --dry-run`. Match the Chicago
+  calendar date to the post's literal date. Ask James if missing or ambiguous.
+  Narrow the selection with repeated `--file` arguments. Show each source,
+  logical path, public key, dimensions, bytes, hashes, skips, exclusions,
+  conflicts, uncertainty and digest. Each successful PUT is immediately public,
+  even before release. Stop for approval.
+- “Approve today's images” applies only to the exact reviewed preview in this
+  conversation. Repeat the same slug and flags with `--approve DIGEST` replacing
+  `--dry-run`. Require explicit replacement intent before previewing
+  with `--replace` and preserve it on approval. On drift, date rollover or
+  missing review context, preview again and wait for fresh approval. Never
+  infer consent from the folder or fall back to local processing on failure.
+  Leave private setup and renewal to James. Never inspect secrets.
+- “Optimus locally” explicitly uses `npm run images:optimus -- SLUG`. The bare
+  command stays local and processes the entire intake with normal cleanup.
+  Keep Markdown and gallery folders relative. Run
+  `npm run assets:check -- --staged` after staging. Obtain James's review for
+  [local exceptions](../../../docs/images.md#tracked-image-guard).
 - “Verify today's remote images” runs `npm run images:verify-remote` and
   `npm run chronicle:ready -- SLUG`. Compare full paths, dimensions and hashes.
 - “Retry failed image uploads” preserves originals and recovery derivatives,
@@ -68,3 +79,18 @@ Inspect the entire source tree and preserve unrelated files.
 Review catalog and regenerated manifest diffs, run advisory and release checks
 and keep image binaries out of remote mapping commits. Public upload grants
 no Chronicle editing, deployment or migration authority.
+
+## Historical WebPs
+
+Follow [historical migration](../../../docs/images.md#historical-optimus-migration)
+only for explicit archive requests. Run `npm run assets:report -- --inventory`
+and `npm run assets:check`. Check publication, ownership and holds. Preview
+`npm run images:migrate -- SLUG --dry-run` with repeated `--file relative.webp`
+for an exact subset. Report commit, consumers, keys, dimensions, hashes,
+bytes, projected savings, skips, conflicts, recovery copy and digest.
+Never re-optimize, stage through intake, remove or untrack originals.
+Require James's explicit approval for that exact immediately public selection
+before replacing `--dry-run` with `--approve DIGEST`. On interruption report
+partial publication, re-preview and reuse only the unchanged approved plan.
+Verify public bytes even with mirrors. Review mappings and unchanged manifest.
+Require separate authorization for Git removal, review and release.

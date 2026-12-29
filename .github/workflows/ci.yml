@@ -46,6 +46,11 @@ jobs:
         id: setup
         uses: ./.github/actions/setup
 
+      - name: Check tracked image additions
+        env:
+          ASSET_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: npm run assets:check -- --staged "$ASSET_BASE"
+
       - name: Select exact-source validation profile
         id: profile
         run: node --import tsx scripts/chronicle-profile.ts select

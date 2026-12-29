@@ -1,3 +1,4 @@
 #!/usr/bin/env sh
 
+npm run assets:check -- --staged || exit 1
 npx lint-staged

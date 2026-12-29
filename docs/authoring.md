@@ -22,6 +22,7 @@ props. Relative Markdown images and FolderImageCarousel folders resolve within
 the Chronicle slug, including Bricks extracted sections through
 [ChronicleSectionMdxRenderer](../components/chronicles/ChronicleSectionMdxRenderer.tsx).
 See [images](images.md) for global versus Chronicle paths.
+For already tracked WebPs use the [historical migration preview](images.md#historical-optimus-migration). Keep original files and existing MDX paths. Approval is separate for each public batch and any later Git removal.
 Run prepare:content to validate inferred data; validate-frontmatter only scans
 static app page.mdx files and does not validate Chronicles.
 

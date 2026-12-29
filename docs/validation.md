@@ -31,7 +31,7 @@ new recovery environment or isolated restore test is introduced. See the
 [scripts/verify-agent.mjs](../scripts/verify-agent.mjs) runs sequentially:
 
 1. workflows:check: actionlint validates GitHub Actions workflows and expression contexts.
-2. `npm run images:verify-remote` checks the tracked remote Optimus catalog against the manifest and public bytes.
+2. `npm run images:verify-affected` checks the entire offline Optimus inventory and verifies affected public objects, with a full audit on uncertain scope.
 3. prepare:content: build info, incremental image manifest, Contentlayer build.
 4. lint: ESLint using eslint.config.mjs.
 5. typecheck:prepared: TypeScript without regenerating content.
@@ -125,6 +125,10 @@ The validator does not execute a workflow or prove live provider configuration.
 | Database                       | migration/static tests plus [non-production verification](migrations.md)      |
 | Copy                           | `npm run check:emdash`                                                        |
 | Server data fetching           | `npm run guard:self-fetch`                                                    |
+
+The [tracked image guard](images.md#tracked-image-guard) runs in pre-commit
+and CI before profile selection. Run `npm run assets:check -- --staged` to
+inspect the index independently of the optional size budgets.
 
 These checks are not included in verify:agent. `assets:report` is read-only;
 `assets:check` applies optional size budgets. `coverage:check` reports existing
@@ -440,15 +444,17 @@ typechecking, coverage or a validation Next build. The native production build
 and staged/public acceptance still run. Editorial/presentation regressions can
 escape this deliberately narrower profile; use a reviewed forward correction.
 
-A remote catalog change always selects application review. The application
-baseline checks all remote-only entries before regeneration. The focused
-profile checks the referenced subset after exact manifest regeneration.
-Both require public GETs with exact WebP type, digest, length, successful
-decoding and intrinsic dimensions. A verified local mirror uses local bytes.
+A remote catalog change always selects application review. Before regeneration
+the application baseline reconciles the complete manifest, local metadata,
+catalog and mirror bytes. The focused content profile performs the same offline
+checks after exact manifest regeneration. Both verify selected public objects
+directly, including mirrors. Public GETs require WebP type, digest, length,
+successful decoding and intrinsic dimensions. See [verification and recovery](images.md#verification-and-recovery)
+for scope selection, release preflight and the independent full public audit.
 Publication probes use logical site paths and expected SHA-256, including
 unchanged consumers affected by a shared mapping change. Keep staged and public
 checks in place. For offline regression tests run
-`node --import tsx --test tests/optimus-upload.test.mjs tests/optimus-remote.test.mjs tests/chronicle-advisory.test.mjs`
+`node --import tsx --test tests/optimus-verification.test.mjs tests/optimus-migrate.test.mjs tests/optimus-upload.test.mjs tests/optimus-remote.test.mjs tests/chronicle-advisory.test.mjs`
 and `PLAYWRIGHT_BROWSERS_PATH=.pw-browsers npx playwright test --config playwright.navigation.config.ts --project optimus`.
 
 The historical `Lint, test, build` context remains the required profile gate. Its

@@ -23,6 +23,7 @@ test.each([
   try {
     for (const path of ["content/chronicles", "lib/images", "public"])
       mkdirSync(join(root, path), { recursive: true });
+    writeFileSync(join(root, "lib/images/optimus-remote.json"), "[]");
     writeFileSync(
       join(root, "lib/images/optimus-images-manifest.json"),
       JSON.stringify({ urls: [], images: [] }),
