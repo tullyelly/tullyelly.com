@@ -1495,6 +1495,26 @@
     "/images/optimus/obamacare/rashad/rashad-fifty-one.webp",
     "/images/optimus/obamacare/thon.webp",
     "/images/optimus/opportunity/topps.webp",
+    "/images/optimus/optimization-prime/after/fern-0.webp",
+    "/images/optimus/optimization-prime/after/fern-1.webp",
+    "/images/optimus/optimization-prime/after/fern-2.webp",
+    "/images/optimus/optimization-prime/before/before-fern-0.webp",
+    "/images/optimus/optimization-prime/before/before-fern-1.webp",
+    "/images/optimus/optimization-prime/before/before-fern-2.webp",
+    "/images/optimus/optimization-prime/lulu-0.webp",
+    "/images/optimus/optimization-prime/lulu-1.webp",
+    "/images/optimus/optimization-prime/sloth/sloth-0.webp",
+    "/images/optimus/optimization-prime/sloth/sloth-1.webp",
+    "/images/optimus/optimization-prime/sloth/sloth-2.webp",
+    "/images/optimus/optimization-prime/sloth/sloth-3.webp",
+    "/images/optimus/optimization-prime/sloth/sloth-4.webp",
+    "/images/optimus/optimization-prime/sloth/sloth-5.webp",
+    "/images/optimus/optimization-prime/sloth/sloth-6.webp",
+    "/images/optimus/optimization-prime/sloth/sloth-7.webp",
+    "/images/optimus/optimization-prime/sticker/sticker-0.webp",
+    "/images/optimus/optimization-prime/sticker/sticker-1.webp",
+    "/images/optimus/optimization-prime/sticker/sticker-2.webp",
+    "/images/optimus/optimization-prime/the-lazer.webp",
     "/images/optimus/orlando/eeeeeeeemma.webp",
     "/images/optimus/orlando/flight/flight-0.webp",
     "/images/optimus/orlando/flight/flight-1.webp",
@@ -9965,6 +9985,106 @@
       "src": "/images/optimus/opportunity/topps.webp",
       "width": 1920,
       "height": 2550
+    },
+    {
+      "src": "/images/optimus/optimization-prime/after/fern-0.webp",
+      "width": 1088,
+      "height": 1445
+    },
+    {
+      "src": "/images/optimus/optimization-prime/after/fern-1.webp",
+      "width": 1088,
+      "height": 1445
+    },
+    {
+      "src": "/images/optimus/optimization-prime/after/fern-2.webp",
+      "width": 1088,
+      "height": 1445
+    },
+    {
+      "src": "/images/optimus/optimization-prime/before/before-fern-0.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/optimization-prime/before/before-fern-1.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/optimization-prime/before/before-fern-2.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/optimization-prime/lulu-0.webp",
+      "width": 1088,
+      "height": 1445
+    },
+    {
+      "src": "/images/optimus/optimization-prime/lulu-1.webp",
+      "width": 1088,
+      "height": 1445
+    },
+    {
+      "src": "/images/optimus/optimization-prime/sloth/sloth-0.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/optimization-prime/sloth/sloth-1.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/optimization-prime/sloth/sloth-2.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/optimization-prime/sloth/sloth-3.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/optimization-prime/sloth/sloth-4.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/optimization-prime/sloth/sloth-5.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/optimization-prime/sloth/sloth-6.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/optimization-prime/sloth/sloth-7.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/optimization-prime/sticker/sticker-0.webp",
+      "width": 1920,
+      "height": 1446
+    },
+    {
+      "src": "/images/optimus/optimization-prime/sticker/sticker-1.webp",
+      "width": 1920,
+      "height": 1446
+    },
+    {
+      "src": "/images/optimus/optimization-prime/sticker/sticker-2.webp",
+      "width": 1920,
+      "height": 1446
+    },
+    {
+      "src": "/images/optimus/optimization-prime/the-lazer.webp",
+      "width": 1920,
+      "height": 2560
     },
     {
       "src": "/images/optimus/orlando/eeeeeeeemma.webp",

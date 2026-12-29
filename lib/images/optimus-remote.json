@@ -1864,6 +1864,166 @@
     "sha256": "d6fa363b08db56839b43232392b4e39ce55e8ef28a7741404b8cdd59c0b2ec34"
   },
   {
+    "src": "/images/optimus/optimization-prime/after/fern-0.webp",
+    "key": "images/optimus/optimization-prime/after/fern-0.e60cc6f49eb09b1ec7d9356f15fb4977614c8698fedae61075505a8a07b5a43b.webp",
+    "width": 1088,
+    "height": 1445,
+    "bytes": 131814,
+    "sha256": "e60cc6f49eb09b1ec7d9356f15fb4977614c8698fedae61075505a8a07b5a43b"
+  },
+  {
+    "src": "/images/optimus/optimization-prime/after/fern-1.webp",
+    "key": "images/optimus/optimization-prime/after/fern-1.39bdf2023acf8d7858ef9e210e80fb93ddc73e32c8d6e040e9c1a34c6b550a28.webp",
+    "width": 1088,
+    "height": 1445,
+    "bytes": 201432,
+    "sha256": "39bdf2023acf8d7858ef9e210e80fb93ddc73e32c8d6e040e9c1a34c6b550a28"
+  },
+  {
+    "src": "/images/optimus/optimization-prime/after/fern-2.webp",
+    "key": "images/optimus/optimization-prime/after/fern-2.568a3189a24a750622ae425b8ce73f412ddd6b9f403c430e1b5d405a50f215e4.webp",
+    "width": 1088,
+    "height": 1445,
+    "bytes": 170134,
+    "sha256": "568a3189a24a750622ae425b8ce73f412ddd6b9f403c430e1b5d405a50f215e4"
+  },
+  {
+    "src": "/images/optimus/optimization-prime/before/before-fern-0.webp",
+    "key": "images/optimus/optimization-prime/before/before-fern-0.5a4f3c5506a536b79e5a6caf27b43b2d070f8cc72860a5d05772181da98affd4.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 448434,
+    "sha256": "5a4f3c5506a536b79e5a6caf27b43b2d070f8cc72860a5d05772181da98affd4"
+  },
+  {
+    "src": "/images/optimus/optimization-prime/before/before-fern-1.webp",
+    "key": "images/optimus/optimization-prime/before/before-fern-1.84f00d4fbcee528904c6236295defae66797e889e1aa2185ef7e98a1fcbbcf45.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 275602,
+    "sha256": "84f00d4fbcee528904c6236295defae66797e889e1aa2185ef7e98a1fcbbcf45"
+  },
+  {
+    "src": "/images/optimus/optimization-prime/before/before-fern-2.webp",
+    "key": "images/optimus/optimization-prime/before/before-fern-2.d441c7265e94a248f19d8a8ab2dff48a59042f7959f60d68ce9981eb46a69a69.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 460422,
+    "sha256": "d441c7265e94a248f19d8a8ab2dff48a59042f7959f60d68ce9981eb46a69a69"
+  },
+  {
+    "src": "/images/optimus/optimization-prime/lulu-0.webp",
+    "key": "images/optimus/optimization-prime/lulu-0.7e7ee61b881b7d85750b3cde6e30ab40c85987f65343173d086db34f911434a2.webp",
+    "width": 1088,
+    "height": 1445,
+    "bytes": 188176,
+    "sha256": "7e7ee61b881b7d85750b3cde6e30ab40c85987f65343173d086db34f911434a2"
+  },
+  {
+    "src": "/images/optimus/optimization-prime/lulu-1.webp",
+    "key": "images/optimus/optimization-prime/lulu-1.52fda832532ee93de108c87f8978da897f23ecbf4ab86730c760e84b5ceaac2a.webp",
+    "width": 1088,
+    "height": 1445,
+    "bytes": 232206,
+    "sha256": "52fda832532ee93de108c87f8978da897f23ecbf4ab86730c760e84b5ceaac2a"
+  },
+  {
+    "src": "/images/optimus/optimization-prime/sloth/sloth-0.webp",
+    "key": "images/optimus/optimization-prime/sloth/sloth-0.c392a548d01d6a3564f3d2865f95fd9d05204a9a9b5e2e7214ad7ae3d9910795.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 470650,
+    "sha256": "c392a548d01d6a3564f3d2865f95fd9d05204a9a9b5e2e7214ad7ae3d9910795"
+  },
+  {
+    "src": "/images/optimus/optimization-prime/sloth/sloth-1.webp",
+    "key": "images/optimus/optimization-prime/sloth/sloth-1.0e2a3591419347152a01698d878d810bffb9a3de5c81486a453d344ebb6ca353.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 321078,
+    "sha256": "0e2a3591419347152a01698d878d810bffb9a3de5c81486a453d344ebb6ca353"
+  },
+  {
+    "src": "/images/optimus/optimization-prime/sloth/sloth-2.webp",
+    "key": "images/optimus/optimization-prime/sloth/sloth-2.550faed4ca48e07ed2af6c5281fc2b3c23eaa70ade8176bd0adfe7d39f1c24aa.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 284022,
+    "sha256": "550faed4ca48e07ed2af6c5281fc2b3c23eaa70ade8176bd0adfe7d39f1c24aa"
+  },
+  {
+    "src": "/images/optimus/optimization-prime/sloth/sloth-3.webp",
+    "key": "images/optimus/optimization-prime/sloth/sloth-3.65a028e4a1dd87e66916cda2a669190a427feba65c141d34bfb949bb560ce71a.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 233366,
+    "sha256": "65a028e4a1dd87e66916cda2a669190a427feba65c141d34bfb949bb560ce71a"
+  },
+  {
+    "src": "/images/optimus/optimization-prime/sloth/sloth-4.webp",
+    "key": "images/optimus/optimization-prime/sloth/sloth-4.9a91c2a89afb76bb80b8efc853544b180f07330c7322757dabbd0d1699692fe8.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 423004,
+    "sha256": "9a91c2a89afb76bb80b8efc853544b180f07330c7322757dabbd0d1699692fe8"
+  },
+  {
+    "src": "/images/optimus/optimization-prime/sloth/sloth-5.webp",
+    "key": "images/optimus/optimization-prime/sloth/sloth-5.f6c2b16a35e1fc50a77a4b4eddaa976f48dbd8d3bd264806d6e544d036800f1e.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 548788,
+    "sha256": "f6c2b16a35e1fc50a77a4b4eddaa976f48dbd8d3bd264806d6e544d036800f1e"
+  },
+  {
+    "src": "/images/optimus/optimization-prime/sloth/sloth-6.webp",
+    "key": "images/optimus/optimization-prime/sloth/sloth-6.deddb4f9f374f496e01c9aec27c133bcd1f246cb566210e666eea5b9c763e0f9.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 602188,
+    "sha256": "deddb4f9f374f496e01c9aec27c133bcd1f246cb566210e666eea5b9c763e0f9"
+  },
+  {
+    "src": "/images/optimus/optimization-prime/sloth/sloth-7.webp",
+    "key": "images/optimus/optimization-prime/sloth/sloth-7.9954a6dcd760f8e61f01d7a0f3e9ba895425dcfa4da861f823c679256c45725d.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 438308,
+    "sha256": "9954a6dcd760f8e61f01d7a0f3e9ba895425dcfa4da861f823c679256c45725d"
+  },
+  {
+    "src": "/images/optimus/optimization-prime/sticker/sticker-0.webp",
+    "key": "images/optimus/optimization-prime/sticker/sticker-0.53fa35198b26d811022f2f481314becedc587d91e4cb52dd4feaa3432b706ff0.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 388874,
+    "sha256": "53fa35198b26d811022f2f481314becedc587d91e4cb52dd4feaa3432b706ff0"
+  },
+  {
+    "src": "/images/optimus/optimization-prime/sticker/sticker-1.webp",
+    "key": "images/optimus/optimization-prime/sticker/sticker-1.251594d0526f9855fd32a7ae81d1bd34e3a25699dd1abdc572b20ced8141d012.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 351398,
+    "sha256": "251594d0526f9855fd32a7ae81d1bd34e3a25699dd1abdc572b20ced8141d012"
+  },
+  {
+    "src": "/images/optimus/optimization-prime/sticker/sticker-2.webp",
+    "key": "images/optimus/optimization-prime/sticker/sticker-2.d6e3712bebe93147576f858cd582ac561fe4cb373bc721d125f0b0de77e52b69.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 387886,
+    "sha256": "d6e3712bebe93147576f858cd582ac561fe4cb373bc721d125f0b0de77e52b69"
+  },
+  {
+    "src": "/images/optimus/optimization-prime/the-lazer.webp",
+    "key": "images/optimus/optimization-prime/the-lazer.f903c9ab367992c29f4c44d0fd4df9d28c5fa2f848453070a3509bbea5929937.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 213320,
+    "sha256": "f903c9ab367992c29f4c44d0fd4df9d28c5fa2f848453070a3509bbea5929937"
+  },
+  {
     "src": "/images/optimus/packed-up/1052118.webp",
     "key": "images/optimus/packed-up/1052118.24ec37f42fb82862c8fbd285f26b2b15ae21e9fe85f3d61de0dc8f7a8c7ece12.webp",
     "width": 721,
