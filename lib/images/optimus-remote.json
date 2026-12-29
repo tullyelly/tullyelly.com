@@ -1512,6 +1512,46 @@
     "sha256": "fb0824ae9bad15b3b37086413504b13b42082812083e85b4462b1f610e5ab8dc"
   },
   {
+    "src": "/images/optimus/masters-friday/1009994/1009994-0.webp",
+    "key": "images/optimus/masters-friday/1009994/1009994-0.79ce46ad9ef853de61e3755070a04d3b94743f674df55b8a6b49145d74d6f29b.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 706592,
+    "sha256": "79ce46ad9ef853de61e3755070a04d3b94743f674df55b8a6b49145d74d6f29b"
+  },
+  {
+    "src": "/images/optimus/masters-friday/1009994/1009994-1.webp",
+    "key": "images/optimus/masters-friday/1009994/1009994-1.19489b66d42f2caa38f56f719d4b4455e9e96ed852365d48bf9ab334561a1afb.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 597082,
+    "sha256": "19489b66d42f2caa38f56f719d4b4455e9e96ed852365d48bf9ab334561a1afb"
+  },
+  {
+    "src": "/images/optimus/masters-friday/bucks-n-six.webp",
+    "key": "images/optimus/masters-friday/bucks-n-six.b020b30d2e5e31e3c634aa461b1c49bb89ff037b6cca6cbdc9278fd844f656bd.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 360174,
+    "sha256": "b020b30d2e5e31e3c634aa461b1c49bb89ff037b6cca6cbdc9278fd844f656bd"
+  },
+  {
+    "src": "/images/optimus/masters-friday/freak.webp",
+    "key": "images/optimus/masters-friday/freak.daa397f4145d904c2c631548bbe7537f94a53bfb9e77c8b7a2f2031027c1cf3d.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 907600,
+    "sha256": "daa397f4145d904c2c631548bbe7537f94a53bfb9e77c8b7a2f2031027c1cf3d"
+  },
+  {
+    "src": "/images/optimus/masters-friday/mj.webp",
+    "key": "images/optimus/masters-friday/mj.64a060d9f0cca028a1b1bcf05f32b7d6be1655a0fdba48a7c963d81feb92bda8.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 749912,
+    "sha256": "64a060d9f0cca028a1b1bcf05f32b7d6be1655a0fdba48a7c963d81feb92bda8"
+  },
+  {
     "src": "/images/optimus/more-bucks/961193/961193.webp",
     "key": "images/optimus/more-bucks/961193/961193.e1206d248a92d0d1322281d754f9c01af98e41d2eaa5facd9d6b3d8236e1c02f.webp",
     "width": 1920,
