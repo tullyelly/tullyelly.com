@@ -21,8 +21,6 @@ export const DEFAULT_SITE_SEARCH_LIMIT = Infinity;
 
 export type SiteSearchDocument = {
   source?: Passages;
-  date?: string;
-  stone?: boolean;
   tags?: string[];
   type: "page" | "chronicle";
   title: string;
@@ -30,6 +28,8 @@ export type SiteSearchDocument = {
   description: string;
   keywords: string[];
   category?: string;
+  date?: string;
+  infinityStone?: boolean;
   persona?: string;
   external?: boolean;
   target?: "_self" | "_blank";
@@ -83,10 +83,10 @@ function buildChronicleDocuments(
     .filter((post) => !post.draft)
     .map((post) => ({
       type: "chronicle" as const,
+      date: post.date,
+      infinityStone: post.infinityStone,
       title: post.title,
       source: post.passages as Passages | undefined,
-      date: post.date,
-      stone: post.infinityStone,
       tags: post.tags,
       href: post.url,
       description: post.summary,

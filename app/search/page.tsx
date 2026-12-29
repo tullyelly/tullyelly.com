@@ -312,7 +312,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
                 const title = (
                   <>
                     {highlight(result.title, term)}{" "}
-                    {result.stone ? (
+                    {result.infinityStone ? (
                       <span aria-label="Infinity Stone">💎</span>
                     ) : null}
                   </>

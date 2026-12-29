@@ -25,6 +25,7 @@ describe("Search page", () => {
         {
           type: "chronicle",
           title: "Collecting Stories",
+          infinityStone: true,
           href: "/shaolin/collecting-stories",
           description: "Notes from collecting.",
           keywords: ["cards"],
@@ -42,6 +43,7 @@ describe("Search page", () => {
     expect(screen.getByText("Clans")).toBeInTheDocument();
     expect(screen.getByText("Collecting Stories")).toBeInTheDocument();
     expect(screen.getByText("Page")).toBeInTheDocument();
+    expect(screen.getByLabelText("Infinity Stone")).toBeVisible();
     expect(screen.getByText("Chronicle")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Clear search" })).toHaveClass(
       "!text-white",
