@@ -301,6 +301,9 @@ logical URL and lightbox after cache refresh. Both physical versions remain publ
 
 ## Historical Optimus migration
 
+See the [WU-1534 exception review](optimus-exceptions.md) for retained paths,
+consumer evidence and conditions for reconsidering mixed folders.
+
 Use a clean, reviewed source commit. Keep new intake on the [daily workflow](#public-uploads).
 Run `npm run assets:report` for totals or add `-- --inventory` for every path,
 owner, size and hold reason. Run `npm run assets:check` for the same inventory,
