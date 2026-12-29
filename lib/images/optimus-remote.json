@@ -3016,6 +3016,46 @@
     "sha256": "d7e404b4937c7a2bca12315a97b11847a3d1219d1f4a69ef49588b8dd60dac54"
   },
   {
+    "src": "/images/optimus/sleepy/1011837/1011837-0.webp",
+    "key": "images/optimus/sleepy/1011837/1011837-0.141cfc9aeb7343dc9abf74aa96dab3830aafb5f35190261489d77aeeca61b36e.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 233190,
+    "sha256": "141cfc9aeb7343dc9abf74aa96dab3830aafb5f35190261489d77aeeca61b36e"
+  },
+  {
+    "src": "/images/optimus/sleepy/1011837/1011837-1.webp",
+    "key": "images/optimus/sleepy/1011837/1011837-1.340cc3fa54b56fb44ebfab4e10d19098b3120dc3d80adfae0e38ec643f52d971.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 577700,
+    "sha256": "340cc3fa54b56fb44ebfab4e10d19098b3120dc3d80adfae0e38ec643f52d971"
+  },
+  {
+    "src": "/images/optimus/sleepy/auto.webp",
+    "key": "images/optimus/sleepy/auto.36e7639e0c32fdbb2d64ffe34750dbc4dafb7113d34b77612070709098d66cda.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 510406,
+    "sha256": "36e7639e0c32fdbb2d64ffe34750dbc4dafb7113d34b77612070709098d66cda"
+  },
+  {
+    "src": "/images/optimus/sleepy/brown.webp",
+    "key": "images/optimus/sleepy/brown.1b8875a57d4a801ba6c4012975265cd0aa124d0281a8385c8016ccfaa6b5f51a.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 803628,
+    "sha256": "1b8875a57d4a801ba6c4012975265cd0aa124d0281a8385c8016ccfaa6b5f51a"
+  },
+  {
+    "src": "/images/optimus/sleepy/walker.webp",
+    "key": "images/optimus/sleepy/walker.baa166d22bb81e7fff6499ee03c19baa5bcd52645fe6c41b43e60c20574d129a.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 665568,
+    "sha256": "baa166d22bb81e7fff6499ee03c19baa5bcd52645fe6c41b43e60c20574d129a"
+  },
+  {
     "src": "/images/optimus/the-cause-of-death/1049571.webp",
     "key": "images/optimus/the-cause-of-death/1049571.6c1043b09d0c4c51079d2f51d1fd9a9b26dacd6077047ab6f935852a66dd91be.webp",
     "width": 1920,
