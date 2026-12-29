@@ -3584,6 +3584,70 @@
     "sha256": "d9f44a1626135bf3eaa8601a1b4e999543b325caa0d9dc9be7c05fb04aafe2ab"
   },
   {
+    "src": "/images/optimus/the-narrow-path/1040146.webp",
+    "key": "images/optimus/the-narrow-path/1040146.8e9a1499a0ce3109e721e8e405fbb420ddc5d280e7dcd8e71f1e9579e0eea2d8.webp",
+    "width": 1512,
+    "height": 1367,
+    "bytes": 222698,
+    "sha256": "8e9a1499a0ce3109e721e8e405fbb420ddc5d280e7dcd8e71f1e9579e0eea2d8"
+  },
+  {
+    "src": "/images/optimus/the-narrow-path/1040590.webp",
+    "key": "images/optimus/the-narrow-path/1040590.77e6cc721775a57451155d04999b583f4227d4ad6b2547fa7bc132a99889111b.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 990052,
+    "sha256": "77e6cc721775a57451155d04999b583f4227d4ad6b2547fa7bc132a99889111b"
+  },
+  {
+    "src": "/images/optimus/the-narrow-path/1044480.webp",
+    "key": "images/optimus/the-narrow-path/1044480.1086b3590e2a63098ff622ce3165327f154b1e74cf35d8f3866a63aff3dfdaec.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 682550,
+    "sha256": "1086b3590e2a63098ff622ce3165327f154b1e74cf35d8f3866a63aff3dfdaec"
+  },
+  {
+    "src": "/images/optimus/the-narrow-path/1045104.webp",
+    "key": "images/optimus/the-narrow-path/1045104.ce4523720293ea96dbdb6e3aee62496e15b6017e547b18271dddd6994bbf0a77.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 563480,
+    "sha256": "ce4523720293ea96dbdb6e3aee62496e15b6017e547b18271dddd6994bbf0a77"
+  },
+  {
+    "src": "/images/optimus/the-narrow-path/1045608.webp",
+    "key": "images/optimus/the-narrow-path/1045608.8806b3644a506d0e3679753cf118632334c0d320354f2c9fcab12897b5580399.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 285816,
+    "sha256": "8806b3644a506d0e3679753cf118632334c0d320354f2c9fcab12897b5580399"
+  },
+  {
+    "src": "/images/optimus/the-narrow-path/1045958.webp",
+    "key": "images/optimus/the-narrow-path/1045958.fb9ea3f44304b14a82a44b739997db6dc644721df43857fb92a11345771aa3b3.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 752178,
+    "sha256": "fb9ea3f44304b14a82a44b739997db6dc644721df43857fb92a11345771aa3b3"
+  },
+  {
+    "src": "/images/optimus/the-narrow-path/backlog.webp",
+    "key": "images/optimus/the-narrow-path/backlog.6fb698ba81cd4206f70444400a12b122528ff16e05f7726c419e1ea12baede34.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 454366,
+    "sha256": "6fb698ba81cd4206f70444400a12b122528ff16e05f7726c419e1ea12baede34"
+  },
+  {
+    "src": "/images/optimus/the-narrow-path/post.webp",
+    "key": "images/optimus/the-narrow-path/post.42791c8eff6d29ba896aa90a24ed55bbd01271a813b1e6ac7077b74b9e49b80b.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 280626,
+    "sha256": "42791c8eff6d29ba896aa90a24ed55bbd01271a813b1e6ac7077b74b9e49b80b"
+  },
+  {
     "src": "/images/optimus/tick-tick/puzzle.webp",
     "key": "images/optimus/tick-tick/puzzle.4dd278feb25be22556bd4b26d6f3c4dbf4f20eb4031cb2cae0e3215793d23838.webp",
     "width": 1920,
