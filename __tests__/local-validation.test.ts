@@ -22,7 +22,7 @@ test("james prepares once and stops at the first failure", () => {
 }
 ${scripts.james}`,
       ],
-      { env: { FAIL: fail }, encoding: "utf8" },
+      { env: { NODE_ENV: "test", FAIL: fail }, encoding: "utf8" },
     );
     expect(r.stdout.trim().split("\n")).toEqual(
       fail ? expected.slice(0, expected.indexOf(fail) + 1) : expected,
@@ -48,7 +48,7 @@ test("application push runs one thresholded suite and propagates failure", () =>
 npm(){ echo "called $3"; [ "$3" != "$FAIL" ]; }
 ${hook}`,
       ],
-      { env: { FAIL: fail }, encoding: "utf8" },
+      { env: { NODE_ENV: "test", FAIL: fail }, encoding: "utf8" },
     );
     const order = ["lint", "typecheck", "test:ci:prepared"];
     expect(
