@@ -1,3 +1,4 @@
+import { record } from "./review-evidence.mjs";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -232,6 +233,7 @@ if (
     for (const name of ["SIGINT", "SIGTERM"])
       process.once(name, () => controller.abort());
     const report = await runExtras(controller.signal, undefined, currentPlan);
+    record("extras", { report });
     console.log(
       json
         ? JSON.stringify(report)

@@ -13,7 +13,7 @@ existing [production approval policy](production-releases.md) and
 
 The 2026-10-30 UTC refresh independently confirms both existing databases match
 expected analytics columns/owners and validated constraints, exact applied 076/077
-ledger hashes and enabled admin grant. See [current validation evidence](analytics-validation.md#current-evidence-not-launch-approval)
+ledger hashes and enabled admin grant. See [earlier preparation evidence](analytics-validation.md#earlier-preparation-snapshot-not-launch-approval)
 for timestamps and limits. The absent-state assessment and write order below
 remain the reviewed historical handoff, not a request to rerun those files.
 No write SQL is currently selected. James's feature validation is still pending;

@@ -116,6 +116,7 @@
     "content:dev:reset": "contentlayer2 dev --clearCache",
     "contentlayer:build": "contentlayer2 build",
     "prepare:content": "node scripts/prepare-content.mjs",
+    "review:summary": "node scripts/review-summary.mjs",
     "verify:agent": "node scripts/verify-agent.mjs",
     "verify:source": "node scripts/verify-source.mjs",
     "build:validated": "node scripts/build-validated.mjs",

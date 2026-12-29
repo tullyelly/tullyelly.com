@@ -4,6 +4,15 @@ import path from "node:path";
 import { globSync } from "glob";
 import matter from "gray-matter";
 
+import { parseDoc, checkLinks, checkTable } from "./docs-validation.mjs";
+import { navigationProjects } from "./browser-projects.ts";
+const cache = new Map();
+function read(file) {
+  const key = path.resolve(file);
+  if (!cache.has(key))
+    cache.set(key, parseDoc(matter(readFileSync(key, "utf8")).content));
+  return cache.get(key);
+}
 const scripts = JSON.parse(readFileSync("package.json", "utf8")).scripts;
 const files = [
   "AGENTS.md",
@@ -18,22 +27,20 @@ const files = [
 const errors = [];
 for (const file of files) {
   const source = readFileSync(file, "utf8");
-  const prose = source.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
   for (const match of source.matchAll(/\bnpm run ([a-z][a-z0-9:-]*)/g)) {
     if (!Object.hasOwn(scripts, match[1])) {
       errors.push(`${file}: unknown npm script ${match[1]}`);
     }
   }
-  for (const match of prose.matchAll(
-    /\[[^\]]*\]\(([^\s)]+)(?:\s+"[^"]*")?\)/g,
-  )) {
-    const target = match[1];
-    if (/^(?:[a-z]+:|#|\/)/i.test(target)) continue;
-    const local = decodeURIComponent(target.split("#")[0]);
-    if (!existsSync(path.resolve(path.dirname(file), local))) {
-      errors.push(`${file}: missing local link ${target}`);
-    }
-  }
+  errors.push(...checkLinks(file, read(file), read));
+  if (file === "docs/validation.md")
+    errors.push(
+      ...checkTable(
+        source,
+        scripts,
+        navigationProjects.map((p) => p.name),
+      ).map((e) => file + ": " + e),
+    );
   if (file.startsWith(".agents/skills/")) {
     const { data } = matter(source);
     if (

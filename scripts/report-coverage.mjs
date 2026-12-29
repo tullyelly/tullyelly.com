@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { statSync } from "node:fs";
 import { matchesGlob, relative } from "node:path";
 import { pathToFileURL } from "node:url";
+import { record } from "./review-evidence.mjs";
 import { discover } from "./change-set.cjs";
 
 const local = (file) =>
@@ -118,6 +119,14 @@ export default async function reportJest(results) {
       coverageSelection.coveragePathIgnorePatterns,
     );
     if (report.files !== results.coverageMap.files().length) throw Error();
+    record("coverage", {
+      files: report.files,
+      lines: report.metrics.lines,
+      skips: results.numPendingTests,
+      passed: results.numPassedTests,
+      outside: report.outside.length,
+      missing: report.missing.length,
+    });
     console.log(
       "Jest selected coverage",
       JSON.stringify(

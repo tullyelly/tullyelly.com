@@ -205,3 +205,132 @@ test("late drift resets readiness and still fails delayed media tolerance", asyn
     /settle/,
   );
 });
+import {
+  parseDoc,
+  checkLinks,
+  checkTable,
+} from "../scripts/docs-validation.mjs";
+import { readFileSync } from "node:fs";
+test("relative and local anchors handle duplicates, markup, UTF-8 and explicit IDs", () => {
+  const doc = parseDoc(
+    '# **Résumé** and `code`\n# Résumé and code\n<a name="named"></a>\n\n[a](#r%C3%A9sum%C3%A9-and-code-1) [b](validation.md#named)\n\n```md\n[x](#broken)\n```\n',
+  );
+  const check = (d) => checkLinks("docs/validation.md", d, () => doc);
+  assert.deepEqual(check(doc), []);
+  assert.deepEqual(check(parseDoc("[x](validation.md#broken)")), [
+    "docs/validation.md: missing anchor validation.md#broken",
+  ]);
+});
+test("guide roles match baseline, extra commands and browser selectors", () => {
+  const source = readFileSync("docs/validation.md", "utf8");
+  const { scripts } = JSON.parse(readFileSync("package.json", "utf8"));
+  const check = (s, commands = scripts) =>
+    checkTable(s, commands, ["optimus", "reading-return"]);
+  assert.deepEqual(check(source), []);
+  for (const [from, to] of [
+    ["test:components", "lint"],
+    ["verify:agent", "test:components"],
+    ["test:reading", "test:renamed"],
+    ["--project optimus", "--project gone"],
+  ])
+    assert.ok(check(source.replace(from, to)).length, from);
+  assert.ok(
+    check(source, {
+      ...scripts,
+      "test:reading": "playwright test --project missing",
+    }).length,
+  );
+});
+import { renderReview } from "../scripts/review-summary.mjs";
+import {
+  sourceValidationStages,
+  applicationBuildStages,
+} from "../scripts/validation-stages.mjs";
+const stamp = { revision: "a".repeat(40), clean: true, run: "123" };
+const stage = (label) => ({
+  event: "stage",
+  label,
+  outcome: "success",
+  durationMs: 1250,
+});
+const render = (items, job) =>
+  renderReview(
+    stamp,
+    items.map((e) => ({ ...stamp, ...e })),
+    job,
+  );
+const coverage = {
+  event: "coverage",
+  lines: 91.69,
+  files: 19,
+  passed: 10,
+  skips: 2,
+  outside: 4,
+  missing: 1,
+};
+const selection = {
+  event: "selection",
+  profile: "application",
+  reason: "application-change",
+};
+const application = [
+  selection,
+  coverage,
+  ...[...sourceValidationStages, ...applicationBuildStages].map(([label]) =>
+    stage(label),
+  ),
+];
+test("summary scopes metrics to the exact application run", () => {
+  const summary = render(application);
+  assert.match(summary, /baseline passed/);
+  assert.match(summary, /91.69% lines across 19/);
+  assert.match(summary, /1.3s/);
+  const content = render([
+    { ...selection, profile: "content", reason: "supported-chronicle-content" },
+    coverage,
+    stage("Chronicle validation"),
+  ]);
+  assert.match(content, /baseline passed/);
+  assert.doesNotMatch(content, /91.69/);
+  for (const wrong of [
+    { revision: "b".repeat(40) },
+    { run: "old" },
+    { clean: false },
+  ])
+    assert.doesNotMatch(
+      render(application.map((e) => ({ ...e, ...wrong }))),
+      /baseline passed|91.69/,
+    );
+  assert.match(render([]), /provisional.*incomplete/);
+  assert.match(render([selection]), /unavailable/);
+  assert.match(render(application, "cancelled"), /cancelled/);
+  assert.match(
+    render([...application, { ...application.at(-1), outcome: "failure" }]),
+    /baseline failed/,
+  );
+});
+test("supplemental status output excludes private strings and stale evidence", () => {
+  const secret = "postgres://PRIVATE:SECRET@host";
+  const report = {
+    stale: false,
+    revision: stamp.revision,
+    results: [
+      { id: "test:components", status: "failed", reason: secret },
+      { id: "test:e2e", status: "owner-only" },
+      { id: "test:motion", status: "skipped" },
+      { id: secret, status: secret },
+    ],
+  };
+  const output = render([
+    { ...selection, reason: secret },
+    { event: "extras", report },
+  ]);
+  assert.doesNotMatch(output, /PRIVATE|SECRET/);
+  assert.match(output, /test:components failed/);
+  assert.match(output, /test:e2e owner-only/);
+  assert.match(output, /test:motion skipped/);
+  assert.doesNotMatch(
+    render([{ event: "extras", report: { ...report, stale: true } }]),
+    /test:components failed/,
+  );
+});
