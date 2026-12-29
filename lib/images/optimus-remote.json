@@ -2704,6 +2704,102 @@
     "sha256": "d7e404b4937c7a2bca12315a97b11847a3d1219d1f4a69ef49588b8dd60dac54"
   },
   {
+    "src": "/images/optimus/the-cause-of-death/1049571.webp",
+    "key": "images/optimus/the-cause-of-death/1049571.6c1043b09d0c4c51079d2f51d1fd9a9b26dacd6077047ab6f935852a66dd91be.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 546708,
+    "sha256": "6c1043b09d0c4c51079d2f51d1fd9a9b26dacd6077047ab6f935852a66dd91be"
+  },
+  {
+    "src": "/images/optimus/the-cause-of-death/1050461.webp",
+    "key": "images/optimus/the-cause-of-death/1050461.862089b08dcc55221abf6d276d8760e3d900d1c9c93aff36ef78b9ffec451f57.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 794086,
+    "sha256": "862089b08dcc55221abf6d276d8760e3d900d1c9c93aff36ef78b9ffec451f57"
+  },
+  {
+    "src": "/images/optimus/the-cause-of-death/1052120.webp",
+    "key": "images/optimus/the-cause-of-death/1052120.bb832694ccab3785c3c19ca10e3dff4a8b44c7202932fd6c431c14b2698e13b0.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 528700,
+    "sha256": "bb832694ccab3785c3c19ca10e3dff4a8b44c7202932fd6c431c14b2698e13b0"
+  },
+  {
+    "src": "/images/optimus/the-cause-of-death/1052129.webp",
+    "key": "images/optimus/the-cause-of-death/1052129.9ee993fe600a4809fb8a0ae47cf40e4f4bea08a82166b89717b18ac77d8b7360.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 654830,
+    "sha256": "9ee993fe600a4809fb8a0ae47cf40e4f4bea08a82166b89717b18ac77d8b7360"
+  },
+  {
+    "src": "/images/optimus/the-cause-of-death/1052229.webp",
+    "key": "images/optimus/the-cause-of-death/1052229.850804c5a75cd2118daaab11b5a51740116cdea761af7156140046d9ca95982e.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 339212,
+    "sha256": "850804c5a75cd2118daaab11b5a51740116cdea761af7156140046d9ca95982e"
+  },
+  {
+    "src": "/images/optimus/the-cause-of-death/1052598.webp",
+    "key": "images/optimus/the-cause-of-death/1052598.ab71a030251a9a6c673e720b7248ce82a175930d944393838af1e4d6b1825895.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 514198,
+    "sha256": "ab71a030251a9a6c673e720b7248ce82a175930d944393838af1e4d6b1825895"
+  },
+  {
+    "src": "/images/optimus/the-cause-of-death/1052764.webp",
+    "key": "images/optimus/the-cause-of-death/1052764.4bebe63de21f68068829fda46eac15a4030353a98298f337f9e2fda6c67b99c8.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 757596,
+    "sha256": "4bebe63de21f68068829fda46eac15a4030353a98298f337f9e2fda6c67b99c8"
+  },
+  {
+    "src": "/images/optimus/the-cause-of-death/bird.webp",
+    "key": "images/optimus/the-cause-of-death/bird.bd361979bf8a47d5118b5fcc8ee2dce90cb2c4d482c94d8decd23305fe91a071.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 1357238,
+    "sha256": "bd361979bf8a47d5118b5fcc8ee2dce90cb2c4d482c94d8decd23305fe91a071"
+  },
+  {
+    "src": "/images/optimus/the-cause-of-death/offers.webp",
+    "key": "images/optimus/the-cause-of-death/offers.95ef2102dc2cd3101eda8e9ba2cc6c59d2b5c30f4884e9dafc7a6195b1655599.webp",
+    "width": 806,
+    "height": 1795,
+    "bytes": 101074,
+    "sha256": "95ef2102dc2cd3101eda8e9ba2cc6c59d2b5c30f4884e9dafc7a6195b1655599"
+  },
+  {
+    "src": "/images/optimus/the-cause-of-death/trades.webp",
+    "key": "images/optimus/the-cause-of-death/trades.b727acbae1dcad3500ae550232d400971645d4c68b99e07536d93fe06185582b.webp",
+    "width": 806,
+    "height": 1795,
+    "bytes": 138608,
+    "sha256": "b727acbae1dcad3500ae550232d400971645d4c68b99e07536d93fe06185582b"
+  },
+  {
+    "src": "/images/optimus/the-cause-of-death/walk/walk-0.webp",
+    "key": "images/optimus/the-cause-of-death/walk/walk-0.fafc98fb00c55f1598247bca0fe191f2df15216748deebe2fded4b36312280bb.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 512376,
+    "sha256": "fafc98fb00c55f1598247bca0fe191f2df15216748deebe2fded4b36312280bb"
+  },
+  {
+    "src": "/images/optimus/the-cause-of-death/walk/walk-1.webp",
+    "key": "images/optimus/the-cause-of-death/walk/walk-1.290402accf96a133cf18422b920bd1d7e4c6804bf0a6bb233f6ec51bd99f73dd.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 193920,
+    "sha256": "290402accf96a133cf18422b920bd1d7e4c6804bf0a6bb233f6ec51bd99f73dd"
+  },
+  {
     "src": "/images/optimus/tick-tick/puzzle.webp",
     "key": "images/optimus/tick-tick/puzzle.4dd278feb25be22556bd4b26d6f3c4dbf4f20eb4031cb2cae0e3215793d23838.webp",
     "width": 1920,
