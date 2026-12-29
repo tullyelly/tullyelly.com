@@ -46,6 +46,7 @@
     "serve-and-test": "start-server-and-test start:ci http://127.0.0.1:4010/api/health test:ci",
     "start:prod:local": "npm run build && cross-env NODE_ENV=production PORT=4010 npm start",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,md,mdx,json,yml,yaml,css}\"",
+    "checks:extra": "node scripts/extra-checks.mjs",
     "format:check": "node scripts/check-formatting.mjs",
     "fix:next-swc": "npm ci --include=optional",
     "lint": "eslint . --cache --cache-strategy content --cache-location .cache/eslint/.eslintcache && npm run docs:check",

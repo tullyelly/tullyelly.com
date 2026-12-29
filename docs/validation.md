@@ -529,3 +529,20 @@ keyboard links, a Homies sort, a detail, two dates on the same Chronicle
 and ten traversals each way. A missing selection or missing route fails
 the check. These scripts never center a target during return assertions.
 See [measurements and limits](navigation-evidence.md).
+
+### Choosing extra checks (WU-1620)
+
+Run `npm run checks:extra` for a read-only preview or
+`npm run --silent checks:extra -- --json` for automation. Set
+`PLAYWRIGHT_BROWSERS_PATH=.pw-browsers` for repository-local engines.
+The preview compares the local origin/main merge base (or FORMAT_CHECK_BASE),
+HEAD, index, working tree and unignored new files. Actions uses the PR base
+or push before SHA. Missing history and unfamiliar paths broaden selection.
+An empty diff selects no extras. Preview never fetches or determines release
+eligibility. The production profile selector, hooks and CI remain authoritative.
+
+Menu/search selects Vitest and facelift, collections add chart sizing,
+Chronicle imagery includes Lost, Optimus and reading journeys, and tooling
+selects Node fixtures. Shared dependencies combine projects. Application lint
+includes docs:check. WU-1531 images:verify-affected retains remote selection.
+Connected SEO, seeded E2E and database integration remain owner-operated.
