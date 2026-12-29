@@ -205,3 +205,39 @@ test("late drift resets readiness and still fails delayed media tolerance", asyn
     /settle/,
   );
 });
+import {
+  parseDoc,
+  checkLinks,
+  checkTable,
+} from "../scripts/docs-validation.mjs";
+import { readFileSync } from "node:fs";
+test("relative and local anchors handle duplicates, markup, UTF-8 and explicit IDs", () => {
+  const doc = parseDoc(
+    '# **Résumé** and `code`\n# Résumé and code\n<a name="named"></a>\n\n[a](#r%C3%A9sum%C3%A9-and-code-1) [b](validation.md#named)\n\n```md\n[x](#broken)\n```\n',
+  );
+  const check = (d) => checkLinks("docs/validation.md", d, () => doc);
+  assert.deepEqual(check(doc), []);
+  assert.deepEqual(check(parseDoc("[x](validation.md#broken)")), [
+    "docs/validation.md: missing anchor validation.md#broken",
+  ]);
+});
+test("guide roles match baseline, extra commands and browser selectors", () => {
+  const source = readFileSync("docs/validation.md", "utf8");
+  const { scripts } = JSON.parse(readFileSync("package.json", "utf8"));
+  const check = (s, commands = scripts) =>
+    checkTable(s, commands, ["optimus", "reading-return"]);
+  assert.deepEqual(check(source), []);
+  for (const [from, to] of [
+    ["test:components", "lint"],
+    ["verify:agent", "test:components"],
+    ["test:reading", "test:renamed"],
+    ["--project optimus", "--project gone"],
+  ])
+    assert.ok(check(source.replace(from, to)).length, from);
+  assert.ok(
+    check(source, {
+      ...scripts,
+      "test:reading": "playwright test --project missing",
+    }).length,
+  );
+});

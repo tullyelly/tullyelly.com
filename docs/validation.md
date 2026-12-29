@@ -582,3 +582,14 @@ took 6.27 to 6.58 seconds in Chromium, 7.22 to 8.13 in Firefox and 7.36 to
 WU-1587 owns the index. Keep story/passage (WU-1545/1609), filtered lists
 (WU-1557), identity search (WU-1567/1579), home/menu (WU-1587/1601) and
 physical devices (WU-1590) with their feature owners.
+
+### Maintaining the checks table
+
+Keep the marked table above in four columns with literal commands in code
+spans. Register scripts in [package.json](../package.json) and update the
+[stages](../scripts/validation-stages.mjs) or extra mapping first. Register
+navigation projects in [browser projects](../scripts/browser-projects.ts).
+Use a heading fragment or explicit HTML id for durable links. Preserve the old
+target when moving evidence. Run `npm run docs:check` for diagnostics and
+`node --import tsx --test tests/extra-checks.test.mjs` for broken-link,
+classification and selector fixtures. Application lint already runs the checker.
