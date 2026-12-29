@@ -87,3 +87,37 @@ test("links name their subject and distinguish unknown counts from zero", async 
   expect(screen.getAllByText("No tagged Chronicles")).toHaveLength(1);
   expect(screen.queryByText(/No matches/)).toBeNull();
 });
+
+test("pages beyond thirty and clamps stale pages after filtering", async () => {
+  mockSearchSite.mockResolvedValue({
+    identities: [],
+    results: Array.from({ length: 34 }, (_, i) => ({
+      title: "Story " + i,
+      type: "chronicle",
+      href: "/shaolin/" + i,
+      description: "Remember this",
+      passages: ["/shaolin/" + i + "#release-section-2"],
+    })),
+  });
+  render(
+    await SearchPage({
+      searchParams: Promise.resolve({
+        q: "remember",
+        type: "chronicle",
+        page: "99",
+      }),
+    }),
+  );
+  expect(screen.getAllByRole("listitem")).toHaveLength(4);
+  expect(screen.getByRole("link", { name: "Story 33" })).toHaveAttribute(
+    "href",
+    "/shaolin/33",
+  );
+  expect(
+    screen.getByRole("link", { name: /Jump to section 2 of Story 33/ }),
+  ).toHaveAttribute("href", "/shaolin/33#release-section-2");
+  expect(screen.getByRole("link", { name: "Previous" })).toHaveAttribute(
+    "href",
+    "/search?q=remember&type=chronicle&page=2",
+  );
+});
