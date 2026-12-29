@@ -1,5 +1,45 @@
 [
   {
+    "src": "/images/optimus/ghostbusters/ghostbusters.webp",
+    "key": "images/optimus/ghostbusters/ghostbusters.7402d1350d7c07630fa75ef7aeaab2ae310781ce9dbb471b210801cb139e3810.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 240830,
+    "sha256": "7402d1350d7c07630fa75ef7aeaab2ae310781ce9dbb471b210801cb139e3810"
+  },
+  {
+    "src": "/images/optimus/ghostbusters/sphere.webp",
+    "key": "images/optimus/ghostbusters/sphere.d618e0d135f9cb1090793b3178eceb66dc81621fd2510e7e69a7f8e50d893c12.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 565320,
+    "sha256": "d618e0d135f9cb1090793b3178eceb66dc81621fd2510e7e69a7f8e50d893c12"
+  },
+  {
+    "src": "/images/optimus/ghostbusters/wax/wax-0.webp",
+    "key": "images/optimus/ghostbusters/wax/wax-0.6b7416a5dbf63a2248fc7dbf6a34f5a48b00e2452712ab20c603290cdc03c87f.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 490758,
+    "sha256": "6b7416a5dbf63a2248fc7dbf6a34f5a48b00e2452712ab20c603290cdc03c87f"
+  },
+  {
+    "src": "/images/optimus/ghostbusters/wax/wax-1.webp",
+    "key": "images/optimus/ghostbusters/wax/wax-1.e32addc29ae367a7eeb008b23c84b41fa487413f240aff606531a51fa4bcf484.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 196732,
+    "sha256": "e32addc29ae367a7eeb008b23c84b41fa487413f240aff606531a51fa4bcf484"
+  },
+  {
+    "src": "/images/optimus/ghostbusters/wax/wax-2.webp",
+    "key": "images/optimus/ghostbusters/wax/wax-2.e8ce8675d5dfac9aed1f54d2d00b1359f8654d1c06609dd89fa77d314601f487.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 234312,
+    "sha256": "e8ce8675d5dfac9aed1f54d2d00b1359f8654d1c06609dd89fa77d314601f487"
+  },
+  {
     "src": "/images/optimus/i-got-next/bathtime.webp",
     "key": "images/optimus/i-got-next/bathtime.42f706b7e1f8b21f31dabe3878b8af6557b4cb35f6cbde5435d8cff7c02cdc50.webp",
     "width": 1920,
