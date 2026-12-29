@@ -288,6 +288,46 @@
     "sha256": "b374cd1b2019f1a8beee282595221c09a7f9255aecb23c49af28ddc6982c0481"
   },
   {
+    "src": "/images/optimus/derek/giannis.webp",
+    "key": "images/optimus/derek/giannis.8e76771c876d265211dbbb6afd9ae3be0ed15729162d725014d409e2566cad45.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 810444,
+    "sha256": "8e76771c876d265211dbbb6afd9ae3be0ed15729162d725014d409e2566cad45"
+  },
+  {
+    "src": "/images/optimus/derek/home/carnage.webp",
+    "key": "images/optimus/derek/home/carnage.232c3e06db6858fbac2c5662719c82ceb50ce566ee151eaf637b2b40cfbc5821.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 614624,
+    "sha256": "232c3e06db6858fbac2c5662719c82ceb50ce566ee151eaf637b2b40cfbc5821"
+  },
+  {
+    "src": "/images/optimus/derek/home/derek-2.webp",
+    "key": "images/optimus/derek/home/derek-2.01e51ac334764faf7c1232a37416c197a033205317dfad498bdcf646c2d6f547.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 680492,
+    "sha256": "01e51ac334764faf7c1232a37416c197a033205317dfad498bdcf646c2d6f547"
+  },
+  {
+    "src": "/images/optimus/derek/home/derek.webp",
+    "key": "images/optimus/derek/home/derek.bf32f9eb4732d0427774bac57df50d0180096f465d34ba68b0687ca80cdeee72.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 582638,
+    "sha256": "bf32f9eb4732d0427774bac57df50d0180096f465d34ba68b0687ca80cdeee72"
+  },
+  {
+    "src": "/images/optimus/derek/nikkigirl.webp",
+    "key": "images/optimus/derek/nikkigirl.7e46f33ec08f9ec46928ee7cde169992dfa31aeee4854f18a076b86d020bbbd5.webp",
+    "width": 864,
+    "height": 1184,
+    "bytes": 231632,
+    "sha256": "7e46f33ec08f9ec46928ee7cde169992dfa31aeee4854f18a076b86d020bbbd5"
+  },
+  {
     "src": "/images/optimus/ghostbusters/ghostbusters.webp",
     "key": "images/optimus/ghostbusters/ghostbusters.7402d1350d7c07630fa75ef7aeaab2ae310781ce9dbb471b210801cb139e3810.webp",
     "width": 1920,
