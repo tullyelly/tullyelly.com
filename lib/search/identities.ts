@@ -104,9 +104,13 @@ export function rankIdentities(subjects: SearchIdentity[], query: string) {
     const name = words(value);
     if (name === needle) return primary ? 6 : 5;
     if (/^\d+$/.test(needle) || needle.length < 3) return 0;
-    if (name.startsWith(needle)) return primary ? 4 : 3;
+    if (!/\d/.test(needle) && name.startsWith(needle)) return primary ? 4 : 3;
     const parts = name.split(" ");
-    return tokens.every((token) => parts.some((part) => part.startsWith(token)))
+    return tokens.every((token) =>
+      parts.some((part) =>
+        /\d/.test(token) ? part === token : part.startsWith(token),
+      ),
+    )
       ? primary
         ? 2
         : 1

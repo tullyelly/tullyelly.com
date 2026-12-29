@@ -5,6 +5,26 @@ import {
 } from "../chronicle-passages";
 import { normalize } from "./matching";
 
+// Normalization can collapse punctuation and combining marks. Translate the
+// matching word position back to the authored text before clipping the excerpt.
+function excerptAt(text: string, folded: string, index: number) {
+  if (text.length <= 180) return text;
+  const word = folded.slice(0, index).split(" ").length - 1;
+  let position = 0;
+  let offset = 0;
+  for (const token of text.matchAll(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu)) {
+    if (position++ === word) {
+      offset = token.index;
+      break;
+    }
+  }
+  const start = offset < 62 ? 0 : text.lastIndexOf(" ", offset - 62) + 1;
+  const end = start + 180;
+  return (
+    (start ? "…" : "") + text.slice(start, end) + (end < text.length ? "…" : "")
+  );
+}
+
 const normalized = new WeakMap<SearchBlock, string>();
 export function findPassages(
   data: Passages | undefined,
@@ -24,11 +44,7 @@ export function findPassages(
     if (index < 0) continue;
     const reference = Boolean(block.reference && text === query);
     if (!excerpt || reference) {
-      const start = Math.max(0, index - 62);
-      excerpt =
-        (start ? "…" : "") +
-        block.text.slice(start, start + 180) +
-        (block.text.length > start + 180 ? "…" : "");
+      excerpt = excerptAt(block.text, text, index);
     }
     exact ||= reference;
     if (

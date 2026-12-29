@@ -1,0 +1,34 @@
+/** @jest-environment node */
+import { POST } from "@/app/api/search/suggestions/route";
+import { searchResults } from "@/lib/search/site-search";
+jest.mock("@/lib/search/site-search", () => ({ searchResults: jest.fn() }));
+const request = (q: string) =>
+  new Request("https://example.org/api/search/suggestions", {
+    method: "POST",
+    body: JSON.stringify(q),
+  });
+test("rejects unbounded input before reading and returns only public suggestion fields", async () => {
+  for (const q of ["ab", "a".repeat(121)])
+    expect((await POST(request(q))).status).toBe(400);
+  expect(searchResults).not.toHaveBeenCalled();
+  jest.mocked(searchResults).mockResolvedValue({
+    partial: false,
+    correction: undefined,
+    identities: [],
+    results: Array.from({ length: 40 }, (_, i) => ({
+      type: "chronicle" as const,
+      id: String(i),
+      href: "/shaolin/" + i,
+      title: "Story",
+      reason: "Title",
+      score: 100,
+      description: "private fixture",
+      keywords: ["private fixture"],
+    })),
+  });
+  const response = await POST(request("Story"));
+  expect(response.headers.get("cache-control")).toBe("private, no-store");
+  const payload = await response.json();
+  expect(payload.items).toHaveLength(3);
+  expect(JSON.stringify(payload)).not.toContain("private fixture");
+});

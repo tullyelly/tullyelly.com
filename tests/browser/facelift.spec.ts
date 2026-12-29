@@ -1,5 +1,5 @@
 import { fixtureOptions } from "./fixture-options";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
 import path from "node:path";
 
@@ -14,11 +14,61 @@ test.beforeAll(async () => {
       "utf8",
     ),
   );
+  const dir = ".contentlayer/generated/Post/";
+  const posts = readdirSync(dir)
+    .filter((f) => f.endsWith(".mdx.json"))
+    .map((f) => JSON.parse(readFileSync(dir + f, "utf8")))
+    .filter(
+      (p) =>
+        !p.draft &&
+        (p.tags?.includes("freak") ||
+          ["vomitspit", "lost", "giannis-lovefest"].includes(p.slug)),
+    )
+    .map(
+      ({
+        title,
+        slug,
+        date,
+        url,
+        summary,
+        tags,
+        personTagUsages,
+        resolvedAlterEgo,
+        passages,
+        infinityStone,
+      }) => ({
+        title,
+        slug,
+        date,
+        url,
+        summary,
+        tags,
+        personTagUsages,
+        resolvedAlterEgo,
+        passages,
+        infinityStone,
+      }),
+    );
   const result = await build({
     ...fixtureOptions,
     css: { postcss: { plugins: [tailwind()] } },
     resolve: {
       alias: {
+        ...Object.fromEntries(
+          [
+            "server-only",
+            "@/lib/seo/factories",
+            "@/lib/tags-server",
+            "@/lib/tag-aliases-server",
+            "@/lib/menu/getMenu",
+            "@/lib/blog",
+            "@/lib/db",
+            "@/lib/env",
+          ].map((id) => [
+            id,
+            path.resolve("tests/browser/fixtures/search-data.ts"),
+          ]),
+        ),
         "contentlayer/generated": path.resolve(
           "tests/browser/fixtures/story-posts.ts",
         ),
@@ -47,6 +97,7 @@ test.beforeAll(async () => {
     },
     esbuild: { jsx: "automatic" },
     define: {
+      SEARCH_POSTS: JSON.stringify(posts),
       STORY_FIXTURE: JSON.stringify({ title, url, date, summary, passages }),
       "process.env.NODE_ENV": JSON.stringify("production"),
       "process.env": "{}",
@@ -924,5 +975,125 @@ for (const width of [390, 1440]) {
     } finally {
       await fresh.close();
     }
+  });
+}
+
+for (const width of [390, 1440]) {
+  test.describe("dojo " + width, () => {
+    test.use({ hasTouch: width < 600, viewport: { width, height: 884 } });
+    test("header, direct matches, passages and Back", async ({
+      page,
+    }, info) => {
+      test.setTimeout(70000);
+      await mount(page, "search");
+      const shot = async (name: string) => {
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+        await page.screenshot({
+          path: info.outputPath(name + "-" + width + ".png"),
+        });
+      };
+      const trigger = page.getByTestId(
+        width < 600 ? "nav-mobile-search" : "nav-desktop-search",
+      );
+      if (width < 600) await trigger.tap();
+      else await trigger.click();
+      const input = page.getByPlaceholder(/find a page/i);
+      await expect(input).toBeFocused();
+      await expect(page.getByRole("dialog")).toHaveCount(1);
+      const requests: string[] = [];
+      await page.route("**/api/search/suggestions", async (route) => {
+        const q = route.request().postDataJSON();
+        requests.push(q);
+        if (q === "failure") return route.abort();
+        if (q === "delayed")
+          await new Promise((resolve) => setTimeout(resolve, 650));
+        await route.fulfill({
+          json: {
+            items: [
+              {
+                href: "/cardattack/homies/freak",
+                title: q === "delayed" ? "Stale" : "Giannis Antetokounmpo",
+                detail: "CardAttack · Homie · Profile",
+              },
+            ],
+          },
+        });
+      });
+      await input.fill("delayed");
+      await expect.poll(() => requests.length).toBe(1);
+      await input.fill("Greek");
+      await input.fill("Greek Freak");
+      await expect(page.getByText("Giannis Antetokounmpo")).toBeVisible();
+      await page.waitForTimeout(700);
+      expect(requests).toEqual(["delayed", "Greek Freak"]);
+      await expect(page.getByText("Stale")).toHaveCount(0);
+      await shot("header");
+      await input.press("ArrowDown");
+      await expect(
+        page.locator('[cmdk-item][aria-selected="true"]'),
+      ).toContainText("Giannis");
+      await input.press("Enter");
+      await expect(page).toHaveURL(/homies\/freak$/);
+      await page.goBack();
+      await trigger.click();
+      await input.press("Escape");
+      await expect(trigger).toBeFocused();
+      await trigger.click();
+      await input.fill("failure");
+      await expect.poll(() => requests.length).toBe(3);
+      await input.fill("Giannis");
+      await input.press("Enter");
+      await expect(page).toHaveURL(/search\?q=Giannis$/);
+      const profile = page.getByRole("link", {
+        name: /Profile for Giannis Ant/,
+      });
+      await expect(profile).toBeVisible();
+      await shot("giannis");
+      await profile.press("Enter");
+      await expect(page).toHaveURL(/homies\/freak$/);
+      await page.goBack();
+      await expect(profile).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(
+        page.getByRole("link", { name: /tagged Chronicles for Giannis Ant/ }),
+      ).toBeFocused();
+      await page.getByRole("link", { name: /^Chronicles/ }).click();
+      await page.getByRole("link", { name: "Next" }).click();
+      await expect(page).toHaveURL(/page=2/);
+      await page.reload();
+      await page.locator("[data-result-key]").first().waitFor();
+      await shot("paging");
+      for (const [term, name] of [
+        ["random sock", "body"],
+        ["880998", "trade"],
+        ["zzzqxunfindable", "empty"],
+      ]) {
+        const box = page.getByRole("searchbox");
+        await box.fill(term);
+        await box.press("Enter");
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        if (name === "empty")
+          await expect(page.getByText(/No matches found/)).toBeVisible();
+        else
+          await expect(
+            page.getByRole("link", { name: /Jump to section/ }).first(),
+          ).toBeVisible();
+        await shot(name);
+        if (name === "trade") {
+          const jump = page.getByRole("link", {
+            name: /Jump to section 4 of lost/,
+          });
+          await jump.press("Enter");
+          await expect(page).toHaveURL(/lost#release-section-4$/);
+          await page.goBack();
+          await expect(jump).toBeFocused();
+          await shot("back");
+        }
+      }
+    });
   });
 }

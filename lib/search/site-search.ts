@@ -195,7 +195,7 @@ export async function searchResults(
   );
   const stories = buildChronicleDocuments(posts, aliases);
   let candidates: SearchIdentity[] = [];
-  let identities: SearchIdentity[] = [];
+
   try {
     candidates = collectIdentities(
       posts,
@@ -208,19 +208,23 @@ export async function searchResults(
     console.warn("[search] Identity matches unavailable");
   }
   let matches = rankIdentities(candidates, query);
+  const documents = [...pages, ...stories];
+  // A real prose match must not disappear because a similar name exists.
   let correction: string | undefined;
-  if (
-    !matches.length &&
-    ![...stories, ...pages].some((d) => normalize(d.title) === normalize(query))
-  ) {
+  if (!matches.length && /^[a-z]{5,24}$/.test(normalize(query))) {
+    const results = rankSiteSearchDocuments(documents, query, limit);
+    if (results.length)
+      return { identities: matches, results, partial, correction };
     correction = correctionFor(normalize(query), [
       ...candidates.flatMap((c) => [c.name, ...c.terms]),
       ...pages.map((d) => d.title),
       ...stories.map((d) => d.title),
     ]);
-    if (correction) matches = rankIdentities(candidates, correction);
+    if (!correction)
+      return { identities: matches, results, partial, correction };
+    matches = rankIdentities(candidates, correction);
   }
-  identities = await verifyProfiles(matches);
+  const identities = await verifyProfiles(matches);
   const effective = correction ?? query;
   const exact = identities.filter((c) =>
     [c.name, ...c.terms].some((t) => normalize(t) === normalize(effective)),
@@ -241,9 +245,7 @@ export async function searchResults(
     identities.flatMap((match) => [match.profile, match.archive]),
   );
   const results = rankSiteSearchDocuments(
-    [...pages, ...stories].filter(
-      (doc) => !direct.has(canonicalHref(doc.href)),
-    ),
+    documents.filter((doc) => !direct.has(canonicalHref(doc.href))),
     effective,
     limit,
   );

@@ -374,3 +374,47 @@ test("typos recover a name, never another trade", async () => {
   expect(await searchSite("880999")).toEqual([]);
   expect(await searchSite("Giánnis-lovefest")).toHaveLength(1);
 });
+
+test("the complete corpus retains exact destinations without duplicate posts", async () => {
+  const fs = await import("node:fs");
+  const dir = ".contentlayer/generated/Post/";
+  const published = fs
+    .readdirSync(dir)
+    .filter((file) => file.endsWith(".mdx.json"))
+    .map((file) => JSON.parse(fs.readFileSync(dir + file, "utf8")))
+    .filter((p) => !p.draft);
+  mockGetPublishedPosts.mockReturnValue(published);
+  for (const [term, slug] of [
+    ["random sock", "vomitspit"],
+    ["30732", "brickhead"],
+    ["880998", "lost"],
+    ["2001 Upper Deck", "lost"],
+    ["Cardboard Legacy", "kohler"],
+    ["Giannis Lovefest", "giannis-lovefest"],
+    ["vomitspit doom", "vomitspit"],
+  ]) {
+    const rows = await searchSite(term);
+    expect(rows[0].href).toBe("/shaolin/" + slug);
+    expect(new Set(rows.map((r) => r.href)).size).toBe(rows.length);
+  }
+});
+
+test("an authored word beats a similar title and retains the Unicode excerpt", async () => {
+  mockGetMenu.mockResolvedValueOnce({ tree: [] });
+  mockGetPublishedPosts.mockReturnValueOnce([
+    post({
+      title: "Carts",
+      tags: [],
+      summary: "",
+      passages: {
+        sections: [{ ordinal: 1, persona: "cardattack" }],
+        search: [
+          { ordinal: 1, text: "Café!!! ".repeat(200) + "cards in the drawer" },
+        ],
+      },
+    }),
+  ]);
+  const result = await searchResults("cards");
+  expect(result.correction).toBeUndefined();
+  expect(result.results[0].description).toContain("cards in the drawer");
+});

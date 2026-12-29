@@ -522,8 +522,9 @@ export default function CommandMenu() {
     >
       <Command
         shouldFilter={false}
+        loop
         onKeyDownCapture={(event) => {
-          if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key))
+          if (["ArrowDown", "ArrowUp"].includes(event.key))
             deliberate.current = true;
           if (
             event.key === "Enter" &&
@@ -541,6 +542,8 @@ export default function CommandMenu() {
         className="bg-[var(--surface)] text-[var(--text)]"
       >
         <CommandInput
+          maxLength={120}
+          enterKeyHint="search"
           placeholder="Find a page or search tullyelly…"
           onValueChange={(value) => {
             deliberate.current = false;

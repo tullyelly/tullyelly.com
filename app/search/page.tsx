@@ -18,7 +18,7 @@ type PageProps = {
   >;
 };
 
-export const generateMetadata = makeListGenerateMetadata({
+const listMetadata = makeListGenerateMetadata({
   path: "/search",
   getTitle: (q) => {
     const base = "Search | tullyelly";
@@ -30,6 +30,22 @@ export const generateMetadata = makeListGenerateMetadata({
       : "Search across tullyelly pages and Chronicles.";
   },
 });
+
+function cleanQuery(q: unknown) {
+  return typeof q === "string"
+    ? q
+        .trim()
+        .slice(0, 120)
+        .replace(/[\uD800-\uDBFF]$/, "")
+    : "";
+}
+
+export async function generateMetadata({ searchParams }: PageProps) {
+  const params = await searchParams;
+  return listMetadata({
+    searchParams: Promise.resolve({ q: cleanQuery(params?.q) }),
+  });
+}
 
 function highlight(value: string, query: string) {
   const words = new Set(normalize(query).split(" "));
@@ -51,8 +67,7 @@ function highlight(value: string, query: string) {
 
 export default async function SearchPage({ searchParams }: PageProps) {
   const params = (await searchParams) ?? {};
-  const query =
-    typeof params.q === "string" ? params.q.trim().slice(0, 120) : "";
+  const query = cleanQuery(params.q);
   const {
     identities: people,
     results: hits,
@@ -109,6 +124,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
       <section className="space-y-4 pb-10 [overflow-wrap:anywhere]">
         <PageIntro
           title="Search the dojo"
+          compactProductionLink
           description={
             query ? (
               <span role="status">
@@ -148,17 +164,16 @@ export default async function SearchPage({ searchParams }: PageProps) {
               <button type="submit" className="btn shrink-0">
                 Search
               </button>
+              {query ? (
+                <Link
+                  aria-label="Clear search"
+                  href="/search"
+                  className="btn shrink-0 !text-white !no-underline"
+                >
+                  Clear
+                </Link>
+              ) : null}
             </form>
-          }
-          actions={
-            query ? (
-              <Link
-                href="/search"
-                className="btn whitespace-nowrap !text-white !no-underline"
-              >
-                Clear search
-              </Link>
-            ) : null
           }
         />
         {partial ? (
@@ -168,7 +183,10 @@ export default async function SearchPage({ searchParams }: PageProps) {
         ) : null}
         {query ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <nav aria-label="Result type" className="flex flex-wrap gap-1">
+            <nav
+              aria-label="Result type"
+              className="grid w-full grid-cols-2 gap-1 sm:flex sm:w-auto sm:flex-wrap"
+            >
               {(["all", "people", "page", "chronicle"] as const).map(
                 (key, i) => (
                   <Link
@@ -177,7 +195,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
                     href={address(key, order)}
                     aria-current={type === key ? "page" : undefined}
                     className={
-                      "inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium !no-underline " +
+                      "inline-flex min-h-11 items-center justify-between gap-2 rounded-full px-3 text-sm font-medium !no-underline " +
                       (type === key
                         ? "bg-[var(--green)] !text-white"
                         : "bg-white/70 !text-ink")
@@ -189,7 +207,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
                 ),
               )}
             </nav>
-            {filtered.some((h) => h.date) ? (
+            {filtered.filter((h) => h.date).length > 1 ? (
               <nav
                 aria-label="Sort results"
                 className="flex flex-wrap gap-3 text-sm"
@@ -215,7 +233,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
           </div>
         ) : null}
         {identities.length ? (
-          <section aria-labelledby="subjects" className="space-y-2">
+          <section aria-labelledby="subjects" className="space-y-0">
             <h2
               id="subjects"
               className="rounded-t-xl bg-[var(--green)] px-4 py-2 text-base font-semibold !text-white"
@@ -280,14 +298,14 @@ export default async function SearchPage({ searchParams }: PageProps) {
               id="matches"
               className="rounded-t-xl bg-[var(--green)] px-4 py-2 text-base font-semibold !text-white"
             >
-              {type === "page"
+              {results.every((r) => r.type === "page")
                 ? "Pages"
-                : type === "chronicle"
+                : results.every((r) => r.type === "chronicle")
                   ? "Chronicles"
                   : "Pages and Chronicles"}
             </h2>
             <ol
-              className="list-none space-y-2 !pl-0 sm:space-y-0"
+              className="!my-0 list-none space-y-2 !pl-0 sm:space-y-0"
               start={offset + identities.length + 1}
             >
               {results.map((result) => {

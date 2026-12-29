@@ -125,10 +125,11 @@ export default function ClientAppShell({
               <div className="sticky top-0 z-50 bg-[var(--blue)]/95 text-white shadow-sm pt-[max(env(safe-area-inset-top),0px)] backdrop-blur lg:hidden">
                 <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-start gap-2 px-3 sm:px-4 lg:px-6">
                   <MobileMenuButton />
-                  <BrandHomeLink />
+                  <BrandHomeLink className="!text-white !no-underline" />
                   <button
                     type="button"
                     data-testid="nav-mobile-search"
+                    aria-expanded={commandOpen}
                     className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-full border border-white/40 px-3 text-sm font-semibold"
                     aria-haspopup="dialog"
                     onClick={() => setCommandMenuOpen(true)}

@@ -281,3 +281,14 @@ item. Keep it beneath the desktop statistics and immediately after the chart
 on smaller screens. The expanded dialog has its own accessible details.
 Selection previews an item. Use an explicit link to navigate or a separate
 button to change the directory. Keep profile metadata out of chart exports.
+
+## Search the dojo
+
+The header uses one non-modal command dialog at both breakpoints. The drawer
+closes before handing off search. The [results page](../app/search/page.tsx)
+keeps submitted text, type, order and page in links. It uses DataToolbar
+without a share view. Directory callers can pass siteQuery to offer an
+explicit site search for their local text, including empty results. Clans
+passes the applied server query. ReadingReturn identifies each result by
+its canonical destination or identity slug and preserves section fragments.
+See the [phone and desktop walkthrough](search.md).
