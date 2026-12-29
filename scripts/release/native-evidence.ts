@@ -111,7 +111,7 @@ export const nativeEvidenceSchema = z
               })
               .strict(),
           )
-          .max(500),
+          .max(550),
       })
       .strict(),
   })

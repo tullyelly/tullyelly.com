@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { publicationImpact } from "./publication-impact";
 import { tmpdir } from "node:os";
 
-export const publicationLimits = { chronicles: 100, assets: 500 } as const;
+export const publicationLimits = { chronicles: 100, assets: 550 } as const;
 export function exceedsPublicationLimits(plan: PublicationPlan) {
   return (
     plan.chronicles.length > publicationLimits.chronicles ||

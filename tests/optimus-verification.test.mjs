@@ -214,7 +214,7 @@ test("production-to-target caps include every intermediate commit", (t) => {
   save([]);
   post("base", "Base");
   const base = commit();
-  const rows = Array.from({ length: 500 }, (_, i) => row("group/gallery/" + i));
+  const rows = Array.from({ length: 550 }, (_, i) => row("group/gallery/" + i));
   save(rows);
   post("group", '<FolderImageCarousel folder="gallery" />');
   commit();
@@ -222,7 +222,7 @@ test("production-to-target caps include every intermediate commit", (t) => {
   const limit = commit();
   const plan = planPublicationChecks(base, limit);
   assert.equal(plan.chronicles.length, 100);
-  assert.equal(plan.assets.length, 500);
+  assert.equal(plan.assets.length, 550);
   post("overflow", "Extra Chronicle");
   assert.throws(
     () => planPublicationChecks(base, commit()),
