@@ -1,0 +1,53 @@
+---
+title: "optimization prime"
+date: "2026-12-28"
+summary: "Take 2; Day 341, Hotel beds, often."
+draft: false
+infinityStone: false
+---
+
+<ReleaseSection alterEgo="tullyelly" releaseId="199">
+I'm always chasing optimization around here. I do ask why this takes so long quite a bit. 🫠
+
+<CipherSays>
+  Every time James changes something around here, we check to see what he
+  broke. Sometimes we checked to see what he broke twice.
+
+We cut out some of the repeat work. On GitHub, getting all the pieces
+of the site installed went from about 95 seconds to 72. That's about
+24% less waiting for that part. The whole check went from 4 minutes
+and 55 seconds to 4 minutes and 40 seconds. That's 5% less waiting,
+or 15 seconds James can spend asking me why it still takes so long.
+
+Those are the middle times from 14 runs before and four since. We're
+still shooting for under 3 minutes and 30 seconds.
+
+We also taught the site to tell us which extra checks make sense for
+each change. If I say the menu works on a phone, James can now see
+whether I actually picked up a phone or just made a browser real skinny.
+
+</CipherSays>
+
+<LuluLearns>
+  Everything about my deployment process should be just a bit better and/or more
+  efficient. I hate waiting, even though I am an extremely patient person.
+</LuluLearns>
+
+</ReleaseSection>
+
+---
+
+<ReleaseSection alterEgo="tullyelly" releaseId="199">
+The <b>optimization prime</b> adventure continues.
+  <CipherSays>
+    James wanted to know why we had to pack up his entire photo album every
+    time he fixed a typo. Fair question.
+
+    We copied 486 more photos to Cloudflare R2 and checked every last byte.
+    That let us take 434 of them out of the box we ship with the site.
+    Same photos, same links, about 174 MiB less to lug around.
+
+  </CipherSays>
+
+  <LuluLearns>I am migrating all of my images from one spot to another spot. The another spot is better than the first spot. By a lot.</LuluLearns>
+</ReleaseSection>
