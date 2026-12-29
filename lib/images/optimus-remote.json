@@ -1,5 +1,53 @@
 [
   {
+    "src": "/images/optimus/2020-21-championship-binders/2020-21.webp",
+    "key": "images/optimus/2020-21-championship-binders/2020-21.cc757e93ed76b3a99fe058ded2f8196f6b692dd2757442ca3885b8dff3a079a7.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 185760,
+    "sha256": "cc757e93ed76b3a99fe058ded2f8196f6b692dd2757442ca3885b8dff3a079a7"
+  },
+  {
+    "src": "/images/optimus/2020-21-championship-binders/fern.webp",
+    "key": "images/optimus/2020-21-championship-binders/fern.588ad29b43b04a94c0861a0af8321280f9e510ce3b28f7e3b177f0f89bcb6f1e.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 730920,
+    "sha256": "588ad29b43b04a94c0861a0af8321280f9e510ce3b28f7e3b177f0f89bcb6f1e"
+  },
+  {
+    "src": "/images/optimus/2020-21-championship-binders/revolution.webp",
+    "key": "images/optimus/2020-21-championship-binders/revolution.01860f9470f597796be80b86fed68564c60d5a72d7bb84009533efe0f5438411.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 708014,
+    "sha256": "01860f9470f597796be80b86fed68564c60d5a72d7bb84009533efe0f5438411"
+  },
+  {
+    "src": "/images/optimus/2020-21-championship-binders/select/select-0.webp",
+    "key": "images/optimus/2020-21-championship-binders/select/select-0.7ac773064bf1c59c10af4ebbe1575b0afa1fd2773491ee33e3a54a9b743e2053.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 467952,
+    "sha256": "7ac773064bf1c59c10af4ebbe1575b0afa1fd2773491ee33e3a54a9b743e2053"
+  },
+  {
+    "src": "/images/optimus/2020-21-championship-binders/select/select-1.webp",
+    "key": "images/optimus/2020-21-championship-binders/select/select-1.134af0bd6cd383c73aa57da27245ad45e4d7f1a11f15a4e3cecc0a4b4aba45b5.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 501574,
+    "sha256": "134af0bd6cd383c73aa57da27245ad45e4d7f1a11f15a4e3cecc0a4b4aba45b5"
+  },
+  {
+    "src": "/images/optimus/2020-21-championship-binders/select/select-2.webp",
+    "key": "images/optimus/2020-21-championship-binders/select/select-2.040b2501871cdfd2018c62c2f033d1b7201ef911264c48893bd17e05576f2cd7.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 484808,
+    "sha256": "040b2501871cdfd2018c62c2f033d1b7201ef911264c48893bd17e05576f2cd7"
+  },
+  {
     "src": "/images/optimus/8x10-detour/997119/997119-0.webp",
     "key": "images/optimus/8x10-detour/997119/997119-0.13f7df99b774cb6a4838b0e55ebab116d7c24caeb14e6744867da91d3bff5853.webp",
     "width": 1920,
