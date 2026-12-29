@@ -51,7 +51,9 @@ entry points share [validation stages](../scripts/validation-stages.mjs) and
 [run-stages](../scripts/run-stages.mjs); no second timing system is introduced.
 The related smoke suite remains available through `npm run test:smoke`. Local runs select committed branch changes plus staged, unstaged
 and new non-ignored JavaScript/TypeScript sources and tests. Each existing path
-is checked once. CI and explicit committed-only runs exclude local edits. Running it immediately before the full suite adds no test coverage,
+is checked once by [the smoke selector](../scripts/smoke-files.cjs).
+The temporary Git fixture exercises selection directly and launches real Jest
+for staged source and untracked test failures. CI and explicit committed-only runs exclude local edits. Running it immediately before the full suite adds no test coverage,
 so it is no longer part of the complete baseline. No content-only bypass exists.
 
 `npm run james` runs lint, then typecheck (including content preparation),
