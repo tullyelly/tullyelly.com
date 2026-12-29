@@ -1176,6 +1176,214 @@
     "sha256": "6c1757cb6e5506fa636f007b56ccf5945746e5e2188e6e3dfabd3044ba51451d"
   },
   {
+    "src": "/images/optimus/madtown/cp3/cp3-0.webp",
+    "key": "images/optimus/madtown/cp3/cp3-0.32a2680d56963b14d79cf253d85d1c637f28cd5f0d2a661386b662a90879d9b6.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 349198,
+    "sha256": "32a2680d56963b14d79cf253d85d1c637f28cd5f0d2a661386b662a90879d9b6"
+  },
+  {
+    "src": "/images/optimus/madtown/cp3/cp3-1.webp",
+    "key": "images/optimus/madtown/cp3/cp3-1.58104f08091adab05a37d3c4ac65cc71066bac07b1a9da34424f03f6a4fb6af9.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 227388,
+    "sha256": "58104f08091adab05a37d3c4ac65cc71066bac07b1a9da34424f03f6a4fb6af9"
+  },
+  {
+    "src": "/images/optimus/madtown/first-67.webp",
+    "key": "images/optimus/madtown/first-67.fad1162094fa09f3905be56315274bff2ed1fbfe1634e0143a7b909504bdac18.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 247244,
+    "sha256": "fad1162094fa09f3905be56315274bff2ed1fbfe1634e0143a7b909504bdac18"
+  },
+  {
+    "src": "/images/optimus/madtown/first/first-0.webp",
+    "key": "images/optimus/madtown/first/first-0.3267b93d8904a08d713a85859d98e8863b19787407c456af24a37b3d4d14b406.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 365096,
+    "sha256": "3267b93d8904a08d713a85859d98e8863b19787407c456af24a37b3d4d14b406"
+  },
+  {
+    "src": "/images/optimus/madtown/first/first-1.webp",
+    "key": "images/optimus/madtown/first/first-1.98adf994df9c09f22ee35153778a759cdc08508dadd284e5659344bbcd439545.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 282410,
+    "sha256": "98adf994df9c09f22ee35153778a759cdc08508dadd284e5659344bbcd439545"
+  },
+  {
+    "src": "/images/optimus/madtown/first/first-3.webp",
+    "key": "images/optimus/madtown/first/first-3.a6b7bba889332a305c3a6551f7e32f50ccfb51f25a888ef8b0c83751447ccf1d.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 291990,
+    "sha256": "a6b7bba889332a305c3a6551f7e32f50ccfb51f25a888ef8b0c83751447ccf1d"
+  },
+  {
+    "src": "/images/optimus/madtown/first/first-4.webp",
+    "key": "images/optimus/madtown/first/first-4.831a49ec6c742ca14834c5b90f47e8c4fb84dadcd8fc980e501c199b19f512c1.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 345058,
+    "sha256": "831a49ec6c742ca14834c5b90f47e8c4fb84dadcd8fc980e501c199b19f512c1"
+  },
+  {
+    "src": "/images/optimus/madtown/lion/lion-0.webp",
+    "key": "images/optimus/madtown/lion/lion-0.f198f894db0be7b01fcb78e22769206a331159d6684c521819f7a83b92f446ee.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 192892,
+    "sha256": "f198f894db0be7b01fcb78e22769206a331159d6684c521819f7a83b92f446ee"
+  },
+  {
+    "src": "/images/optimus/madtown/lion/lion-1.webp",
+    "key": "images/optimus/madtown/lion/lion-1.9001df24b3380dda9c3de1bd7eb85a64cbeb9ba3259b54a2a20f3e7cf4cf7b31.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 363560,
+    "sha256": "9001df24b3380dda9c3de1bd7eb85a64cbeb9ba3259b54a2a20f3e7cf4cf7b31"
+  },
+  {
+    "src": "/images/optimus/madtown/lion/lion-2.webp",
+    "key": "images/optimus/madtown/lion/lion-2.b303f65990b2747df7077cc4ef12cfb84ec7e0f9d61b62fb6901fbacf18d09e7.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 269210,
+    "sha256": "b303f65990b2747df7077cc4ef12cfb84ec7e0f9d61b62fb6901fbacf18d09e7"
+  },
+  {
+    "src": "/images/optimus/madtown/madtown.webp",
+    "key": "images/optimus/madtown/madtown.c02b1b8d9b9abb767442f1dd972a6581c63e8099e737b633521581ef679e0244.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 591628,
+    "sha256": "c02b1b8d9b9abb767442f1dd972a6581c63e8099e737b633521581ef679e0244"
+  },
+  {
+    "src": "/images/optimus/madtown/partner.webp",
+    "key": "images/optimus/madtown/partner.a8d3d6b96559b8412a65589d5f4a623a7db0b7c64327cc5da5c30769b29fab30.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 422258,
+    "sha256": "a8d3d6b96559b8412a65589d5f4a623a7db0b7c64327cc5da5c30769b29fab30"
+  },
+  {
+    "src": "/images/optimus/madtown/second-67.webp",
+    "key": "images/optimus/madtown/second-67.4865910161d35c34865a3075d4ab4124a0f0b450c1720500ea73778f3beaff2d.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 185540,
+    "sha256": "4865910161d35c34865a3075d4ab4124a0f0b450c1720500ea73778f3beaff2d"
+  },
+  {
+    "src": "/images/optimus/madtown/second/second-0.webp",
+    "key": "images/optimus/madtown/second/second-0.a190ae663586bafe4433343652f4b261e56a1b72af9667a3657e1332d9b050fd.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 326764,
+    "sha256": "a190ae663586bafe4433343652f4b261e56a1b72af9667a3657e1332d9b050fd"
+  },
+  {
+    "src": "/images/optimus/madtown/second/second-1.webp",
+    "key": "images/optimus/madtown/second/second-1.73c710df19f35d9e9b020cc015edc58b0e9ae042b5f10a78eeb168a01bfbd5c3.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 317784,
+    "sha256": "73c710df19f35d9e9b020cc015edc58b0e9ae042b5f10a78eeb168a01bfbd5c3"
+  },
+  {
+    "src": "/images/optimus/madtown/second/second-2.webp",
+    "key": "images/optimus/madtown/second/second-2.235473a4e27a9d59dba57f571b207d5d958528457258acc25e56979c71044bcf.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 322642,
+    "sha256": "235473a4e27a9d59dba57f571b207d5d958528457258acc25e56979c71044bcf"
+  },
+  {
+    "src": "/images/optimus/madtown/second/second-3.webp",
+    "key": "images/optimus/madtown/second/second-3.9ba1d53f2a0416f30a2e636c8d3c4c23d700f1d0a5df0267aae6a4ea66c3a7cd.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 339912,
+    "sha256": "9ba1d53f2a0416f30a2e636c8d3c4c23d700f1d0a5df0267aae6a4ea66c3a7cd"
+  },
+  {
+    "src": "/images/optimus/madtown/second/second-4.webp",
+    "key": "images/optimus/madtown/second/second-4.3c5667e6d7377810f21e791c9704cacb366b01ac078a964806ab0960a0e2a59a.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 272932,
+    "sha256": "3c5667e6d7377810f21e791c9704cacb366b01ac078a964806ab0960a0e2a59a"
+  },
+  {
+    "src": "/images/optimus/madtown/second/second-5.webp",
+    "key": "images/optimus/madtown/second/second-5.dc1e4d915ce239f6ec8404a64aa0b6c424c434cc116ea6b5f4c1e179a496ebad.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 321086,
+    "sha256": "dc1e4d915ce239f6ec8404a64aa0b6c424c434cc116ea6b5f4c1e179a496ebad"
+  },
+  {
+    "src": "/images/optimus/madtown/second/second-6.webp",
+    "key": "images/optimus/madtown/second/second-6.e5d6983d2cf572086d168fd5e268c7ae70c1b9c88d73e9d2b4a869868784584f.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 317598,
+    "sha256": "e5d6983d2cf572086d168fd5e268c7ae70c1b9c88d73e9d2b4a869868784584f"
+  },
+  {
+    "src": "/images/optimus/madtown/second/second-7.webp",
+    "key": "images/optimus/madtown/second/second-7.2cf047f2b361b74877c401af05cfe0906fe7eb09a45bb59bebf80cee628bfc50.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 307464,
+    "sha256": "2cf047f2b361b74877c401af05cfe0906fe7eb09a45bb59bebf80cee628bfc50"
+  },
+  {
+    "src": "/images/optimus/madtown/third-67.webp",
+    "key": "images/optimus/madtown/third-67.cc86b87d18a281e825c4e4e04b9d6f58f01ee4b1d68b9cf39a20a00dfbc6783f.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 169938,
+    "sha256": "cc86b87d18a281e825c4e4e04b9d6f58f01ee4b1d68b9cf39a20a00dfbc6783f"
+  },
+  {
+    "src": "/images/optimus/madtown/third/third-0.webp",
+    "key": "images/optimus/madtown/third/third-0.4820acbae93f0e8dc2bf43c005f59c3dcd9504f3695cc619fe7d0e9ec26e3ff3.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 590280,
+    "sha256": "4820acbae93f0e8dc2bf43c005f59c3dcd9504f3695cc619fe7d0e9ec26e3ff3"
+  },
+  {
+    "src": "/images/optimus/madtown/third/third-1.webp",
+    "key": "images/optimus/madtown/third/third-1.5d3a6b49b633f9e20f4f99d83b2feb78aaddfd26f8f06694fbafae734c50a206.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 563408,
+    "sha256": "5d3a6b49b633f9e20f4f99d83b2feb78aaddfd26f8f06694fbafae734c50a206"
+  },
+  {
+    "src": "/images/optimus/madtown/third/third-2.webp",
+    "key": "images/optimus/madtown/third/third-2.1b55226c41d53c3e409bf12e52cf4221961737952e6f96362f086c6081f18e7a.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 446988,
+    "sha256": "1b55226c41d53c3e409bf12e52cf4221961737952e6f96362f086c6081f18e7a"
+  },
+  {
+    "src": "/images/optimus/madtown/third/third-3.webp",
+    "key": "images/optimus/madtown/third/third-3.fb0824ae9bad15b3b37086413504b13b42082812083e85b4462b1f610e5ab8dc.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 429532,
+    "sha256": "fb0824ae9bad15b3b37086413504b13b42082812083e85b4462b1f610e5ab8dc"
+  },
+  {
     "src": "/images/optimus/reboot/20260118_170401-IMG_STYLE.webp",
     "key": "images/optimus/reboot/20260118_170401-IMG_STYLE.37e63574e7678dabb1a231e4f88aceaa1d9aeedeb8d0e267b343d4a09a6628a3.webp",
     "width": 864,
