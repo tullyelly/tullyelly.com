@@ -1032,6 +1032,150 @@
     "sha256": "bf95c4e8104ff4163509a7fee2c0389a28743804c89137689d083fb16ee34ecf"
   },
   {
+    "src": "/images/optimus/long-live-asap/back-4.webp",
+    "key": "images/optimus/long-live-asap/back-4.e6a6922d383f206f09c718f49f46ecc1ea3822dbef9db7fd85590a063c048812.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 422116,
+    "sha256": "e6a6922d383f206f09c718f49f46ecc1ea3822dbef9db7fd85590a063c048812"
+  },
+  {
+    "src": "/images/optimus/long-live-asap/back/back-0.webp",
+    "key": "images/optimus/long-live-asap/back/back-0.cac0c2f4be4aa99662b423a08dccd6a91254d3fcf303bee671958ea63227749c.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 569596,
+    "sha256": "cac0c2f4be4aa99662b423a08dccd6a91254d3fcf303bee671958ea63227749c"
+  },
+  {
+    "src": "/images/optimus/long-live-asap/back/back-1.webp",
+    "key": "images/optimus/long-live-asap/back/back-1.e378e1205b69e22c75fea2abbc3d310f981b05976e9d097e3127625004eb7cf3.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 295602,
+    "sha256": "e378e1205b69e22c75fea2abbc3d310f981b05976e9d097e3127625004eb7cf3"
+  },
+  {
+    "src": "/images/optimus/long-live-asap/back/back-2.webp",
+    "key": "images/optimus/long-live-asap/back/back-2.acc126bcaa7f0e598751840297aac0f9092bd2a9fb34d52547cc050feb0e5f39.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 625082,
+    "sha256": "acc126bcaa7f0e598751840297aac0f9092bd2a9fb34d52547cc050feb0e5f39"
+  },
+  {
+    "src": "/images/optimus/long-live-asap/back/back-3.webp",
+    "key": "images/optimus/long-live-asap/back/back-3.e7a366715fc17f2d3ecef7ad842b71e89a51eea822bb0aac3e47b6df83378492.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 549570,
+    "sha256": "e7a366715fc17f2d3ecef7ad842b71e89a51eea822bb0aac3e47b6df83378492"
+  },
+  {
+    "src": "/images/optimus/long-live-asap/eeeeeeeemma.webp",
+    "key": "images/optimus/long-live-asap/eeeeeeeemma.712d5898cdf85c731a530e4e1ea4683769ecde242af8eb497f5909f981904ab6.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 299670,
+    "sha256": "712d5898cdf85c731a530e4e1ea4683769ecde242af8eb497f5909f981904ab6"
+  },
+  {
+    "src": "/images/optimus/long-live-asap/front/front-0.webp",
+    "key": "images/optimus/long-live-asap/front/front-0.8eebb21dc0763090915ffe02304e4723bfdb4da41f3fc050e3b4830f394ef1da.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 788962,
+    "sha256": "8eebb21dc0763090915ffe02304e4723bfdb4da41f3fc050e3b4830f394ef1da"
+  },
+  {
+    "src": "/images/optimus/long-live-asap/front/front-1.webp",
+    "key": "images/optimus/long-live-asap/front/front-1.39995c55908ade72713e01155a45ea7702775fcd8b58b01e12ccd7cf35bb203f.webp",
+    "width": 1920,
+    "height": 1682,
+    "bytes": 512502,
+    "sha256": "39995c55908ade72713e01155a45ea7702775fcd8b58b01e12ccd7cf35bb203f"
+  },
+  {
+    "src": "/images/optimus/long-live-asap/front/front-2.webp",
+    "key": "images/optimus/long-live-asap/front/front-2.04f5438d9eaed44d158cb937b1521b609db75795df8fde55d12bb59e2771bbc2.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 581040,
+    "sha256": "04f5438d9eaed44d158cb937b1521b609db75795df8fde55d12bb59e2771bbc2"
+  },
+  {
+    "src": "/images/optimus/long-live-asap/stickers/stickers-0.webp",
+    "key": "images/optimus/long-live-asap/stickers/stickers-0.db80b983e2f3a635725d0f5d9722865af892fb622984363d02db9ad29cb8c411.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 393708,
+    "sha256": "db80b983e2f3a635725d0f5d9722865af892fb622984363d02db9ad29cb8c411"
+  },
+  {
+    "src": "/images/optimus/long-live-asap/stickers/stickers-1.webp",
+    "key": "images/optimus/long-live-asap/stickers/stickers-1.96a2b94bcea624f8079da38c69633e13242b8ce1e8c4fe05e1ad895fa0467c6f.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 316912,
+    "sha256": "96a2b94bcea624f8079da38c69633e13242b8ce1e8c4fe05e1ad895fa0467c6f"
+  },
+  {
+    "src": "/images/optimus/long-live-asap/stickers/stickers-2.webp",
+    "key": "images/optimus/long-live-asap/stickers/stickers-2.8187f8d9b53ea681af48660cb628c17dc51646903568c984f95d225ee52c1a60.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 165046,
+    "sha256": "8187f8d9b53ea681af48660cb628c17dc51646903568c984f95d225ee52c1a60"
+  },
+  {
+    "src": "/images/optimus/long-live-asap/stickers/stickers-3.webp",
+    "key": "images/optimus/long-live-asap/stickers/stickers-3.15cd830f8444ddedb0f645bf4eaa4b06ff494656bcb11ea977725986dac7fc16.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 448524,
+    "sha256": "15cd830f8444ddedb0f645bf4eaa4b06ff494656bcb11ea977725986dac7fc16"
+  },
+  {
+    "src": "/images/optimus/long-live-asap/supplies/supplies-0.webp",
+    "key": "images/optimus/long-live-asap/supplies/supplies-0.7b826fd22bedd2d06481c6781f1ddb1c8770150544c2066b3473ff16aa7e0388.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 667340,
+    "sha256": "7b826fd22bedd2d06481c6781f1ddb1c8770150544c2066b3473ff16aa7e0388"
+  },
+  {
+    "src": "/images/optimus/long-live-asap/supplies/supplies-1.webp",
+    "key": "images/optimus/long-live-asap/supplies/supplies-1.bd36b84e6be544a9cbfc55b0f3741fc9d9fa2959ae9ae896ef98d9bc67728b2a.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 439160,
+    "sha256": "bd36b84e6be544a9cbfc55b0f3741fc9d9fa2959ae9ae896ef98d9bc67728b2a"
+  },
+  {
+    "src": "/images/optimus/long-live-asap/supplies/supplies-2.webp",
+    "key": "images/optimus/long-live-asap/supplies/supplies-2.bf82def5fb9e0ebe10cb19df85192bac26e4a81c96dfe1ded57713f8b0c71dd9.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 509980,
+    "sha256": "bf82def5fb9e0ebe10cb19df85192bac26e4a81c96dfe1ded57713f8b0c71dd9"
+  },
+  {
+    "src": "/images/optimus/long-live-asap/supplies/supplies-3.webp",
+    "key": "images/optimus/long-live-asap/supplies/supplies-3.b81c7512e5f9619560f945269dd23e0ef688281d7d09df76b0c8d0eb0573c2a8.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 275246,
+    "sha256": "b81c7512e5f9619560f945269dd23e0ef688281d7d09df76b0c8d0eb0573c2a8"
+  },
+  {
+    "src": "/images/optimus/long-live-asap/supplies/supplies-4.webp",
+    "key": "images/optimus/long-live-asap/supplies/supplies-4.6c1757cb6e5506fa636f007b56ccf5945746e5e2188e6e3dfabd3044ba51451d.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 247002,
+    "sha256": "6c1757cb6e5506fa636f007b56ccf5945746e5e2188e6e3dfabd3044ba51451d"
+  },
+  {
     "src": "/images/optimus/reboot/20260118_170401-IMG_STYLE.webp",
     "key": "images/optimus/reboot/20260118_170401-IMG_STYLE.37e63574e7678dabb1a231e4f88aceaa1d9aeedeb8d0e267b343d4a09a6628a3.webp",
     "width": 864,
