@@ -1,27 +1,11 @@
 import "./lib/dns-polyfill.js";
 import { defineConfig, devices } from "@playwright/test";
-import * as dotenv from "dotenv";
+import { loadTarget } from "./scripts/e2e-target.mjs";
 
-// ✅ Ensure test env parity between local and CI
-dotenv.config({ path: ".env.test" });
-
-const nonEmpty = (value: string | undefined | null): string | undefined => {
-  if (typeof value !== "string") return undefined;
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : undefined;
-};
-
-const effectiveDatabaseUrl =
-  nonEmpty(process.env.TEST_DATABASE_URL) ??
-  nonEmpty(process.env.DATABASE_URL) ??
-  undefined;
-
-if (!effectiveDatabaseUrl) {
-  console.warn("[⚠️] Missing TEST_DATABASE_URL — DB tests will fail.");
-  throw new Error(
-    "[playwright] Missing TEST_DATABASE_URL or DATABASE_URL for Playwright tests.",
-  );
-}
+const effectiveDatabaseUrl = loadTarget(process.env);
+const prepared =
+  process.env.npm_lifecycle_event === "test:e2e" &&
+  process.env.npm_config_ignore_scripts !== "true";
 
 const sanitizedEnv = {
   ...process.env,
@@ -118,8 +102,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command:
-      "E2E=1 NODE_ENV=test NEXT_E2E=1 PORT=4321 npm run start:e2e -- --hostname 127.0.0.1",
+    command: `E2E=1 NODE_ENV=test NEXT_E2E=1 PORT=4321 npm run ${prepared ? "start:e2e:prepared" : "start:e2e"}`,
     url: "http://127.0.0.1:4321",
     reuseExistingServer: true,
     timeout: 120_000,

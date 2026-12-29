@@ -144,11 +144,19 @@ integration suites; their guards remain intact.
 
 ## Browser prerequisites
 
-[playwright.config.ts](../playwright.config.ts) loads .env.test and requires
-TEST_DATABASE_URL or DATABASE_URL. `npm run test:e2e` invokes pretest:e2e,
-prepares content and seeds the test DB; the configured webServer builds and starts
-an E2E production server at 127.0.0.1:4321 unless one is reused. Install browsers
-with `npm run test:e2e:install`. Do not run seeding against production.
+Connected Playwright is owner-only. The default is refusal. James must verify
+that port 5432 on 127.0.0.1 is a disposable local PostgreSQL instance, never a
+tunnel, with a restricted tullyelly_ci login and tullyelly_test database.
+TEST_DATABASE_URL must explicitly name that exact endpoint, role, port and
+database with a nonempty URL-unreserved password and no options. Shell and
+.env.test database values must agree, including DATABASE_URL if set. CI has
+no exception. SKIP_DB=true skips seeding only. Never reuse a server unless the
+owner verified the same fixture and inputs. No connected run without this setup.
+
+`npm run test:e2e` prepares once before seeding. [Playwright](../playwright.config.ts)
+reuses that preparation for a cold build or reuses the verified server at
+127.0.0.1:4321. Standalone build:e2e and start:e2e prepare independently.
+Install browsers with `npm run test:e2e:install`.
 Agents must not start the dev server; coordinate any needed local browser harness
 with the user. Report browser tests as unavailable when prerequisites are absent.
 

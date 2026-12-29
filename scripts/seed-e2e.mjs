@@ -1,69 +1,8 @@
 #!/usr/bin/env node
 
 import "../lib/dns-polyfill.js";
-import dotenv from "dotenv";
+import { loadTarget } from "./e2e-target.mjs";
 import { Client } from "pg";
-
-dotenv.config({ path: ".env.test", override: true });
-
-if (process.env.SKIP_DB === "true") {
-  console.log("[seed-e2e] SKIP_DB=true; skipping database seed.");
-  process.exit(0);
-}
-
-const EFFECTIVE_URL =
-  process.env.TEST_DATABASE_URL ?? process.env.DATABASE_URL ?? null;
-
-if (!EFFECTIVE_URL) {
-  console.error(
-    "[seed-e2e] Missing TEST_DATABASE_URL or DATABASE_URL; cannot seed database.",
-  );
-  process.exit(1);
-}
-
-process.env.DATABASE_URL = EFFECTIVE_URL;
-
-console.log("[seed-e2e] Using URL:", EFFECTIVE_URL);
-
-function isDummyDatabase(url) {
-  try {
-    const parsed = new URL(url);
-    const user = parsed.username?.toLowerCase();
-    const host = parsed.hostname?.toLowerCase();
-    const db = parsed.pathname?.slice(1)?.toLowerCase();
-    return user === "dummy" && host === "127.0.0.1" && db === "dummy";
-  } catch {
-    return false;
-  }
-}
-
-if (isDummyDatabase(EFFECTIVE_URL)) {
-  console.log(
-    "[seed-e2e] Dummy DATABASE_URL detected; skipping seed to avoid connection errors.",
-  );
-  process.exit(0);
-}
-
-function assertSafeUrl(url) {
-  const parsed = new URL(url);
-  const host = parsed.host.toLowerCase();
-  const db = parsed.pathname.slice(1).toLowerCase();
-  const user = parsed.username.toLowerCase();
-  const prodish =
-    host.includes("prod") ||
-    host.includes("main") ||
-    host.includes("vercel") ||
-    db.includes("prod") ||
-    user === "neondb_owner" ||
-    db === "neondb";
-  if (prodish && process.env.CI !== "true") {
-    throw new Error(
-      `[seed-e2e] Refusing to seed production-looking database (host=${host} db=${db} user=${user}).`,
-    );
-  }
-}
-
-assertSafeUrl(EFFECTIVE_URL);
 
 const MENU_FEATURES = [
   ["menu.mark2.overview", "Menu: mark2 Overview"],
@@ -492,12 +431,12 @@ async function seedHomieUpdateAuthorization(client) {
 }
 
 async function main() {
-  const client = new Client({
-    connectionString: EFFECTIVE_URL,
-    ssl: EFFECTIVE_URL.includes("sslmode=require")
-      ? { rejectUnauthorized: false }
-      : undefined,
-  });
+  const target = loadTarget(process.env, true);
+  if (!target) {
+    console.log("[seed-e2e] Skipping database seed.");
+    return;
+  }
+  const client = new Client({ connectionString: target });
 
   await client.connect();
 
@@ -510,13 +449,19 @@ async function main() {
 
     await client.query("COMMIT");
     console.log("[seed-e2e] Seed completed successfully.");
-  } catch (err) {
+  } catch {
     await client.query("ROLLBACK");
-    console.error("[seed-e2e] Seed failed:", err);
-    process.exitCode = 1;
+    throw new Error("Seed failed");
   } finally {
     await client.end();
   }
 }
 
-await main();
+try {
+  await main();
+} catch {
+  console.error(
+    "[seed-e2e] Check the local test target and seed prerequisites.",
+  );
+  process.exitCode = 1;
+}
