@@ -1,5 +1,141 @@
 [
   {
+    "src": "/images/optimus/8x10-detour/997119/997119-0.webp",
+    "key": "images/optimus/8x10-detour/997119/997119-0.13f7df99b774cb6a4838b0e55ebab116d7c24caeb14e6744867da91d3bff5853.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 399998,
+    "sha256": "13f7df99b774cb6a4838b0e55ebab116d7c24caeb14e6744867da91d3bff5853"
+  },
+  {
+    "src": "/images/optimus/8x10-detour/997119/997119-1.webp",
+    "key": "images/optimus/8x10-detour/997119/997119-1.0b93e8241f8b9ab25671317bad5b66c14fc34d57f6a59f23a6bf06a8156096bb.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 349816,
+    "sha256": "0b93e8241f8b9ab25671317bad5b66c14fc34d57f6a59f23a6bf06a8156096bb"
+  },
+  {
+    "src": "/images/optimus/8x10-detour/bucks-n-six.webp",
+    "key": "images/optimus/8x10-detour/bucks-n-six.fd0b138b90214cc25857155e43383fbdd84abdf4a310a56c1373a751bc3ad2cb.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 273838,
+    "sha256": "fd0b138b90214cc25857155e43383fbdd84abdf4a310a56c1373a751bc3ad2cb"
+  },
+  {
+    "src": "/images/optimus/8x10-detour/crate.webp",
+    "key": "images/optimus/8x10-detour/crate.016f724d6e12ee20ce7fddecdfe763e3b1d7f92cd71254a9694b83a85a1f7b8b.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 364272,
+    "sha256": "016f724d6e12ee20ce7fddecdfe763e3b1d7f92cd71254a9694b83a85a1f7b8b"
+  },
+  {
+    "src": "/images/optimus/8x10-detour/football.webp",
+    "key": "images/optimus/8x10-detour/football.d41d26dc5fac606de7adfae213bed8de600f08f09247693004e116ebf3e34e80.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 416940,
+    "sha256": "d41d26dc5fac606de7adfae213bed8de600f08f09247693004e116ebf3e34e80"
+  },
+  {
+    "src": "/images/optimus/8x10-detour/greenville/greenville-0.webp",
+    "key": "images/optimus/8x10-detour/greenville/greenville-0.51e518b5845ebd2da2481a0962b94d2090e401d6232ac95632d6fba6867a288e.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 549626,
+    "sha256": "51e518b5845ebd2da2481a0962b94d2090e401d6232ac95632d6fba6867a288e"
+  },
+  {
+    "src": "/images/optimus/8x10-detour/greenville/greenville-1.webp",
+    "key": "images/optimus/8x10-detour/greenville/greenville-1.037f58724f93d9fcbf77b90ed6a347109f71413062f8e857f1bb090199fc6f89.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 438238,
+    "sha256": "037f58724f93d9fcbf77b90ed6a347109f71413062f8e857f1bb090199fc6f89"
+  },
+  {
+    "src": "/images/optimus/8x10-detour/greenville/greenville-2.webp",
+    "key": "images/optimus/8x10-detour/greenville/greenville-2.19970d429734c011bb9d5aa5abef12ecb3e8be4eb6f26f186adc3cb1e93b62e1.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 407166,
+    "sha256": "19970d429734c011bb9d5aa5abef12ecb3e8be4eb6f26f186adc3cb1e93b62e1"
+  },
+  {
+    "src": "/images/optimus/8x10-detour/lego/lego-0.webp",
+    "key": "images/optimus/8x10-detour/lego/lego-0.a4ce996005a5155476ddb60af2a3004f61da26f3a2e68a2389f80e9fe4ec0f41.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 365410,
+    "sha256": "a4ce996005a5155476ddb60af2a3004f61da26f3a2e68a2389f80e9fe4ec0f41"
+  },
+  {
+    "src": "/images/optimus/8x10-detour/lego/lego-1.webp",
+    "key": "images/optimus/8x10-detour/lego/lego-1.2b281d86cd72632ad29cc22f66656ecd9400fb36e5f29bbc1b16b87d829894c3.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 336386,
+    "sha256": "2b281d86cd72632ad29cc22f66656ecd9400fb36e5f29bbc1b16b87d829894c3"
+  },
+  {
+    "src": "/images/optimus/8x10-detour/next.webp",
+    "key": "images/optimus/8x10-detour/next.f73cd2d5286af4c68b88ca778af070dfdfa1991a13d4f0f1362714debcf03e6e.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 340860,
+    "sha256": "f73cd2d5286af4c68b88ca778af070dfdfa1991a13d4f0f1362714debcf03e6e"
+  },
+  {
+    "src": "/images/optimus/8x10-detour/nikkigirl/nikkigirl-0.webp",
+    "key": "images/optimus/8x10-detour/nikkigirl/nikkigirl-0.a41bee2dc8ff67ee1224cb22011db683c5ebe4501a70e3a3514535940791634d.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 703500,
+    "sha256": "a41bee2dc8ff67ee1224cb22011db683c5ebe4501a70e3a3514535940791634d"
+  },
+  {
+    "src": "/images/optimus/8x10-detour/nikkigirl/nikkigirl-1.webp",
+    "key": "images/optimus/8x10-detour/nikkigirl/nikkigirl-1.5c12917b0eca8ef828c68bbb955a320ade03144cfdf74d2b53b1327b269319c3.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 376316,
+    "sha256": "5c12917b0eca8ef828c68bbb955a320ade03144cfdf74d2b53b1327b269319c3"
+  },
+  {
+    "src": "/images/optimus/8x10-detour/nikkigirl/nikkigirl-2.webp",
+    "key": "images/optimus/8x10-detour/nikkigirl/nikkigirl-2.3b320c440b916ff05a625f8dd8acde5a1955b8f30ef4fef715b70507ae5425c8.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 589426,
+    "sha256": "3b320c440b916ff05a625f8dd8acde5a1955b8f30ef4fef715b70507ae5425c8"
+  },
+  {
+    "src": "/images/optimus/8x10-detour/slam/slam-0.webp",
+    "key": "images/optimus/8x10-detour/slam/slam-0.14abd4583df74aaeb9f1676d53594873fd60ea72aecb364a483bb114529c2a7b.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 325460,
+    "sha256": "14abd4583df74aaeb9f1676d53594873fd60ea72aecb364a483bb114529c2a7b"
+  },
+  {
+    "src": "/images/optimus/8x10-detour/slam/slam-1.webp",
+    "key": "images/optimus/8x10-detour/slam/slam-1.4fc20021086d31aa4195d86736ea821f760f4b8aa4467d7248f4942431a86a90.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 443088,
+    "sha256": "4fc20021086d31aa4195d86736ea821f760f4b8aa4467d7248f4942431a86a90"
+  },
+  {
+    "src": "/images/optimus/8x10-detour/usa.webp",
+    "key": "images/optimus/8x10-detour/usa.ce600a1df1fdfe10f27b5bed7713add3ea7606d649a58cb5ef913b3e8829d95c.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 367198,
+    "sha256": "ce600a1df1fdfe10f27b5bed7713add3ea7606d649a58cb5ef913b3e8829d95c"
+  },
+  {
     "src": "/images/optimus/above-the-clouds/67.webp",
     "key": "images/optimus/above-the-clouds/67.dd140e5f7d64668a3a66d729c64366a1ab88e3af97e0a27f661e87a1c9bb4b71.webp",
     "width": 1920,
