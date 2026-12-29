@@ -340,3 +340,24 @@ test("dojo baseline over published fixtures", async () => {
       ),
     );
 });
+
+test.each([
+  ["random sock", "vomitspit", 1],
+  ["30732", "brickhead", 2],
+  ["880998", "lost", 4],
+  ["2001 Upper Deck", "lost", 4],
+  ["Cardboard Legacy", "kohler", 4],
+] as const)("published %s has a proven passage", async (query, slug, n) => {
+  const fs = await import("node:fs");
+  mockGetPublishedPosts.mockReturnValueOnce([
+    JSON.parse(
+      fs.readFileSync(
+        ".contentlayer/generated/Post/chronicles__" + slug + ".mdx.json",
+        "utf8",
+      ),
+    ),
+  ]);
+  const [hit] = await searchSite(query);
+  expect(hit.passages).toContain("/shaolin/" + slug + "#release-section-" + n);
+  expect(hit).not.toHaveProperty("source");
+});

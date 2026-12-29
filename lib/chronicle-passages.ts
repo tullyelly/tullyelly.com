@@ -1,3 +1,4 @@
+import { normalizeBricksPublicId } from "./bricks-types";
 import type { AlterEgo, MdxNode } from "./alterEgo";
 import { normalizeSetCollectorSlug } from "./set-collector-types";
 import { getReleaseSectionHref } from "./release-section-anchor";
@@ -9,7 +10,13 @@ export type Passage = {
   trade?: string;
   heading?: string;
 };
+export type SearchBlock = {
+  ordinal?: number;
+  text: string;
+  reference?: boolean;
+};
 export type Passages = {
+  search?: SearchBlock[];
   sections: Passage[];
   mentions: { slug: string; ordinal?: number }[];
 };
@@ -28,9 +35,36 @@ function literal(node: MdxNode, name: string) {
 export function inferPassages(tree: MdxNode): Passages {
   const sections: Passage[] = [];
   const mentions: Passages["mentions"] = [];
-  function visit(node: MdxNode, section?: Passage) {
+  const search: SearchBlock[] = [];
+  function visit(node: MdxNode, section?: Passage, visible = true) {
     const jsx =
       node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement";
+    if (
+      jsx &&
+      (![
+        "ReleaseSection",
+        "PersonTag",
+        "ClanTag",
+        "SetCollector",
+        "CipherSays",
+        "LuluLearns",
+        "FlowersInline",
+        "strong",
+        "em",
+        "span",
+        "a",
+        "p",
+        "br",
+      ].includes(node.name ?? "") ||
+        node.attributes?.some(
+          (a) =>
+            a.type === "mdxJsxExpressionAttribute" ||
+            ["hidden", "aria-hidden", "className", "style"].includes(
+              a.name ?? "",
+            ),
+        ))
+    )
+      visible = false;
     if (jsx && node.name === "ReleaseSection") {
       const heading = node.children?.find((child) => child.type === "heading");
       section = {
@@ -45,20 +79,56 @@ export function inferPassages(tree: MdxNode): Passages {
             : undefined,
       };
       sections.push(section);
+      if (visible) {
+        const bricks = literal(node, "bricks");
+        const shop = literal(node, "lcs");
+        for (const text of [
+          section.trade,
+          bricks && normalizeBricksPublicId(bricks),
+          shop?.replace(/-/g, " "),
+        ]) {
+          if (text)
+            search.push({ ordinal: section.ordinal, text, reference: true });
+        }
+      }
     }
     if (jsx && node.name === "SetCollector") {
       const set = literal(node, "set");
       if (set && /[a-z0-9]/i.test(set)) {
         const slug = normalizeSetCollectorSlug(set);
         const ordinal = section?.ordinal;
+        if (visible)
+          search.push({
+            ordinal,
+            text: slug.replace(/-/g, " "),
+            reference: true,
+          });
         if (!mentions.some((m) => m.slug === slug && m.ordinal === ordinal))
           mentions.push({ slug, ordinal });
       }
     }
-    node.children?.forEach((child) => visit(child, section));
+    if (visible) {
+      const value =
+        node.type === "text"
+          ? node.value
+          : jsx && ["PersonTag", "ClanTag"].includes(node.name ?? "")
+            ? literal(node, "displayName")
+            : undefined;
+      if (value?.trim()) {
+        const text = value
+          .replace(/https?:\/\/\S+/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        const last = search.at(-1);
+        if (last && !last.reference && last.ordinal === section?.ordinal)
+          last.text += " " + text;
+        else if (text) search.push({ ordinal: section?.ordinal, text });
+      }
+    }
+    node.children?.forEach((child) => visit(child, section, visible));
   }
   visit(tree);
-  return { sections, mentions };
+  return { sections, mentions, search };
 }
 
 export function passageHref(url: string, ordinal?: number) {

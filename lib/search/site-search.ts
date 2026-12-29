@@ -1,4 +1,7 @@
 import "server-only";
+import type { Passages } from "../chronicle-passages";
+import { findPassages } from "./passages";
+import { normalize } from "./matching";
 import { getTagMetadataSnapshot } from "@/lib/tags-server";
 import {
   collectIdentities,
@@ -17,6 +20,10 @@ import { getMenu } from "@/lib/menu/getMenu";
 export const DEFAULT_SITE_SEARCH_LIMIT = 30;
 
 export type SiteSearchDocument = {
+  source?: Passages;
+  date?: string;
+  stone?: boolean;
+  tags?: string[];
   type: "page" | "chronicle";
   title: string;
   href: string;
@@ -28,16 +35,12 @@ export type SiteSearchDocument = {
   target?: "_self" | "_blank";
 };
 
-export type SiteSearchResult = SiteSearchDocument & {
+export type SiteSearchResult = Omit<SiteSearchDocument, "source"> & {
   id: string;
   reason: string;
   passages?: string[];
   score: number;
 };
-
-function normalize(value: string): string {
-  return value.trim().toLocaleLowerCase().replace(/\s+/g, " ");
-}
 
 function canonicalHref(href: string): string {
   const normalized = href.trim();
@@ -111,12 +114,21 @@ function buildChronicleDocuments(
     .map((post) => ({
       type: "chronicle" as const,
       title: post.title,
+      source: post.passages as Passages | undefined,
+      date: post.date,
+      stone: post.infinityStone,
+      tags: post.tags,
       href: post.url,
       description: post.summary,
       keywords: [
-        ...new Set(
-          (post.tags ?? []).flatMap((tag) => equivalentTagSlugs(tag, aliases)),
-        ),
+        ...new Set([
+          ...(post.tags ?? []).flatMap((tag) =>
+            equivalentTagSlugs(tag, aliases),
+          ),
+          ...((post.passages as Passages | undefined)?.sections ?? []).map(
+            (section) => section.persona,
+          ),
+        ]),
       ],
       category: "Chronicle",
       persona: post.resolvedAlterEgo,
@@ -133,19 +145,34 @@ export function rankSiteSearchDocuments(
 
   const byHref = new Map<string, SiteSearchResult>();
   for (const document of documents) {
-    const score = scoreDocument(document, normalizedQuery);
+    const { source, ...record } = document;
+    const { excerpt, exact, passages } = findPassages(
+      source,
+      record.href,
+      normalizedQuery,
+    );
+    const score = Math.max(
+      scoreDocument(document, normalizedQuery),
+      exact ? 150 : excerpt ? 2 : 0,
+    );
     if (score <= 0) continue;
 
     const key = canonicalHref(document.href);
     const existing = byHref.get(key);
     if (!existing || score > existing.score) {
       byHref.set(key, {
-        ...document,
+        ...record,
+        passages,
+        description: excerpt || record.description,
         score,
         id: key,
-        reason: normalize(document.title).includes(normalizedQuery)
-          ? "Title"
-          : "Details",
+        reason: exact
+          ? "Reference"
+          : excerpt
+            ? "Passage"
+            : normalize(document.title).includes(normalizedQuery)
+              ? "Title"
+              : "Details",
       });
     }
   }
