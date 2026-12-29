@@ -260,3 +260,83 @@ test("metadata failure preserves regular results and empty input skips work", as
     warning.mockRestore();
   }
 });
+
+test("a missing menu fails closed and still allows published prose", async () => {
+  mockGetMenu.mockRejectedValueOnce(new Error("unavailable"));
+  mockGetPublishedPosts.mockReturnValue([post()]);
+  expect(await searchResults("collecting")).toMatchObject({
+    partial: true,
+    results: [{ id: "/shaolin/collecting-stories" }],
+  });
+});
+
+test("dojo baseline over published fixtures", async () => {
+  const fs = await import("node:fs");
+  const dir = ".contentlayer/generated/Post";
+  const posts = fs
+    .readdirSync(dir)
+    .filter((file) => file.endsWith(".mdx.json"))
+    .map((file) => JSON.parse(fs.readFileSync(dir + "/" + file, "utf8")))
+    .filter((p) => !p.draft);
+  mockGetPublishedPosts.mockReset().mockReturnValue(posts);
+  mockGetMenu.mockReset().mockResolvedValue({
+    tree: [
+      "/cardattack/homies",
+      "/theabbott/homies",
+      "/shaolin/tags",
+      "/unclejimmy/table-schema",
+    ].map((href) => ({
+      id: href,
+      href,
+      label: href.split("/").pop(),
+      kind: "link",
+    })),
+  });
+  mockMetadata.mockClear();
+  mockTagAliases.mockClear();
+  const queries = [
+    "homies",
+    "restaurant reviews",
+    "Giannis",
+    "Greek Freak",
+    "Giannis Lovefest",
+    "Giannnis",
+    "doom vomitspit",
+    "random sock",
+    "30732",
+    "880998",
+    "2001 Upper Deck",
+    "Cardboard Legacy",
+    "zzzqxunfindable",
+  ];
+  const times = [];
+  for (let pass = 0; pass < 4; pass++) {
+    const start = performance.now();
+    for (const query of queries) {
+      const { results } = await searchResults(query);
+      if (!pass && process.env.DOJO_BENCH)
+        console.info(
+          query,
+          results.length,
+          results[0]?.href,
+          results[0]?.passages,
+          Buffer.byteLength(
+            JSON.stringify(
+              results.slice(0, 5).map(({ title, href }) => ({ title, href })),
+            ),
+          ),
+        );
+      if (query === "zzzqxunfindable") expect(results).toEqual([]);
+    }
+    times.push(Math.round(performance.now() - start));
+  }
+  expect(mockGetMenu).toHaveBeenCalledTimes(52);
+  if (process.env.DOJO_BENCH)
+    console.info(
+      posts.length,
+      times,
+      [mockGetMenu, mockGetPublishedPosts, mockMetadata, mockTagAliases].map(
+        (mock) => mock.mock.calls.length,
+      ),
+    );
+});

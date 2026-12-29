@@ -29,6 +29,9 @@ export type SiteSearchDocument = {
 };
 
 export type SiteSearchResult = SiteSearchDocument & {
+  id: string;
+  reason: string;
+  passages?: string[];
   score: number;
 };
 
@@ -136,7 +139,14 @@ export function rankSiteSearchDocuments(
     const key = canonicalHref(document.href);
     const existing = byHref.get(key);
     if (!existing || score > existing.score) {
-      byHref.set(key, { ...document, score });
+      byHref.set(key, {
+        ...document,
+        score,
+        id: key,
+        reason: normalize(document.title).includes(normalizedQuery)
+          ? "Title"
+          : "Details",
+      });
     }
   }
 
@@ -155,11 +165,21 @@ export async function searchResults(
   limit = DEFAULT_SITE_SEARCH_LIMIT,
 ) {
   if (!normalize(query)) return { identities: [], results: [] };
-  const [{ tree }, aliases] = await Promise.all([
-    getMenu(),
-    getTagAliasSnapshot(),
+  let partial = false;
+  function unavailable<T>(fallback: T) {
+    partial = true;
+    return fallback;
+  }
+  const [tree, aliases, posts] = await Promise.all([
+    getMenu()
+      .then((menu) => menu.tree)
+      .catch(() => unavailable([])),
+    getTagAliasSnapshot().catch(() => unavailable(new Map<string, string>())),
+    Promise.resolve()
+      .then(() => getPublishedPosts())
+      .catch(() => unavailable([])),
   ]);
-  const posts = getPublishedPosts();
+
   const pages = buildPageDocuments(tree, aliases);
   const visible = new Set(
     pages
@@ -178,6 +198,7 @@ export async function searchResults(
       await verifyProfiles(rankIdentities(candidates, query))
     ).slice(0, 4);
   } catch {
+    partial = true;
     console.warn("[search] Identity matches unavailable");
   }
   const direct = new Set(
@@ -190,7 +211,7 @@ export async function searchResults(
     query,
     limit,
   );
-  return { identities, results };
+  return { identities, results, partial };
 }
 
 export async function searchSite(
