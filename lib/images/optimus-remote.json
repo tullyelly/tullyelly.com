@@ -3032,6 +3032,206 @@
     "sha256": "22e70b373abbad8f20c30c34f648dbe9e28d849af0d2e67b2aabbae2c045f6af"
   },
   {
+    "src": "/images/optimus/the-immortal-man/67.webp",
+    "key": "images/optimus/the-immortal-man/67.a460e3a3357091873477b5348b8f93f94116301f771e7eedd7e263048d744bdf.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 309856,
+    "sha256": "a460e3a3357091873477b5348b8f93f94116301f771e7eedd7e263048d744bdf"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/championship/championship-0.webp",
+    "key": "images/optimus/the-immortal-man/championship/championship-0.6423d16246e55736b65b641e9e3df259558af3b43e11f726641cca7d9c6a9634.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 448072,
+    "sha256": "6423d16246e55736b65b641e9e3df259558af3b43e11f726641cca7d9c6a9634"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/championship/championship-1.webp",
+    "key": "images/optimus/the-immortal-man/championship/championship-1.d8de39d5c0a22830f6441f176aa436bc06ff624c503990d44be9733576154161.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 271702,
+    "sha256": "d8de39d5c0a22830f6441f176aa436bc06ff624c503990d44be9733576154161"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/coach.webp",
+    "key": "images/optimus/the-immortal-man/coach.3957bd8eb802744e6464adaef3167cccea330a6f0dff13ad016a8a95088c9767.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 440282,
+    "sha256": "3957bd8eb802744e6464adaef3167cccea330a6f0dff13ad016a8a95088c9767"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/noah.webp",
+    "key": "images/optimus/the-immortal-man/noah.b1ddaae833b0173bd7dad50ab2a9faf575bc385261391a41fdc9bdb7c85ef409.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 334052,
+    "sha256": "b1ddaae833b0173bd7dad50ab2a9faf575bc385261391a41fdc9bdb7c85ef409"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/noah/noah-0.webp",
+    "key": "images/optimus/the-immortal-man/noah/noah-0.8d7c693ccbaf59d5f51d0e7e7d745d338964131ffdb8a9ebfc2a15c476e3f327.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 277108,
+    "sha256": "8d7c693ccbaf59d5f51d0e7e7d745d338964131ffdb8a9ebfc2a15c476e3f327"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/noah/noah-1.webp",
+    "key": "images/optimus/the-immortal-man/noah/noah-1.f39f3014cc0a639a8c24db2b3defb813b8812e09817c29f0214349685244d3e1.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 276558,
+    "sha256": "f39f3014cc0a639a8c24db2b3defb813b8812e09817c29f0214349685244d3e1"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/noah/noah-2.webp",
+    "key": "images/optimus/the-immortal-man/noah/noah-2.c9be7bdc1bf3aaaccb32ca212684bb0461700577dd292a16f625dea68b64714c.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 320880,
+    "sha256": "c9be7bdc1bf3aaaccb32ca212684bb0461700577dd292a16f625dea68b64714c"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/noah/noah-3.webp",
+    "key": "images/optimus/the-immortal-man/noah/noah-3.95c2c0567df983ab807d0bcdcaf118498141f4b9cbc65247ead255d263fc90ab.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 297068,
+    "sha256": "95c2c0567df983ab807d0bcdcaf118498141f4b9cbc65247ead255d263fc90ab"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/sam/sam-0.webp",
+    "key": "images/optimus/the-immortal-man/sam/sam-0.5dac43e6a45b98b7031bd04e84759bf185b2c436ddb3f6ef6ab9ba1a54c4bfe9.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 481886,
+    "sha256": "5dac43e6a45b98b7031bd04e84759bf185b2c436ddb3f6ef6ab9ba1a54c4bfe9"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/sam/sam-1.webp",
+    "key": "images/optimus/the-immortal-man/sam/sam-1.95011c49b20b575d0aa8dfc65f5fa1e8122b43ae315236331d488fa8f05ab1cb.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 486004,
+    "sha256": "95011c49b20b575d0aa8dfc65f5fa1e8122b43ae315236331d488fa8f05ab1cb"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/sam/sam-2.webp",
+    "key": "images/optimus/the-immortal-man/sam/sam-2.2c544e06bfb99ab4469e9496ff910edf4b32bd44740c574a8159d66d3b25b24d.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 470528,
+    "sha256": "2c544e06bfb99ab4469e9496ff910edf4b32bd44740c574a8159d66d3b25b24d"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/scoreboard/scoreboard-0.webp",
+    "key": "images/optimus/the-immortal-man/scoreboard/scoreboard-0.1bcdc08f6d57304029b6757a1f70aeae1b94892c630475326f2ea29e8c0e6bf7.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 272242,
+    "sha256": "1bcdc08f6d57304029b6757a1f70aeae1b94892c630475326f2ea29e8c0e6bf7"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/scoreboard/scoreboard-1.webp",
+    "key": "images/optimus/the-immortal-man/scoreboard/scoreboard-1.973497d86cfabeb253ab65cfe5f75bab81ea5db3253d6a51de02ee902de07c3d.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 280588,
+    "sha256": "973497d86cfabeb253ab65cfe5f75bab81ea5db3253d6a51de02ee902de07c3d"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/southport/southport-0.webp",
+    "key": "images/optimus/the-immortal-man/southport/southport-0.7be9dcc1dfa8f893c55d519922353b5f769700a7b1e83efc42db07d53034351f.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 358910,
+    "sha256": "7be9dcc1dfa8f893c55d519922353b5f769700a7b1e83efc42db07d53034351f"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/southport/southport-1.webp",
+    "key": "images/optimus/the-immortal-man/southport/southport-1.5816c588cdee7b8b439833eea498fa4b8ed379dcbe09ea3cd0ab3c1546a25496.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 413432,
+    "sha256": "5816c588cdee7b8b439833eea498fa4b8ed379dcbe09ea3cd0ab3c1546a25496"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/southport/southport-2.webp",
+    "key": "images/optimus/the-immortal-man/southport/southport-2.102e32de0bf228daeaec2c81fd531e24d94b5893e1de98752d1671035d15746b.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 422698,
+    "sha256": "102e32de0bf228daeaec2c81fd531e24d94b5893e1de98752d1671035d15746b"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/southport/southport-3.webp",
+    "key": "images/optimus/the-immortal-man/southport/southport-3.6405d0a49d227cb9b94fb7d463a895e09cd90482807aa78732963fb1d7904c60.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 276666,
+    "sha256": "6405d0a49d227cb9b94fb7d463a895e09cd90482807aa78732963fb1d7904c60"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/the-immortal-man.webp",
+    "key": "images/optimus/the-immortal-man/the-immortal-man.73d8d7f7532d9f79db412ad3c94cd1909cefa0a3a3ce64c02fb24151c37e5868.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 365150,
+    "sha256": "73d8d7f7532d9f79db412ad3c94cd1909cefa0a3a3ce64c02fb24151c37e5868"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/winners/winners-0.webp",
+    "key": "images/optimus/the-immortal-man/winners/winners-0.134410e9f611fd232bbe395a3ace5326812120f0741bd02e2ec63d5564c448a3.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 318096,
+    "sha256": "134410e9f611fd232bbe395a3ace5326812120f0741bd02e2ec63d5564c448a3"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/winners/winners-1.webp",
+    "key": "images/optimus/the-immortal-man/winners/winners-1.55eb38aac04e3b980b1b3ea98cef17ff304a56585ac58795408b9ea91d793606.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 315356,
+    "sha256": "55eb38aac04e3b980b1b3ea98cef17ff304a56585ac58795408b9ea91d793606"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/winners/winners-2.webp",
+    "key": "images/optimus/the-immortal-man/winners/winners-2.2b199256f0388ac7a1bbd40221ba75d1a623f996f914d831c04590d66d270d0f.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 305398,
+    "sha256": "2b199256f0388ac7a1bbd40221ba75d1a623f996f914d831c04590d66d270d0f"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/winners/winners-3.webp",
+    "key": "images/optimus/the-immortal-man/winners/winners-3.c8e0e0702e0f3df96b63503363104817d1e0caa55e671154123243a41dd1edc3.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 293742,
+    "sha256": "c8e0e0702e0f3df96b63503363104817d1e0caa55e671154123243a41dd1edc3"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/winners/winners-4.webp",
+    "key": "images/optimus/the-immortal-man/winners/winners-4.a1d508e1835657431af1c8e839886f6cb5582bf04879808bdf8726fc92ae77fb.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 295676,
+    "sha256": "a1d508e1835657431af1c8e839886f6cb5582bf04879808bdf8726fc92ae77fb"
+  },
+  {
+    "src": "/images/optimus/the-immortal-man/winners/winners-5.webp",
+    "key": "images/optimus/the-immortal-man/winners/winners-5.d9f44a1626135bf3eaa8601a1b4e999543b325caa0d9dc9be7c05fb04aafe2ab.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 313322,
+    "sha256": "d9f44a1626135bf3eaa8601a1b4e999543b325caa0d9dc9be7c05fb04aafe2ab"
+  },
+  {
     "src": "/images/optimus/tick-tick/puzzle.webp",
     "key": "images/optimus/tick-tick/puzzle.4dd278feb25be22556bd4b26d6f3c4dbf4f20eb4031cb2cae0e3215793d23838.webp",
     "width": 1920,
