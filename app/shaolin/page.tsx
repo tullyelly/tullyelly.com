@@ -1,4 +1,4 @@
-import type { Passages } from "@/lib/chronicle-passages";
+import { chronicleRow } from "@/lib/chronicle-row";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import DataPageShell from "@/components/layout/DataPageShell";
@@ -11,10 +11,7 @@ import { fmtDate } from "@/lib/datetime";
 import { buildMetadata } from "@/lib/seo/builders";
 import { canonicalFor } from "@/lib/seo/url";
 import { getTagAliasSnapshot } from "@/lib/tag-aliases-server";
-import { canonicalTagSlugs, equivalentTagSlugs } from "@/lib/tag-aliases";
-import ChronicleListClient, {
-  type ChronicleListRow,
-} from "./_components/ChronicleListClient";
+import ChronicleListClient from "./_components/ChronicleListClient";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -46,22 +43,7 @@ export default async function Page({
     : "";
   const posts = getPublishedPosts();
   const aliases = await getTagAliasSnapshot();
-  const rows: ChronicleListRow[] = posts.map((post) => ({
-    slug: post.slug,
-    url: post.url,
-    title: post.title,
-    summary: post.summary,
-    date: post.date,
-    alterEgo: post.resolvedAlterEgo as AlterEgo,
-    personas: (post.passages as Passages | undefined)?.sections.map(
-      (s) => s.persona,
-    ),
-    tags: canonicalTagSlugs(post.tags ?? [], aliases),
-    searchTerms: (post.tags ?? []).flatMap((tag) =>
-      equivalentTagSlugs(tag, aliases),
-    ),
-    infinityStone: post.infinityStone,
-  }));
+  const rows = posts.map((post) => chronicleRow(post, aliases));
   const tags = Array.from(new Set(rows.flatMap((row) => row.tags))).sort(
     (a, b) => a.localeCompare(b),
   );

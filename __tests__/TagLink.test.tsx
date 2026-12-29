@@ -53,7 +53,7 @@ it.each([{ ...stored, isClickable: false }, disabled])(
   },
 );
 
-it("renders canonical and disabled tag pills in both Chronicle list layouts", () => {
+it("renders canonical and disabled tag pills in the responsive Chronicle list", () => {
   render(
     <TagMetadataProvider metadata={{ lulu: stored, disabled }}>
       <ChronicleListClient
@@ -73,11 +73,11 @@ it("renders canonical and disabled tag pills in both Chronicle list layouts", ()
       />
     </TagMetadataProvider>,
   );
-  expect(screen.getAllByRole("link", { name: "#lulu" })).toHaveLength(2);
+  expect(screen.getAllByRole("link", { name: "#lulu" })).toHaveLength(1);
   for (const link of screen.getAllByRole("link", { name: "#lulu" }))
     expect(link).toHaveAttribute("href", "/stored-route?returnTo=%2Fshaolin");
   expect(screen.queryByRole("link", { name: "#disabled" })).toBeNull();
-  expect(screen.getAllByText("#disabled")).toHaveLength(2);
+  expect(screen.getAllByText("#disabled")).toHaveLength(1);
   for (const link of screen.getAllByRole("link", { name: "#a/b-&-c" }))
     expect(link).toHaveAttribute(
       "href",

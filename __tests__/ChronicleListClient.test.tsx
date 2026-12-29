@@ -53,7 +53,7 @@ describe("ChronicleListClient", () => {
 
     expect(screen.getByText("1 matching chronicle")).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: "Chronicle 5" })).toHaveLength(
-      2,
+      1,
     );
   });
 
@@ -81,7 +81,7 @@ describe("ChronicleListClient", () => {
     );
 
     const links = screen.getAllByRole("link", { name: "#Build Journal" });
-    expect(links).toHaveLength(2);
+    expect(links).toHaveLength(1);
     for (const link of links) {
       expect(link).toHaveAttribute(
         "href",
@@ -96,7 +96,7 @@ beforeEach(() => {
 });
 
 it.each(["/shaolin", "/shaolin/tags/cards"])(
-  "links the first matching passage separately on both layouts at %s",
+  "links the first matching passage separately on the responsive list at %s",
   (directoryHref) => {
     window.history.replaceState(
       null,
@@ -118,7 +118,7 @@ it.each(["/shaolin", "/shaolin/tags/cards"])(
     );
     expect(screen.getByText("1 matching chronicle")).toBeInTheDocument();
     const links = screen.getAllByRole("link", { name: /Jump to cardattack/ });
-    expect(links).toHaveLength(2);
+    expect(links).toHaveLength(1);
     for (const link of links)
       expect(link.getAttribute("href")).toBe(
         "/shaolin/chronicle-1?returnTo=" +
@@ -143,4 +143,43 @@ it("keeps an explicit primary and a legacy post without inventing section links 
   );
   expect(screen.getByText("2 matching chronicles")).toBeInTheDocument();
   expect(screen.queryByRole("link", { name: /Jump to/ })).toBeNull();
+});
+
+it("expands and collapses inline without losing focus", () => {
+  renderList();
+  const toggle = screen.getByRole("button", { name: "Show 1 more tags" });
+  toggle.focus();
+  fireEvent.click(toggle);
+  expect(
+    screen.getByRole("link", { name: "#hidden-search-tag" }),
+  ).toBeVisible();
+  fireEvent.click(toggle);
+  expect(toggle).toHaveFocus();
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+});
+
+it("puts Giannis first on i got next, including an equivalent alias", async () => {
+  const { chronicleRow } = await import("@/lib/chronicle-row");
+  const post = JSON.parse(
+    (await import("node:fs")).readFileSync(
+      ".contentlayer/generated/Post/chronicles__i-got-next.mdx.json",
+      "utf8",
+    ),
+  ) as import("contentlayer/generated").Post;
+  expect(post.tags).toContain("freak");
+  const row = chronicleRow(
+    { ...post, tags: [...(post.tags ?? []), "alias"] },
+    new Map([["alias", "freak"]]),
+    "freak",
+  );
+  expect(row.tags.filter((t) => t === "freak")).toHaveLength(1);
+  render(
+    <ChronicleListClient
+      rows={[row]}
+      alterEgos={ALTER_EGO_OPTIONS}
+      directoryHref="/shaolin/tags/freak"
+      tagDisplayNames={{ freak: "Giannis" }}
+    />,
+  );
+  expect(screen.getAllByRole("link")[1]).toHaveTextContent("#Giannis");
 });

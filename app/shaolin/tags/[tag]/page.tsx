@@ -1,4 +1,4 @@
-import type { Passages } from "@/lib/chronicle-passages";
+import { chronicleRow } from "@/lib/chronicle-row";
 import { getArchiveReturnDirectory } from "@/lib/archive-return";
 import {
   safeDirectoryReturn,
@@ -11,20 +11,13 @@ import {
   getTagAliasSnapshot,
   resolveCanonicalTagSlug,
 } from "@/lib/tag-aliases-server";
-import {
-  canonicalTagSlug,
-  canonicalTagSlugs,
-  equivalentTagSlugs,
-} from "@/lib/tag-aliases";
+import { canonicalTagSlug } from "@/lib/tag-aliases";
 import { notFound, redirect } from "next/navigation";
-import ChronicleListClient, {
-  type ChronicleListRow,
-} from "@/app/shaolin/_components/ChronicleListClient";
+import ChronicleListClient from "@/app/shaolin/_components/ChronicleListClient";
 import { TagCommentsSection } from "@/components/chronicles/TagCommentsSection";
 import DataPageShell from "@/components/layout/DataPageShell";
 import PageIntro from "@/components/layout/PageIntro";
 import SectionHeader from "@/components/layout/SectionHeader";
-import type { AlterEgo } from "@/lib/alterEgo";
 import { getPublishedPosts } from "@/lib/blog";
 import { buildMetadata } from "@/lib/seo/builders";
 import { canonicalFor } from "@/lib/seo/url";
@@ -108,22 +101,7 @@ export default async function Page({
   );
   if (posts.length === 0) notFound();
 
-  const rows: ChronicleListRow[] = posts.map((post) => ({
-    slug: post.slug,
-    url: post.url,
-    title: post.title,
-    summary: post.summary,
-    date: post.date,
-    alterEgo: post.resolvedAlterEgo as AlterEgo,
-    personas: (post.passages as Passages | undefined)?.sections.map(
-      (s) => s.persona,
-    ),
-    tags: canonicalTagSlugs(post.tags ?? [], aliases),
-    searchTerms: (post.tags ?? []).flatMap((tag) =>
-      equivalentTagSlugs(tag, aliases),
-    ),
-    infinityStone: post.infinityStone,
-  }));
+  const rows = posts.map((post) => chronicleRow(post, aliases, tag));
   const tags = Array.from(new Set([tag, ...rows.flatMap((row) => row.tags)]));
   const tagDisplayNames = await getTagDisplayNames(tags);
   const displayName = tagDisplayNames[tag] ?? getKnownTagDisplayName(tag);

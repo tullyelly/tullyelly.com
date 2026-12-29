@@ -4,7 +4,7 @@ import TagLink from "@/components/tags/TagLink";
 
 import type { Route } from "next";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   clearDirectoryFields,
   useDirectoryField,
@@ -18,7 +18,7 @@ import {
 
 import { Badge } from "@/app/ui/Badge";
 import { getBadgeClass } from "@/app/ui/badge-maps";
-import { Card } from "@ui";
+
 import DataToolbar, { DataResultCount } from "@/components/ui/DataToolbar";
 import {
   Table,
@@ -72,35 +72,155 @@ function TagLinks({
   tagDisplayNames: Record<string, string>;
   directoryReturn?: string;
 }) {
+  const [open, setOpen] = useState(false);
   const visibleTags = tags.slice(0, VISIBLE_TAGS);
   const hiddenTagCount = tags.length - visibleTags.length;
 
+  const badge = (tag: string) => (
+    <TagLink
+      key={tag}
+      tag={tag}
+      directoryReturn={directoryReturn}
+      className="inline-flex max-w-full whitespace-normal [overflow-wrap:anywhere]"
+      prefetch={false}
+    >
+      <Badge className={getBadgeClass("planned")}>
+        #{tagDisplayNames[tag] ?? getHashtagDisplayName(tag).slice(1)}
+      </Badge>
+    </TagLink>
+  );
   return (
-    <div className="flex flex-wrap gap-1.5">
-      {visibleTags.map((tag) => (
-        <TagLink
-          key={tag}
-          tag={tag}
-          directoryReturn={directoryReturn}
-          className="inline-flex"
-          prefetch={false}
+    <div className="flex flex-wrap items-center gap-1.5">
+      {visibleTags.map(badge)}
+      {hiddenTagCount > 0 && (
+        <button
+          type="button"
+          className="btn min-h-8 text-xs"
+          aria-expanded={open}
+          aria-label={
+            open ? "Show fewer tags" : "Show " + hiddenTagCount + " more tags"
+          }
+          onClick={() => setOpen(!open)}
         >
-          <Badge className={getBadgeClass("planned")}>
-            #{tagDisplayNames[tag] ?? getHashtagDisplayName(tag).slice(1)}
-          </Badge>
-        </TagLink>
-      ))}
-      {hiddenTagCount > 0 ? (
-        <span
-          title={`${hiddenTagCount} more tag${hiddenTagCount === 1 ? "" : "s"}`}
-        >
-          <Badge className={getBadgeClass("archived")}>+{hiddenTagCount}</Badge>
-        </span>
-      ) : null}
+          {open ? "Show fewer" : "+" + hiddenTagCount}
+        </button>
+      )}
+      {open && tags.slice(VISIBLE_TAGS).map(badge)}
     </div>
   );
 }
-
+export function ChroniclePreview({
+  row,
+  href = row.url,
+  children,
+}: {
+  row: Pick<ChronicleListRow, "title" | "url"> & Partial<ChronicleListRow>;
+  href?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
+      <Link href={href as Route} className="link-blue font-semibold">
+        {row.title}
+      </Link>
+      {row.infinityStone && (
+        <span aria-label="Infinity Stone" title="Infinity Stone">
+          {" "}
+          💎
+        </span>
+      )}
+      {row.date && (
+        <div className="text-sm">
+          <time dateTime={row.date}>{fmtDate(row.date)}</time>
+          {row.alterEgo && <> · {row.alterEgo}</>}
+        </div>
+      )}
+      {row.summary && (
+        <p className="text-sm leading-snug text-muted-foreground">
+          {row.summary}
+        </p>
+      )}
+      {children}
+    </div>
+  );
+}
+export function ChronicleRows({
+  rows,
+  id,
+  empty,
+  tagDisplayNames = {},
+  directoryReturn,
+  titleReturn,
+  connection,
+}: {
+  rows: ChronicleListRow[];
+  id: string;
+  empty: string;
+  tagDisplayNames?: Record<string, string>;
+  directoryReturn?: string;
+  titleReturn?: string;
+  connection?: (row: ChronicleListRow) => ReactNode;
+}) {
+  return (
+    <Table
+      showOnMobile
+      id={id}
+      variant="bucks"
+      aria-label="Chronicles table"
+      className="max-md:block max-md:w-full"
+    >
+      <THead variant="bucks" className="max-md:sr-only">
+        <TableHeaderCell intent="date">Date</TableHeaderCell>
+        <TableHeaderCell intent="grow">Chronicle</TableHeaderCell>
+        <TableHeaderCell intent="status">Alter Ego</TableHeaderCell>
+        <TableHeaderCell intent="descriptive">Tags</TableHeaderCell>
+      </THead>
+      <TBody className="max-md:block">
+        {rows.length ? (
+          rows.map((row) => (
+            <tr
+              key={row.slug}
+              id={id + "-" + row.slug}
+              className="max-md:grid max-md:grid-cols-2 max-md:border-b max-md:p-2"
+            >
+              <TableCell className="align-top md:w-px md:whitespace-nowrap">
+                <time dateTime={row.date}>{fmtDate(row.date)}</time>
+              </TableCell>
+              <TableCell className="align-top max-md:col-span-2 max-md:row-start-1 md:w-full">
+                <ChroniclePreview
+                  row={{ ...row, date: undefined }}
+                  href={
+                    titleReturn
+                      ? withDirectoryReturn(row.url, titleReturn)
+                      : row.url
+                  }
+                >
+                  {connection?.(row)}
+                </ChroniclePreview>
+              </TableCell>
+              <TableCell className="align-top md:w-px">
+                {row.alterEgo}
+              </TableCell>
+              <TableCell className="align-top max-md:col-span-2 md:min-w-64">
+                {row.tags.length ? (
+                  <TagLinks
+                    tags={row.tags}
+                    tagDisplayNames={tagDisplayNames}
+                    directoryReturn={directoryReturn}
+                  />
+                ) : (
+                  "No tags"
+                )}
+              </TableCell>
+            </tr>
+          ))
+        ) : (
+          <TableEmptyRow colSpan={4}>{empty}</TableEmptyRow>
+        )}
+      </TBody>
+    </Table>
+  );
+}
 export default function ChronicleListClient({
   rows,
   alterEgos,
@@ -255,140 +375,21 @@ export default function ChronicleListClient({
         }
       />
 
-      <ul className="space-y-3 md:hidden">
-        {visibleRows.length > 0 ? (
-          visibleRows.map((row) => (
-            <Card as="li" key={row.slug} className="space-y-3 p-3">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <Link
-                    href={
-                      (search || directoryHref !== "/shaolin"
-                        ? withDirectoryReturn(row.url, returnTo)
-                        : row.url) as Route
-                    }
-                    className="link-blue font-semibold"
-                  >
-                    {row.title}
-                  </Link>
-                  {jump(row)}
-                  <p className="mt-1 text-sm leading-snug text-muted-foreground">
-                    {row.summary}
-                  </p>
-                </div>
-                {row.infinityStone ? (
-                  <span aria-label="Infinity Stone" title="Infinity Stone">
-                    💎
-                  </span>
-                ) : null}
-              </div>
-              <dl className="grid grid-cols-2 gap-2 text-sm">
-                <div>
-                  <dt className="text-xs uppercase tracking-wide text-ink/60">
-                    Date
-                  </dt>
-                  <dd>
-                    <time dateTime={row.date}>{fmtDate(row.date)}</time>
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs uppercase tracking-wide text-ink/60">
-                    Alter Ego
-                  </dt>
-                  <dd>{row.alterEgo}</dd>
-                </div>
-              </dl>
-              {row.tags.length > 0 ? (
-                <TagLinks
-                  tags={row.tags}
-                  tagDisplayNames={tagDisplayNames}
-                  directoryReturn={returnTo}
-                />
-              ) : null}
-            </Card>
-          ))
-        ) : (
-          <Card as="li" className="p-3 text-sm text-ink/70">
-            {rows.length
-              ? "No chronicles match these filters."
-              : "No chronicles have been published yet."}
-          </Card>
-        )}
-      </ul>
-
-      <Table
+      <ChronicleRows
         id="chronicles-table"
-        variant="bucks"
-        aria-label="Chronicles table"
-      >
-        <THead variant="bucks">
-          <TableHeaderCell intent="date">Date</TableHeaderCell>
-          <TableHeaderCell intent="grow">Chronicle</TableHeaderCell>
-          <TableHeaderCell intent="status">Alter Ego</TableHeaderCell>
-          <TableHeaderCell intent="descriptive">Tags</TableHeaderCell>
-        </THead>
-        <TBody>
-          {visibleRows.length > 0 ? (
-            visibleRows.map((row) => (
-              <tr key={row.slug}>
-                <TableCell intent="date" className="align-top">
-                  <time dateTime={row.date}>{fmtDate(row.date)}</time>
-                </TableCell>
-                <TableCell intent="grow" className="align-top">
-                  <div className="flex items-start gap-2">
-                    <div className="min-w-0">
-                      <Link
-                        href={
-                          (search || directoryHref !== "/shaolin"
-                            ? withDirectoryReturn(row.url, returnTo)
-                            : row.url) as Route
-                        }
-                        className="link-blue font-semibold"
-                      >
-                        {row.title}
-                      </Link>
-                      {jump(row)}
-                      <p className="mt-1 text-sm leading-snug text-muted-foreground">
-                        {row.summary}
-                      </p>
-                    </div>
-                    {row.infinityStone ? (
-                      <span
-                        className="shrink-0"
-                        aria-label="Infinity Stone"
-                        title="Infinity Stone"
-                      >
-                        💎
-                      </span>
-                    ) : null}
-                  </div>
-                </TableCell>
-                <TableCell intent="status" className="align-top">
-                  {row.alterEgo}
-                </TableCell>
-                <TableCell intent="descriptive" className="align-top">
-                  {row.tags.length > 0 ? (
-                    <TagLinks
-                      directoryReturn={returnTo}
-                      tags={row.tags}
-                      tagDisplayNames={tagDisplayNames}
-                    />
-                  ) : (
-                    <span className="text-muted-foreground">No tags</span>
-                  )}
-                </TableCell>
-              </tr>
-            ))
-          ) : (
-            <TableEmptyRow colSpan={4}>
-              {rows.length
-                ? "No chronicles match these filters."
-                : "No chronicles have been published yet."}
-            </TableEmptyRow>
-          )}
-        </TBody>
-      </Table>
-
+        rows={visibleRows}
+        tagDisplayNames={tagDisplayNames}
+        directoryReturn={returnTo}
+        titleReturn={
+          search || directoryHref !== "/shaolin" ? returnTo : undefined
+        }
+        connection={jump}
+        empty={
+          rows.length
+            ? "No chronicles match these filters."
+            : "No chronicles have been published yet."
+        }
+      />
       <TablePager
         page={current}
         pageSize={pageSize}
