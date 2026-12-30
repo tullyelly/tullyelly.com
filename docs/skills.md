@@ -2,6 +2,15 @@
 
 For “log two stops yesterday” or “show what I still need to write up”, use [experience capture](../.agents/skills/experience-capture/SKILL.md). New collection operations are not active.
 
+### CardAttack capture preparation
+
+Use the [owner handoff](card-experience-operations.md) for disabled operations and proof boundaries.
+
+- [log-lcs](../.agents/skills/log-lcs/SKILL.md) for shop and retail visits.
+- [log-tcdb-trade](../.agents/skills/log-tcdb-trade/SKILL.md) for trade milestones and later processing.
+- [log-set-collector](../.agents/skills/log-set-collector/SKILL.md) for dated balances.
+- [link-card-snapshot](../.agents/skills/link-card-snapshot/SKILL.md) for confirmed sources of an existing measurement.
+
 Start at [AGENTS.md](../AGENTS.md), then read the one relevant skill and its
 required guide. This repository is the authoritative workflow source for
 ChatGPT, Owen and Cipher. Skills are readable Markdown; GitHub access does not
@@ -78,9 +87,3 @@ reviewed files, retained behavior and checkout/remote comparisons.
 
 [Cross-assistant acceptance](shared-skills-acceptance.md) contains the identical
 read-only prompt, candidate evidence and recorded post-merge observations.
-
-[log-lcs](../.agents/skills/log-lcs/SKILL.md) handles Explicit card shop or retail visits, for example Log Three Stars yesterday.
-
-[log-tcdb-trade](../.agents/skills/log-tcdb-trade/SKILL.md) handles Explicit TCDb trade facts and later processing, for example Finish sorting trade 899599 today.
-
-[log-set-collector](../.agents/skills/log-set-collector/SKILL.md) handles Explicit Set Collector updates, for example Add two cards to my set today.

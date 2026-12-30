@@ -27,14 +27,7 @@ const detail = z.strictObject({
     .optional(),
   acquisition: lot.optional(),
 });
-export const shopCapture = defineCapture(
-  "card.lcs.save.v1",
-  detail,
-  "SELECT dojo.xp_lcs_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
-  `SELECT r.response AS receipt, r.digest=sha256(convert_to(($2::jsonb)::text,'UTF8')) AND EXISTS(
- SELECT FROM dojo.xp_visit v JOIN dojo.xp_shop_report s USING(event) WHERE v.event=(r.response->>'id')::uuid AND v.subject=($2::jsonb->>'subject')::uuid AND v.day=(r.response->>'on')::date AND s.venue=$2::jsonb->>'venue' AND (r.response->>'lot' IS NULL OR EXISTS(SELECT FROM dojo.xp_lot l WHERE l.visit=v.event AND l.id=(r.response->>'lot')::bigint))
-) AS verified FROM (SELECT $1::uuid AS request_id) q LEFT JOIN dojo.xp_lcs_receipt r USING(request_id)`,
-);
+export const shopCapture = defineCapture("card.lcs.save.v1", detail);
 type Visit = z.infer<typeof detail>;
 export function shopSummary(
   visits: Visit[],

@@ -7,13 +7,38 @@ export const count = z.int().positive().max(2147483647);
 export const lot = z.strictObject({ key: note, quantity: count.optional() });
 export const dated = { on: z.iso.date(), subject: z.uuid(), stop: count };
 
+const statements = {
+  "card.lcs.save.v1": {
+    save: "SELECT dojo.xp_lcs_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
+    read: `SELECT r.response AS receipt, r.digest=sha256(convert_to(($2::jsonb)::text,'UTF8')) AND EXISTS(
+ SELECT FROM dojo.xp_visit v JOIN dojo.xp_shop_report s USING(event) WHERE v.event=(r.response->>'id')::uuid AND v.subject=($2::jsonb->>'subject')::uuid AND v.day=(r.response->>'on')::date AND s.venue=$2::jsonb->>'venue' AND (r.response->>'lot' IS NULL OR EXISTS(SELECT FROM dojo.xp_lot l WHERE l.visit=v.event AND l.id=(r.response->>'lot')::bigint))
+) AS verified FROM (SELECT $1::uuid AS request_id) q LEFT JOIN dojo.xp_lcs_receipt r USING(request_id)`,
+  },
+  "card.trade.save.v1": {
+    save: "SELECT dojo.xp_trade_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
+    read: `SELECT r.response AS receipt, r.digest=sha256(convert_to(($2::jsonb)::text,'UTF8')) AND EXISTS(
+ SELECT FROM dojo.xp_event e LEFT JOIN dojo.xp_milestone m ON m.event=e.id LEFT JOIN dojo.xp_processing a ON a.event=e.id WHERE e.id=(r.response->>'id')::uuid AND e.subject=($2::jsonb->>'subject')::uuid AND e.occurred_on=(r.response->>'on')::date AND coalesce(m.side,a.action)=$2::jsonb->>'action'
+) AS verified FROM (SELECT $1::uuid AS request_id) q LEFT JOIN dojo.xp_trade_receipt r USING(request_id)`,
+  },
+  "card.sets.save.v1": {
+    save: "SELECT dojo.xp_sets_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
+    read: `SELECT r.response AS receipt, r.digest=sha256(convert_to(($2::jsonb)::text,'UTF8')) AND EXISTS(
+ SELECT FROM dojo.xp_set_change c JOIN dojo.set_collector_snapshot s ON s.id=c.snapshot WHERE c.event=(r.response->>'id')::uuid AND s.snapshot_date=(r.response->>'on')::date AND c.previous_count IS NOT DISTINCT FROM ($2::jsonb->>'expected')::integer AND c.owned=CASE WHEN $2::jsonb->>'mode'='add' THEN c.previous_count ELSE 0 END+($2::jsonb->>'value')::integer
+) AS verified FROM (SELECT $1::uuid AS request_id) q LEFT JOIN dojo.xp_sets_receipt r USING(request_id)`,
+  },
+  "card.link.save.v1": {
+    save: "SELECT dojo.xp_link_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
+    read: `SELECT r.response AS receipt, r.digest=sha256(convert_to(($2::jsonb)::text,'UTF8')) AND EXISTS(
+ SELECT FROM dojo.xp_batch b WHERE b.id=(r.response->>'id')::uuid AND b.lot=(r.response->>'lot')::bigint AND b.assigned IS NOT DISTINCT FROM ($2::jsonb->>'quantity')::integer AND EXISTS(SELECT FROM dojo.xp_set_allocation a WHERE a.batch=b.id AND a.snapshot=($2::jsonb->>'snapshot')::bigint AND $2::jsonb->>'family'='set' UNION ALL SELECT FROM dojo.xp_homie_allocation a WHERE a.batch=b.id AND a.snapshot=($2::jsonb->>'snapshot')::bigint AND $2::jsonb->>'family'='homie' UNION ALL SELECT FROM dojo.xp_clan_allocation a WHERE a.batch=b.id AND a.snapshot=($2::jsonb->>'snapshot')::bigint AND $2::jsonb->>'family'='clan' UNION ALL SELECT FROM dojo.xp_category_allocation a WHERE a.batch=b.id AND a.snapshot=($2::jsonb->>'snapshot')::bigint AND $2::jsonb->>'family'='category')
+) AS verified FROM (SELECT $1::uuid AS request_id) q LEFT JOIN dojo.xp_link_receipt r USING(request_id)`,
+  },
+} as const;
 // Imported only by fixed operation adapters. No transport registration or runtime credentials.
 export function defineCapture<T>(
-  operation: string,
+  operation: keyof typeof statements,
   input: z.ZodType<T>,
-  save: string,
-  read: string,
 ) {
+  const { save, read } = statements[operation];
   const envelope = z.strictObject({
     operation: z.literal(operation),
     requestId: z.uuid(),

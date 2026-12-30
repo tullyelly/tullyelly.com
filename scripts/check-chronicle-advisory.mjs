@@ -1,3 +1,4 @@
+import { sourceLine } from "./card-sources.mjs";
 import { experienceFindings } from "./experience-authoring.mjs";
 import { readCatalog, checkMirrors } from "./optimus-catalog.mjs";
 import { readFile, readdir } from "node:fs/promises";
@@ -31,6 +32,7 @@ export function missingSnapshots(source, rows, releaseId) {
   const body = source.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, "");
   const tree = createProcessor().parse(body);
   const found = new Set();
+  const sources = new Set();
   const attr = (node, name) => {
     const attrs = node.attributes.filter((a) => a.name === name);
     if (
@@ -47,13 +49,21 @@ export function missingSnapshots(source, rows, releaseId) {
       if (attr(node, "alterEgo") === "cardattack") {
         const trade = attr(node, "tcdbTradeId");
         const release = attr(node, "releaseId");
-        if (trade && release) throw new Error("Ambiguous CardAttack route");
+        if ((trade && release) || ((trade || release) && attr(node, "lcs")))
+          throw new Error("Ambiguous CardAttack route");
         route = trade
           ? `trade:${trade}`
           : release
             ? `release:${release}`
             : undefined;
       }
+    }
+    if (route && node.type === "paragraph") {
+      const paragraph = body
+        .slice(node.position.start.offset, node.position.end.offset)
+        .replace(/\s+/g, " ")
+        .trim();
+      sources.add(route + " " + paragraph);
     }
     for (const [family, [component, prop]] of Object.entries(names)) {
       if (route && node.name === component)
@@ -80,6 +90,21 @@ export function missingSnapshots(source, rows, releaseId) {
     ),
   ]
     .filter((key) => !found.has(key))
+    .concat(
+      rows
+        .filter(
+          (row) =>
+            row.sources?.length &&
+            !sources.has(
+              (row.trade_id == null
+                ? "release:" + releaseId
+                : "trade:" + row.trade_id) +
+                " " +
+                sourceLine(row),
+            ),
+        )
+        .map((row) => "sources:" + row.family + ":" + row.slug),
+    )
     .sort();
 }
 
