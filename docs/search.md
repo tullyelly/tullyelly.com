@@ -161,3 +161,11 @@ deployed data before deciding whether further optimization is needed.
 - Check a caption-only phrase in an opted-in gallery and compare the trade view.
   No existing gallery was bulk edited. Confirm restricted and unavailable
   sources do not remove unrelated public results.
+
+## Search measurement
+
+Search quality events require both the existing opt-in flag and an explicitly installed recorder that accepts the coarse fields only. There is no production sink configured here. Generic SDKs may attach URLs or identifiers, so the search events stop before those adapters. The Vercel browser hook drops search URLs and URLs carrying q. This does not redact server access logs. Do not enable collection for a benchmark.
+
+For submitted searches the denominator is completed, unfiltered query views with outcome complete. A true zero has no eligible result of any type. Divide those zeros by that denominator. Report partial completions separately, including known source failures. A reader retry that completes is another observation. Canceled or abandoned requests before rendering contribute nothing. Same-query rerenders are suppressed within a mounted view. History remounts can count again. Upstream fallbacks that silently return empty data can still resemble true zeroes.
+
+Report selections per completed view, including partial views in that denominator. Count one native link activation, whether keyboard or touch. Repeated deliberate actions can exceed one per view. This is an aggregate action rate, not a percentage of unique readers. Ranks include previous pages. Compare the latency buckets under 100 ms, 100–499 ms, 500–1499 ms and 1500 ms or more over completed requests per surface. Submitted timing covers server search. Suggestion timing covers successful fetch and parsing after debounce. Canceled, stale or failed suggestions do not count. Keep suggestion counts and selections separate from submitted searches. No event links a selection to a particular query.

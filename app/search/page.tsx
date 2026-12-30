@@ -1,3 +1,4 @@
+import SearchMeasurement from "@/components/navigation/SearchMeasurement";
 import { refineSearch, dateBasis } from "@/lib/search/refine";
 import { ChroniclePreview } from "@/app/shaolin/_components/ChronicleListClient";
 import FullBleedPage from "@/components/layout/FullBleedPage";
@@ -80,6 +81,7 @@ function highlight(value: string, query: string) {
 export default async function SearchPage({ searchParams }: PageProps) {
   const params = (await searchParams) ?? {};
   const query = cleanQuery(params.q);
+  const started = performance.now();
   const {
     identities: allPeople,
     results: allHits,
@@ -93,6 +95,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
   } = params.related === "1" || params.related === "only"
     ? await searchResults(query, Infinity, true)
     : await searchResults(query);
+  const elapsed = performance.now() - started;
   const { hits, fields, invalid, personas, dated } = refineSearch(allHits, {
     ...params,
     related: explore ? params.related : undefined,
@@ -164,6 +167,16 @@ export default async function SearchPage({ searchParams }: PageProps) {
   return (
     <FullBleedPage width="standard">
       <section className="space-y-4 pb-10 [overflow-wrap:anywhere]">
+        {normalize(query) && (
+          <SearchMeasurement
+            key={query}
+            total={allPeople.length + allHits.length}
+            partial={!!partial}
+            elapsed={elapsed}
+            offset={offset}
+            completion={Object.keys(params).every((key) => key === "q")}
+          />
+        )}
         <PageIntro
           title="Search the dojo"
           compactProductionLink
@@ -463,6 +476,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
                   return (
                     <li
                       key={slug}
+                      data-result-type="people"
                       data-result-key={"identity-" + slug}
                       className="flex flex-wrap items-center justify-between gap-x-4 py-2"
                     >
@@ -558,6 +572,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
                 return (
                   <li
                     key={result.id}
+                    data-result-type={result.type}
                     data-result-key={result.id}
                     className="grid gap-2 rounded-xl border-b border-black/10 px-4 py-3 odd:bg-white/80 even:bg-[var(--surface-card)] sm:grid-cols-[8rem_1fr] sm:rounded-none"
                   >

@@ -3,7 +3,7 @@ import { getTagMetadataSnapshot } from "@/lib/tags-server";
 import { TagMetadataProvider } from "@/components/tags/TagLink";
 // app/layout.tsx
 import "./globals.css";
-import { Analytics } from "@vercel/analytics/next";
+import PrivateAnalytics from "@/components/navigation/PrivateAnalytics";
 import type { Viewport } from "next";
 import { initSentry } from "@/lib/sentry";
 import Script from "next/script";
@@ -97,7 +97,7 @@ export default async function RootLayout({
             </Providers>
           </CommandMenuProvider>
         </MenuProvider>
-        <Analytics />
+        <PrivateAnalytics />
       </body>
     </html>
   );
