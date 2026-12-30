@@ -729,3 +729,31 @@ html[data-e2e-stable="true"] [data-progress] {
 :where(main, main [id]):target {
   scroll-margin-top: var(--header-h, 52px);
 }
+
+[data-search-field]:focus-within {
+  outline: 2px solid var(--bucks-green);
+  outline-offset: 1px;
+}
+[data-search-field] > input {
+  min-width: 0;
+  flex: 1;
+  height: 3rem;
+  font-size: 1rem;
+  background: transparent;
+  color: var(--text);
+  border: none;
+  box-shadow: none;
+}
+[data-search-field] > input:focus-visible {
+  outline: none;
+}
+[data-search-field] > input::-webkit-search-cancel-button {
+  display: none;
+}
+[data-search-field] > button:focus-visible {
+  outline-offset: -5px;
+}
+[cmdk-root] > [data-search-field] {
+  flex: none;
+  margin-bottom: 0.5rem;
+}

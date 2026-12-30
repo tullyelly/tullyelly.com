@@ -177,6 +177,10 @@ describe("CommandMenu", () => {
     );
     fireEvent.change(input, { target: { value: "Recent cards" } });
 
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue("");
+    fireEvent.change(input, { target: { value: "Recent cards" } });
     expect(screen.queryByText("Spotlight")).toBeNull();
     const action = await screen.findByText(
       'Search all tullyelly for "Recent cards"',

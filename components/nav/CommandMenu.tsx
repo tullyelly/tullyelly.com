@@ -489,6 +489,10 @@ export default function CommandMenu() {
         shouldFilter={false}
         loop
         onKeyDownCapture={(event) => {
+          if (event.target instanceof HTMLButtonElement) {
+            event.stopPropagation();
+            return;
+          }
           if (["ArrowDown", "ArrowUp"].includes(event.key))
             deliberate.current = true;
           if (
@@ -507,6 +511,7 @@ export default function CommandMenu() {
         className="bg-[var(--surface)] text-[var(--text)]"
       >
         <CommandInput
+          value={searchQuery}
           maxLength={120}
           enterKeyHint="search"
           placeholder="Find a page or search tullyelly…"

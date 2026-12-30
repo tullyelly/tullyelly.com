@@ -4,6 +4,7 @@ import * as React from "react";
 import { Command as CommandPrimitive } from "cmdk";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
+import { SearchField } from "./SearchField";
 import { cn } from "@/lib/utils";
 import { useTopAnchor } from "@/components/hooks/useTopAnchor";
 
@@ -155,44 +156,16 @@ export function CommandDialog({
   );
 }
 
-export function CommandInput({
-  className,
-  ...props
-}: React.ComponentProps<typeof CommandPrimitive.Input>) {
+export function CommandInput(
+  props: React.ComponentProps<typeof CommandPrimitive.Input>,
+) {
   return (
-    <div
-      cmdk-input-wrapper=""
-      className={cn(
-        "relative z-10",
-        "flex h-12 items-center gap-2 px-3",
-        "rounded-xl border border-[color:var(--border-subtle)]",
-        "bg-[var(--surface)]",
-        "focus-within:border-[color:var(--blue)] focus-within:ring-2 focus-within:ring-[color:var(--blue)]/20",
-        "[&>input:focus-visible]:outline-none [&>input:focus-visible]:outline-offset-0",
-        "mb-3",
-      )}
+    <SearchField
+      value={props.value ?? ""}
+      onClear={() => props.onValueChange?.("")}
     >
-      <svg width="16" height="16" viewBox="0 0 24 24" className="opacity-70">
-        <path
-          fill="currentColor"
-          d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 5l1.5-1.5l-5-5m-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5S14 7.01 14 9.5S11.99 14 9.5 14"
-        />
-      </svg>
-      <CommandPrimitive.Input
-        className={cn(
-          "h-12 min-w-0 flex-1 bg-transparent text-base sm:text-sm",
-          "border-0 outline-none focus:outline-none",
-          "ring-0 focus:ring-0 shadow-none focus:shadow-none",
-          "appearance-none",
-          "text-[var(--text)] placeholder:text-[var(--muted)]",
-          className,
-        )}
-        {...props}
-      />
-      <kbd className="hidden sm:block rounded-md border border-black/10 dark:border-white/10 px-1.5 py-0.5 text-xs text-[var(--muted)]">
-        ⌘K
-      </kbd>
-    </div>
+      <CommandPrimitive.Input {...props} />
+    </SearchField>
   );
 }
 
