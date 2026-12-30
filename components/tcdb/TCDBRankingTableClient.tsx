@@ -170,6 +170,7 @@ export default function TCDBRankingTableClient({
       role="region"
     >
       <DataToolbar
+        siteQuery={searchQ}
         view={
           isClanDirectory && !isPending
             ? {

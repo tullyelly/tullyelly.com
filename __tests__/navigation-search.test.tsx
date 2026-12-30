@@ -61,3 +61,27 @@ describe("NavigationSearch", () => {
     expect(onCancel).toHaveBeenCalled();
   });
 });
+
+import { setAnalyticsRecorder } from "@/lib/analytics";
+test("search telemetry excludes typed words, suggested titles and URLs", () => {
+  const record = jest.fn();
+  setAnalyticsRecorder(record);
+  try {
+    render(
+      <NavigationSearch
+        autoFocus={false}
+        suggestions={[
+          { id: "1", title: "secret-suggestion", href: "/search?q=secret-url" },
+        ]}
+      />,
+    );
+    const input = screen.getByRole("searchbox");
+    fireEvent.change(input, { target: { value: "secret-phrase" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    fireEvent.click(screen.getByText("secret-suggestion"));
+    expect(record).toHaveBeenCalledTimes(2);
+    expect(JSON.stringify(record.mock.calls)).not.toContain("secret-");
+  } finally {
+    setAnalyticsRecorder(null);
+  }
+});

@@ -21,7 +21,11 @@ test("ignores code and prose, retaining post-only and repeated literal occurrenc
         { type: "text", value: "🧱 SetCollector" },
       ],
     }),
-  ).toEqual({ sections: [], mentions: [] });
+  ).toEqual({
+    sections: [],
+    mentions: [],
+    search: [{ text: "🧱 SetCollector" }],
+  });
   const { sections, mentions } = inferPassages({
     children: [set, section, section],
   });
@@ -36,4 +40,24 @@ test("ignores code and prose, retaining post-only and repeated literal occurrenc
       "/post#" + getReleaseSectionAnchorId(next().sectionOrdinal),
     );
   expect(passageHref("/post")).toBe("/post");
+});
+
+test("indexes visible Unicode only and preserves repeated section evidence", () => {
+  const visible = {
+    ...section,
+    children: [
+      { type: "text", value: "Café 🧱" },
+      { type: "inlineCode", value: "secret" },
+      {
+        type: "mdxJsxFlowElement",
+        name: "div",
+        attributes: [{ name: "hidden" }],
+        children: [{ type: "text", value: "secret" }],
+      },
+    ],
+  };
+  expect(inferPassages({ children: [visible, visible] }).search).toEqual([
+    { ordinal: 1, text: "Café 🧱" },
+    { ordinal: 2, text: "Café 🧱" },
+  ]);
 });

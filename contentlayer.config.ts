@@ -214,6 +214,7 @@ const Post = defineDocumentType(() => ({
         const prefix = (entry.length ?? 0) - doc.body.raw.length;
         return {
           ...entry.data,
+          search: doc.draft ? [] : entry.data.search,
           sections: entry.data.sections.map((s) => {
             const offset = (s.offset ?? -1) - prefix;
             return {

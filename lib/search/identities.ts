@@ -1,3 +1,4 @@
+import { normalize as words } from "./matching";
 import { getPersonTagUsages } from "@/lib/chronicle-tag-usages";
 import type { ChroniclePersonTagSource } from "@/lib/chronicle-person-tags";
 import { readIdentityMetadata } from "@/lib/identity";
@@ -95,13 +96,6 @@ export function collectIdentities(
   return [...subjects.values()].filter((s) => s.profile || s.archive);
 }
 
-function words(text: string) {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[\s-]+/g, " ");
-}
-
 export function rankIdentities(subjects: SearchIdentity[], query: string) {
   const needle = words(query).trim();
   if (!needle) return [];
@@ -109,10 +103,14 @@ export function rankIdentities(subjects: SearchIdentity[], query: string) {
   function score(value: string, primary: boolean) {
     const name = words(value);
     if (name === needle) return primary ? 6 : 5;
-    if (needle.length < 3) return 0;
-    if (name.startsWith(needle)) return primary ? 4 : 3;
+    if (/^\d+$/.test(needle) || needle.length < 3) return 0;
+    if (!/\d/.test(needle) && name.startsWith(needle)) return primary ? 4 : 3;
     const parts = name.split(" ");
-    return tokens.every((token) => parts.some((part) => part.startsWith(token)))
+    return tokens.every((token) =>
+      parts.some((part) =>
+        /\d/.test(token) ? part === token : part.startsWith(token),
+      ),
+    )
       ? primary
         ? 2
         : 1

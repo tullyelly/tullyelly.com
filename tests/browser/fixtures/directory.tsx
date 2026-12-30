@@ -1,3 +1,5 @@
+import ClientAppShell from "@/components/app-shell/ClientAppShell";
+import SearchPage from "@/app/search/page";
 import Link from "next/link";
 import { ChronicleContents } from "@/components/chronicles/ChronicleContents";
 import ReadingReturn from "@/components/nav/ReadingReturn";
@@ -890,7 +892,32 @@ function NavigationFixture() {
     void buildMenuPayload(rows, "cardattack", () => false).then(setData);
     void buildPersonaChildren(rows, () => false).then(setChildren);
   }, [rows]);
+  const [search, setSearch] = React.useState<React.ReactNode>(null);
+  React.useEffect(() => {
+    if (location.pathname === "/search")
+      void SearchPage({
+        searchParams: Promise.resolve(
+          Object.fromEntries(new URLSearchParams(location.search)),
+        ),
+      }).then(setSearch);
+  }, []);
   if (!data || !children) return null;
+  if (location.pathname === "/search")
+    return (
+      <CommandMenuProvider items={tree}>
+        <ClientAppShell
+          menu={data}
+          menuItems={tree}
+          menuChildren={children}
+          siteTitle="tullyelly"
+          initialPersona={null}
+          footerSlot={null}
+        >
+          <ReadingReturn />
+          <div className="px-4">{search}</div>
+        </ClientAppShell>
+      </CommandMenuProvider>
+    );
   return (
     <CommandMenuProvider items={tree}>
       <NavControllerProvider>
@@ -923,7 +950,8 @@ function NavigationFixture() {
 }
 
 createRoot(document.getElementById("root")!).render(
-  location.pathname === "/navigation-fixture" ? (
+  location.pathname === "/navigation-fixture" ||
+    location.pathname === "/search" ? (
     <NavigationFixture />
   ) : location.pathname.startsWith("/mark2/shaolin-scrolls") ? (
     <ScrollFixture />

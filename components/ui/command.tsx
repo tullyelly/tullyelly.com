@@ -180,7 +180,7 @@ export function CommandInput({
       </svg>
       <CommandPrimitive.Input
         className={cn(
-          "h-12 flex-1 bg-transparent text-sm",
+          "h-12 min-w-0 flex-1 bg-transparent text-base sm:text-sm",
           "border-0 outline-none focus:outline-none",
           "ring-0 focus:ring-0 shadow-none focus:shadow-none",
           "appearance-none",
@@ -189,7 +189,7 @@ export function CommandInput({
         )}
         {...props}
       />
-      <kbd className="rounded-md border border-black/10 dark:border-white/10 px-1.5 py-0.5 text-xs text-[var(--muted)]">
+      <kbd className="hidden sm:block rounded-md border border-black/10 dark:border-white/10 px-1.5 py-0.5 text-xs text-[var(--muted)]">
         ⌘K
       </kbd>
     </div>
