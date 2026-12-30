@@ -55,3 +55,31 @@ test("public trade references and partner remain distinct", async () => {
   ]);
   expect(JSON.stringify(rows)).not.toContain("secret");
 });
+jest.mock("@/lib/bricks-content", () => ({
+  listBricksSummaries: async () => [
+    { publicId: "30732", setName: "Alex’s Campfire Conflict" },
+  ],
+}));
+jest.mock("@/lib/lcs-content", () => ({
+  listLcsSummaries: async () => [{ slug: "legacy", name: "Cardboard Legacy" }],
+}));
+jest.mock("@/lib/usps-content", () => ({
+  listUspsSummaries: async () =>
+    ["WI", "IL"].map((state) => ({
+      cityName: "Union",
+      citySlug: "union-" + state,
+      state,
+    })),
+}));
+test("LEGO, shop and same-name offices use separate directory links", async () => {
+  const rows = await publicRecords(
+    new Set(["/unclejimmy/bricks", "/cardattack/lcs", "/cardattack/usps"]),
+    jest.fn(),
+  );
+  expect(rows.map((r) => r.href.split("/").pop())).toEqual([
+    "30732",
+    "legacy",
+    "union-WI",
+    "union-IL",
+  ]);
+});

@@ -1,3 +1,6 @@
+import { listBricksSummaries } from "@/lib/bricks-content";
+import { listLcsSummaries } from "@/lib/lcs-content";
+import { listUspsSummaries } from "@/lib/usps-content";
 import { listTcdbTradesFromDb } from "@/lib/tcdb-trade-db";
 import { listTcdbTradePartnersFromDb } from "@/lib/tcdb-trade-partners-db";
 import "server-only";
@@ -65,9 +68,48 @@ async function partners() {
     ),
   );
 }
+async function builds() {
+  return (await listBricksSummaries("lego")).map((b) =>
+    record(
+      "LEGO set",
+      b.setName,
+      "/unclejimmy/bricks/" + encodeURIComponent(b.publicId),
+      [b.publicId, b.tag].filter(Boolean).join(" · "),
+      [b.publicId],
+      b.latestBuildDate,
+    ),
+  );
+}
+async function shops() {
+  return (await listLcsSummaries()).map((s) =>
+    record(
+      "Card shop",
+      s.name,
+      "/cardattack/lcs/" + encodeURIComponent(s.slug),
+      [s.city, s.state].filter(Boolean).join(", "),
+      [],
+      s.latestVisitDate,
+    ),
+  );
+}
+async function offices() {
+  return (await listUspsSummaries()).map((s) =>
+    record(
+      "Post office",
+      s.cityName + ", " + s.state,
+      "/cardattack/usps/" + encodeURIComponent(s.citySlug),
+      "USPS",
+      [],
+      s.latestVisitDate,
+    ),
+  );
+}
 const sources: [string, () => Promise<SiteSearchDocument[]>][] = [
   ["/cardattack/tcdb-trades", trades],
   ["/cardattack/tcdb-trade-partners", partners],
+  ["/unclejimmy/bricks", builds],
+  ["/cardattack/lcs", shops],
+  ["/cardattack/usps", offices],
   ["/cardattack/set-collector", sets],
 ];
 
