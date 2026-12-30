@@ -7,7 +7,7 @@ import {
   checkEnrollment,
 } from "../scripts/automation/profiles";
 import type { ProtectedContext } from "../scripts/automation/engine";
-import { resolveAction } from "../lib/experiences/capture";
+import { outcomeSchema, resolveAction } from "../lib/experiences/capture";
 const subject = randomUUID(),
   requestId = randomUUID();
 const request = {
@@ -148,6 +148,37 @@ test("resolved visit, no Chronicle, lost reply, independent read and safe replay
   assert.equal(saved.persisted, true);
   assert.equal(state.attempts, 1);
   assert.equal(state.connections, 3);
+  // Drafting happens later against a separately verified and approved projection.
+  const { chooseSaved, draftPlan, experienceFindings } =
+    await import("../scripts/experience-authoring.mjs");
+  const result = outcomeSchema.parse(
+    (saved.receipt as { result: unknown }).result,
+  );
+  const row = {
+    id: result.event,
+    on: result.on,
+    collection: "lcs",
+    revision: result.revision,
+    name: "Three Stars",
+    key: "three-stars",
+    publishable: true,
+    links: [],
+  };
+  const pending = chooseSaved([row], { state: "pending" });
+  assert.equal(pending[0].id, result.event);
+  const date = "2026-12-30";
+  const source =
+    '---\ndate: "2026-12-30"\ndraft: true\n---\nMy original text.\n';
+  const input = { date, rows: [row], drafts: [{ date, draft: true, source }] };
+  const preview = draftPlan({ ...input, expectedHash: undefined });
+  const edited = draftPlan({
+    ...input,
+    edit: true,
+    expectedHash: preview.sourceHash,
+  });
+  assert.ok(edited.merged?.includes(result.event));
+  assert.deepEqual(experienceFindings(edited.merged, [row]), []);
+  assert.equal(state.attempts, 1);
   state.lost = false;
   assert.deepEqual(await executeFixture(context, request), saved);
   assert.equal(receipts.size, 1);

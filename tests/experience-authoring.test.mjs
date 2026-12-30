@@ -112,3 +112,20 @@ test("all collection routes preserve independent dates", () => {
     assert.deepEqual(experienceFindings(source + mdx, [item]), []);
   }
 });
+test("absent evidence is unverified and does not suppress later findings", () => {
+  const other = { ...row, id: randomUUID() };
+  const text =
+    source + sectionFor(row, date) + "\n\n" + sectionFor(other, date);
+  assert.deepEqual(
+    experienceFindings(text).map((f) => f.issue),
+    ["unverified", "unverified"],
+  );
+  assert.deepEqual(
+    experienceFindings(text, [other]).map((f) => f.issue),
+    ["orphan"],
+  );
+  assert.deepEqual(
+    experienceFindings(text.replace(" lcs=", "\n  lcs="), [row, other]),
+    [],
+  );
+});

@@ -132,6 +132,43 @@ function inspect(source) {
   walk(createProcessor().parse(body));
   return sections;
 }
+function matchesSelection(section, row, source) {
+  const date = source.match(/^date:\s*["']?(\d{4}-\d{2}-\d{2})/m)?.[1];
+  const expected = inspect(sectionFor(row, date))[0];
+  const routing = (attrs) =>
+    attrs
+      .filter((a) =>
+        [
+          "alterEgo",
+          "review",
+          "tcdbTradeId",
+          "lcs",
+          "lcsDate",
+          "bricks",
+          "bricksDate",
+          "usps",
+          "releaseId",
+        ].includes(a.name),
+      )
+      .map((a) => [
+        a.name,
+        typeof a.value === "string" ? a.value : a.value?.value,
+      ])
+      .sort(([a], [b]) => a.localeCompare(b));
+  if (
+    JSON.stringify(routing(section.attrs)) !==
+    JSON.stringify(routing(expected.attrs))
+  )
+    return false;
+  if (
+    row.collection === "sets" &&
+    !section.source.includes(
+      `<SetCollector set="${row.key}" snapshotDate="${row.measuredOn}" />`,
+    )
+  )
+    return false;
+  return true;
+}
 export function experienceFindings(source, registry) {
   const findings = [];
   try {
@@ -154,22 +191,18 @@ export function experienceFindings(source, registry) {
         });
       seen.add(id);
       const row = registry?.find((item) => item.id === id);
-      if (!row)
+      if (!row) {
         findings.push({
           ordinal: section.ordinal,
           issue: registry ? "orphan" : "unverified",
         });
-      else if (!row.revision)
-        throw Error("Read the saved revision before drafting");
+        continue;
+      }
       if (!row.publishable)
         findings.push({ ordinal: section.ordinal, issue: "private" });
-      else if (
-        section.source.split(">")[0] !==
-        sectionFor(
-          row,
-          source.match(/^date:\s*["']?(\d{4}-\d{2}-\d{2})/m)?.[1],
-        ).split(">")[0]
-      )
+      else if (!row.revision)
+        findings.push({ ordinal: section.ordinal, issue: "unverified" });
+      else if (!matchesSelection(section, row, source))
         findings.push({ ordinal: section.ordinal, issue: "selector-conflict" });
     }
     for (const row of registry ?? [])
