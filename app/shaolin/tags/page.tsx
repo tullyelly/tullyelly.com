@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import DataPageShell from "@/components/layout/DataPageShell";
-import PageIntro from "@/components/layout/PageIntro";
+import DirectoryComparison from "@/components/layout/DirectoryComparison";
+import OverviewProfileLink from "@/components/directory/OverviewProfileLink";
 import SectionHeader from "@/components/layout/SectionHeader";
 import { getTagAliasSnapshot } from "@/lib/tag-aliases-server";
 import { equivalentTagSlugs } from "@/lib/tag-aliases";
@@ -112,16 +113,44 @@ export default async function Page() {
 
   return (
     <DataPageShell>
-      <PageIntro
+      <DirectoryComparison
+        statsLabel="Tag totals"
+        stats={[{ label: "Tags", value: rows.length }]}
+        visitKey="tag-stories"
+        comparison="Most tagged"
+        scope="Distinct published Chronicles per canonical tag across the archive."
+        unit="Chronicles"
+        choices={rows.map((r) => ({
+          id: r.slug,
+          name: r.canonicalDisplayName,
+          value: r.chronicleCount,
+          details: (
+            <>
+              <p>
+                #{r.slug} · {r.chronicleCount} Chronicles
+              </p>
+              <OverviewProfileLink
+                directory="/shaolin/tags"
+                href={"/shaolin/tags/" + encodeURIComponent(r.slug)}
+              >
+                Open tag archive
+              </OverviewProfileLink>{" "}
+              {r.alias && !r.alias.external && (
+                <OverviewProfileLink
+                  directory="/shaolin/tags"
+                  href={r.alias.href}
+                >
+                  Open {r.alias.label}
+                </OverviewProfileLink>
+              )}
+            </>
+          ),
+        }))}
         title="Chronicle tags"
         description="Browse the labels used across the published Shaolin Chronicles."
       />
       <section className="space-y-4" aria-labelledby="tag-directory-heading">
-        <SectionHeader
-          id="tag-directory-heading"
-          title="Tag directory"
-          description="Search by tag name, then sort by usage or alphabetically."
-        />
+        <SectionHeader id="tag-directory-heading" title="Tag directory" />
         <TagDirectoryClient rows={rows} />
       </section>
     </DataPageShell>
