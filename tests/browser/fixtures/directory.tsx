@@ -1,3 +1,4 @@
+import { POST as suggest } from "@/app/api/search/suggestions/route";
 import { getPublishedPosts } from "./search-data";
 import { collectChronicleTagDisplayNames } from "@/lib/chronicle-person-tags";
 import RecentlyViewedTracker from "@/components/app-shell/RecentlyViewedTracker";
@@ -1119,3 +1120,12 @@ createRoot(document.getElementById("root")!).render(
     <Fixture />
   ),
 );
+
+// Exercise the actual route over the existing in-memory reader substitutes.
+if (sessionStorage.getItem("search-polish")) {
+  const original = window.fetch.bind(window);
+  window.fetch = (input, init) =>
+    input === "/api/search/suggestions"
+      ? suggest(new Request(new URL(input, location.href), init))
+      : original(input, init);
+}

@@ -213,6 +213,8 @@ export default function CommandMenu() {
   const prevOpenRef = React.useRef(open);
   const lastSearchLen = React.useRef<number | null>(null);
   const [searchQuery, setSearchQuery] = React.useState("");
+  const commandRef = React.useRef<HTMLDivElement>(null);
+  const [choice, setChoice] = React.useState("site-search");
   const suggestions = useSearchSuggestions(open ? searchQuery : "");
 
   const openViaTest = React.useCallback(() => setOpen(true), [setOpen]);
@@ -225,6 +227,7 @@ export default function CommandMenu() {
     if (!open) {
       lastSearchLen.current = null;
       setSearchQuery("");
+      setChoice("site-search");
     }
   }, [open]);
 
@@ -286,6 +289,29 @@ export default function CommandMenu() {
       }));
     return shortlist<MenuMatch>([...local, ...remote]);
   }, [flat, searchQuery, suggestions]);
+
+  // A delayed response can remove a whole group before cmdk observes its selected item.
+  if (
+    searchQuery.trim() &&
+    choice !== "site-search" &&
+    !matches.some((item) => item.href === choice || item.archive === choice)
+  )
+    setChoice("site-search");
+
+  // cmdk updates aria-activedescendant on keyboard movement, but a controlled
+  // fallback after an async removal can leave the old, detached option ID.
+  React.useLayoutEffect(() => {
+    const root = commandRef.current;
+    if (!root || !searchQuery.trim()) return;
+    const option = Array.from(
+      root.querySelectorAll<HTMLElement>("[cmdk-item]"),
+    ).find((node) => node.dataset.value === choice);
+    if (!option) return;
+    for (const element of root.querySelectorAll("[cmdk-input],[cmdk-list]")) {
+      element.setAttribute("aria-activedescendant", option.id);
+    }
+    if (choice !== "site-search") option.scrollIntoView({ block: "nearest" });
+  }, [choice, matches, searchQuery]);
 
   const handleSelect = React.useCallback(
     (link: FlatLink) => {
@@ -452,9 +478,12 @@ export default function CommandMenu() {
       }}
     >
       <Command
+        ref={commandRef}
         shouldFilter={false}
         loop
         label="Search tullyelly"
+        value={searchQuery.trim() ? choice : undefined}
+        onValueChange={setChoice}
         disablePointerSelection
         onKeyDownCapture={(event) => {
           if (
@@ -473,6 +502,7 @@ export default function CommandMenu() {
           enterKeyHint="search"
           placeholder="Find a page or search tullyelly…"
           onValueChange={(value) => {
+            setChoice("site-search");
             setSearchQuery(value);
             const trimmed = value.trim();
             const length = trimmed.length;
@@ -494,7 +524,11 @@ export default function CommandMenu() {
             >
               <Lucide.Search aria-hidden className="size-4 shrink-0" />
               <span className="truncate">
-                See all results for &quot;{searchQuery.trim()}&quot;
+                See all results
+                <span className="max-[360px]:sr-only">
+                  {" "}
+                  for &quot;{searchQuery.trim()}&quot;
+                </span>
               </span>
               <Lucide.CornerDownLeft
                 aria-hidden

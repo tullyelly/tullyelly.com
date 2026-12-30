@@ -1,5 +1,30 @@
 # Search the dojo
 
+## Search polish review (WU-1667)
+
+Run `npm run test:navigation -- --project facelift --grep "Search polish|dojo |Connected search"`
+after content preparation. Compare [the screenshots](evidence/wu-1667/) at
+320, 390 and 1440 pixels. The baseline uses the original header at 371a7578
+with a routed response modeling duplicate destinations and incidental releases.
+The revised fixture runs the suggestion handler against offline readers, published
+passages, example records and a synthetic squad tag to exercise both actions.
+The shorter 408px viewport simulates reduced keyboard space. Real keyboards,
+screen-reader speech and account-specific visibility need integrated review.
+
+1. Type giannis. Hover the player and press Enter for full results. Reopen, type
+   Greek Freak and use arrows to choose a profile or its tagged stories.
+   Check Escape, focus return, clear and retyping.
+2. Check 30732, 880998, v2.7.10 and random sock. Check Giannnis for a correction
+   and zzzqxunfindable for no matches. Follow a section jump, go Back and Tab.
+3. Open Advanced filters. Apply a date and alter ego, reload and remove one
+   choice while the disclosure stays closed. Check paging and reset.
+
+Quick search merges local menu scores with public matches, preserving stable
+ties. Exact identity names and aliases, exact record identifiers, name prefixes
+and strong references lead. Passage matches outrank incidental context. Weak
+release mentions drop out of the six-row list. The full page retains its own
+ranking, result counts and links. Clear edits the current field without submitting.
+
 ## Baseline
 
 Run `DOJO_BENCH=1 npm run test:prepared -- --runInBand site-search.test`

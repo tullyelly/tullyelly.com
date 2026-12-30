@@ -182,9 +182,9 @@ describe("CommandMenu", () => {
     expect(input).toHaveValue("");
     fireEvent.change(input, { target: { value: "Recent cards" } });
     expect(screen.queryByText("Spotlight")).toBeNull();
-    const action = await screen.findByText(
-      'See all results for "Recent cards"',
-    );
+    const action = await screen.findByRole("option", {
+      name: 'See all results for "Recent cards"',
+    });
     fireEvent.click(action);
 
     await waitFor(() => {
