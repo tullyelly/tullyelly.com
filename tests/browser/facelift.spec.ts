@@ -1703,3 +1703,90 @@ test("shortcuts sync between tabs", async ({ page, context }) => {
   await favorites.getByRole("button").click();
   await expect(page.getByRole("region", { name: /Favorites/ })).toHaveCount(0);
 });
+
+for (const phone of [true, false]) {
+  test.describe("Discover more " + (phone ? "phone" : "desktop"), () => {
+    test.use({
+      hasTouch: phone,
+      viewport: { width: phone ? 320 : 1440, height: phone ? 690 : 900 },
+    });
+    test("one published update, a sparse log and a profile suggestion", async ({
+      page,
+    }, info) => {
+      await page.addInitScript(() => {
+        sessionStorage.setItem("explore-journey", "1");
+        sessionStorage.setItem("discovery", "1");
+      });
+      await mount(page);
+      const activate = async (el: ReturnType<Page["locator"]>) => {
+        if (phone) await el.tap();
+        else await el.press("Enter");
+      };
+      const toggle = page.getByTestId(
+        phone ? "nav-mobile-trigger" : "nav-desktop-menu",
+      );
+      const panel = page.getByRole("dialog", { name: "Explore" });
+      const requests: string[] = [];
+      page.on("request", (r) => requests.push(r.resourceType()));
+      await activate(toggle);
+      await activate(panel.getByTestId("topic-cardattack"));
+      const log = panel.getByRole("link", { name: "Releases", exact: true });
+      await expect(log).toHaveAccessibleDescription(/A day at the card shop/);
+      await expect(panel.getByText("What’s new")).toBeVisible();
+      await log.scrollIntoViewIfNeeded();
+      expect(
+        await panel.evaluate((el) => el.scrollWidth <= el.clientWidth),
+      ).toBe(true);
+      await page.screenshot({
+        path: info.outputPath(
+          phone ? "release-phone.png" : "release-desktop.png",
+        ),
+        animations: "disabled",
+      });
+      expect(requests).toEqual([]);
+      await activate(log);
+      await expect(page).toHaveURL(/cardattack\/releases$/);
+      await expect(page.getByRole("heading", { level: 1 })).toContainText(
+        "cardattack releases",
+      );
+      await page.goBack();
+      await activate(toggle);
+      await activate(panel.getByTestId("topic-mark2"));
+      await expect(log).toHaveAttribute("href", "/mark2/releases");
+      await expect(panel.getByText(/A day at the card shop/)).toHaveCount(0);
+      await activate(panel.getByRole("link", { name: "Shaolin Scrolls" }));
+      await expect(page).toHaveURL(/mark2\/shaolin-scrolls$/);
+      await page.goto("http://directory.test/theabbott/homies/doom");
+      await activate(toggle);
+      const crates = panel.getByRole("link", {
+        name: "The Crates",
+        exact: true,
+      });
+      await expect(crates).toHaveAccessibleDescription(
+        /Discover artists by album/,
+      );
+      await expect(panel.locator('a[href="/theabbott/crates"]')).toHaveCount(1);
+      await page.screenshot({
+        path: info.outputPath(
+          phone ? "artist-phone.png" : "artist-desktop.png",
+        ),
+        animations: "disabled",
+      });
+      await activate(crates);
+      await expect(page).toHaveURL(/theabbott\/crates$/);
+      await expect(page.getByRole("heading", { level: 1 })).toContainText(
+        "The Crates",
+      );
+      await page.goBack();
+      await page.evaluate(() =>
+        localStorage.setItem("te_explore_pins_v1", '["/theabbott/crates"]'),
+      );
+      await page.reload();
+      await activate(toggle);
+      await expect(panel.getByText(/Discover artists by album/)).toHaveCount(0);
+      await page.keyboard.press("Control+k");
+      await expect(page.getByPlaceholder(/find a page/i)).toBeFocused();
+      await expect(panel).toHaveCount(0);
+    });
+  });
+}

@@ -256,3 +256,52 @@ including wrong topics, backtracks and any search handoff. Compare the same
 starting route across versions. Keep topic order and placement stable unless
 repeatable evidence shows an improvement. These scripted checks cannot
 estimate visitor preferences or real-world completion rates.
+
+## Discovery in Explore
+
+**What’s new** labels each topic’s existing Releases link. The server derives
+one date and title per supported log using the same published sections and
+tie-breaking rules as the release page. It shares only the public summaries
+and decorates the current viewer’s permitted links. No full Chronicle body
+crosses this boundary. Opening a topic makes no request for discovery data.
+Without a summary, Releases still works. Without a log, no entry appears.
+Shaolin Scrolls remains the release schedule.
+
+On player profiles, Clans explains how to browse by team. On artist profiles,
+The Crates explains how to browse by album. These are directory suggestions,
+not claims about a particular player or artist. The explanation replaces the
+ordinary hint only when both directories are available and the target is absent
+from favorites and visible recents. The original link stays in its group.
+
+### Controlled comparison
+
+Run `npm run test:navigation -- --project facelift -g 'Explore journey|shortcuts|Discover more'`.
+Count activations including opening Explore. Exclude scrolling and browser Back.
+These are direct paths on both layouts from the same starting state.
+
+| Task                                         | Phase 1 | Phase 2 | Phase 3 |
+| -------------------------------------------- | ------: | ------: | ------: |
+| Home to Trading cards releases               |       3 |       3 |       3 |
+| Player profile to teams                      |       2 |       2 |       2 |
+| Artist profile to albums                     |       2 |       2 |       2 |
+| Home to Set Collector, pinned when supported |       3 |       2 |       2 |
+
+The scripted paths take zero wrong turns by construction. The phone and
+desktop checks cover keyboard or emulated touch, Back, Search and narrow
+reflow. The release fixture checks that opening and drilling down need no
+network request. This is a responsiveness guard, not a latency benchmark.
+There is no traffic sample or evidence that unfamiliar readers make fewer
+mistakes. Keep the current order and inline hints. A separate recommendations
+panel would repeat links without saving an activation on these paths.
+
+Compare [Phase 1](evidence/wu-1580/explore-390.png) and
+[Phase 2](evidence/wu-1581/phone.png) with the release log on
+[phone](evidence/wu-1582/release-phone.png) and
+[desktop](evidence/wu-1582/release-desktop.png), and the album suggestion on
+[phone](evidence/wu-1582/artist-phone.png) and
+[desktop](evidence/wu-1582/artist-desktop.png).
+
+For owner review, open Trading cards, follow Releases and go Back. Check
+Shaolin Scrolls under Plans & prototypes. Open Explore from a player and
+then an artist, pin The Crates, reopen and confirm the extra explanation
+is gone. Hand off to Search and check that only one overlay remains.

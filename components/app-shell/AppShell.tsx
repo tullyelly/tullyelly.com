@@ -1,4 +1,3 @@
-import { withReleaseSummaries } from "@/lib/alter-ego-release-content";
 import ClientAppShell from "./ClientAppShell";
 import E2EOnlyNav from "@/components/e2e/E2EOnlyNav";
 import { shouldDisableGlobalBreadcrumb } from "@/lib/breadcrumb-disable.server";
@@ -87,7 +86,7 @@ export default async function AppShell({
   return (
     <ClientAppShell
       announcement={announcement}
-      menuItems={withReleaseSummaries(menuItems)}
+      menuItems={menuItems}
       siteTitle={siteTitle}
       initialPersona={currentPersona}
       footerSlot={<Footer />}
