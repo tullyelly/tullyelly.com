@@ -2,7 +2,7 @@ import { z } from "zod";
 import { defineCapture, dated, lot, note } from "./card-capture";
 const identity = {
   ...dated,
-  tradeId: z.string().regex(/^[1-9]\d*$/),
+  tradeId: z.string().regex(/^(?:pif)?[1-9]\d*$/),
   partner: z.string().regex(/^[1-9]\d*$/),
 };
 const detail = z.union([

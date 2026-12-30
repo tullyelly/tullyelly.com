@@ -119,3 +119,24 @@ for (const [adapter, key, input] of examples) {
     },
   );
 }
+
+test("keep pay-it-forward trade IDs as text and separate sorting from a receipt", () => {
+  const input = {
+    subject,
+    on,
+    stop: 1,
+    partner: "4",
+    action: "finished",
+    tradeId: "pif4",
+  };
+  const valid = (change: object) =>
+    tradeCapture.envelope.safeParse({
+      operation: "card.trade.save.v1",
+      requestId: randomUUID(),
+      input: { ...input, ...change },
+    }).success;
+  expect(valid({})).toBe(true);
+  expect(valid({ tradeId: 4 })).toBe(false);
+  expect(valid({ acquisition: { key: "second" } })).toBe(false);
+  expect(valid({ action: "received", acquisition: { key: "box" } })).toBe(true);
+});
