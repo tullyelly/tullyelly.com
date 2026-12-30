@@ -105,6 +105,16 @@ fallback. Persona application discovery must consume the existing filtered menu;
 never introduce a second hardcoded route/permission inventory. Shared primitives
 do not own relationship queries, release extraction, authorization or calculations.
 
+## Explore navigation
+
+Use [the shared topic model](menu.md#explore-grouping-and-maintenance) for
+both breakpoints. At lg and above the popover keeps topics beside one
+scrollable section. Below lg the sheet keeps Close and All topics above
+the scrolling list. Topic choices are buttons and destinations are native
+links. All topics restores the previous button without changing history.
+Keep the active search input focused during overlay dismissal. Test at
+320 px and in short landscape with enlarged text.
+
 ## Returning to the reader’s place
 
 Go anywhere. Explore anything. Come back to exactly where you were.
@@ -290,7 +300,7 @@ for the shared Chronicle views and integrated review path.
 ## Search the dojo
 
 The header uses one non-modal command dialog at both breakpoints. The drawer
-closes before handing off search. The [results page](../app/search/page.tsx)
+closes when search opens. The [results page](../app/search/page.tsx)
 keeps submitted text, type, order and page in links. It uses DataToolbar
 without a share view. Directory callers can pass siteQuery to offer an
 explicit site search for their local text, including empty results. Clans
