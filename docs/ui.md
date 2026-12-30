@@ -300,7 +300,14 @@ for the shared Chronicle views and integrated review path.
 ## Search the dojo
 
 The header uses one non-modal command dialog at both breakpoints. The drawer
-closes when search opens. The [results page](../app/search/page.tsx)
+closes when search opens. SearchField owns the magnifier, text input and
+44px clear action on both surfaces. Its green focus outline surrounds the
+whole field, with a separate inset outline on keyboard focus of Clear.
+The command list places the default option first for cmdk and displays it
+as a stationary footer. Only suggestions scroll. A cream fill and green
+edge mark the selected option. Pointer movement leaves selection alone.
+Advanced filters use a native disclosure. Keep removal links outside it
+and expose date errors when the page loads. The [results page](../app/search/page.tsx)
 keeps submitted text, type, order and page in links. It uses DataToolbar
 without a share view. Directory callers can pass siteQuery to offer an
 explicit site search for their local text, including empty results. Clans

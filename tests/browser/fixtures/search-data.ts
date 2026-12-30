@@ -2,7 +2,13 @@
 import type { Post } from "contentlayer/generated";
 declare const SEARCH_POSTS: Post[];
 export function getPublishedPosts() {
-  return SEARCH_POSTS;
+  if (!sessionStorage.getItem("search-polish")) return SEARCH_POSTS;
+  // Synthetic eligible archive for the squad, independent of its profile.
+  return SEARCH_POSTS.map((post) =>
+    post.slug === "giannis-lovefest"
+      ? { ...post, tags: [...(post.tags ?? []), "giannis-lovefest"] }
+      : post,
+  );
 }
 export async function getTagAliasSnapshot() {
   return new Map();
@@ -15,6 +21,9 @@ export async function getMenu() {
       "/cardattack/clans",
       "/unclejimmy/squads",
       "/shaolin/tags",
+      ...(sessionStorage.getItem("search-polish")
+        ? ["/mark2/shaolin-scrolls", "/unclejimmy/bricks"]
+        : []),
     ].map((href) => ({
       kind: "link",
       id: href,
@@ -81,12 +90,16 @@ export const getSetCollectorDetailHref = (slug: string) =>
   "/cardattack/set-collector/" + slug;
 export const listSetCollectorSummaryRows = async () => [];
 export const listTcdbTradePartnersFromDb = listSetCollectorSummaryRows;
-export const listBricksSummaries = listSetCollectorSummaryRows;
+export const listBricksSummaries = async () => [
+  { publicId: "30732", setName: "LEGO 30732" },
+];
 export const listUspsSummaries = listSetCollectorSummaryRows;
 export const listLcsSummaries = listSetCollectorSummaryRows;
 export const getVolleyballTournamentListSummaries = listSetCollectorSummaryRows;
 export const listReviewSummariesFromContent = () => [];
-export const getScrolls = listSetCollectorSummaryRows;
+export const getScrolls = async () => [
+  { id: 135, name: "Standards", semver: "v2.7.10", release_date: "2026-04-20" },
+];
 export const extractReviewSectionsWithOffsets = () => [];
 
 export const resolveCanonicalTagSlug = async (slug: string) => slug;

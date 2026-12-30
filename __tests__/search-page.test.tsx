@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 
 const mockSearchSite = jest.fn();
 
@@ -57,10 +57,11 @@ describe("Search page", () => {
     expect(screen.getByText("Page")).toBeInTheDocument();
     expect(screen.getByLabelText("Infinity Stone")).toBeVisible();
     expect(screen.getByText("Chronicle")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Clear search" })).toHaveClass(
-      "!text-white",
-      "!no-underline",
-    );
+    const input = screen.getByRole("searchbox");
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue("");
+    expect(screen.getByRole("search")).toHaveAttribute("method", "get");
     expect(mockSearchSite).toHaveBeenCalledWith("collect");
   });
 });

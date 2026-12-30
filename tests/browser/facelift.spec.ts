@@ -1510,6 +1510,7 @@ for (const width of [390, 1366])
       await search.fill("Giannis Bucks");
       await search.press("Enter");
       await expect(page.getByText("20 shared Chronicles")).toBeVisible();
+      await page.getByText("Advanced filters", { exact: true }).click();
       await page.getByLabel("Chronicle alter ego").selectOption("cardattack");
       await page.getByLabel("From", { exact: true }).fill("2000-01-01");
       await page.getByRole("button", { name: "Apply filters" }).click();
@@ -1656,7 +1657,7 @@ for (const phone of [true, false]) {
       );
       await input.fill("admin");
       await expect(page.getByRole("option")).toHaveCount(1);
-      await expect(page.getByRole("option")).toHaveText(/Search all tullyelly/);
+      await expect(page.getByRole("option")).toHaveText(/See all results/);
       await page.keyboard.press("Escape");
       await use(toggle);
       await back();
@@ -1932,3 +1933,209 @@ for (const width of [390, 1366])
       }
     },
   );
+
+for (const width of [390, 320, 1440]) {
+  test.describe("Search polish " + width, () => {
+    const phone = width < 600;
+    test.use({
+      hasTouch: phone,
+      viewport: { width, height: 844 },
+    });
+    test("giannis, destination focus and independent scrolling", async ({
+      page,
+    }, info) => {
+      test.setTimeout(70000);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.addInitScript(() =>
+        sessionStorage.setItem("search-polish", "1"),
+      );
+      await mount(page, "search");
+      const shot = async (name: string) => {
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+        await page.screenshot({
+          path: info.outputPath(name + "-" + width + ".png"),
+          animations: "disabled",
+        });
+      };
+      const trigger = page.getByTestId(
+        phone ? "nav-mobile-search" : "nav-desktop-search",
+      );
+      if (phone) await trigger.tap();
+      else await trigger.click();
+      const input = page.getByRole("combobox", { name: "Search tullyelly" });
+      await expect(input).toBeFocused();
+      await input.fill("giannis");
+      const dialog = page.getByRole("dialog");
+      const player = dialog.getByRole("option", {
+        name: /Giannis Antetokounmpo.*Profile/,
+      });
+      const archive = dialog.getByRole("option", {
+        name: /Tagged stories for Giannis Ant/,
+      });
+      const footer = dialog.getByRole("option", { name: /See all results/ });
+      await expect(player).toBeVisible();
+      await expect(
+        dialog.getByRole("option", { name: /Giannis Lovefest.*Profile/ }),
+      ).toBeVisible();
+      await expect(
+        dialog.getByRole("option", { name: /Tagged stories for/ }),
+      ).toHaveCount(2);
+      await expect(input).toHaveCSS("outline-style", "none");
+      await expect(dialog.locator("[data-search-field]")).toHaveCSS(
+        "outline-width",
+        "2px",
+      );
+      await expect(footer).toHaveAttribute("aria-selected", "true");
+      await shot("quick");
+      await player.hover();
+      await expect(footer).toHaveAttribute("aria-selected", "true");
+      await input.press("ArrowDown");
+      await expect(player).toHaveAttribute("aria-selected", "true");
+      await input.press("ArrowDown");
+      await expect(archive).toHaveAttribute("aria-selected", "true");
+      await expect(input).toHaveAttribute(
+        "aria-activedescendant",
+        (await archive.getAttribute("id"))!,
+      );
+      await shot("choice");
+      await page.setViewportSize({ width, height: 408 });
+      const list = dialog.locator("[data-suggestion-scroll]");
+      const top = await input.boundingBox();
+      const bottom = await footer.boundingBox();
+      await input.press("End");
+      const last = list.getByRole("option").last();
+      await expect(last).toHaveAttribute("aria-selected", "true");
+      await expect
+        .poll(async () =>
+          last.evaluate(
+            (e) =>
+              e.getBoundingClientRect().bottom <=
+              e.closest("[data-suggestion-scroll]")!.getBoundingClientRect()
+                .bottom +
+                1,
+          ),
+        )
+        .toBe(true);
+      expect(await input.boundingBox()).toEqual(top);
+      expect(await footer.boundingBox()).toEqual(bottom);
+      await expect(footer).toBeInViewport({ ratio: 1 });
+      await shot("last");
+      await page.setViewportSize({ width, height: 844 });
+      await input.fill("x".repeat(120));
+      const clear = dialog.getByRole("button", { name: "Clear search" });
+      if (phone) await clear.tap();
+      else {
+        await input.press("Tab");
+        await expect(clear).toBeFocused();
+        await clear.press("Enter");
+      }
+      await expect(input).toHaveValue("");
+      await expect(input).toBeFocused();
+      await page.emulateMedia({ forcedColors: "active" });
+      await expect(dialog.locator("[data-search-field]")).toHaveCSS(
+        "outline-style",
+        "solid",
+      );
+      await page.emulateMedia({ forcedColors: "none" });
+      for (const [query, href] of [
+        ["30732", "/unclejimmy/bricks/30732"],
+        ["880998", "/cardattack/tcdb-trades/880998"],
+        ["v2.7.10", "/mark2/shaolin-scrolls/135"],
+        ["random sock", "/shaolin/vomitspit"],
+        ["Giannnis", "/cardattack/homies/freak"],
+        ["giannis", "/cardattack/homies/freak"],
+      ]) {
+        await input.fill(query);
+        await expect(list.getByRole("option").first()).toHaveAttribute(
+          "data-value",
+          href,
+        );
+      }
+      await input.press("Enter");
+      await expect(page).toHaveURL(/search\?q=giannis$/);
+      const filters = page.getByText("Advanced filters", { exact: true });
+      await expect(filters).toBeVisible();
+      await shot("results");
+      const tagged = page.getByRole("link", {
+        name: /tagged Chronicles for Giannis Ant/,
+      });
+      await tagged.press("Enter");
+      await expect(page).toHaveURL(/shaolin\/tags\/freak$/);
+      await page.goBack();
+      await expect(tagged).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(
+        page.getByRole("link", { name: /Profile for Giannis Lovefest/ }),
+      ).toBeFocused();
+      await filters.click();
+      await page.getByLabel("From", { exact: true }).fill("2000-01-01");
+      await page.getByRole("button", { name: "Apply filters" }).click();
+      await expect(
+        page.getByRole("link", { name: /Remove start date/ }),
+      ).toBeVisible();
+      await shot("active");
+      const box = page.getByRole("searchbox");
+      await page
+        .getByRole("search")
+        .getByRole("button", { name: "Clear search" })
+        .click();
+      await expect(box).toBeFocused();
+      await expect(box).toHaveValue("");
+      await trigger.click();
+      await input.fill("giannis");
+      await expect(archive).toBeVisible();
+      if (phone) await archive.tap();
+      else await archive.click();
+      await expect(page).toHaveURL(/shaolin\/tags\/freak$/);
+    });
+  });
+}
+
+test("Search polish keeps an intentional choice when delayed suggestions reorder or displace it", async ({
+  page,
+}) => {
+  await mount(page, "search");
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/search/suggestions", async (route) => {
+    await gate;
+    const count = route.request().postDataJSON() === "homies" ? 1 : 6;
+    await route.fulfill({
+      json: {
+        items: Array.from({ length: count }, (_, i) => ({
+          href: "/shaolin/" + i,
+          title: "Story " + i,
+          priority: 155,
+          group: "Chronicles",
+        })),
+      },
+    });
+  });
+  await page.keyboard.press("Control+k");
+  const input = page.getByRole("combobox", { name: "Search tullyelly" });
+  const selected = page.getByRole("option", { selected: true });
+  await input.fill("homies");
+  await input.press("ArrowDown");
+  await expect(selected).toHaveAttribute("data-value", /\/homies$/);
+  const href = await selected.getAttribute("data-value");
+  release();
+  await expect(page.getByText("Story 0")).toBeVisible();
+  await expect(selected).toHaveAttribute("data-value", href!);
+  await input.fill("homie");
+  await input.press("ArrowDown");
+  await expect(selected).toHaveAttribute("data-value", /\/homies$/);
+  await expect(page.getByText("Story 5")).toBeVisible();
+  await expect(selected).toHaveText(/See all results/);
+  await expect(input).toHaveAttribute(
+    "aria-activedescendant",
+    (await selected.getAttribute("id"))!,
+  );
+  await input.press("Enter");
+  await expect(page).toHaveURL(/search\?q=homie$/);
+});

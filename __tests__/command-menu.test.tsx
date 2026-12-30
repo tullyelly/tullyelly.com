@@ -177,10 +177,14 @@ describe("CommandMenu", () => {
     );
     fireEvent.change(input, { target: { value: "Recent cards" } });
 
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue("");
+    fireEvent.change(input, { target: { value: "Recent cards" } });
     expect(screen.queryByText("Spotlight")).toBeNull();
-    const action = await screen.findByText(
-      'Search all tullyelly for "Recent cards"',
-    );
+    const action = await screen.findByRole("option", {
+      name: 'See all results for "Recent cards"',
+    });
     fireEvent.click(action);
 
     await waitFor(() => {
@@ -296,4 +300,27 @@ describe("CommandMenu", () => {
     await waitFor(() => expect(screen.queryByTestId("cmdk")).toBeNull());
     await waitFor(() => expect(outside).toHaveFocus());
   });
+});
+
+test("hover leaves the default intact, arrows choose and edits reset it", async () => {
+  render(
+    <CommandMenuProvider items={items}>
+      <OpenMenuOnMount />
+      <CommandMenu />
+    </CommandMenuProvider>,
+  );
+  const input = await screen.findByRole("combobox");
+  fireEvent.change(input, { target: { value: "Rec" } });
+  const option = await screen.findByRole("option", { name: /Recent/ });
+  const selected = () => screen.getByRole("option", { selected: true });
+  fireEvent.pointerMove(option);
+  expect(selected()).toHaveTextContent("See all results");
+  fireEvent.keyDown(input, { key: "ArrowDown" });
+  expect(selected()).toBe(option);
+  fireEvent.change(input, { target: { value: "Rece" } });
+  expect(selected()).toHaveTextContent("See all results");
+  fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+  expect(input).toHaveFocus();
+  fireEvent.keyDown(input, { key: "Enter" });
+  expect(mockRouterPush).toHaveBeenCalledWith("/search?q=Rece");
 });

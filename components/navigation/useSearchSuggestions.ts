@@ -2,8 +2,9 @@
 import { searchCompleted } from "@/lib/search/metrics";
 import { useEffect, useState } from "react";
 
+import type { Suggestion } from "@/lib/search/suggestions";
 type Suggestions = {
-  items: { href: string; title: string; detail: string }[];
+  items: Suggestion[];
   correction?: string;
   partial?: boolean;
 };

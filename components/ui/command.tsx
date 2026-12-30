@@ -4,6 +4,7 @@ import * as React from "react";
 import { Command as CommandPrimitive } from "cmdk";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
+import { SearchField } from "./SearchField";
 import { cn } from "@/lib/utils";
 import { useTopAnchor } from "@/components/hooks/useTopAnchor";
 
@@ -42,7 +43,28 @@ export function CommandDialog({
   onCloseAutoFocus,
 }: CommandDialogProps) {
   const contentRef = React.useRef<HTMLDivElement>(null);
-  const topPx = useTopAnchor();
+  const anchor = useTopAnchor();
+  const [viewport, setViewport] = React.useState<{
+    top: number;
+    height: number;
+  }>();
+  React.useLayoutEffect(() => {
+    const view = window.visualViewport;
+    if (!view || !open) return;
+    const update = () =>
+      setViewport({ top: view.offsetTop, height: view.height });
+    update();
+    view.addEventListener("resize", update);
+    view.addEventListener("scroll", update);
+    return () => {
+      view.removeEventListener("resize", update);
+      view.removeEventListener("scroll", update);
+    };
+  }, [open]);
+  const topPx = Math.max(
+    viewport?.top ?? 0,
+    viewport && viewport.height < 340 ? 4 : anchor,
+  );
 
   React.useEffect(() => {
     if (!open) return;
@@ -96,13 +118,11 @@ export function CommandDialog({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange} modal={false}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay
+        <div
+          aria-hidden
           data-overlay-layer
-          className="fixed inset-x-0 bottom-0 z-[98] bg-black/35 backdrop-blur-[1px] transition-opacity duration-120 data-[state=open]:opacity-100 data-[state=closed]:opacity-0"
-          style={{
-            pointerEvents: open ? "auto" : "none",
-            top: Math.max(topPx - 8, 0),
-          }}
+          className="pointer-events-none fixed inset-0 z-[398] bg-black/15"
+          style={{ top: Math.max(topPx - 8, 0) }}
         />
         <DialogPrimitive.Content
           asChild
@@ -119,7 +139,7 @@ export function CommandDialog({
             role="dialog"
             data-overlay-root
             className={cn(
-              "fixed z-[99] p-0",
+              "fixed z-[399] p-0",
               "rounded-2xl border border-[color:var(--border-subtle)]",
               "shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)]",
               "bg-[var(--surface)] text-[var(--text)]",
@@ -129,6 +149,9 @@ export function CommandDialog({
             style={{
               boxSizing: "border-box",
               top: topPx,
+              maxHeight: viewport
+                ? viewport.height + viewport.top - topPx - 8
+                : `calc(100dvh - ${topPx + 8}px)`,
               left: "50%",
               right: "auto",
               bottom: "auto",
@@ -155,44 +178,16 @@ export function CommandDialog({
   );
 }
 
-export function CommandInput({
-  className,
-  ...props
-}: React.ComponentProps<typeof CommandPrimitive.Input>) {
+export function CommandInput(
+  props: React.ComponentProps<typeof CommandPrimitive.Input>,
+) {
   return (
-    <div
-      cmdk-input-wrapper=""
-      className={cn(
-        "relative z-10",
-        "flex h-12 items-center gap-2 px-3",
-        "rounded-xl border border-[color:var(--border-subtle)]",
-        "bg-[var(--surface)]",
-        "focus-within:border-[color:var(--blue)] focus-within:ring-2 focus-within:ring-[color:var(--blue)]/20",
-        "[&>input:focus-visible]:outline-none [&>input:focus-visible]:outline-offset-0",
-        "mb-3",
-      )}
+    <SearchField
+      value={props.value ?? ""}
+      onClear={() => props.onValueChange?.("")}
     >
-      <svg width="16" height="16" viewBox="0 0 24 24" className="opacity-70">
-        <path
-          fill="currentColor"
-          d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 5l1.5-1.5l-5-5m-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5S14 7.01 14 9.5S11.99 14 9.5 14"
-        />
-      </svg>
-      <CommandPrimitive.Input
-        className={cn(
-          "h-12 min-w-0 flex-1 bg-transparent text-base sm:text-sm",
-          "border-0 outline-none focus:outline-none",
-          "ring-0 focus:ring-0 shadow-none focus:shadow-none",
-          "appearance-none",
-          "text-[var(--text)] placeholder:text-[var(--muted)]",
-          className,
-        )}
-        {...props}
-      />
-      <kbd className="hidden sm:block rounded-md border border-black/10 dark:border-white/10 px-1.5 py-0.5 text-xs text-[var(--muted)]">
-        ⌘K
-      </kbd>
-    </div>
+      <CommandPrimitive.Input {...props} />
+    </SearchField>
   );
 }
 
@@ -229,7 +224,7 @@ export const CommandGroup = (
       "mb-1.5",
       "[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1",
       "[&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold",
-      "[&_[cmdk-group-heading]]:text-[var(--muted)]",
+      "[&_[cmdk-group-heading]]:text-[var(--bucks-green)] [&_[cmdk-group-heading]]:tracking-wide",
       props.className,
     )}
   />
@@ -243,8 +238,8 @@ export const CommandItem = (
     className={cn(
       "flex min-h-11 items-center rounded-lg px-2.5 py-1.5 text-[var(--text)]",
       "relative transition-colors",
-      "hover:bg-[var(--surface-2)] data-[selected=true]:bg-[var(--surface-2)]",
-      "data-[selected=true]:ring-1 ring-[var(--brand)] ring-inset",
+      "cursor-pointer hover:bg-black/5 data-[selected=true]:bg-[color-mix(in_srgb,var(--cream)_60%,white)]",
+      "data-[selected=true]:shadow-[inset_3px_0_var(--bucks-green)] forced-colors:data-[selected=true]:outline-2 forced-colors:-outline-offset-2 motion-reduce:transition-none",
       props.className,
     )}
   />
