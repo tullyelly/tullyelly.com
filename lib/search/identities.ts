@@ -14,6 +14,8 @@ export type SearchIdentity = {
   archive?: string;
   count?: number;
   terms: string[];
+  aliases?: string[];
+  written?: Map<string, Set<string>>;
 };
 
 const directories = [
@@ -74,6 +76,8 @@ export function collectIdentities(
     if (row?.isClickable)
       subjects.get(target)?.terms.push(source, row.displayName);
   }
+  for (const subject of subjects.values())
+    subject.aliases = subject.terms.slice(1);
   const seen = new Set<string>();
   for (const post of posts) {
     if (post.draft || seen.has(post.slug)) continue;
@@ -90,7 +94,15 @@ export function collectIdentities(
     }
     for (const usage of getPersonTagUsages(post)) {
       const slug = canonicalTagSlug(usage.tag, aliases);
-      if (tags.has(slug)) subjects.get(slug)?.terms.push(usage.displayName);
+      const item = subjects.get(slug);
+      if (!item || !tags.has(slug)) continue;
+      const label = words(usage.displayName);
+      if (!label) continue;
+      item.terms.push(usage.displayName);
+      const written = (item.written ??= new Map<string, Set<string>>());
+      const uses = written.get(label) ?? new Set<string>();
+      uses.add(post.slug);
+      written.set(label, uses);
     }
   }
   return [...subjects.values()].filter((s) => s.profile || s.archive);
@@ -132,4 +144,16 @@ export function rankIdentities(subjects: SearchIdentity[], query: string) {
         a.subject.slug.localeCompare(b.subject.slug),
     )
     .map((item) => item.subject);
+}
+
+export function writingEvidence(subject: SearchIdentity, query: string) {
+  const label = words(query);
+  if (
+    [subject.slug, subject.name, ...(subject.aliases ?? [])].some(
+      (t) => words(t) === label,
+    ) ||
+    words(subject.name).split(" ").includes(label)
+  )
+    return;
+  return subject.written?.get(label);
 }

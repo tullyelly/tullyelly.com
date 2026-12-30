@@ -1,10 +1,16 @@
-import type { SearchIdentity } from "./identities";
+import { writingEvidence, type SearchIdentity } from "./identities";
 import type { SiteSearchDocument, SiteSearchResult } from "./site-search";
 import { normalize } from "./matching";
 import { canonicalTagSlug, type TagAliasIndex } from "@/lib/tag-aliases";
 import { passageHref } from "@/lib/chronicle-passages";
 
-type Subject = { id: string; name: string; record?: boolean };
+type Subject = {
+  id: string;
+  name: string;
+  record?: boolean;
+  uses?: Set<string>;
+  label?: string;
+};
 type Part = { text: string; choices: Subject[] };
 
 // Resolve longest complete labels first. A partial name must be a whole word.
@@ -26,7 +32,10 @@ export function subjectParts(
   for (const i of identities) {
     if (!i.archive) continue;
     const item = { id: i.slug, name: i.name };
-    for (const term of [i.name, ...i.terms]) add(term, item);
+    for (const term of [i.name, ...i.terms]) {
+      const uses = writingEvidence(i, term);
+      add(term, uses ? { ...item, uses, label: normalize(term) } : item);
+    }
   }
   const exact = new Set(labels.keys());
   for (const i of identities) {
@@ -74,10 +83,15 @@ export function jointStories(
         ? (source?.search
             ?.filter((b) => b.recordPath === s.id)
             .map((b) => b.ordinal) ?? [])
-        : tags.has(s.id)
+        : tags.has(s.id) &&
+            (!s.uses || s.uses.has(story.href.split("/").at(-1) ?? ""))
           ? (
               source?.subjects
-                ?.filter((m) => canonicalTagSlug(m.slug, aliases) === s.id)
+                ?.filter(
+                  (m) =>
+                    canonicalTagSlug(m.slug, aliases) === s.id &&
+                    (!s.label || normalize(m.label ?? "") === s.label),
+                )
                 .map((m) => m.ordinal) ?? []
             ).concat(undefined)
           : [],
@@ -103,7 +117,14 @@ export function jointStories(
         sections +
         " · " +
         selected
-          .map((s) => (s.record ? "Set " : "Tagged ") + s.name)
+          .map(
+            (s) =>
+              (s.record
+                ? "Set "
+                : s.label
+                  ? "Written as " + s.label + " · "
+                  : "Tagged ") + s.name,
+          )
           .join(" · "),
       passages: common.map((n) => passageHref(story.href, n)),
     });

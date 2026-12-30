@@ -75,3 +75,5 @@ export const getVolleyballTournamentListSummaries = listSetCollectorSummaryRows;
 export const listReviewSummariesFromContent = () => [];
 export const getScrolls = listSetCollectorSummaryRows;
 export const extractReviewSectionsWithOffsets = () => [];
+
+export const resolveCanonicalTagSlug = async (slug: string) => slug;

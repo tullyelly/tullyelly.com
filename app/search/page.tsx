@@ -15,7 +15,14 @@ export const dynamic = "force-dynamic";
 
 type PageProps = {
   searchParams: Promise<
-    { q?: string; type?: string; order?: string; page?: string } | undefined
+    | {
+        q?: string;
+        related?: string;
+        type?: string;
+        order?: string;
+        page?: string;
+      }
+    | undefined
   >;
 };
 
@@ -74,10 +81,14 @@ export default async function SearchPage({ searchParams }: PageProps) {
     results: hits,
     correction,
     partial,
+    explore,
+    relatedCount,
     remove,
     alternatives,
     sharedCount,
-  } = await searchResults(query);
+  } = params.related === "1"
+    ? await searchResults(query, Infinity, true)
+    : await searchResults(query);
   const type =
     params.type === "people" ||
     params.type === "record" ||
@@ -119,6 +130,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
   const results = filtered.slice(start, start + size - identities.length);
   function address(nextType: string, nextOrder: string, nextPage = 1) {
     const state = new URLSearchParams({ q: query });
+    if (params.related === "1") state.set("related", "1");
     if (nextType !== "all") state.set("type", nextType);
     if (nextOrder !== "best") state.set("order", nextOrder);
     if (nextPage > 1) state.set("page", String(nextPage));
@@ -211,6 +223,23 @@ export default async function SearchPage({ searchParams }: PageProps) {
             ))}
           </nav>
         ) : null}
+        {explore && (
+          <Link
+            className="link-blue inline-block py-2"
+            prefetch={false}
+            href={{
+              pathname: "/search",
+              query:
+                params.related === "1"
+                  ? { q: query }
+                  : { q: query, related: "1" },
+            }}
+          >
+            {params.related === "1"
+              ? "Hide related stories (" + relatedCount + ")"
+              : "Explore stories connected to " + explore}
+          </Link>
+        )}
         {partial ? (
           <p role="status">
             Some sources are incomplete. Counts include available matches only.
