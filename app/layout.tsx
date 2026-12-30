@@ -9,7 +9,6 @@ import { initSentry } from "@/lib/sentry";
 import Script from "next/script";
 import Providers from "./providers";
 import { inter, jbMono } from "./fonts";
-import { getMenuDataCached } from "@/lib/menu/getMenu";
 import { CommandMenuProvider } from "@/components/nav/CommandMenu";
 import AppShell from "@/components/app-shell/AppShell";
 import GlobalProgressProvider from "./_components/GlobalProgressProvider";
@@ -58,17 +57,8 @@ export default async function RootLayout({
   const isE2ERun = process.env.E2E === "1";
   const announcement = process.env.NEXT_PUBLIC_ANNOUNCEMENT;
   const isE2EStable = process.env.NEXT_PUBLIC_E2E_STABLE === "true";
-  const {
-    pathname,
-    menu,
-    menuTree,
-    capabilities,
-    currentPersona,
-    personaKey,
-    breadcrumbDebugForced,
-  } = await getRootRequestData();
-  const { menu: personaMenu, children: personaChildren } =
-    await getMenuDataCached(personaKey, capabilities.all);
+  const { pathname, menu, menuTree, currentPersona, breadcrumbDebugForced } =
+    await getRootRequestData();
 
   return (
     <html
@@ -95,8 +85,6 @@ export default async function RootLayout({
               <AppShell
                 announcement={announcement}
                 menuItems={menu.tree}
-                menu={personaMenu}
-                menuChildren={personaChildren}
                 siteTitle={SITE_TITLE}
                 currentPersona={currentPersona}
                 pathname={pathname}

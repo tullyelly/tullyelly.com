@@ -9,19 +9,16 @@ import MobileDrawer from "@/components/nav/MobileDrawer";
 import { NavControllerProvider } from "@/components/nav/NavController";
 import CommandMenu, { useCommandMenu } from "@/components/nav/CommandMenu";
 import type { NavItem } from "@/types/nav";
-import type { MenuPayload, PersonaChildren } from "@/lib/menu/types";
 import { resolvePersonaForPath } from "@/lib/menu/persona";
 import type { ResolvedPersona } from "@/lib/menu/persona";
 import { AppShellProvider, type PersonaSummary } from "./context";
-import MobileMenuButton from "./MobileMenuButton";
-import BrandHomeLink from "@/components/brand/BrandHomeLink";
+import MobileHeader from "./MobileHeader";
+import { buildExplore } from "@/lib/menu/explore";
 import RecentlyViewedTracker from "./RecentlyViewedTracker";
 
 type ClientAppShellProps = {
   announcement?: string | null;
   menuItems: NavItem[];
-  menu: MenuPayload;
-  menuChildren: PersonaChildren;
   siteTitle: string;
   children: React.ReactNode;
   footerSlot: React.ReactNode;
@@ -31,17 +28,16 @@ type ClientAppShellProps = {
 export default function ClientAppShell({
   announcement,
   menuItems,
-  menu,
-  menuChildren,
   siteTitle,
   children,
   footerSlot,
   initialPersona,
 }: ClientAppShellProps) {
+  const explore = React.useMemo(() => buildExplore(menuItems), [menuItems]);
   const pathname = usePathname();
   const currentPersona = React.useMemo<PersonaSummary>(() => {
     const resolved = resolvePersonaForPath(menuItems, pathname ?? "/");
-    return (resolved ?? initialPersona) as PersonaSummary;
+    return (pathname ? resolved : initialPersona) as PersonaSummary;
   }, [menuItems, pathname, initialPersona]);
 
   const [mobileNavOpen, setMobileNavOpenState] = React.useState(false);
@@ -49,7 +45,7 @@ export default function ClientAppShell({
     string | null
   >(null);
 
-  const { open: commandOpen, setOpen: setCommandMenuOpen } = useCommandMenu();
+  const { setOpen: setCommandMenuOpen } = useCommandMenu();
   const setMobileNavOpen = React.useCallback((next: boolean) => {
     setMobileNavOpenState(next);
   }, []);
@@ -86,16 +82,10 @@ export default function ClientAppShell({
   );
 
   React.useEffect(() => {
-    if (commandOpen) setMobileNavOpen(false);
     if (!mobileNavOpen) {
       setMobileNavPersonaIdState(null);
     }
-  }, [
-    commandOpen,
-    setMobileNavOpen,
-    mobileNavOpen,
-    setMobileNavPersonaIdState,
-  ]);
+  }, [mobileNavOpen, setMobileNavPersonaIdState]);
 
   React.useEffect(() => {
     setMobileNavOpen(false);
@@ -123,28 +113,18 @@ export default function ClientAppShell({
                 <AnnouncementBanner message={announcement} dismissible />
               ) : null}
               <div className="sticky top-0 z-50 bg-[var(--blue)]/95 text-white shadow-sm pt-[max(env(safe-area-inset-top),0px)] backdrop-blur lg:hidden">
-                <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-start gap-2 px-3 sm:px-4 lg:px-6">
-                  <MobileMenuButton />
-                  <BrandHomeLink className="!text-white !no-underline" />
-                  <button
-                    type="button"
-                    data-testid="nav-mobile-search"
-                    aria-expanded={commandOpen}
-                    className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-full border border-white/40 px-3 text-sm font-semibold"
-                    aria-haspopup="dialog"
-                    onClick={() => setCommandMenuOpen(true)}
-                  >
-                    Search
-                  </button>
-                </div>
+                <MobileHeader
+                  menu={explore}
+                  open={mobileNavOpen}
+                  onOpen={() => openMobileNav()}
+                />
               </div>
-              <NavDesktop menu={menu} childrenMap={menuChildren} />
+              <NavDesktop tree={menuItems} />
               <div className="lg:hidden">
                 <MobileDrawer
-                  open={mobileNavOpen && !commandOpen}
+                  menu={explore}
+                  open={mobileNavOpen}
                   onOpenChange={setMobileNavOpen}
-                  menu={menu}
-                  childrenMap={menuChildren}
                 />
               </div>
               <CommandMenu />

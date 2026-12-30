@@ -1,3 +1,4 @@
+import MobileHeader from "@/components/app-shell/MobileHeader";
 import PersonaApplications from "@/components/persona/PersonaApplications";
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -9,7 +10,8 @@ import {
   cleanup,
 } from "@testing-library/react";
 import { menuCoverageRows, publicDestinations } from "./fixtures/menu-coverage";
-import { buildMenuPayload, buildPersonaChildren } from "@/lib/menu/buildMenu";
+import { buildExplore } from "@/lib/menu/explore";
+import { buildPersonaChildren } from "@/lib/menu/buildMenu";
 const state = vi.hoisted(() => ({
   rows: [] as unknown[],
   caps: new Set<string>(),
@@ -107,87 +109,49 @@ describe("shared database menu discovery", () => {
     expect(await searchSite("admin")).toEqual([]);
   });
   it("mobile exposes tags without searching, one Shaolin landing and unique IDs; clicking closes", async () => {
-    const rows = menuCoverageRows();
-    const menu = await buildMenuPayload(rows, "shaolin", () => false);
-    const childrenMap = await buildPersonaChildren(rows, () => false);
+    const { tree } = await getMenu();
     const close = vi.fn();
     render(
-      <NavControllerProvider>
-        <MobileDrawer
-          open
-          onOpenChange={close}
-          menu={menu}
-          childrenMap={childrenMap}
-        />
-      </NavControllerProvider>,
+      <CommandMenuProvider items={tree}>
+        <NavControllerProvider>
+          <MobileDrawer open onOpenChange={close} menu={buildExplore(tree)} />
+        </NavControllerProvider>
+      </CommandMenuProvider>,
     );
-    expect(screen.getAllByRole("button", { name: "shaolin" })).toHaveLength(2); // quick landing plus accordion, distinct controls
-    fireEvent.click(
-      screen.getByRole("button", { name: "shaolin", expanded: false }),
-    );
-    expect(screen.queryByRole("button", { name: "chronicles" })).toBeNull();
-    expect(screen.getAllByRole("link", { name: "Home" })).toHaveLength(1);
-    expect(screen.getAllByRole("button", { name: "Search" })).toHaveLength(1);
-    expect(screen.getAllByRole("button", { name: "Sign in" })).toHaveLength(1);
-    const tags = screen.getByRole("button", { name: "Chronicle tags" });
-    expect(tags).toBeVisible();
-    const ids = Array.from(document.querySelectorAll("[id]")).map(
-      (el) => el.id,
-    );
-    expect(new Set(ids).size).toBe(ids.length);
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeVisible();
+    const tags = screen.getByRole("link", { name: "Chronicle tags" });
+    expect(tags).toHaveAttribute("href", "/shaolin/tags");
     fireEvent.click(tags);
-    expect(state.push).toHaveBeenCalledWith("/shaolin/tags");
-    await waitFor(() => expect(close).toHaveBeenCalledWith(false));
+    expect(close).toHaveBeenCalledWith(false);
   });
   it.each(["cardattack", "unclejimmy"] as const)(
-    "mobile reaches the last %s link and Escape collapses",
+    "mobile reaches the last %s link and restores focus",
     async (persona) => {
-      const menu = await buildMenuPayload(
-        menuCoverageRows(),
-        persona,
-        () => false,
-      );
-      const childrenMap = await buildPersonaChildren(
-        menuCoverageRows(),
-        () => false,
-      );
+      const { tree } = await getMenu();
       render(
-        <NavControllerProvider>
-          <MobileDrawer
-            open
-            onOpenChange={vi.fn()}
-            menu={menu}
-            childrenMap={childrenMap}
-          />
-        </NavControllerProvider>,
+        <CommandMenuProvider items={tree}>
+          <NavControllerProvider>
+            <MobileDrawer
+              open
+              onOpenChange={vi.fn()}
+              menu={buildExplore(tree)}
+            />
+          </NavControllerProvider>
+        </CommandMenuProvider>,
       );
-      const toggle = screen.getByRole("button", {
-        name: persona,
-        expanded: false,
-      });
-      toggle.focus();
-      fireEvent.click(toggle);
-      const panel = document.getElementById(
-        toggle.getAttribute("aria-controls")!,
-      )!;
-      const last = childrenMap[persona].at(-1)!;
-      fireEvent.click(
-        Array.from(panel.querySelectorAll("button")).find((el) =>
-          el.textContent?.includes(last.label),
-        )!,
-      );
-      expect(state.push).toHaveBeenCalledWith(last.href);
-      fireEvent.keyDown(toggle, { key: "Escape" });
-      expect(toggle).toHaveAttribute("aria-expanded", "false");
-      expect(toggle).toHaveFocus();
+      const button = screen.getByTestId("topic-" + persona);
+      fireEvent.click(button);
+      const last = menuCoverageRows()
+        .filter((r) => r.persona === persona)
+        .at(-1)!;
+      expect(
+        document.querySelector('a[href="' + last.href + '"]'),
+      ).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "All topics" }));
+      expect(button).toHaveFocus();
     },
   );
   it("desktop exposes the final links in both longer sections", async () => {
-    const menu = await buildMenuPayload(
-      menuCoverageRows(),
-      "shaolin",
-      () => false,
-    );
     const childrenMap = await buildPersonaChildren(
       menuCoverageRows(),
       () => false,
@@ -195,17 +159,19 @@ describe("shared database menu discovery", () => {
     render(
       <CommandMenuProvider items={(await getMenu()).tree}>
         <NavControllerProvider>
-          <NavDesktop menu={menu} childrenMap={childrenMap} />
+          <NavDesktop tree={(await getMenu()).tree} />
         </NavControllerProvider>
       </CommandMenuProvider>,
     );
     fireEvent.click(screen.getByTestId("nav-desktop-menu"));
-    for (const persona of ["cardattack", "unclejimmy"] as const)
+    for (const persona of ["cardattack", "unclejimmy"] as const) {
+      fireEvent.click(screen.getByTestId("topic-" + persona));
       expect(
         document.querySelector(
           `a[href="${childrenMap[persona].at(-1)!.href}"]`,
         ),
       ).toBeVisible();
+    }
   });
   it("command searches discover all new public destinations", async () => {
     const { tree } = await getMenu();
@@ -366,3 +332,70 @@ it("keeps Homies distinct and respects a restricted music directory", async () =
   expect(await screen.findByText("Players on the cards")).toBeVisible();
   expect(screen.queryByText("Music artists")).toBeNull();
 });
+
+for (const mobile of [false, true]) {
+  it.each(["guest", "restricted", "admin", "empty"])(
+    "matches the filtered inventory for %s on " +
+      (mobile ? "phone" : "desktop"),
+    async (viewer) => {
+      const rows = menuCoverageRows();
+      const sample = rows.find((row) => row.href === "/theabbott/homies")!;
+      rows.push({
+        ...sample,
+        id: 900,
+        label: "new app",
+        href: "/theabbott/new",
+      });
+      if (viewer === "restricted") {
+        sample.hidden = true;
+        state.caps.add("admin.app.view");
+      }
+      if (viewer === "admin")
+        state.caps = new Set(["admin.app.view", "admin.membership.manage"]);
+      state.rows = viewer === "empty" ? [] : rows;
+      const { tree } = await getMenu();
+      const menu = buildExplore(tree);
+      const expected = tree
+        .flatMap((root) => ("children" in root ? (root.children ?? []) : []))
+        .flatMap((link) =>
+          "href" in link
+            ? [[link.href, link.kind === "external" ? link.target : ""]]
+            : [],
+        );
+      render(
+        <CommandMenuProvider items={tree}>
+          <NavControllerProvider>
+            {mobile ? (
+              <>
+                <MobileHeader menu={menu} open onOpen={() => {}} />
+                <MobileDrawer open menu={menu} onOpenChange={vi.fn()} />
+              </>
+            ) : (
+              <NavDesktop tree={tree} />
+            )}
+          </NavControllerProvider>
+        </CommandMenuProvider>,
+      );
+      const links = (selector: string) =>
+        Array.from(document.querySelectorAll<HTMLAnchorElement>(selector))
+          .filter((a) => a.getAttribute("href") !== "/")
+          .map((a) => [a.getAttribute("href"), a.target]);
+      const actual = links("nav a");
+      if (!mobile && menu.sections.length)
+        fireEvent.click(screen.getByTestId("nav-desktop-menu"));
+      actual.push(...links('[role="dialog"] a'));
+      for (const section of menu.sections) {
+        fireEvent.click(screen.getByTestId("topic-" + section.persona));
+        actual.push(
+          ...links('[role="dialog"] a').filter(
+            ([url]) => !menu.archive.some((link) => link.href === url),
+          ),
+        );
+        if (mobile)
+          fireEvent.click(screen.getByRole("button", { name: "All topics" }));
+      }
+      expect(actual).toHaveLength(expected.length);
+      expect(actual).toEqual(expect.arrayContaining(expected));
+    },
+  );
+}
