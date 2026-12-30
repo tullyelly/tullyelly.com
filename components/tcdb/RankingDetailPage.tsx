@@ -24,6 +24,7 @@ type RankingDetailPageProps = {
   eyebrow: string;
   fields?: RankingDetailField[];
   fieldGroups?: RankingDetailFieldGroup[];
+  navigation?: ReactNode;
   children?: ReactNode;
   listHref?: string;
   listLabel?: string;
@@ -41,7 +42,7 @@ const signedFormatter = new Intl.NumberFormat("en-US", {
 const topLinkClassName =
   "inline-flex h-12 shrink-0 items-center rounded-full border border-white bg-white px-4 text-sm font-semibold leading-none text-[color:var(--trade-blue)] shadow-sm transition hover:bg-[color:var(--trade-blue-soft)]";
 const headerMetaClassName =
-  "inline-flex h-12 shrink-0 items-center rounded-full border border-white/35 px-4 text-sm font-semibold uppercase leading-none text-white/80";
+  "inline-flex min-h-10 max-w-full [overflow-wrap:anywhere] items-center rounded-full border border-white/35 px-4 text-sm font-semibold uppercase leading-none text-white/80";
 const summaryLabelClassName =
   "text-[0.68rem] font-semibold uppercase leading-tight opacity-75 md:text-[0.72rem] xl:whitespace-nowrap";
 
@@ -57,7 +58,8 @@ function renderSummaryLabel(label: string) {
   return label;
 }
 
-export function formatRankingNumber(value: number): string {
+export function formatRankingNumber(value: number | null | undefined): string {
+  if (value == null) return "Not available";
   return integerFormatter.format(value);
 }
 
@@ -83,6 +85,7 @@ export default function RankingDetailPage({
   eyebrow,
   fields,
   fieldGroups,
+  navigation,
   children,
   listHref,
   listLabel,
@@ -102,11 +105,11 @@ export default function RankingDetailPage({
   return (
     <FullBleedPage width="wide">
       <div
-        className="space-y-8 px-1 py-6 md:px-2 md:py-8"
+        className="space-y-4 px-1 py-4 md:px-2"
         style={tcdbTradePageThemeVars}
       >
         <section className="overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,var(--trade-rust)_0%,var(--trade-rust-deep)_100%)] text-[color:var(--trade-off-white)] shadow-sm">
-          <div className="grid min-w-0 gap-4 px-4 py-5 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center md:px-6">
+          <div className="grid min-w-0 gap-4 px-4 py-5 md:grid-cols-[auto_minmax(0,1fr)_minmax(0,30%)] md:items-center md:px-6">
             <div className="flex min-w-0 justify-start">
               <DirectoryReturnLink
                 directory={topHref}
@@ -116,7 +119,7 @@ export default function RankingDetailPage({
               </DirectoryReturnLink>
             </div>
             <div className="min-w-0">
-              <h1 className="!m-0 min-w-0 break-words text-3xl font-semibold leading-tight md:text-4xl">
+              <h1 className="!m-0 min-w-0 [overflow-wrap:anywhere] text-2xl font-semibold leading-tight md:text-4xl">
                 {title}
               </h1>
             </div>
@@ -133,6 +136,7 @@ export default function RankingDetailPage({
             </div>
           </div>
         </section>
+        {navigation}
 
         <div className="space-y-5">
           {groups.map((group, index) => (

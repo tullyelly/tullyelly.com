@@ -1,4 +1,5 @@
 import { getPublishedPosts } from "./search-data";
+import { collectChronicleTagDisplayNames } from "@/lib/chronicle-person-tags";
 import ClientAppShell from "@/components/app-shell/ClientAppShell";
 import SearchPage from "@/app/search/page";
 import Link from "next/link";
@@ -490,7 +491,8 @@ function CategoryFixture() {
   );
 }
 function SetsFixture() {
-  const rows = Array.from({ length: 30 }, (_, i) => ({
+  const review = sessionStorage.getItem("directory-review");
+  const rows = Array.from({ length: review ? 64 : 30 }, (_, i) => ({
     id: i + 1,
     setSlug: i === 29 ? "2001-upper-deck" : `set-${i + 1}`,
     setName:
@@ -499,11 +501,11 @@ function SetsFixture() {
     manufacturer: "Upper Deck",
     tcdbSetUrl: "https://www.tcdb.com/",
     totalCards: 100,
-    snapshotCount: i === 1 ? 0 : 1,
-    cardsOwned: i === 1 ? undefined : i === 2 ? 100 : 0,
-    cardsMissing: i === 1 ? undefined : i === 2 ? 0 : 100,
-    percentComplete: i === 1 ? undefined : i === 2 ? 100 : 0,
-    latestSnapshotDate: i === 1 ? undefined : "2026-11-28",
+    snapshotCount: !review && i === 1 ? 0 : 1,
+    cardsOwned: review ? 99 : i === 1 ? undefined : i === 2 ? 100 : 0,
+    cardsMissing: review ? 1 : i === 1 ? undefined : i === 2 ? 0 : 100,
+    percentComplete: review ? 99 : i === 1 ? undefined : i === 2 ? 100 : 0,
+    latestSnapshotDate: !review && i === 1 ? undefined : "2026-11-28",
     categoryTag: i % 2 ? "basketball" : "non-sport",
   }));
   return (
@@ -978,6 +980,11 @@ function ReviewFixture({ profile }: { profile?: string } = {}) {
     } as Record<string, string[]>
   )[key];
   const rows = allPosts
+    .filter(
+      (p) =>
+        p.slug !== "manager" ||
+        new URLSearchParams(location.search).has("names"),
+    )
     .map((p) => chronicleRow(p, new Map(), subjects[0]))
     .filter(
       (r) => !subjects.length || subjects.some((t) => r.tags.includes(t)),
@@ -1000,6 +1007,9 @@ function ReviewFixture({ profile }: { profile?: string } = {}) {
         />
       ) : (
         <ProfileChronicles
+          displayNames={collectChronicleTagDisplayNames(allPosts, subjects[0], {
+            includeSlugs: true,
+          })}
           identities={[
             { slug: "freak", displayName: "giannis antetokounmpo" },
             { slug: "bucks-n-six", displayName: "milwaukee bucks" },
@@ -1018,6 +1028,14 @@ createRoot(document.getElementById("root")!).render(
   ) : sessionStorage.getItem("connected-review") &&
     location.pathname === "/cardattack/clans/bucks-n-six" ? (
     <ReviewFixture profile="bucks" />
+  ) : sessionStorage.getItem("directory-review") ? (
+    <NavigationFixture>
+      {location.pathname.startsWith("/cardattack/set-collector") ? (
+        <SetsFixture />
+      ) : (
+        <TrackerFixture />
+      )}
+    </NavigationFixture>
   ) : location.pathname.startsWith("/review/") ? (
     <ReviewFixture />
   ) : location.pathname === "/cardattack/tcdb-trades/859536" ? (

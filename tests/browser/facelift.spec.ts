@@ -9,34 +9,40 @@ test.beforeAll(async () => {
   const { build } = await import("vite");
   const { default: tailwind } = await import("@tailwindcss/postcss");
 
-  const stories = ["lost", "madvillainy", "i-got-next"].map((slug) => {
-    const {
-      title,
-      url,
-      date,
-      summary,
-      passages,
-      tags,
-      resolvedAlterEgo,
-      infinityStone,
-    } = JSON.parse(
-      readFileSync(
-        ".contentlayer/generated/Post/chronicles__" + slug + ".mdx.json",
-        "utf8",
-      ),
-    );
-    return {
-      slug,
-      title,
-      url,
-      date,
-      summary,
-      passages,
-      tags,
-      resolvedAlterEgo,
-      infinityStone,
-    };
-  });
+  const stories = ["lost", "madvillainy", "i-got-next", "manager"].map(
+    (slug) => {
+      const {
+        title,
+        url,
+        date,
+        summary,
+        passages,
+        tags,
+        personTagUsages,
+        clanTagUsages,
+        resolvedAlterEgo,
+        infinityStone,
+      } = JSON.parse(
+        readFileSync(
+          ".contentlayer/generated/Post/chronicles__" + slug + ".mdx.json",
+          "utf8",
+        ),
+      );
+      return {
+        slug,
+        title,
+        url,
+        date,
+        summary,
+        passages,
+        tags,
+        personTagUsages,
+        clanTagUsages,
+        resolvedAlterEgo,
+        infinityStone,
+      };
+    },
+  );
   const slides = (
     JSON.parse(readFileSync("lib/images/optimus-images-manifest.json", "utf8"))
       .images as { src: string }[]
@@ -1547,3 +1553,139 @@ for (const width of [390, 1366])
       await expect(page).not.toHaveURL(/ego=/);
     });
   });
+
+for (const width of [390, 1366])
+  test("Writing names and Back " + width, async ({ page }, info) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 768 });
+    await mount(page, "review/giannis?names=1");
+    await page
+      .locator("summary")
+      .filter({ hasText: "Names I’ve used" })
+      .press("Enter");
+    await page
+      .getByRole("button", { name: "our boi", exact: true })
+      .press("Enter");
+    await expect(
+      page.getByText("1 matching Chronicle", { exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: /Clear name/ })
+      .scrollIntoViewIfNeeded();
+    await page.screenshot({ path: info.outputPath("name-" + width + ".png") });
+    await page.getByRole("button", { name: /Clear name/ }).click();
+    await page.goBack();
+    await expect(
+      page.getByRole("button", { name: /Clear name/ }),
+    ).toBeVisible();
+    await page.goto("http://directory.test/review/bucks");
+    await page
+      .locator("summary")
+      .filter({ hasText: "Names I’ve used" })
+      .press("Enter");
+    await page.locator("details button").first().press("Enter");
+    await expect(
+      page.getByRole("button", { name: /Clear name/ }),
+    ).toBeVisible();
+  });
+
+for (const width of [390, 1366])
+  test(
+    "Directory review with navigation " + width,
+    async ({ page, browser }, info) => {
+      const viewport = { width, height: width === 390 ? 844 : 768 };
+      await page.setViewportSize(viewport);
+      const setup = () => {
+        sessionStorage.setItem("directory-review", "1");
+        Object.defineProperty(navigator, "share", {
+          value: async ({ url }: ShareData) => {
+            document.body.dataset.shared = url;
+          },
+        });
+      };
+      await page.addInitScript(setup);
+      await mount(page, "cardattack/lcs?page=2");
+      for (const route of [
+        "cardattack/lcs",
+        "cardattack/usps",
+        "unclejimmy/bricks",
+        "cardattack/set-collector",
+      ]) {
+        await page.goto("http://directory.test/" + route);
+        await expect(page.locator("main h1")).toHaveCount(1);
+        await expect(page.locator("[data-overview-details]")).toBeVisible();
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+        await page.screenshot({
+          animations: "disabled",
+          path: info.outputPath(route.split("/")[1] + "-" + width + ".png"),
+        });
+        if (route.endsWith("lcs") || route.endsWith("usps")) {
+          const row = page.locator("main tbody tr:visible").first();
+          if (width === 1366) {
+            const box = await row.boundingBox();
+            expect(box).not.toBeNull();
+            expect(box!.y + box!.height).toBeLessThanOrEqual(768);
+          }
+          await page
+            .getByRole("button", { name: /Expand/ })
+            .first()
+            .press("Enter");
+          await expect(page.getByRole("dialog")).toBeVisible();
+          await page.keyboard.press("Escape");
+          await expect(page).not.toHaveURL(/state=/);
+          await page.locator("[data-overview-details] button").press("Enter");
+          await expect(page).toHaveURL(/state=WI/);
+          await page.reload();
+          await expect(
+            page
+              .getByLabel(/by state/i)
+              .filter({ visible: true })
+              .first(),
+          ).toBeVisible();
+          await page.getByRole("button", { name: "Clear filters" }).click();
+          await expect(page).not.toHaveURL(/state=/);
+        }
+      }
+      await page
+        .getByRole("button", { name: "View all matching sets" })
+        .press("Enter");
+      await page
+        .getByLabel("Filter tracked sets by category")
+        .selectOption("basketball");
+      await page.getByRole("button", { name: "Next page" }).click();
+      await expect(page).toHaveURL(/page=2/);
+      await page
+        .getByRole("button", { name: "Share this view" })
+        .press("Enter");
+      const shared = new URL(
+        (await page.locator("body").getAttribute("data-shared"))!,
+      );
+      expect(shared.searchParams.get("missing")).toBe("1");
+      const fresh = await browser.newPage({ viewport });
+      try {
+        await fresh.addInitScript(setup);
+        await mount(fresh, shared.pathname.slice(1) + shared.search);
+        const results = (p: Page) =>
+          p.locator('main a[href*="/cardattack/set-collector/"]:visible');
+        await expect
+          .poll(() => results(fresh).allTextContents())
+          .toEqual(await results(page).allTextContents());
+        const first = results(fresh).first();
+        await first.press("Enter");
+        await expect(
+          fresh.getByRole("link", { name: /Back to Set Collector/ }),
+        ).toBeVisible();
+        await fresh.goBack();
+        await expect(first).toBeFocused();
+        await fresh.getByRole("button", { name: "Clear filters" }).click();
+        await fresh.goBack();
+        await expect(fresh).toHaveURL(shared.href);
+        await expect(page).toHaveURL(/page=2/);
+      } finally {
+        await fresh.close();
+      }
+    },
+  );

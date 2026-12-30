@@ -17,22 +17,7 @@ export default function PageSections({
 }) {
   return (
     <>
-      {sections.length > 1 ? (
-        <nav
-          aria-label="On this page"
-          className="flex flex-wrap gap-3 border-y border-[var(--border)] py-3"
-        >
-          {sections.map((section) => (
-            <a
-              className="link-blue rounded px-2 py-2 text-sm"
-              key={section.id}
-              href={`#${section.id}`}
-            >
-              {section.title}
-            </a>
-          ))}
-        </nav>
-      ) : null}
+      {sections.length > 1 ? <SectionLinks sections={sections} /> : null}
       {sections.map((section) => (
         <Card
           as="section"
@@ -51,4 +36,30 @@ export default function PageSections({
       ))}
     </>
   );
+}
+
+export function SectionLinks({
+  sections,
+}: {
+  sections: Array<false | null | Pick<PageSection, "id" | "title">>;
+}) {
+  return sections.some(Boolean) ? (
+    <nav
+      aria-label="On this page"
+      className="flex flex-wrap gap-3 border-y border-[var(--border)] py-3"
+    >
+      {sections.map(
+        (section) =>
+          section && (
+            <a
+              className="link-blue rounded px-2 py-2 text-sm"
+              key={section.id}
+              href={`#${section.id}`}
+            >
+              {section.title}
+            </a>
+          ),
+      )}
+    </nav>
+  ) : null;
 }

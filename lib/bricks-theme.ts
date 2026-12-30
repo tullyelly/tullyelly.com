@@ -36,8 +36,8 @@ export const bricksTableThemeStyleBySubset: Record<
     ...bricksPageThemeVarsBySubset.lego,
     ["--table-frame-border" as string]: "var(--bricks-accent)",
     ["--table-head-background" as string]:
-      "linear-gradient(135deg,var(--bricks-accent)_0%,var(--bricks-accent-deep)_100%)",
-    ["--table-head-text" as string]: "var(--white)",
+      "linear-gradient(135deg,var(--bricks-accent) 0%,var(--bricks-accent-deep) 100%)",
+    ["--table-head-text" as string]: "var(--bricks-ink)",
     ["--table-row-even-bg" as string]: "var(--bricks-accent-wash)",
     ["--table-row-odd-bg" as string]: "var(--bricks-surface)",
     ["--table-row-hover-filter" as string]: "brightness(0.98)",
