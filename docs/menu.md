@@ -210,3 +210,26 @@ removed from ordinary results before counting and paging.
 show the server-rendered search page with site CSS, local published Chronicles
 and two controlled public identities. Chromium exercised native links and
 history against intercepted destinations. Live navigation remains a preview check.
+
+## Favorites and recent destinations
+
+Explore starts with the same five topics on a new device. Use the pin beside a
+public page to save it without leaving Explore. On a phone, use All topics
+to reach favorites from inside a topic. The first three pins stay in the order
+chosen. Unpin one to make room. Your choices stay in this browser profile,
+including across account changes. Anyone sharing this profile can see them.
+
+Explore and Search read the existing eight-entry history (`te_cmdk_recent_v1`).
+Explore shows the first three distinct eligible pages after excluding the
+current page and favorites. The existing visit tracker and command selections
+update history. Clear in Explore clears that shared history only. Later visits
+can populate it again. Use browser Back and Forward for filters and position.
+
+The versioned `te_explore_pins_v1` list stores only canonical public menu paths.
+Both lists use the current server-filtered menu for labels and exclude gated,
+external and admin links. Only recent Chronicles may also resolve through
+the published-story check. A missing link can mean a menu change, an unpublished
+story or a failed check. Reopen Explore after refreshing the page. If changes
+do not persist, check browser storage permissions or private browsing settings.
+Other tabs in the same profile observe storage changes. Clearing browser site
+data removes both lists and can also sign you out.

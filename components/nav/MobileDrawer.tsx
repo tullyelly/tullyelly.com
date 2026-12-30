@@ -14,7 +14,8 @@ import {
 import { analytics } from "@/lib/analytics";
 import { sanitizeCallback } from "@/lib/auth/sanitizeCallback";
 import { exploreContext, type ExploreMenu } from "@/lib/menu/explore";
-import { Topics, Destinations } from "./Explore";
+import { ExplorePins } from "./ExplorePins";
+import { Topics, Destinations, Shortcuts } from "./Explore";
 import { useNavController } from "./NavController";
 import { useCommandMenu } from "./CommandMenu";
 
@@ -113,6 +114,7 @@ function DrillDown({ menu, close }: { menu: ExploreMenu; close: () => void }) {
         hidden={!!topic}
         className="overflow-y-auto overscroll-contain p-3 pb-[max(env(safe-area-inset-bottom),24px)]"
       >
+        <Shortcuts menu={menu} close={close} />
         <Topics menu={menu} onSelect={(s) => setSelected(s.persona)} />
         <Destinations mobile menu={menu} close={close} />
         <Account close={close} />
@@ -171,7 +173,9 @@ export default function MobileDrawer({ open, onOpenChange, menu }: Props) {
         overlayClassName="bg-black/45 backdrop-blur-sm"
         className="z-[80] flex max-h-[92dvh] flex-col gap-0 rounded-t-2xl bg-white p-0 text-[color:var(--ink)]"
       >
-        <DrillDown menu={menu} close={close} />
+        <ExplorePins menu={menu}>
+          <DrillDown menu={menu} close={close} />
+        </ExplorePins>
       </SheetContent>
     </Sheet>
   );

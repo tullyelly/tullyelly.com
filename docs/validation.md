@@ -489,14 +489,15 @@ Run `npm run test:navigation -- --project facelift` for the
 Use `npm run test:components` for [viewer parity](../vitest/menu.discovery.test.tsx).
 Keep connected checks separate.
 
-| Entry                                | Check                                                                                                                 | Owner or pending extension                                                         |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Home, Explore, Trading cards, Homies | Open Giannis, switch to teams, return to the filtered directory                                                       | WU-1587, welcome cards pending WU-1601                                             |
-| Search for Giannis                   | [Identity search](../__tests__/site-search.test.ts) with `npm test -- --runInBand site-search`, then profile and tags | Browser integration pending WU-1567 and WU-1579                                    |
-| Set Collector                        | Check set detail and trading fixtures                                                                                 | Set to trade gallery pending WU-1545                                               |
-| Shared directory URL                 | Reload a filtered directory and inspect the query                                                                     | Shared views pending WU-1557                                                       |
-| Open Explore, resize across lg       | Dismiss the old overlay, verify Chronicles                                                                            | Device handoff pending WU-1590                                                     |
-| Water, nikkigirl above the video     | Back to the same paragraph, Tab to the video, Forward to Fam                                                          | [Return probes](#return-navigation), record drift and physical gestures separately |
+| Entry                                | Check                                                                                                                 | Owner or pending extension                                                              |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Home, Explore, Trading cards, Homies | Open Giannis, switch to teams, return to the filtered directory                                                       | WU-1587, welcome cards pending WU-1601                                                  |
+| Search for Giannis                   | [Identity search](../__tests__/site-search.test.ts) with `npm test -- --runInBand site-search`, then profile and tags | Browser integration pending WU-1567 and WU-1579                                         |
+| Set Collector                        | Check set detail and trading fixtures                                                                                 | Set to trade gallery pending WU-1545                                                    |
+| Shared directory URL                 | Reload a filtered directory and inspect the query                                                                     | Shared views pending WU-1557                                                            |
+| Open Explore, resize across lg       | Dismiss the old overlay, verify Chronicles                                                                            | Physical device check remains owner-operated                                            |
+| Explore on a shared device           | Pin Set Collector and music artists, refresh, change viewer, check Search, clear history and unpin                    | WU-1590 [phone](evidence/wu-1581/phone.png) and [desktop](evidence/wu-1581/desktop.png) |
+| Water, nikkigirl above the video     | Back to the same paragraph, Tab to the video, Forward to Fam                                                          | [Return probes](#return-navigation), record drift and physical gestures separately      |
 
 ## Return navigation
 

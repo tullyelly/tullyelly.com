@@ -1,5 +1,6 @@
 import { getPublishedPosts } from "./search-data";
 import { collectChronicleTagDisplayNames } from "@/lib/chronicle-person-tags";
+import RecentlyViewedTracker from "@/components/app-shell/RecentlyViewedTracker";
 import ClientAppShell from "@/components/app-shell/ClientAppShell";
 import SearchPage from "@/app/search/page";
 import Link from "next/link";
@@ -891,7 +892,11 @@ function FixtureSearchButton() {
 function NavigationFixture({ children }: { children?: React.ReactNode }) {
   const [open, setOpen] = React.useState(false);
   const rows = React.useMemo(
-    () => menuCoverageRows().filter((r) => !r.feature_key),
+    () =>
+      menuCoverageRows().filter(
+        (r) =>
+          !r.feature_key || sessionStorage.getItem("shortcut-admin") === "1",
+      ),
     [],
   );
   const tree: NavItem[] = rows
@@ -906,6 +911,7 @@ function NavigationFixture({ children }: { children?: React.ReactNode }) {
         .map((r) => ({
           id: String(r.id),
           label: r.label,
+          featureKey: r.feature_key ?? undefined,
           kind: r.href?.startsWith("https:")
             ? ("external" as const)
             : ("link" as const),
@@ -949,6 +955,9 @@ function NavigationFixture({ children }: { children?: React.ReactNode }) {
             />
           </div>
         </header>
+        {sessionStorage.getItem("shortcuts") && (
+          <RecentlyViewedTracker menuItems={tree} />
+        )}
         <MobileDrawer open={open} onOpenChange={setOpen} menu={menu} />
         <ReadingReturn />
         {children ?? (
