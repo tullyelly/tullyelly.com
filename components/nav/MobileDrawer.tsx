@@ -14,6 +14,7 @@ import {
 import { analytics } from "@/lib/analytics";
 import { sanitizeCallback } from "@/lib/auth/sanitizeCallback";
 import { exploreContext, type ExploreMenu } from "@/lib/menu/explore";
+import { ExplorePins } from "./ExplorePins";
 import { Topics, Destinations, Shortcuts } from "./Explore";
 import { useNavController } from "./NavController";
 import { useCommandMenu } from "./CommandMenu";
@@ -172,7 +173,9 @@ export default function MobileDrawer({ open, onOpenChange, menu }: Props) {
         overlayClassName="bg-black/45 backdrop-blur-sm"
         className="z-[80] flex max-h-[92dvh] flex-col gap-0 rounded-t-2xl bg-white p-0 text-[color:var(--ink)]"
       >
-        <DrillDown menu={menu} close={close} />
+        <ExplorePins menu={menu}>
+          <DrillDown menu={menu} close={close} />
+        </ExplorePins>
       </SheetContent>
     </Sheet>
   );

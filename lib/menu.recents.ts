@@ -87,14 +87,15 @@ export function readRecent(): RecentItem[] {
   }
 }
 
-export function saveRecent(list: RecentItem[]): void {
+export function saveRecent(list: RecentItem[]): boolean {
   const storage = resolveStorage();
-  if (!storage) return;
+  if (!storage) return false;
   try {
     storage.setItem(RECENT_STORAGE_KEY, JSON.stringify(sanitizeList(list)));
     window.dispatchEvent(new Event(RECENTS_UPDATED_EVENT));
+    return true;
   } catch {
-    // Ignore persistence errors; best-effort only.
+    return false;
   }
 }
 

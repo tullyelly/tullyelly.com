@@ -18,6 +18,7 @@ import { handleSameRouteNoop, isSameRoute } from "./sameRoute";
 import { useRecentDestinations } from "./useRecentDestinations";
 import { normalizeRecentHref } from "@/lib/menu.recents";
 
+import { ExplorePins, Pins, PinButton } from "./ExplorePins";
 const row =
   "flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-[color:var(--ink)] no-underline hover:bg-[color:var(--surface-page)] focus-visible:outline-2 focus-visible:outline-[color:var(--blue)]";
 export function Chronicles({ menu }: { menu: ExploreMenu }) {
@@ -42,33 +43,67 @@ export function Shortcuts({
   close: () => void;
 }) {
   const path = normalizeRecentHref(usePathname());
+  const state = React.useContext(Pins);
+  const pins = state?.pins ?? [];
   const recent = useRecentDestinations(menu.tree)
-    .filter((link) => link.href !== path)
+    .filter(
+      (link) =>
+        link.href !== path && !pins.some((pin) => pin.href === link.href),
+    )
     .slice(0, 3);
-  if (!recent.length) return null;
-  return (
-    <section
-      aria-label="Recent destinations"
-      className="mb-2 border-b border-[color:var(--border-subtle)] pb-2"
-    >
-      <h3 className="px-3 text-xs font-semibold uppercase tracking-wider text-[color:var(--blue-contrast)]">
-        Recent destinations
-      </h3>
-      {recent.map((link) => (
-        <Link
-          key={link.href}
-          className={cn(
-            row,
-            "!text-[color:var(--ink)] !no-underline break-words",
+  function section(title: string, links: typeof recent, favorite: boolean) {
+    if (!links.length) return null;
+    return (
+      <section
+        aria-label={title}
+        className="mb-2 border-b border-[color:var(--border-subtle)] pb-1"
+      >
+        <div className="flex items-center justify-between pl-3">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-[color:var(--blue-contrast)]">
+            {title}
+          </h3>
+          {!favorite && (
+            <button
+              className="min-h-11 px-2 text-xs underline"
+              aria-label="Clear recent destinations on this device"
+              onClick={(e) => {
+                e.currentTarget
+                  .closest("section")
+                  ?.parentElement?.querySelector<HTMLElement>(
+                    "[data-explore-topic]",
+                  )
+                  ?.focus();
+                state?.clear();
+              }}
+            >
+              Clear
+            </button>
           )}
-          href={link.href}
-          aria-description={link.hint}
-          onClick={close}
-        >
-          <DestinationLabel hint={link.hint}>{link.label}</DestinationLabel>
-        </Link>
-      ))}
-    </section>
+        </div>
+        {links.map((link) => (
+          <div className="flex items-center" key={link.href}>
+            <Link
+              className={cn(
+                row,
+                "min-w-0 !text-[color:var(--ink)] !no-underline",
+              )}
+              href={link.href}
+              aria-description={link.hint}
+              onClick={close}
+            >
+              <DestinationLabel hint={link.hint}>{link.label}</DestinationLabel>
+            </Link>
+            {favorite && <PinButton href={link.href} favorite />}
+          </div>
+        ))}
+      </section>
+    );
+  }
+  return (
+    <>
+      {section("Favorites on this device", pins, true)}
+      {section("Recent destinations", recent, false)}
+    </>
   );
 }
 export function Topics({
@@ -84,6 +119,7 @@ export function Topics({
     <button
       type="button"
       key={topic.persona}
+      data-explore-topic=""
       data-testid={"topic-" + topic.persona}
       aria-pressed={topic === selected}
       className={cn(
@@ -139,38 +175,46 @@ export function Destinations({
     (menu.archive.length ? [{ title: "Chronicles", links: menu.archive }] : []);
   return groups.map(({ title, links }) => (
     <section key={title} className="mb-3">
-      <h3 className="px-3 pt-2 text-xs font-semibold uppercase tracking-wider text-[color:var(--blue-contrast)]">
-        {title}
-      </h3>
+      <div className="flex items-center justify-between">
+        <h3 className="px-3 pt-2 text-xs font-semibold uppercase tracking-wider text-[color:var(--blue-contrast)]">
+          {title}
+        </h3>
+        {!topic && menu.chronicles && <PinButton href={menu.chronicles.href} />}
+      </div>
       <div className={topic ? "grid lg:grid-cols-2" : "grid"}>
         {links.map((link) => {
           const external = link.kind === "external";
           const hint = external ? undefined : destinationCopy(link.href)?.hint;
           return (
-            <Link
-              key={link.id}
-              href={link.href}
-              target={external ? (link.target ?? "_blank") : undefined}
-              rel={external ? "noopener noreferrer" : undefined}
-              data-testid={
-                link.href === "/" + owner
-                  ? "nav-menu-" + owner + "-overview"
-                  : "menu-item-" + (link.featureKey ?? link.id)
-              }
-              aria-description={hint}
-              aria-current={current === link ? "page" : undefined}
-              className={cn(
-                row,
-                "!text-[color:var(--ink)] !no-underline",
-                current === link && "bg-[color:var(--surface-page)] !underline",
-              )}
-              onClick={(e) => click(e, link)}
-            >
-              <DestinationLabel hint={hint}>{link.label}</DestinationLabel>
-              {link.badge && <span className="text-xs">{link.badge.text}</span>}
-              {link.hotkey && <kbd>{link.hotkey}</kbd>}
-              {external && <ExternalLink aria-hidden className="size-4" />}
-            </Link>
+            <div key={link.id} className="flex min-w-0 items-center">
+              <Link
+                href={link.href}
+                target={external ? (link.target ?? "_blank") : undefined}
+                rel={external ? "noopener noreferrer" : undefined}
+                data-testid={
+                  link.href === "/" + owner
+                    ? "nav-menu-" + owner + "-overview"
+                    : "menu-item-" + (link.featureKey ?? link.id)
+                }
+                aria-description={hint}
+                aria-current={current === link ? "page" : undefined}
+                className={cn(
+                  row,
+                  "min-w-0 !text-[color:var(--ink)] !no-underline",
+                  current === link &&
+                    "bg-[color:var(--surface-page)] !underline",
+                )}
+                onClick={(e) => click(e, link)}
+              >
+                <DestinationLabel hint={hint}>{link.label}</DestinationLabel>
+                {link.badge && (
+                  <span className="text-xs">{link.badge.text}</span>
+                )}
+                {link.hotkey && <kbd>{link.hotkey}</kbd>}
+                {external && <ExternalLink aria-hidden className="size-4" />}
+              </Link>
+              {!external && <PinButton href={link.href} />}
+            </div>
           );
         })}
       </div>
@@ -190,32 +234,34 @@ export function DesktopExplore({
   );
   const topic = menu.sections.find((s) => s.persona === selected);
   return (
-    <div className="grid grid-cols-[15rem_1fr]">
-      <div className="max-h-[70dvh] overflow-y-auto overscroll-contain border-r border-[color:var(--border-subtle)] p-3">
-        <Shortcuts menu={menu} close={close} />
-        <Topics
-          menu={menu}
-          selected={topic}
-          onSelect={(s) => setSelected(s.persona)}
-        />
-        <Destinations menu={menu} close={close} />
+    <ExplorePins menu={menu}>
+      <div className="grid grid-cols-[15rem_1fr]">
+        <div className="max-h-[70dvh] overflow-y-auto overscroll-contain border-r border-[color:var(--border-subtle)] p-3">
+          <Shortcuts menu={menu} close={close} />
+          <Topics
+            menu={menu}
+            selected={topic}
+            onSelect={(s) => setSelected(s.persona)}
+          />
+          <Destinations menu={menu} close={close} />
+        </div>
+        <div
+          key={selected}
+          className="max-h-[70dvh] overflow-y-auto overscroll-contain p-4"
+        >
+          {topic ? (
+            <>
+              <h2 className="px-3 text-lg font-semibold">{topic.title}</h2>
+              <Destinations menu={menu} topic={topic} close={close} />
+            </>
+          ) : (
+            <div className="p-4">
+              <h2 className="text-xl font-semibold">Explore tullyelly</h2>
+              <p className="mt-2">Choose a topic to see its pages.</p>
+            </div>
+          )}
+        </div>
       </div>
-      <div
-        key={selected}
-        className="max-h-[70dvh] overflow-y-auto overscroll-contain p-4"
-      >
-        {topic ? (
-          <>
-            <h2 className="px-3 text-lg font-semibold">{topic.title}</h2>
-            <Destinations menu={menu} topic={topic} close={close} />
-          </>
-        ) : (
-          <div className="p-4">
-            <h2 className="text-xl font-semibold">Explore tullyelly</h2>
-            <p className="mt-2">Choose a topic to see its pages.</p>
-          </div>
-        )}
-      </div>
-    </div>
+    </ExplorePins>
   );
 }

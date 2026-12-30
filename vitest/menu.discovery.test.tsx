@@ -431,3 +431,57 @@ it("filters before limiting and resolves both Homies from the current menu", asy
   recordRecentVisit({ href: "/mark2", title: "stale" });
   await waitFor(() => expect(paths()[0]).toBe("/mark2"));
 });
+
+import { DesktopExplore } from "@/components/nav/Explore";
+it("keeps three public favorites, rejects replacement and clears history separately", async () => {
+  const menu = buildExplore((await getMenu()).tree);
+  localStorage.setItem(
+    "te_explore_pins_v1",
+    JSON.stringify([
+      "/gone",
+      "/mark2/admin",
+      "/mark2",
+      "/mark2",
+      "//bad",
+      null,
+    ]),
+  );
+  recordRecentVisit({ href: "/cardattack/clans", title: "old" });
+  render(<DesktopExplore menu={menu} close={vi.fn()} />);
+  fireEvent.click(screen.getByTestId("topic-cardattack"));
+  const click = (name: RegExp) =>
+    fireEvent.click(screen.getByRole("button", { name }));
+  click(/^Pin Set Collector/);
+  click(/^Pin Homies/);
+  click(/^Pin Clans/);
+  expect(screen.getByRole("status")).toHaveTextContent("Unpin one");
+  click(/^Clear recent/);
+  expect(JSON.parse(localStorage.getItem("te_explore_pins_v1")!)).toEqual([
+    "/mark2",
+    "/cardattack/set-collector",
+    "/cardattack/homies",
+  ]);
+  expect(localStorage.getItem(RECENT_STORAGE_KEY)).toBe("[]");
+});
+
+it("recovers from malformed pins and drops withdrawn destinations on a viewer change", async () => {
+  const { tree } = await getMenu();
+  localStorage.setItem("te_explore_pins_v1", "{");
+  const view = render(
+    <DesktopExplore menu={buildExplore(tree)} close={vi.fn()} />,
+  );
+  fireEvent.click(screen.getByTestId("topic-cardattack"));
+  fireEvent.click(screen.getByRole("button", { name: /^Pin Set Collector/ }));
+  expect(screen.getByLabelText("Favorites on this device")).toBeVisible();
+  view.rerender(
+    <DesktopExplore
+      menu={buildExplore(
+        tree.filter(
+          (node) => node.kind !== "persona" || node.persona !== "cardattack",
+        ),
+      )}
+      close={vi.fn()}
+    />,
+  );
+  expect(screen.queryByLabelText("Favorites on this device")).toBeNull();
+});
