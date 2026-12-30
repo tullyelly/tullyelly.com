@@ -18,6 +18,7 @@ import {
 import * as Lucide from "lucide-react";
 import { useSearchSuggestions } from "@/components/navigation/useSearchSuggestions";
 import { normalize, scoreFields } from "@/lib/search/matching";
+import { searchSelected } from "@/lib/search/metrics";
 import { analytics } from "@/lib/analytics";
 import { flattenLinks, type FlatLink } from "@/lib/menu.flatten";
 import { recordRecentVisit } from "@/lib/menu.recents";
@@ -544,12 +545,13 @@ export default function CommandMenu() {
                   : "People and Chronicles"
               }
             >
-              {suggestions.items.map((item) => (
+              {suggestions.items.map((item, index) => (
                 <CommandItem
                   key={JSON.stringify([item.href, item.title, item.detail])}
                   value={JSON.stringify([item.href, item.title, item.detail])}
                   onSelect={() => {
                     setOpen(false);
+                    searchSelected("suggestions", undefined, index + 1);
                     router.push(item.href as Route);
                   }}
                 >

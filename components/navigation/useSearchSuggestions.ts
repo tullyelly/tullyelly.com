@@ -1,9 +1,11 @@
 "use client";
+import { searchCompleted } from "@/lib/search/metrics";
 import { useEffect, useState } from "react";
 
 type Suggestions = {
   items: { href: string; title: string; detail: string }[];
   correction?: string;
+  partial?: boolean;
 };
 export function useSearchSuggestions(query: string) {
   const [response, setResponse] = useState<
@@ -14,6 +16,7 @@ export function useSearchSuggestions(query: string) {
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
+        const started = performance.now();
         const result = await fetch("/api/search/suggestions", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -23,7 +26,15 @@ export function useSearchSuggestions(query: string) {
         });
         if (!result.ok) return;
         const data: Suggestions = await result.json();
-        if (!controller.signal.aborted) setResponse({ ...data, query });
+        if (!controller.signal.aborted) {
+          searchCompleted(
+            "suggestions",
+            data.items.length,
+            !!data.partial,
+            performance.now() - started,
+          );
+          setResponse({ ...data, query });
+        }
       } catch {
         /* Local destinations and the full form remain usable. */
       }

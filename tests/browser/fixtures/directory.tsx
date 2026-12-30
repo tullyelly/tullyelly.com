@@ -1,3 +1,4 @@
+import { getPublishedPosts } from "./search-data";
 import RecentlyViewedTracker from "@/components/app-shell/RecentlyViewedTracker";
 import ClientAppShell from "@/components/app-shell/ClientAppShell";
 import SearchPage from "@/app/search/page";
@@ -720,11 +721,20 @@ function TradingFixture() {
   );
 }
 
+function reviewStory(path: string) {
+  return (
+    allPosts.find((p) => p.url === path) ??
+    (sessionStorage.getItem("connected-review")
+      ? getPublishedPosts().find((p) => p.url === path)
+      : undefined)
+  );
+}
 function ArchivesFixture() {
   const path = location.pathname;
   const tag = path === "/shaolin/tags/archive-tag";
-  const story = allPosts.find((p) => p.url === path) ?? allPosts[0];
-  const sections = story.passages.sections;
+  const story = reviewStory(path) ?? allPosts[0];
+  const sections = (story.passages as (typeof allPosts)[number]["passages"])
+    .sections;
   if (path === story.url)
     return (
       <main className="mx-auto max-w-3xl p-4">
@@ -964,8 +974,8 @@ function NavigationFixture({ children }: { children?: React.ReactNode }) {
   );
 }
 
-function ReviewFixture() {
-  const key = location.pathname.split("/").pop()!;
+function ReviewFixture({ profile }: { profile?: string } = {}) {
+  const key = profile ?? location.pathname.split("/").pop()!;
   const [title, ...subjects] = (
     {
       giannis: ["Giannis Antetokounmpo", "freak", "bucks-n-six"],
@@ -985,6 +995,11 @@ function ReviewFixture() {
     <main className="mx-auto max-w-[72rem] space-y-5 p-4">
       <ReadingReturn />
       <h1>{title}</h1>
+      {profile === "giannis" && (
+        <Link href="/cardattack/clans/bucks-n-six" className="link-blue">
+          Milwaukee Bucks
+        </Link>
+      )}
       {key === "tag" || key === "archive" ? (
         <ChronicleListClient
           rows={rows}
@@ -1006,7 +1021,13 @@ function ReviewFixture() {
   );
 }
 createRoot(document.getElementById("root")!).render(
-  location.pathname.startsWith("/review/") ? (
+  sessionStorage.getItem("connected-review") &&
+    location.pathname === "/cardattack/homies/freak" ? (
+    <ReviewFixture profile="giannis" />
+  ) : sessionStorage.getItem("connected-review") &&
+    location.pathname === "/cardattack/clans/bucks-n-six" ? (
+    <ReviewFixture profile="bucks" />
+  ) : location.pathname.startsWith("/review/") ? (
     <ReviewFixture />
   ) : location.pathname === "/cardattack/tcdb-trades/859536" ? (
     <main>
@@ -1025,7 +1046,7 @@ createRoot(document.getElementById("root")!).render(
   ) : location.pathname.startsWith("/mark2/shaolin-scrolls") ? (
     <ScrollFixture />
   ) : location.pathname === "/shaolin" ||
-    allPosts.some((p) => p.url === location.pathname) ||
+    reviewStory(location.pathname) ||
     location.pathname === "/shaolin/tags" ||
     location.pathname.startsWith("/shaolin/tags/archive-tag") ||
     location.pathname.startsWith("/shaolin/archive-post") ? (

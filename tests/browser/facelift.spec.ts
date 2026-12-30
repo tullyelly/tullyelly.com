@@ -63,6 +63,7 @@ test.beforeAll(async () => {
         summary,
         tags,
         personTagUsages,
+        clanTagUsages,
         resolvedAlterEgo,
         passages,
         infinityStone,
@@ -74,6 +75,7 @@ test.beforeAll(async () => {
         summary,
         tags,
         personTagUsages,
+        clanTagUsages,
         resolvedAlterEgo,
         passages,
         infinityStone,
@@ -92,6 +94,8 @@ test.beforeAll(async () => {
             "server-only",
             "@/lib/seo/factories",
             "@/lib/tags-server",
+            "@/lib/identity-server",
+            "@/lib/collection-motivations",
             "@/lib/tag-aliases-server",
             "@/lib/menu/getMenu",
             "@/lib/blog",
@@ -1427,6 +1431,122 @@ for (const width of [390, 1440]) {
     });
   });
 }
+
+for (const width of [390, 1366])
+  test.describe("Connected search " + width, () => {
+    test.use({
+      hasTouch: width === 390,
+      viewport: { width, height: width === 390 ? 844 : 768 },
+    });
+    test("verified subjects, related stories and return", async ({
+      page,
+    }, info) => {
+      test.setTimeout(100000);
+      await page.addInitScript(() =>
+        sessionStorage.setItem("connected-review", "1"),
+      );
+      await mount(page, "search");
+      await page.route("**/api/search/suggestions", (route) =>
+        route.fulfill({
+          json: {
+            items: [
+              {
+                title: "Giannis Antetokounmpo",
+                detail: "CardAttack · Homie",
+                href: "/cardattack/homies/freak",
+              },
+            ],
+          },
+        }),
+      );
+      const trigger = page.getByTestId(
+        width === 390 ? "nav-mobile-search" : "nav-desktop-search",
+      );
+      if (width === 390) await trigger.tap();
+      else await trigger.click();
+      const input = page.getByPlaceholder(/find a page/i);
+      await input.fill("Greek Freak");
+      await expect(page.getByText("Giannis Antetokounmpo")).toBeVisible();
+      await input.press("ArrowDown");
+      await input.press("Enter");
+      await expect(
+        page.getByText("Via #bucks-n-six", { exact: true }),
+      ).toBeVisible();
+      const group = page.getByRole("link", {
+        name: "Milwaukee Bucks",
+        exact: true,
+      });
+      if (width === 390) await group.tap();
+      else await group.press("Enter");
+      await expect(
+        page.getByText("Direct #bucks-n-six", { exact: true }),
+      ).toBeVisible();
+      const lost = page.getByRole("link", { name: "lost", exact: true });
+      await lost.scrollIntoViewIfNeeded();
+      const profileY = await page.evaluate(() => window.scrollY);
+      await lost.press("Enter");
+      await expect(page).toHaveURL(/shaolin\/lost$/);
+      await page.goBack();
+      await expect(lost).toBeFocused();
+      await expect
+        .poll(() =>
+          page.evaluate((y) => Math.abs(window.scrollY - y), profileY),
+        )
+        .toBeLessThan(5);
+      await page.goForward();
+      await expect(page).toHaveURL(/shaolin\/lost$/);
+      await page.goto("http://directory.test/search?q=Giannis&related=only");
+      await expect(page.getByText(/Via Milwaukee Bucks/).first()).toBeVisible();
+      await expect(
+        page.locator('[data-result-key="/shaolin/lost"]'),
+      ).toHaveCount(1);
+      const search = page.getByRole("searchbox", { name: "Search tullyelly" });
+      await search.fill("Giannis Bucks");
+      await search.press("Enter");
+      await expect(page.getByText("20 shared Chronicles")).toBeVisible();
+      await page.getByLabel("Chronicle alter ego").selectOption("cardattack");
+      await page.getByLabel("From", { exact: true }).fill("2000-01-01");
+      await page.getByRole("button", { name: "Apply filters" }).click();
+      await expect(
+        page.getByRole("link", { name: "Remove alter ego cardattack" }),
+      ).toBeVisible();
+      await page.reload();
+      const jump = page.getByRole("link", { name: /Jump to section/ }).first();
+      await expect(jump).toBeVisible();
+      const href = await jump.getAttribute("href");
+      expect(href).toMatch(/#release-section-\d+$/);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await page.screenshot({
+        path: info.outputPath("filters-" + width + ".png"),
+      });
+      await jump.focus();
+      await jump.scrollIntoViewIfNeeded();
+      await page.screenshot({
+        path: info.outputPath("joint-" + width + ".png"),
+      });
+      const resultsY = await page.evaluate(() => window.scrollY);
+      await page.route("http://directory.test/search?**", async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 250));
+        await route.fallback();
+      });
+      await jump.press("Enter");
+      await expect(page).toHaveURL("http://directory.test" + href);
+      await expect(page.locator("#" + href!.split("#")[1])).toBeInViewport();
+      await page.goBack();
+      await expect(jump).toBeFocused();
+      await expect
+        .poll(() =>
+          page.evaluate((y) => Math.abs(window.scrollY - y), resultsY),
+        )
+        .toBeLessThan(5);
+      await page.getByRole("link", { name: "Reset filters" }).click();
+      await expect(page).not.toHaveURL(/ego=/);
+    });
+  });
 
 for (const phone of [true, false]) {
   test.describe("shortcuts " + (phone ? "phone" : "desktop"), () => {

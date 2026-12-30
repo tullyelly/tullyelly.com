@@ -93,3 +93,33 @@ test.each(["serve", "birthday/serve"])(
     ]);
   },
 );
+
+test("indexes literal identity coordinates only in visible content", () => {
+  const person = {
+    type: "mdxJsxTextElement",
+    name: "PersonTag",
+    attributes: [
+      { name: "tag", value: "freak" },
+      { name: "displayName", value: "our boi" },
+    ],
+  };
+  expect(
+    inferPassages({
+      children: [
+        {
+          ...section,
+          children: [
+            person,
+            {
+              ...person,
+              attributes: [
+                ...person.attributes,
+                { name: "hidden", value: "true" },
+              ],
+            },
+          ],
+        },
+      ],
+    }).subjects,
+  ).toEqual([{ slug: "freak", label: "our boi", ordinal: 1 }]);
+});
