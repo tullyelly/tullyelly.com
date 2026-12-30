@@ -1,3 +1,5 @@
+import { listTcdbTradesFromDb } from "@/lib/tcdb-trade-db";
+import { listTcdbTradePartnersFromDb } from "@/lib/tcdb-trade-partners-db";
 import "server-only";
 import { isNextBuild } from "@/lib/env";
 import {
@@ -39,7 +41,33 @@ async function sets() {
   });
 }
 
+async function trades() {
+  return (await listTcdbTradesFromDb()).map((t) =>
+    record(
+      "Trade",
+      "TCDb " + t.tradeId,
+      "/cardattack/tcdb-trades/" + encodeURIComponent(t.tradeId),
+      t.partner + " · " + t.status,
+      [t.tradeId],
+      t.startDate,
+    ),
+  );
+}
+async function partners() {
+  return (await listTcdbTradePartnersFromDb()).map((p) =>
+    record(
+      "Trade partner",
+      p.tcdbUsername,
+      "/cardattack/tcdb-trade-partners/" + p.id,
+      p.tradeCount + " trades",
+      [],
+      p.latestTradeDate,
+    ),
+  );
+}
 const sources: [string, () => Promise<SiteSearchDocument[]>][] = [
+  ["/cardattack/tcdb-trades", trades],
+  ["/cardattack/tcdb-trade-partners", partners],
   ["/cardattack/set-collector", sets],
 ];
 

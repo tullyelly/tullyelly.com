@@ -28,3 +28,30 @@ test("scope, unknown progress, zero and partial results", async () => {
   expect(await publicRecords(visible, failed)).toEqual([]);
   expect(failed).toHaveBeenCalledTimes(1);
 });
+jest.mock("@/lib/tcdb-trade-db", () => ({
+  listTcdbTradesFromDb: async () =>
+    ["880998", "910272", "abc-3"].map((tradeId) => ({
+      tradeId,
+      partner: "Mike",
+      status: "Completed",
+      cityState: "secret",
+    })),
+}));
+jest.mock("@/lib/tcdb-trade-partners-db", () => ({
+  listTcdbTradePartnersFromDb: async () => [
+    { id: 3, tcdbUsername: "Mike", tradeCount: 3 },
+  ],
+}));
+test("public trade references and partner remain distinct", async () => {
+  const rows = await publicRecords(
+    new Set(["/cardattack/tcdb-trades", "/cardattack/tcdb-trade-partners"]),
+    jest.fn(),
+  );
+  expect(rows.map((r) => r.href.split("/").pop())).toEqual([
+    "880998",
+    "910272",
+    "abc-3",
+    "3",
+  ]);
+  expect(JSON.stringify(rows)).not.toContain("secret");
+});
