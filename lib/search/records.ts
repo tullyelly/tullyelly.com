@@ -1,3 +1,6 @@
+import { listReviewSummaries } from "@/lib/review-content";
+import { getPublishedPosts } from "@/lib/blog";
+import { getVolleyballTournamentListSummaries } from "@/lib/volleyball-tournament-db";
 import { appearanceTitle, collectCrateAppearances } from "@/lib/music/crates";
 import { listBricksSummaries } from "@/lib/bricks-content";
 import { listLcsSummaries } from "@/lib/lcs-content";
@@ -105,12 +108,54 @@ async function offices() {
     ),
   );
 }
+function reviews(
+  kind: Parameters<typeof listReviewSummaries>[0],
+  label: string,
+  path: string,
+) {
+  return async () =>
+    (await listReviewSummaries(kind, getPublishedPosts())).map((r) =>
+      record(
+        label,
+        r.name,
+        path + "/" + encodeURIComponent(r.externalId),
+        r.visitCount === 1 ? "1 review" : r.visitCount + " reviews",
+        [],
+        r.latestPostDate,
+      ),
+    );
+}
+async function events() {
+  return (await getVolleyballTournamentListSummaries()).map((t) =>
+    record(
+      "Volleyball",
+      t.tournamentName,
+      "/unclejimmy/squad/volleyball/" + encodeURIComponent(t.tournamentId),
+      t.overallRecord,
+      [],
+      t.latestTournamentDate,
+    ),
+  );
+}
 const sources: [string, () => Promise<SiteSearchDocument[]>][] = [
   ["/cardattack/tcdb-trades", trades],
   ["/cardattack/tcdb-trade-partners", partners],
   ["/unclejimmy/bricks", builds],
   ["/cardattack/lcs", shops],
   ["/cardattack/usps", offices],
+  ["/unclejimmy/squad/volleyball", events],
+  [
+    "/unclejimmy/table-schema",
+    reviews("table-schema", "Restaurant", "/unclejimmy/table-schema"),
+  ],
+  [
+    "/unclejimmy/golden-age",
+    reviews("golden-age", "Golden Age", "/unclejimmy/golden-age"),
+  ],
+  [
+    "/unclejimmy/call-a-save-point",
+    reviews("save-point", "Game", "/unclejimmy/call-a-save-point"),
+  ],
   ["/cardattack/set-collector", sets],
 ];
 

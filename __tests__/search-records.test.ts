@@ -109,3 +109,25 @@ test("Crates retains published sources and omits provider URLs", () => {
   expect(rows[1].title).toBe("Music appearance");
   expect(JSON.stringify(rows)).not.toContain("tracking");
 });
+jest.mock("@/lib/blog", () => ({ getPublishedPosts: () => [] }));
+jest.mock("@/lib/review-content", () => ({
+  listReviewSummaries: async () => [
+    { externalId: "34", name: "GTA VI", visitCount: 2 },
+  ],
+}));
+jest.mock("@/lib/volleyball-tournament-db", () => ({
+  getVolleyballTournamentListSummaries: async () => [
+    { tournamentId: "22", tournamentName: "Open", roster: "hidden" },
+  ],
+}));
+test("reviews and events have directory targets without invented sections", async () => {
+  const rows = await publicRecords(
+    new Set(["/unclejimmy/squad/volleyball", "/unclejimmy/call-a-save-point"]),
+    jest.fn(),
+  );
+  expect(rows.map((r) => r.href)).toEqual([
+    "/unclejimmy/squad/volleyball/22",
+    "/unclejimmy/call-a-save-point/34",
+  ]);
+  expect(JSON.stringify(rows)).not.toContain("hidden");
+});
