@@ -40,6 +40,7 @@ export type SiteSearchDocument = {
   date?: string;
   infinityStone?: boolean;
   persona?: string;
+  personas?: string[];
   external?: boolean;
   target?: "_self" | "_blank";
 };
@@ -112,6 +113,14 @@ function buildChronicleDocuments(
       ],
       category: "Chronicle",
       persona: post.resolvedAlterEgo,
+      personas: [
+        ...new Set([
+          post.resolvedAlterEgo,
+          ...((post.passages as Passages | undefined)?.sections ?? []).map(
+            (s) => s.persona,
+          ),
+        ]),
+      ],
     }));
 }
 

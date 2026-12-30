@@ -192,3 +192,38 @@ test("record totals and filtering keep two recordings from the same source", asy
     screen.getByText(/Counts include available matches only/),
   ).toBeVisible();
 });
+
+test("removing a refinement resets stale paging, retains date and drops unrelated input", async () => {
+  mockSearchSite.mockResolvedValue({
+    identities: [],
+    results: [
+      {
+        type: "chronicle",
+        id: "one",
+        title: "Mixed",
+        href: "/shaolin/story",
+        date: "2026-01-01",
+        personas: ["unclejimmy", "cardattack"],
+        description: "Story",
+        reason: "Match",
+        keywords: [],
+      },
+    ],
+  });
+  render(
+    await SearchPage({
+      searchParams: Promise.resolve({
+        q: "mixed",
+        ego: "unclejimmy",
+        from: "2026-01-01",
+        page: "9",
+      }),
+    }),
+  );
+  expect(
+    screen.getByRole("link", { name: "Remove ego unclejimmy" }),
+  ).toHaveAttribute("href", "/search?q=mixed&from=2026-01-01");
+  expect(screen.getByLabelText("Chronicle alter ego")).toHaveValue(
+    "unclejimmy",
+  );
+});
