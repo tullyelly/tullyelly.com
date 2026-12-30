@@ -512,6 +512,54 @@
     "sha256": "4ee9da5238155afe43f11e4fb2dff70b131afa057d456291aecca7151340c04b"
   },
   {
+    "src": "/images/optimus/agents/3-stars/3-stars-0.webp",
+    "key": "images/optimus/agents/3-stars/3-stars-0.2e4ad94ee527917b1b64c86ace9cb9f4fb5e7a02feee1bf38a00a6e7ded5c0c7.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 548506,
+    "sha256": "2e4ad94ee527917b1b64c86ace9cb9f4fb5e7a02feee1bf38a00a6e7ded5c0c7"
+  },
+  {
+    "src": "/images/optimus/agents/3-stars/3-stars-1.webp",
+    "key": "images/optimus/agents/3-stars/3-stars-1.5cf1f5e3372297b2f5d1356dc0b0c7c4dd0dca022ac6b4c2da3a57140696774b.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 431068,
+    "sha256": "5cf1f5e3372297b2f5d1356dc0b0c7c4dd0dca022ac6b4c2da3a57140696774b"
+  },
+  {
+    "src": "/images/optimus/agents/creeper.webp",
+    "key": "images/optimus/agents/creeper.204b7ce30f516f990c706eb3bdcdda30091fcfd1a362cbc5ec58eac345ae3662.webp",
+    "width": 472,
+    "height": 964,
+    "bytes": 24652,
+    "sha256": "204b7ce30f516f990c706eb3bdcdda30091fcfd1a362cbc5ec58eac345ae3662"
+  },
+  {
+    "src": "/images/optimus/agents/great-lakes/great-lakes-0.webp",
+    "key": "images/optimus/agents/great-lakes/great-lakes-0.4f29d13f1bf773cd2a3329e67588fe5b95be979e636e2502783e80b9a3a9b049.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 458380,
+    "sha256": "4f29d13f1bf773cd2a3329e67588fe5b95be979e636e2502783e80b9a3a9b049"
+  },
+  {
+    "src": "/images/optimus/agents/great-lakes/great-lakes-1.webp",
+    "key": "images/optimus/agents/great-lakes/great-lakes-1.9e66b1cb15c80ee25574ec55cbdd6a72765481d21ca6b6d126cd6700639f19fe.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 315182,
+    "sha256": "9e66b1cb15c80ee25574ec55cbdd6a72765481d21ca6b6d126cd6700639f19fe"
+  },
+  {
+    "src": "/images/optimus/agents/sticker.webp",
+    "key": "images/optimus/agents/sticker.d22854d1659856cacc9603782f43f0cc3b0b325330f081debe3eb69f993213bf.webp",
+    "width": 1920,
+    "height": 1446,
+    "bytes": 422794,
+    "sha256": "d22854d1659856cacc9603782f43f0cc3b0b325330f081debe3eb69f993213bf"
+  },
+  {
     "src": "/images/optimus/air-france/946574/1-946574.webp",
     "key": "images/optimus/air-france/946574/1-946574.a70f0c7ca9f482bcc8685f9f051a519a52a02c06433b688363d0402023ec9857.webp",
     "width": 1920,
