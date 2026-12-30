@@ -3,7 +3,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ChevronRight, ExternalLink } from "lucide-react";
-import { analytics } from "@/lib/analytics";
+import { ExploreSelection } from "./useExploreMeasurement";
 import { destinationCopy } from "@/lib/menu/destination-copy";
 import {
   exploreContext,
@@ -34,6 +34,7 @@ export function Chronicles({ menu }: { menu: ExploreMenu }) {
   );
 }
 export function Shortcuts({ close }: { close: () => void }) {
+  const select = React.useContext(ExploreSelection);
   const state = React.useContext(Pins);
   const pins = state?.pins ?? [];
   const recent = state?.recent ?? [];
@@ -75,7 +76,18 @@ export function Shortcuts({ close }: { close: () => void }) {
               )}
               href={link.href}
               aria-description={link.hint}
-              onClick={close}
+              onClick={(e) => {
+                if (
+                  e.metaKey ||
+                  e.ctrlKey ||
+                  e.altKey ||
+                  e.shiftKey ||
+                  e.button !== 0
+                )
+                  return;
+                select(favorite ? "favorite" : "recent");
+                close();
+              }}
             >
               <DestinationLabel hint={link.hint}>{link.label}</DestinationLabel>
             </Link>
@@ -130,12 +142,10 @@ export function Destinations({
   menu,
   topic,
   close,
-  mobile = false,
 }: {
   menu: ExploreMenu;
   topic?: Topic;
   close: () => void;
-  mobile?: boolean;
 }) {
   const path = usePathname() ?? "/";
   const query = useSearchParams()?.toString();
@@ -148,7 +158,12 @@ export function Destinations({
       ...shortcuts.pins,
       ...shortcuts.recent,
     ]);
-  function click(e: React.MouseEvent<HTMLAnchorElement>, link: Destination) {
+  const select = React.useContext(ExploreSelection);
+  function click(
+    e: React.MouseEvent<HTMLAnchorElement>,
+    link: Destination,
+    suggested: boolean,
+  ) {
     if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.button !== 0)
       return;
     if (
@@ -156,11 +171,13 @@ export function Destinations({
       isSameRoute(query ? path + "?" + query : path, link.href)
     )
       return handleSameRouteNoop(e, close);
-    analytics.track(mobile ? "menu.mobile.click" : "menu.desktop.click", {
-      path: link.href,
-      featureKey: link.featureKey ?? null,
-      persona: owner,
-    });
+    select(
+      suggested
+        ? "suggestion"
+        : link.kind === "link" && link.href === "/" + owner + "/releases"
+          ? "release"
+          : "directory",
+    );
     close();
   }
   const groups =
@@ -205,7 +222,7 @@ export function Destinations({
                   current === link &&
                     "bg-[color:var(--surface-page)] !underline",
                 )}
-                onClick={(e) => click(e, link)}
+                onClick={(e) => click(e, link, !!suggested)}
               >
                 <DestinationLabel hint={suggested ?? hint}>
                   {link.label}

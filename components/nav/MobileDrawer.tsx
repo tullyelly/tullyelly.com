@@ -11,7 +11,10 @@ import {
   SheetTitle,
   SheetDescription,
 } from "@/components/ui/sheet";
-import { analytics } from "@/lib/analytics";
+import {
+  ExploreSelection,
+  useExploreMeasurement,
+} from "./useExploreMeasurement";
 import { sanitizeCallback } from "@/lib/auth/sanitizeCallback";
 import { exploreContext, type ExploreMenu } from "@/lib/menu/explore";
 import { ExplorePins } from "./ExplorePins";
@@ -116,7 +119,7 @@ function DrillDown({ menu, close }: { menu: ExploreMenu; close: () => void }) {
       >
         <Shortcuts close={close} />
         <Topics menu={menu} onSelect={(s) => setSelected(s.persona)} />
-        <Destinations mobile menu={menu} close={close} />
+        <Destinations menu={menu} close={close} />
         <Account close={close} />
       </div>
       {topic && (
@@ -125,7 +128,7 @@ function DrillDown({ menu, close }: { menu: ExploreMenu; close: () => void }) {
             {topic.title}
             <span className="block text-sm font-normal">{topic.persona}</span>
           </h2>
-          <Destinations mobile menu={menu} topic={topic} close={close} />
+          <Destinations menu={menu} topic={topic} close={close} />
         </div>
       )}
     </>
@@ -136,6 +139,7 @@ export default function MobileDrawer({ open, onOpenChange, menu }: Props) {
   const { registerCloseHandler } = useNavController();
   const { open: search } = useCommandMenu();
   const close = React.useCallback(() => onOpenChange(false), [onOpenChange]);
+  const select = useExploreMeasurement("mobile", open, search);
   const route = usePathname() + "?" + useSearchParams()?.toString();
   const last = React.useRef(route);
   React.useEffect(() => {
@@ -148,12 +152,11 @@ export default function MobileDrawer({ open, onOpenChange, menu }: Props) {
   );
   React.useEffect(() => {
     if (!open) return;
-    analytics.track("menu.mobile.open", { state: "open" });
+
     const media = window.matchMedia?.("(min-width: 1024px)");
     media?.addEventListener?.("change", close);
     return () => {
       media?.removeEventListener?.("change", close);
-      analytics.track("menu.mobile.open", { state: "closed" });
     };
   }, [open, close]);
   return (
@@ -173,9 +176,11 @@ export default function MobileDrawer({ open, onOpenChange, menu }: Props) {
         overlayClassName="bg-black/45 backdrop-blur-sm"
         className="z-[80] flex max-h-[92dvh] flex-col gap-0 rounded-t-2xl bg-white p-0 text-[color:var(--ink)]"
       >
-        <ExplorePins menu={menu}>
-          <DrillDown menu={menu} close={close} />
-        </ExplorePins>
+        <ExploreSelection.Provider value={select}>
+          <ExplorePins menu={menu}>
+            <DrillDown menu={menu} close={close} />
+          </ExplorePins>
+        </ExploreSelection.Provider>
       </SheetContent>
     </Sheet>
   );

@@ -233,3 +233,26 @@ story or a failed check. Reopen Explore after refreshing the page. If changes
 do not persist, check browser storage permissions or private browsing settings.
 Other tabs in the same profile observe storage changes. Clearing browser site
 data removes both lists and can also sign you out.
+
+## Evaluating Explore with fixtures
+
+Use `npm run test:components -- vitest/nav.analytics.test.tsx` with the injected
+recorder and the opt-in flag enabled only inside the test. Explore emits only surface, state and a coarse selection type to that
+recorder. It bypasses global analytics stubs and providers. No path, title,
+query, account, history or profile identifier belongs in these events.
+Command search measurement is separate.
+
+Count one open when the overlay becomes visible. Divide selections, handoffs
+to Search and dismissals without selection by opens on each surface. A click
+or Enter activation counts once. Exclude modified clicks, same-route no-ops,
+topic switches and pin controls from selections. A close without selection
+or Search counts as dismissal. Report incomplete runs separately. A selection
+does not establish arrival. Verify the resulting URL and page content in the
+fixture. Pageviews alone cannot establish a successful menu journey.
+
+For each layout repeat the same task with empty storage and with a saved
+favorite. Count deliberate activations from the closed menu to arrival,
+including wrong topics, backtracks and any search handoff. Compare the same
+starting route across versions. Keep topic order and placement stable unless
+repeatable evidence shows an improvement. These scripted checks cannot
+estimate visitor preferences or real-world completion rates.

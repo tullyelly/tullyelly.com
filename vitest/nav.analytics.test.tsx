@@ -13,6 +13,7 @@ import {
 } from "vitest";
 import {
   render,
+  renderHook,
   screen,
   fireEvent,
   waitFor,
@@ -127,6 +128,7 @@ describe("navigation analytics instrumentation", () => {
   let events: Recorded[];
 
   beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_ANALYTICS_ENABLED", "1");
     events = [];
     setAnalyticsRecorder((event) => {
       events.push(event);
@@ -136,11 +138,53 @@ describe("navigation analytics instrumentation", () => {
   });
 
   afterEach(() => {
+    vi.unstubAllEnvs();
     setAnalyticsRecorder(null);
     events = [];
     cleanup();
   });
 
+  it("stays silent when the flag is off even with an injected recorder", async () => {
+    vi.stubEnv("NEXT_PUBLIC_ANALYTICS_ENABLED", "0");
+    const { recordExplore } = await import("@/lib/analytics");
+    recordExplore("desktop", "open");
+    recordExplore("mobile", "select", "recent");
+    expect(events).toEqual([]);
+  });
+  it("terminates each open once and ignores global instrumentation", async () => {
+    const { useExploreMeasurement } =
+      await import("@/components/nav/useExploreMeasurement");
+    const { result, rerender } = renderHook(
+      ({ open, search }) => useExploreMeasurement("mobile", open, search),
+      { initialProps: { open: true, search: false } },
+    );
+    rerender({ open: true, search: false });
+    rerender({ open: false, search: true });
+    rerender({ open: true, search: false });
+    rerender({ open: false, search: false });
+    rerender({ open: true, search: false });
+    result.current("favorite");
+    result.current("favorite");
+    rerender({ open: false, search: false });
+    expect(events.map((e) => e.props)).toEqual([
+      { state: "open" },
+      { state: "search" },
+      { state: "open" },
+      { state: "dismiss" },
+      { state: "open" },
+      { state: "select", choice: "favorite" },
+    ]);
+    setAnalyticsRecorder(null);
+    const record = vi.fn();
+    vi.stubGlobal("__analytics", { record });
+    try {
+      rerender({ open: true, search: false });
+      result.current("recent");
+      expect(record).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it("tracks desktop menu open and click, with accessible markup", async () => {
     const { container } = render(
       <Wrapper>
@@ -174,11 +218,14 @@ describe("navigation analytics instrumentation", () => {
         events.some(
           (event) =>
             event.name === "menu.desktop.click" &&
-            event.props.path === "/menu-test/target",
+            event.props.choice === "directory",
         ),
       ).toBe(true);
     });
 
+    expect(
+      events.filter((e) => e.name.endsWith(".click")).map((e) => e.props),
+    ).toEqual([{ state: "select", choice: "directory" }]);
     const results = await axe(container);
     expect(results).toHaveNoViolations();
   });
@@ -217,11 +264,14 @@ describe("navigation analytics instrumentation", () => {
         events.some(
           (event) =>
             event.name === "menu.mobile.click" &&
-            event.props.path === "/menu-test/target",
+            event.props.choice === "directory",
         ),
       ).toBe(true);
     });
 
+    expect(
+      events.filter((e) => e.name.endsWith(".click")).map((e) => e.props),
+    ).toEqual([{ state: "select", choice: "directory" }]);
     const results = await axe(container);
     expect(results).toHaveNoViolations();
   });

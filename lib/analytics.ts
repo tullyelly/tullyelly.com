@@ -85,3 +85,28 @@ export const analytics: Analytics = {
     // no-op fallback
   },
 };
+
+// Local evaluation only. Never fall through to a global stub or live provider.
+export function recordExplore(
+  surface: "desktop" | "mobile",
+  action: "open" | "dismiss" | "search" | "select",
+  choice?: "directory" | "release" | "suggestion" | "favorite" | "recent",
+) {
+  if (!recorder || process.env.NEXT_PUBLIC_ANALYTICS_ENABLED !== "1") return;
+  const name =
+    surface === "desktop"
+      ? action === "select"
+        ? "menu.desktop.click"
+        : "menu.desktop.open"
+      : action === "select"
+        ? "menu.mobile.click"
+        : "menu.mobile.open";
+  try {
+    recorder({
+      name,
+      props: choice ? { state: action, choice } : { state: action },
+    });
+  } catch {
+    /* Measurement cannot interrupt navigation. */
+  }
+}
