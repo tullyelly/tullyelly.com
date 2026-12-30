@@ -1,5 +1,7 @@
 # Shared repository skills
 
+For “log two stops yesterday” or “show what I still need to write up”, use [experience capture](../.agents/skills/experience-capture/SKILL.md). New collection operations are not active.
+
 Start at [AGENTS.md](../AGENTS.md), then read the one relevant skill and its
 required guide. This repository is the authoritative workflow source for
 ChatGPT, Owen and Cipher. Skills are readable Markdown; GitHub access does not

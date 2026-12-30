@@ -72,6 +72,8 @@ type ReleaseSectionBaseProps = {
   tournamentDate?: string;
   lcsDate?: string;
   bricksDate?: string;
+  /** Stable structured link, never a selector or permission. */
+  experienceId?: string;
   guestMage?: string;
   /** Assigned by the full chronicle renderer from source order. */
   sectionOrdinal?: number;

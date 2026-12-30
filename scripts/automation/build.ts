@@ -1,3 +1,4 @@
+import { installedProfile } from "./profiles";
 /** Offline bundle preparation only. No secret, database connection or installation. */
 import { routinePolicies } from "./sql-source";
 import { build } from "esbuild";
@@ -10,16 +11,18 @@ const sha = (b: string | Buffer) =>
   createHash("sha256").update(b).digest("hex");
 async function main() {
   const args = process.argv.slice(2);
-  const domain =
+  const {
+    domain,
+    runner,
+    migrations: sqlPaths,
+    routines,
+  } = installedProfile(
     args.length === 0
       ? "bricks"
-      : args.length === 2 && args[0] === "--domain" && args[1] === "cardattack"
-        ? "cardattack"
-        : null;
-  if (!domain)
-    throw new Error(
-      "Only the fixed Bricks/CardAttack build profiles are supported",
-    );
+      : args.length === 2 && args[0] === "--domain"
+        ? args[1]
+        : null,
+  );
   const modulesRoot = realpathSync("node_modules");
   const dependency = (path: string) => {
     try {
@@ -32,11 +35,7 @@ async function main() {
   const output = `.cache/${domain}-artifact`;
   await mkdir(output, { recursive: true });
   await build({
-    entryPoints: [
-      domain === "bricks"
-        ? "scripts/automation/protected-runner.ts"
-        : "scripts/automation/cardattack-runner.ts",
-    ],
+    entryPoints: [runner],
     outfile: `${output}/runner.cjs`,
     bundle: true,
     platform: "node",
@@ -50,18 +49,11 @@ async function main() {
       JSON.stringify(r.metafile, null, 2),
     ),
   );
-  const sqlPaths =
-    domain === "bricks"
-      ? [
-          "db/migrations/105_bricks_automation_boundary.sql",
-          "db/migrations/106_bricks_application_policy.sql",
-        ]
-      : ["db/migrations/109_cardattack_membership_boundary.sql"];
   const sql = (
     await Promise.all(sqlPaths.map((path) => readFile(path, "utf8")))
   ).join("\n");
   const functions = routinePolicies(sql, domain);
-  if (functions.length !== (domain === "bricks" ? 7 : 8))
+  if (functions.length !== routines)
     throw new Error("Unexpected reviewed function surface");
   const pins = JSON.parse(
     await readFile("deployment/bricks/host-pins.json", "utf8"),
