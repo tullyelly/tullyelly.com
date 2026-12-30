@@ -102,7 +102,7 @@ describe("lcs db helpers", () => {
       TemplateStringsArray,
       unknown[],
     ];
-    expect(values).toEqual([]);
+    expect(values).toEqual([null]);
   });
 
   it("returns a normalized summary by local card shop slug", async () => {
@@ -120,16 +120,16 @@ describe("lcs db helpers", () => {
       },
     ]);
 
-    await expect(getLcsSummaryFromDb(" /Indy Card Exchange/ ")).resolves.toEqual(
-      {
-        slug: "indy-card-exchange",
-        name: "Indy Card Exchange",
-        rating: 9,
-        firstVisitDate: "2026-02-14",
-        latestVisitDate: "2026-03-01",
-        visitCount: 2,
-      },
-    );
+    await expect(
+      getLcsSummaryFromDb(" /Indy Card Exchange/ "),
+    ).resolves.toEqual({
+      slug: "indy-card-exchange",
+      name: "Indy Card Exchange",
+      rating: 9,
+      firstVisitDate: "2026-02-14",
+      latestVisitDate: "2026-03-01",
+      visitCount: 2,
+    });
 
     const [, values] = mockSql.mock.calls[0] as [
       TemplateStringsArray,

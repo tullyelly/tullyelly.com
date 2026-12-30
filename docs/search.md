@@ -79,3 +79,85 @@ date, persona and Stone flag. Its children show the reason, matching tag,
 highlighted excerpt and proven section links. Search owns selection, order,
 filters and totals. Literal set and shop slugs are searchable as words. Unpublished
 catalog labels and inferred affiliations are outside the index.
+
+## Public records
+
+Register a public directory path and a request-time summary reader in
+`lib/search/records.ts`. Each reader returns record documents with a canonical
+href, public label, short context and optional aliases and date. Only register
+public routes. Menu visibility further narrows scope. Set Collector reads its
+summary list once and preserves unknown progress separately from zero.
+
+Contentlayer adds visible ScrollAmendment text, literal release IDs, local
+Chronicle image alternatives and explicit carousel descriptions to the original
+passage. Rebuild after the Optimus catalog changes. Missing images, external
+media, dynamic attributes and generated names provide no text. No static
+app page.mdx files exist in this revision. Keep future routes out until their
+publication rules and canonical menu destinations are verified. Public Shaolin
+Scrolls use the latest 500 directory summaries by version, with dated releases
+linked by ID. Persona feed prose stays with its source Chronicle.
+
+## Find anything (WU-1559)
+
+All directories below are public. An absent directory in the current server
+menu disables that reader. Never register a protected reader without first
+checking its server permission. Request results never populate a global cache.
+Only immutable post coordinates and normalized prose are reused. A rejected
+reader leaves other matches available and marks counts incomplete. Search
+reads summaries in parallel with a 2,001-row limit per collection, returns at
+most 2,000 and reports truncation. Dated Scrolls have a separate 500-row window.
+No per-result lookups or history reads run. The suggestion endpoint sends at
+most three record labels, links and categories alongside stories and identities.
+
+| Source                               | Public fields and evidence                                       | Destination                            |
+| ------------------------------------ | ---------------------------------------------------------------- | -------------------------------------- |
+| Set Collector                        | year, name, manufacturer, slug and known progress                | existing set slug                      |
+| TCDb trades and partners             | reference, handle, date, status or count                         | encoded reference or partner ID        |
+| Bricks                               | public LEGO ID, name, tag and last build                         | LEGO detail                            |
+| LCS and USPS                         | shop or city, state and latest visit                             | shop or city slug                      |
+| Crates                               | published song, album, playlist and resolved artist display name | source Chronicle per appearance        |
+| Table Schema, Golden Age, Save Point | published review subject, external ID and grouped visits         | owning review directory detail         |
+| Volleyball                           | tournament name, record and latest date                          | tournament key                         |
+| Shaolin Scrolls                      | dated name, label, version and ID                                | Scroll detail                          |
+| Amendments and photos                | public authored wording only                                     | parent Chronicle and supported section |
+
+Review summaries come from published content. Database-only corrections to
+those summaries and unsupported locations are outside that projection. For
+reviews and volleyball the public record must match the source ID and a unique
+body offset must prove the original ordinal for a jump. Other section references
+use the validated MDX attribute. Crates uses source links until a playable target
+is available. No provider call, roster, address, private note or embed is needed.
+
+### Fixture measurements
+
+Run `DOJO_BENCH=1 SKIP_DB=true npm run test:prepared -- --runInBand site-search.test`.
+These are in-process runs on 433 posts with other checks running. Each pass uses
+the same thirteen queries. First pass and median of three later passes are in
+milliseconds. Bytes measure first-five title and href JSON for 880998.
+
+| Fixture                                             | First | Warm | Bytes | Trade reads per query |
+| --------------------------------------------------- | ----: | ---: | ----: | --------------------: |
+| Four menu links                                     |   244 |  155 |    85 |                     0 |
+| 250 synthetic trades, Crates and three review types |   287 |  263 |   149 |                     1 |
+| Same with trade reader rejecting                    |   225 |  261 |    85 |                     1 |
+
+The original WU-1558 warm pass above took 113 ms. The expanded fixture costs
+about 20 ms per warm query before network or database time. Exact 880998 moves
+from lost to the trade itself, retaining lost once with its fourth section.
+When the reader fails, lost leads again. Verify real latency against the
+deployed data before deciding whether further optimization is needed.
+
+### Owner acceptance
+
+- Open 880998 by keyboard, go Back, jump to lost section 4, then return again.
+  Compare [phone](evidence/wu-1559/trade-390.png) and
+  [desktop](evidence/wu-1559/trade-1440.png) with the
+  [phone return](evidence/wu-1559/back-390.png) and
+  [desktop return](evidence/wu-1559/back-1440.png). Partner and date are fixtures.
+- Try 910272, 30732, Cardboard Legacy and 2001 Upper Deck. Check Records,
+  Chronicles, sorting and Back on both screen sizes.
+- Check DOOM, vomitspit, mm..food, GTA VI, a tournament and a release version.
+  Verify no duplicate story links within Chronicles and no invented music anchors.
+- Check a caption-only phrase in an opted-in gallery and compare the trade view.
+  No existing gallery was bulk edited. Confirm restricted and unavailable
+  sources do not remove unrelated public results.

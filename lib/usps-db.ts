@@ -86,6 +86,7 @@ function shouldSkipUspsDb(): boolean {
 async function withUspsDbFallback<T>(
   query: () => Promise<T>,
   fallback: T,
+  propagateFailure = false,
 ): Promise<T> {
   if (shouldSkipUspsDb()) {
     return fallback;
@@ -93,7 +94,8 @@ async function withUspsDbFallback<T>(
 
   try {
     return await query();
-  } catch {
+  } catch (error) {
+    if (propagateFailure) throw error;
     return fallback;
   }
 }
@@ -113,9 +115,13 @@ function toUspsSummary(row: UspsSummaryRow): UspsSummary {
   };
 }
 
-export async function listUspsSummariesFromDb(): Promise<UspsSummary[]> {
-  return withUspsDbFallback(async () => {
-    const rows = await sql<UspsSummaryRow>`
+export async function listUspsSummariesFromDb(options?: {
+  limit: number;
+  propagateFailure?: boolean;
+}): Promise<UspsSummary[]> {
+  return withUspsDbFallback(
+    async () => {
+      const rows = await sql<UspsSummaryRow>`
       SELECT
         header.city_slug,
         header.city_name,
@@ -138,10 +144,14 @@ export async function listUspsSummariesFromDb(): Promise<UspsSummary[]> {
         header.state ASC,
         header.city_name ASC,
         header.city_slug ASC
+      LIMIT ${options?.limit ?? null}
     `;
 
-    return rows.map(toUspsSummary);
-  }, []);
+      return rows.map(toUspsSummary);
+    },
+    [],
+    options?.propagateFailure,
+  );
 }
 
 export async function getUspsSummaryFromDb(

@@ -88,16 +88,19 @@ function mapSummary(row: Row): TcdbTradePartnerSummary {
 
 const summarySelect = sql;
 
-export async function listTcdbTradePartnersFromDb(): Promise<
-  TcdbTradePartnerSummary[]
-> {
+export async function listTcdbTradePartnersFromDb(options?: {
+  limit: number;
+  propagateFailure?: boolean;
+}): Promise<TcdbTradePartnerSummary[]> {
   const rows =
     await summarySelect<Row>`SELECT trade_partner_id, tcdb_username, name, city_state, country,
     trade_count, cards_sent, cards_received, total_cards_exchanged,
     TO_CHAR(first_trade_date, 'YYYY-MM-DD') AS first_trade_date,
     TO_CHAR(latest_trade_date, 'YYYY-MM-DD') AS latest_trade_date, hall_of_fame_count
     FROM dojo.v_tcdb_trade_partner_summary
-    ORDER BY latest_trade_date DESC NULLS LAST, LOWER(tcdb_username)`;
+    ORDER BY latest_trade_date DESC NULLS LAST, LOWER(tcdb_username)
+      LIMIT ${options?.limit ?? null}
+    `;
   return rows.map(mapSummary);
 }
 

@@ -97,6 +97,14 @@ export default function ImageLightbox({
           },
         }}
       />
+      {slides[currentIndex]?.caption && (
+        <p
+          aria-live="polite"
+          className="absolute inset-x-4 bottom-3 z-10 mx-auto w-fit max-w-full break-words rounded bg-black/80 px-3 py-2 text-sm text-white"
+        >
+          {slides[currentIndex].caption}
+        </p>
+      )}
       {multiple && (
         <span className="sr-only" role="status" aria-live="polite">
           Image {currentIndex + 1} of {slides.length}

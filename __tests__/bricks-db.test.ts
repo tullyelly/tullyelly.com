@@ -96,7 +96,7 @@ describe("bricks db helpers", () => {
       TemplateStringsArray,
       unknown[],
     ];
-    expect(values).toEqual(["lego"]);
+    expect(values).toEqual(["lego", null]);
   });
 
   it("returns a normalized bricks summary by subset and lego id", async () => {

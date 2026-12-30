@@ -22,10 +22,13 @@ export function getSetCollectorDetailHref(slug: string | number): string {
   return `/cardattack/set-collector/${encodeURIComponent(normalizedSlug)}`;
 }
 
-export async function listSetCollectorSummaryRows(): Promise<
-  SetCollectorSummaryRow[]
-> {
-  return listSetCollectorSummariesFromDb();
+export async function listSetCollectorSummaryRows(options?: {
+  limit: number;
+  propagateFailure?: boolean;
+}): Promise<SetCollectorSummaryRow[]> {
+  return options
+    ? listSetCollectorSummariesFromDb(options)
+    : listSetCollectorSummariesFromDb();
 }
 
 export async function getSetCollectorSummaryRow(

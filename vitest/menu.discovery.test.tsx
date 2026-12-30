@@ -35,6 +35,13 @@ vi.mock("@/lib/escape-hatches", () => ({
 vi.mock("@/lib/env", () => ({ isNextBuild: () => false }));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock("@/lib/blog", () => ({ getPublishedPosts: () => [] }));
+vi.mock("@/lib/search/records", () => ({
+  publicRecords: async () => [],
+  musicRecords: () => [],
+}));
+vi.mock("@/lib/search/record-passages", () => ({
+  attachRecordPassages: () => {},
+}));
 vi.mock("next-auth/react", () => ({
   useSession: () => ({ data: null, status: "unauthenticated" }),
   signIn: vi.fn(),

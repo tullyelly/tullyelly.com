@@ -1,4 +1,6 @@
 import "server-only";
+import { attachRecordPassages } from "./record-passages";
+import { publicRecords, musicRecords } from "./records";
 import type { Passages } from "../chronicle-passages";
 import { findPassages } from "./passages";
 import { normalize, scoreFields, correctionFor } from "./matching";
@@ -22,7 +24,7 @@ export const DEFAULT_SITE_SEARCH_LIMIT = Infinity;
 export type SiteSearchDocument = {
   source?: Passages;
   tags?: string[];
-  type: "page" | "chronicle";
+  type: "page" | "chronicle" | "record";
   title: string;
   href: string;
   description: string;
@@ -122,6 +124,14 @@ export function rankSiteSearchDocuments(
       normalizedQuery,
     );
     const score = Math.max(
+      document.type === "record" &&
+        [document.title, ...document.keywords].some(
+          (t) => normalize(t) === normalizedQuery,
+        )
+        ? document.category === "Trade partner"
+          ? 170
+          : 160
+        : 0,
       scoreFields(
         document.title,
         document.keywords,
@@ -137,7 +147,10 @@ export function rankSiteSearchDocuments(
     );
     if (score <= 0) continue;
 
-    const key = canonicalHref(document.href);
+    const key =
+      document.type === "record"
+        ? JSON.stringify([document.category, document.href, document.title])
+        : canonicalHref(document.href);
     const existing = byHref.get(key);
     if (!existing || score > existing.score) {
       byHref.set(key, {
@@ -194,21 +207,22 @@ export async function searchResults(
       .map((page) => canonicalHref(page.href)),
   );
   const stories = buildChronicleDocuments(posts, aliases);
+  const music: SiteSearchDocument[] = [];
   let candidates: SearchIdentity[] = [];
 
   try {
-    candidates = collectIdentities(
-      posts,
-      aliases,
-      await getTagMetadataSnapshot(),
-      visible,
-    );
+    const metadata = await getTagMetadataSnapshot();
+    if (visible.has("/theabbott/crates"))
+      music.push(...musicRecords(posts, metadata));
+    candidates = collectIdentities(posts, aliases, metadata, visible);
   } catch {
     partial = true;
     console.warn("[search] Identity matches unavailable");
   }
   let matches = rankIdentities(candidates, query);
-  const documents = [...pages, ...stories];
+  const records = await publicRecords(visible, () => unavailable([]), posts);
+  if (records.length) attachRecordPassages(stories, posts, records);
+  const documents = [...pages, ...stories, ...music, ...records];
   // A real prose match must not disappear because a similar name exists.
   let correction: string | undefined;
   if (!matches.length && /^[a-z]{5,24}$/.test(normalize(query))) {

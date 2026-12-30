@@ -97,6 +97,15 @@ test.beforeAll(async () => {
             "@/lib/blog",
             "@/lib/db",
             "@/lib/env",
+            "@/lib/set-collector-content",
+            "@/lib/tcdb-trade-db",
+            "@/lib/tcdb-trade-partners-db",
+            "@/lib/bricks-content",
+            "@/lib/lcs-content",
+            "@/lib/usps-content",
+            "@/lib/volleyball-tournament-db",
+            "@/lib/review-content",
+            "@/lib/scrolls",
           ].map((id) => [
             id,
             path.resolve("tests/browser/fixtures/search-data.ts"),
@@ -1399,6 +1408,12 @@ for (const width of [390, 1440]) {
           ).toBeVisible();
         await shot(name);
         if (name === "trade") {
+          const trade = page.getByRole("link", { name: "TCDb 880998" });
+          await expect(trade).toBeVisible();
+          await trade.press("Enter");
+          await expect(page).toHaveURL(/tcdb-trades\/880998$/);
+          await page.goBack();
+          await expect(trade).toBeFocused();
           const jump = page.getByRole("link", {
             name: /Jump to section 4 of lost/,
           });

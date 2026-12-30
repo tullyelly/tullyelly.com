@@ -9,14 +9,17 @@ export async function getTagAliasSnapshot() {
 }
 export async function getMenu() {
   return {
-    tree: ["/cardattack/homies", "/unclejimmy/squads", "/shaolin/tags"].map(
-      (href) => ({
-        kind: "link",
-        id: href,
-        href,
-        label: href.split("/").pop(),
-      }),
-    ),
+    tree: [
+      "/cardattack/tcdb-trades",
+      "/cardattack/homies",
+      "/unclejimmy/squads",
+      "/shaolin/tags",
+    ].map((href) => ({
+      kind: "link",
+      id: href,
+      href,
+      label: href.split("/").pop(),
+    })),
   };
 }
 export async function getTagMetadataSnapshot() {
@@ -53,3 +56,22 @@ export async function getTagMetadataSnapshot() {
 export const isNextBuild = () => false;
 export const sql = async () => [{ href: "/cardattack/homies/freak" }];
 export const makeListGenerateMetadata = () => undefined;
+export const listTcdbTradesFromDb = async () => [
+  {
+    tradeId: "880998",
+    partner: "Fixture partner",
+    status: "Completed",
+    startDate: "2025-04-01",
+  },
+];
+export const getSetCollectorDetailHref = (slug: string) =>
+  "/cardattack/set-collector/" + slug;
+export const listSetCollectorSummaryRows = async () => [];
+export const listTcdbTradePartnersFromDb = listSetCollectorSummaryRows;
+export const listBricksSummaries = listSetCollectorSummaryRows;
+export const listUspsSummaries = listSetCollectorSummaryRows;
+export const listLcsSummaries = listSetCollectorSummaryRows;
+export const getVolleyballTournamentListSummaries = listSetCollectorSummaryRows;
+export const listReviewSummariesFromContent = () => [];
+export const getScrolls = listSetCollectorSummaryRows;
+export const extractReviewSectionsWithOffsets = () => [];

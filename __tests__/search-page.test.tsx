@@ -23,6 +23,7 @@ describe("Search page", () => {
       results: [
         {
           type: "page",
+          id: "/cardattack/clans",
           title: "Clans",
           href: "/cardattack/clans",
           description: "CardAttack",
@@ -31,6 +32,7 @@ describe("Search page", () => {
         },
         {
           type: "chronicle",
+          id: "/shaolin/collecting-stories",
           title: "Collecting Stories",
           infinityStone: true,
           href: "/shaolin/collecting-stories",
@@ -104,6 +106,7 @@ test("pages beyond thirty and clamps stale pages after filtering", async () => {
   mockSearchSite.mockResolvedValue({
     identities: [],
     results: Array.from({ length: 34 }, (_, i) => ({
+      id: "/shaolin/" + i,
       title: "Story " + i,
       type: "chronicle",
       href: "/shaolin/" + i,
@@ -149,4 +152,43 @@ test("builds public navigation from validated search fields alone", async () => 
     "/search?q=a+%26+b&type=chronicle",
   );
   expect(screen.queryByText("Share this view")).toBeNull();
+});
+
+test("record totals and filtering keep two recordings from the same source", async () => {
+  const href = "/shaolin/collecting-stories";
+  mockSearchSite.mockResolvedValue({
+    identities: [],
+    partial: true,
+    results: [
+      {
+        id: href,
+        href,
+        type: "chronicle",
+        title: "Story",
+        description: "Source",
+      },
+      ...["One", "Two"].map((title) => ({
+        id: "song-" + title,
+        href,
+        type: "record",
+        category: "Song",
+        title,
+        description: "Artist",
+      })),
+    ],
+  });
+  render(
+    await SearchPage({
+      searchParams: Promise.resolve({ q: "artist", type: "record" }),
+    }),
+  );
+  expect(screen.getAllByText("Song")).toHaveLength(2);
+  expect(screen.queryByText("Story")).toBeNull();
+  expect(screen.getByRole("link", { name: /Records\s*2/ })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  expect(
+    screen.getByText(/Counts include available matches only/),
+  ).toBeVisible();
 });

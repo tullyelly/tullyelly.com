@@ -258,3 +258,5 @@ automated corrections. `unavailable` means production coverage could not be
 verified; `empty-day` means the verified query found no build days for the scope.
 Offline parsing and image checks remain available. No new publication gate,
 production write or dependency on the logging write path is introduced.
+
+For optional per-photo alt text and captions, see the [carousel example](images.md#optional-carousel-descriptions). Folder-only galleries still work.
