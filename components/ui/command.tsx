@@ -43,7 +43,28 @@ export function CommandDialog({
   onCloseAutoFocus,
 }: CommandDialogProps) {
   const contentRef = React.useRef<HTMLDivElement>(null);
-  const topPx = useTopAnchor();
+  const anchor = useTopAnchor();
+  const [viewport, setViewport] = React.useState<{
+    top: number;
+    height: number;
+  }>();
+  React.useLayoutEffect(() => {
+    const view = window.visualViewport;
+    if (!view || !open) return;
+    const update = () =>
+      setViewport({ top: view.offsetTop, height: view.height });
+    update();
+    view.addEventListener("resize", update);
+    view.addEventListener("scroll", update);
+    return () => {
+      view.removeEventListener("resize", update);
+      view.removeEventListener("scroll", update);
+    };
+  }, [open]);
+  const topPx = Math.max(
+    viewport?.top ?? 0,
+    viewport && viewport.height < 340 ? 4 : anchor,
+  );
 
   React.useEffect(() => {
     if (!open) return;
@@ -97,13 +118,11 @@ export function CommandDialog({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange} modal={false}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay
+        <div
+          aria-hidden
           data-overlay-layer
-          className="fixed inset-x-0 bottom-0 z-[98] bg-black/35 backdrop-blur-[1px] transition-opacity duration-120 data-[state=open]:opacity-100 data-[state=closed]:opacity-0"
-          style={{
-            pointerEvents: open ? "auto" : "none",
-            top: Math.max(topPx - 8, 0),
-          }}
+          className="pointer-events-none fixed inset-0 z-[398] bg-black/15"
+          style={{ top: Math.max(topPx - 8, 0) }}
         />
         <DialogPrimitive.Content
           asChild
@@ -120,7 +139,7 @@ export function CommandDialog({
             role="dialog"
             data-overlay-root
             className={cn(
-              "fixed z-[99] p-0",
+              "fixed z-[399] p-0",
               "rounded-2xl border border-[color:var(--border-subtle)]",
               "shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)]",
               "bg-[var(--surface)] text-[var(--text)]",
@@ -130,6 +149,9 @@ export function CommandDialog({
             style={{
               boxSizing: "border-box",
               top: topPx,
+              maxHeight: viewport
+                ? viewport.height + viewport.top - topPx - 8
+                : `calc(100dvh - ${topPx + 8}px)`,
               left: "50%",
               right: "auto",
               bottom: "auto",
@@ -202,7 +224,7 @@ export const CommandGroup = (
       "mb-1.5",
       "[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1",
       "[&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold",
-      "[&_[cmdk-group-heading]]:text-[var(--muted)]",
+      "[&_[cmdk-group-heading]]:text-[var(--bucks-green)] [&_[cmdk-group-heading]]:tracking-wide",
       props.className,
     )}
   />
@@ -216,8 +238,8 @@ export const CommandItem = (
     className={cn(
       "flex min-h-11 items-center rounded-lg px-2.5 py-1.5 text-[var(--text)]",
       "relative transition-colors",
-      "hover:bg-[var(--surface-2)] data-[selected=true]:bg-[var(--surface-2)]",
-      "data-[selected=true]:ring-1 ring-[var(--brand)] ring-inset",
+      "cursor-pointer hover:bg-black/5 data-[selected=true]:bg-[color-mix(in_srgb,var(--cream)_60%,white)]",
+      "data-[selected=true]:shadow-[inset_3px_0_var(--bucks-green)] forced-colors:data-[selected=true]:outline-2 forced-colors:-outline-offset-2 motion-reduce:transition-none",
       props.className,
     )}
   />

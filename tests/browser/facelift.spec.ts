@@ -1656,7 +1656,7 @@ for (const phone of [true, false]) {
       );
       await input.fill("admin");
       await expect(page.getByRole("option")).toHaveCount(1);
-      await expect(page.getByRole("option")).toHaveText(/Search all tullyelly/);
+      await expect(page.getByRole("option")).toHaveText(/See all results/);
       await page.keyboard.press("Escape");
       await use(toggle);
       await back();
