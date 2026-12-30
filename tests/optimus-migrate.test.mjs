@@ -210,3 +210,151 @@ test("tracked originals survive interrupted publication, retry, mirroring and a 
   commit();
   await assert.rejects(preview(), /collision/);
 });
+
+test("one pinned batch verifies 52 mirrors and publishes only 416 missing keys", async (t) => {
+  const cwd = process.cwd();
+  const root = fs.mkdtempSync(join(tmpdir(), "batch-"));
+  process.chdir(root);
+  t.after(() => {
+    process.chdir(cwd);
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+  t.mock.method(console, "log", () => {});
+  const git = (...args) => execFileSync("git", args);
+  git("init", "-q");
+  fs.writeFileSync(".gitignore", ".cache/\n");
+  for (const folder of ["lib/images", "content/chronicles", "docs/evidence"])
+    fs.mkdirSync(folder, { recursive: true });
+  const body = await sharp({
+    create: { width: 4, height: 5, channels: 3, background: "blue" },
+  })
+    .webp()
+    .toBuffer();
+  const rows = [],
+    objects = [],
+    remote = new Map();
+  for (const slug of ["first", "second"]) {
+    fs.mkdirSync("public/images/optimus/" + slug + "/slides/nested", {
+      recursive: true,
+    });
+    fs.writeFileSync(
+      "content/chronicles/" + slug + ".mdx",
+      '---\ndraft: false\ndate: "2020-01-02"\n---\n<FolderImageCarousel folder="slides" />\n',
+    );
+    for (let i = 0; i < 251; i++) {
+      const src = "/images/optimus/" + slug + "/slides/nested/" + i + ".webp";
+      fs.writeFileSync("public" + src, body);
+      const mirror = i < 26;
+      objects.push({ src, action: mirror ? "verify-only" : "upload" });
+      if (mirror) {
+        const key = src.slice(1);
+        rows.push({
+          src,
+          key,
+          width: 4,
+          height: 5,
+          sha256: hash(body),
+          bytes: body.length,
+        });
+        remote.set(key, body);
+      }
+    }
+  }
+  const original = JSON.stringify(rows);
+  fs.writeFileSync(catalogPath, original);
+  fs.writeFileSync(
+    "docs/evidence/wu-1534-exceptions.csv",
+    "relative_path,bytes\nsecond/slides/nested/250.webp,1\n",
+  );
+  const generate = () =>
+    execFileSync(process.execPath, [
+      join(cwd, "scripts/gen-optimus-images-manifest.mjs"),
+    ]);
+  generate();
+  const manifest = "lib/images/optimus-images-manifest.json";
+  const initial = fs.readFileSync(manifest);
+  git("add", ".");
+  git(
+    "-c",
+    "user.name=fixture",
+    "-c",
+    "user.email=test@example.org",
+    "commit",
+    "-qm",
+    "fixture",
+  );
+  const selected = objects.filter((_, i) => i % 251 < 234);
+  const file = join(root, ".git", "selection.json");
+  let attempts = 0,
+    interrupt = true;
+  const deps = {
+    fetcher: async (url) => {
+      const bytes = remote.get(new URL(url).pathname.slice(1));
+      return bytes
+        ? new Response(bytes, { headers: { "content-type": "image/webp" } })
+        : new Response(null, { status: 404 });
+    },
+    openStore: async () => async (key, bytes) => {
+      assert.ok(!rows.some((row) => row.key === key));
+      assert.ok(!remote.has(key));
+      if (++attempts === 2 && interrupt) throw new Error("interrupt");
+      remote.set(key, bytes);
+    },
+  };
+  const run = (paths, digest) => {
+    fs.writeFileSync(
+      file,
+      JSON.stringify({ story: "WU-1181", batch: 1, objects: paths }),
+    );
+    return migrate(
+      ["--batch", file, ...(digest ? ["--approve", digest] : ["--dry-run"])],
+      deps,
+    );
+  };
+  await assert.rejects(run(objects.slice(0, 501)), /500/);
+  await assert.rejects(run([objects[0], objects[0]]), /duplicate/);
+  await assert.rejects(run([objects.at(-1)]), /hold/);
+  for (const src of [
+    "/images/optimus/first/../x.webp",
+    "/images/optimus/first/*.webp",
+    "/images/optimus/first/absent.webp",
+  ])
+    await assert.rejects(run([{ src, action: "upload" }]), /Unsafe|missing/);
+  await run(objects.filter((_, i) => i % 251 < 250));
+  const digest = await run(selected);
+  await assert.rejects(
+    run([...selected.slice(1), objects[235]], digest),
+    /changed/,
+  );
+  await assert.rejects(
+    run([{ ...objects[0], action: "upload" }], digest),
+    /role mismatch/,
+  );
+  remote.delete(rows[0].key);
+  await assert.rejects(run(selected, digest), /mirror/);
+  remote.set(rows[0].key, Buffer.alloc(body.length));
+  await assert.rejects(run(selected, digest), /conflict/);
+  remote.set(rows[0].key, body);
+  assert.equal(attempts, 0);
+  await assert.rejects(run(selected, digest), /interrupt/);
+  interrupt = false;
+  assert.equal(await run([...selected].reverse()), digest);
+  fs.writeFileSync(catalogPath + ".lock", "");
+  await assert.rejects(run(selected, digest), /EEXIST/);
+  assert.equal(fs.readFileSync(catalogPath, "utf8"), original);
+  fs.unlinkSync(catalogPath + ".lock");
+  assert.equal(await run(selected), digest);
+  await run(selected, digest);
+  assert.equal(attempts, 417);
+  assert.equal(JSON.parse(fs.readFileSync(catalogPath)).length, 468);
+  assert.deepEqual(fs.readFileSync(manifest), initial);
+  fs.mkdirSync("export/lib/images", { recursive: true });
+  fs.copyFileSync(catalogPath, "export/" + catalogPath);
+  for (const { src } of objects.filter((item) => !selected.includes(item))) {
+    fs.mkdirSync(join("export/public", src, ".."), { recursive: true });
+    fs.copyFileSync("public" + src, "export/public" + src);
+  }
+  process.chdir("export");
+  generate();
+  assert.deepEqual(fs.readFileSync(manifest), initial);
+});
