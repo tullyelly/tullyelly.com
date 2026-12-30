@@ -85,3 +85,11 @@ and proven section links. Replace its Chronicle presentation when the
 shared preview is available. Keep selection, order, filters and totals in
 search. Literal set and shop slugs are searchable as words. Unpublished
 catalog labels and inferred affiliations are outside the index.
+
+## Public records
+
+Register a public directory path and a request-time summary reader in
+`lib/search/records.ts`. Each reader returns record documents with a canonical
+href, public label, short context and optional aliases and date. Only register
+public routes. Menu visibility further narrows scope. Set Collector reads its
+summary list once and preserves unknown progress separately from zero.

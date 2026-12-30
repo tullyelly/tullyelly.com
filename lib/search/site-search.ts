@@ -1,4 +1,5 @@
 import "server-only";
+import { publicRecords } from "./records";
 import type { Passages } from "../chronicle-passages";
 import { findPassages } from "./passages";
 import { normalize, scoreFields, correctionFor } from "./matching";
@@ -22,7 +23,7 @@ export const DEFAULT_SITE_SEARCH_LIMIT = Infinity;
 export type SiteSearchDocument = {
   source?: Passages;
   tags?: string[];
-  type: "page" | "chronicle";
+  type: "page" | "chronicle" | "record";
   title: string;
   href: string;
   description: string;
@@ -122,6 +123,12 @@ export function rankSiteSearchDocuments(
       normalizedQuery,
     );
     const score = Math.max(
+      document.type === "record" &&
+        [document.title, ...document.keywords].some(
+          (t) => normalize(t) === normalizedQuery,
+        )
+        ? 160
+        : 0,
       scoreFields(
         document.title,
         document.keywords,
@@ -208,7 +215,8 @@ export async function searchResults(
     console.warn("[search] Identity matches unavailable");
   }
   let matches = rankIdentities(candidates, query);
-  const documents = [...pages, ...stories];
+  const records = await publicRecords(visible, () => unavailable([]));
+  const documents = [...pages, ...stories, ...records];
   // A real prose match must not disappear because a similar name exists.
   let correction: string | undefined;
   if (!matches.length && /^[a-z]{5,24}$/.test(normalize(query))) {
