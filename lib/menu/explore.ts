@@ -141,3 +141,32 @@ export function exploreContext(menu: ExploreMenu, pathname: string) {
   }
   return best;
 }
+
+// Directory context is evidence for a browsing route, never for membership.
+export function nextDestination(
+  path: string,
+  persona: Persona,
+  allowed: ReadonlyMap<string, unknown>,
+  shortcuts: readonly { href: string }[],
+) {
+  const match = /^\/(cardattack|theabbott)\/homies\/[a-z0-9_-]+\/?$/i.exec(
+    path,
+  );
+  if (!match || match[1] !== persona || !allowed.has("/" + persona + "/homies"))
+    return;
+  const next =
+    persona === "cardattack"
+      ? {
+          href: "/cardattack/clans",
+          reason: "Sports teams · Find more players by team.",
+        }
+      : {
+          href: "/theabbott/crates",
+          reason: "Albums and songs · Discover artists by album.",
+        };
+  if (
+    allowed.has(next.href) &&
+    !shortcuts.some((link) => link.href === next.href)
+  )
+    return next;
+}

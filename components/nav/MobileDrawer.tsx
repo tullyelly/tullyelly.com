@@ -114,7 +114,7 @@ function DrillDown({ menu, close }: { menu: ExploreMenu; close: () => void }) {
         hidden={!!topic}
         className="overflow-y-auto overscroll-contain p-3 pb-[max(env(safe-area-inset-bottom),24px)]"
       >
-        <Shortcuts menu={menu} close={close} />
+        <Shortcuts close={close} />
         <Topics menu={menu} onSelect={(s) => setSelected(s.persona)} />
         <Destinations mobile menu={menu} close={close} />
         <Account close={close} />

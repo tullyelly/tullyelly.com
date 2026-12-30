@@ -1,3 +1,6 @@
+import { usePathname } from "next/navigation";
+import { useRecentDestinations } from "./useRecentDestinations";
+import { normalizeRecentHref } from "@/lib/menu.recents";
 import * as React from "react";
 import { Pin, PinOff } from "lucide-react";
 import type { ExploreMenu } from "@/lib/menu/explore";
@@ -49,6 +52,13 @@ function usePins(menu: ExploreMenu) {
     return () => window.removeEventListener("storage", update);
   }, [catalog]);
   const pins = paths.flatMap((path) => catalog.get(path) ?? []);
+  const path = normalizeRecentHref(usePathname());
+  const recent = useRecentDestinations(menu.tree)
+    .filter(
+      (link) =>
+        link.href !== path && !pins.some((pin) => pin.href === link.href),
+    )
+    .slice(0, 3);
   function toggle(href: string, remove: boolean) {
     const link = catalog.get(href);
     if (!link) return;
@@ -83,7 +93,7 @@ function usePins(menu: ExploreMenu) {
         "Browser storage is unavailable. Recent destinations could not be cleared.",
       );
   }
-  return { catalog, pins, toggle, clear, message, error };
+  return { catalog, pins, recent, toggle, clear, message, error };
 }
 export const Pins = React.createContext<ReturnType<typeof usePins> | null>(
   null,

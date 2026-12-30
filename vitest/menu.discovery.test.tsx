@@ -419,7 +419,11 @@ it("filters before limiting and resolves both Homies from the current menu", asy
       "/mark2",
     ]),
   );
-  render(<Shortcuts menu={menu} close={vi.fn()} />);
+  render(
+    <ExplorePins menu={menu}>
+      <Shortcuts close={vi.fn()} />
+    </ExplorePins>,
+  );
   const paths = () =>
     screen.getAllByRole("link").map((a) => a.getAttribute("href"));
   expect(paths()).toEqual([
@@ -511,3 +515,28 @@ it("uses the one authorized log and keeps the schedule separate", async () => {
       .some((group) => group.title === "What’s new"),
   ).toBe(false);
 });
+
+import { ExplorePins } from "@/components/nav/ExplorePins";
+import { nextDestination } from "@/lib/menu/explore";
+import { publicDestinations as catalogFor } from "@/lib/menu/shortcuts";
+it.each([
+  ["cardattack", "clans"],
+  ["theabbott", "crates"],
+] as const)(
+  "only explains eligible %s profile routes",
+  async (persona, slug) => {
+    const allowed = catalogFor((await getMenu()).tree);
+    const href = "/" + persona + "/" + slug;
+    const profile = "/" + persona + "/homies/giannis";
+    expect(nextDestination(profile, persona, allowed, [])?.href).toBe(href);
+    expect(
+      nextDestination(profile, persona, allowed, [{ href }]),
+    ).toBeUndefined();
+    expect(
+      nextDestination(profile + "/unknown", persona, allowed, []),
+    ).toBeUndefined();
+    expect(nextDestination(href, persona, allowed, [])).toBeUndefined();
+    allowed.delete(href);
+    expect(nextDestination(profile, persona, allowed, [])).toBeUndefined();
+  },
+);
