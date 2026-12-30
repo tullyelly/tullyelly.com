@@ -1,4 +1,5 @@
 import "server-only";
+import { subjectParts, jointStories } from "./subjects";
 import { attachRecordPassages } from "./record-passages";
 import { publicRecords, musicRecords } from "./records";
 import type { Passages } from "../chronicle-passages";
@@ -270,7 +271,46 @@ export async function searchResults(
       !result.passages?.length
     )
       result.reason = "Tagged · " + subject.name;
-  return { identities, results, partial, correction };
+  const parts = subjectParts(effective, candidates, records);
+  const shared = jointStories(parts, stories, aliases);
+  const alternatives = parts.flatMap((part, index) =>
+    part.choices.length > 1
+      ? part.choices.map((choice) => ({
+          name: choice.name,
+          query: parts
+            .map((p, i) => (i === index ? choice.id : p.text))
+            .join(" "),
+        }))
+      : [],
+  );
+  const remove =
+    shared && shared.selected.length > 1
+      ? shared.selected.map((item) => ({
+          name: item.name,
+          query: parts
+            .filter((p) => p.choices[0].id !== item.id)
+            .map((p) => p.text)
+            .join(" "),
+        }))
+      : undefined;
+  const combined = [...(shared?.results ?? []), ...results];
+  const unique = [
+    ...new Map(combined.reverse().map((hit) => [hit.id, hit])).values(),
+  ].sort(
+    (a, b) =>
+      b.score - a.score ||
+      a.title.localeCompare(b.title) ||
+      a.href.localeCompare(b.href),
+  );
+  return {
+    identities,
+    results: shared ? unique.slice(0, limit) : results,
+    partial,
+    correction,
+    remove,
+    alternatives,
+    sharedCount: shared?.results.length,
+  };
 }
 
 export async function searchSite(

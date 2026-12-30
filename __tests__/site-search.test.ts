@@ -622,3 +622,52 @@ test("caption-only, alt-only and amendment text return one story with exact jump
   expect(await searchSite("unsearchable")).toEqual([]);
   expect(await searchSite("Secret fallback")).toEqual([]);
 });
+
+test.each(["Giannis Bucks", "Bucks Giannis"])(
+  "intersects verified subject tags ahead of ordinary hits for %s",
+  async (q) => {
+    const directory = "/unclejimmy/squads";
+    mockGetMenu.mockResolvedValueOnce({
+      tree: [directory, "/shaolin/tags"].map((href) => ({
+        kind: "link",
+        id: href,
+        label: "Browse",
+        href,
+      })),
+    });
+    mockMetadata.mockResolvedValueOnce(
+      new Map(
+        [
+          ["freak", "Giannis Antetokounmpo"],
+          ["bucks-n-six", "Milwaukee Bucks"],
+        ].map(([slug, displayName]) => [
+          slug,
+          {
+            slug,
+            displayName,
+            href: directory + "/" + slug,
+            hrefKind: "squad",
+            isClickable: true,
+            meta: {
+              identity: {
+                kind: "group",
+                contexts: { unclejimmy: { role: "squad" } },
+              },
+            },
+          },
+        ]),
+      ),
+    );
+    mockGetPublishedPosts.mockReturnValueOnce([
+      post({ tags: ["freak", "bucks-n-six"] }),
+      post({ title: q, slug: "other", url: "/shaolin/other" }),
+    ]);
+    const result = await searchResults(q);
+    expect(result.sharedCount).toBe(1);
+    expect(result.results.map((r) => r.title)).toEqual([
+      "Collecting Stories",
+      q,
+    ]);
+    expect(result.remove).toHaveLength(2);
+  },
+);

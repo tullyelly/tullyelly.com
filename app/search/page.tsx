@@ -74,6 +74,9 @@ export default async function SearchPage({ searchParams }: PageProps) {
     results: hits,
     correction,
     partial,
+    remove,
+    alternatives,
+    sharedCount,
   } = await searchResults(query);
   const type =
     params.type === "people" ||
@@ -179,6 +182,35 @@ export default async function SearchPage({ searchParams }: PageProps) {
             </form>
           }
         />
+        {remove?.length ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <span>{sharedCount} shared Chronicles</span>
+            {remove.map((item) => (
+              <Link
+                prefetch={false}
+                className="link-blue py-2"
+                key={item.query}
+                href={{ pathname: "/search", query: { q: item.query } }}
+              >
+                Remove {item.name}
+              </Link>
+            ))}
+          </div>
+        ) : null}
+        {alternatives?.length ? (
+          <nav aria-label="Choose a subject" className="flex flex-wrap gap-3">
+            Choose a subject{" "}
+            {alternatives.map((item) => (
+              <Link
+                key={item.query}
+                href={{ pathname: "/search", query: { q: item.query } }}
+                className="link-blue"
+              >
+                {item.name} ({item.query})
+              </Link>
+            ))}
+          </nav>
+        ) : null}
         {partial ? (
           <p role="status">
             Some sources are incomplete. Counts include available matches only.
