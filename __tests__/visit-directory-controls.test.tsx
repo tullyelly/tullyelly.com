@@ -191,3 +191,15 @@ describe("visit directory controls", () => {
 
 // Each mounted directory starts a new browsing journey.
 beforeEach(() => window.history.replaceState(null, "", "/"));
+
+it("separates repeated visits from places and leaves unknown states out of comparisons", async () => {
+  const { visitsByState } =
+    await import("@/components/cardattack/visitDirectoryRows");
+  expect(
+    visitsByState([
+      { state: "WI ", rating: 5, visitCount: 2, latestVisitDate: "2026-10-01" },
+      { state: "WI", rating: 4, visitCount: 1 },
+      { rating: 3, visitCount: 3 },
+    ]),
+  ).toEqual([{ state: "WI", places: 2, visits: 3, latest: "2026-10-01" }]);
+});
