@@ -1412,3 +1412,105 @@ for (const width of [390, 1440]) {
     });
   });
 }
+
+for (const width of [390, 1366])
+  test(
+    "Directory review with navigation " + width,
+    async ({ page, browser }, info) => {
+      const viewport = { width, height: width === 390 ? 844 : 768 };
+      await page.setViewportSize(viewport);
+      const setup = () => {
+        sessionStorage.setItem("directory-review", "1");
+        Object.defineProperty(navigator, "share", {
+          value: async ({ url }: ShareData) => {
+            document.body.dataset.shared = url;
+          },
+        });
+      };
+      await page.addInitScript(setup);
+      await mount(page, "cardattack/lcs?page=2");
+      for (const route of [
+        "cardattack/lcs",
+        "cardattack/usps",
+        "unclejimmy/bricks",
+        "cardattack/set-collector",
+      ]) {
+        await page.goto("http://directory.test/" + route);
+        await expect(page.locator("main h1")).toHaveCount(1);
+        await expect(page.locator("[data-overview-details]")).toBeVisible();
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+        await page.screenshot({
+          animations: "disabled",
+          path: info.outputPath(route.split("/")[1] + "-" + width + ".png"),
+        });
+        if (route.endsWith("lcs") || route.endsWith("usps")) {
+          const row = page.locator("main tbody tr:visible").first();
+          if (width === 1366) {
+            const box = await row.boundingBox();
+            expect(box).not.toBeNull();
+            expect(box!.y + box!.height).toBeLessThanOrEqual(768);
+          }
+          await page
+            .getByRole("button", { name: /Expand/ })
+            .first()
+            .press("Enter");
+          await expect(page.getByRole("dialog")).toBeVisible();
+          await page.keyboard.press("Escape");
+          await expect(page).not.toHaveURL(/state=/);
+          await page.locator("[data-overview-details] button").press("Enter");
+          await expect(page).toHaveURL(/state=WI/);
+          await page.reload();
+          await expect(
+            page
+              .getByLabel(/by state/i)
+              .filter({ visible: true })
+              .first(),
+          ).toBeVisible();
+          await page.getByRole("button", { name: "Clear filters" }).click();
+          await expect(page).not.toHaveURL(/state=/);
+        }
+      }
+      await page
+        .getByRole("button", { name: "View all matching sets" })
+        .press("Enter");
+      await page
+        .getByLabel("Filter tracked sets by category")
+        .selectOption("basketball");
+      await page.getByRole("button", { name: "Next page" }).click();
+      await expect(page).toHaveURL(/page=2/);
+      await page
+        .getByRole("button", { name: "Share this view" })
+        .press("Enter");
+      const shared = new URL(
+        (await page.locator("body").getAttribute("data-shared"))!,
+      );
+      expect(shared.searchParams.get("missing")).toBe("1");
+      const fresh = await browser.newPage({ viewport });
+      try {
+        await fresh.addInitScript(setup);
+        await mount(fresh, shared.pathname.slice(1) + shared.search);
+        const results = (p: Page) =>
+          p.locator('main a[href*="/cardattack/set-collector/"]:visible');
+        await expect
+          .poll(() => results(fresh).allTextContents())
+          .toEqual(await results(page).allTextContents());
+        const first = results(fresh).first();
+        await first.press("Enter");
+        await expect(
+          fresh.getByRole("link", { name: /Back to Set Collector/ }),
+        ).toBeVisible();
+        await fresh.goBack();
+        await expect(first).toBeFocused();
+        await fresh.getByRole("button", { name: "Clear filters" }).click();
+        await fresh.goBack();
+        await expect(fresh).toHaveURL(shared.href);
+        await expect(page).toHaveURL(/page=2/);
+      } finally {
+        await fresh.close();
+      }
+    },
+  );

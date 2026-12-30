@@ -311,3 +311,11 @@ See the [phone and desktop walkthrough](search.md).
 ## Directory openings
 
 Use DirectoryOverview for a single title, one sentence and at most four whole-directory facts. Preserve measured zero. Omit absent facts and leave filtered counts with the toolbar. Use the overview slot in CollectionDirectoryPage to replace the hero.
+
+### WU-1538 directory review
+
+Use [the directory captures](evidence/wu-1538) to compare the 1366 × 768 and 390 × 844 fixtures with header navigation. The state previews count visits separately from places. On desktop the first complete row fits for LCS and USPS. Bricks starts with Fixture 01 and Set Collector with Set 01. On phones the chart, selected detail and full-size controls precede the results, so scroll for the first row.
+
+In the offline Directory review with navigation test, open and close the expanded comparison, apply Wisconsin, reload and clear. In Set Collector choose the one-card shortfall, apply it, filter to basketball, page forward and share. Open the URL in an independent context. Compare visible results, open the first set, go Back to the focused link, clear and go Back again. Confirm that the original browser stays on page two.
+
+These are intercepted public fixtures. Check real route hydration, populated and unavailable sources, authorized actions and the longest production names separately. Local fixtures cannot establish live first-row positions or production response timing.

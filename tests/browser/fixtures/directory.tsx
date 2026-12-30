@@ -489,7 +489,8 @@ function CategoryFixture() {
   );
 }
 function SetsFixture() {
-  const rows = Array.from({ length: 30 }, (_, i) => ({
+  const review = sessionStorage.getItem("directory-review");
+  const rows = Array.from({ length: review ? 64 : 30 }, (_, i) => ({
     id: i + 1,
     setSlug: i === 29 ? "2001-upper-deck" : `set-${i + 1}`,
     setName:
@@ -498,11 +499,11 @@ function SetsFixture() {
     manufacturer: "Upper Deck",
     tcdbSetUrl: "https://www.tcdb.com/",
     totalCards: 100,
-    snapshotCount: i === 1 ? 0 : 1,
-    cardsOwned: i === 1 ? undefined : i === 2 ? 100 : 0,
-    cardsMissing: i === 1 ? undefined : i === 2 ? 0 : 100,
-    percentComplete: i === 1 ? undefined : i === 2 ? 100 : 0,
-    latestSnapshotDate: i === 1 ? undefined : "2026-11-28",
+    snapshotCount: !review && i === 1 ? 0 : 1,
+    cardsOwned: review ? 99 : i === 1 ? undefined : i === 2 ? 100 : 0,
+    cardsMissing: review ? 1 : i === 1 ? undefined : i === 2 ? 0 : 100,
+    percentComplete: review ? 99 : i === 1 ? undefined : i === 2 ? 100 : 0,
+    latestSnapshotDate: !review && i === 1 ? undefined : "2026-11-28",
     categoryTag: i % 2 ? "basketball" : "non-sport",
   }));
   return (
@@ -997,7 +998,15 @@ function ReviewFixture() {
   );
 }
 createRoot(document.getElementById("root")!).render(
-  location.pathname.startsWith("/review/") ? (
+  sessionStorage.getItem("directory-review") ? (
+    <NavigationFixture>
+      {location.pathname.startsWith("/cardattack/set-collector") ? (
+        <SetsFixture />
+      ) : (
+        <TrackerFixture />
+      )}
+    </NavigationFixture>
+  ) : location.pathname.startsWith("/review/") ? (
     <ReviewFixture />
   ) : location.pathname === "/cardattack/tcdb-trades/859536" ? (
     <main>

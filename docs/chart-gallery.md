@@ -135,3 +135,17 @@ Authenticated controls, physical devices and screen readers remain manual.
 ## Directory openings
 
 DirectoryComparison previews the ten highest positive observations with stable name and ID ties. Supply a unique visit key and details with a separate action. Fewer than two eligible observations use the chart-free opening. Use the original DirectoryOverview chart slot for specialized plots.
+
+### Explore the dojo
+
+| Directory                                  | Whole-directory measure                                           | Separate action                  |
+| ------------------------------------------ | ----------------------------------------------------------------- | -------------------------------- |
+| Shaolin                                    | Distinct stories per represented alter ego, including mixed posts | Apply alter ego                  |
+| Tags                                       | Distinct published stories per canonical tag                      | Open archive or eligible profile |
+| TCDb Trade Partners                        | Recorded trades, independent of sent and received cards           | Open partner history             |
+| LCS and USPS                               | Recorded visits grouped by known state                            | Apply state                      |
+| Bricks                                     | Recorded build sessions per public set                            | Open build                       |
+| Crates                                     | Credited appearances per canonical artist, including repeats      | Open latest source story         |
+| Fam, Squads and music identity directories | Directory size only                                               | Open eligible identity           |
+
+Homies, Clans and Set Collector retain their specialized comparisons. The archive review snapshot had 433 published stories. Counting each represented persona once per story gave 289 cardattack, 220 unclejimmy, 191 george, 175 theabbott, 171 tullyelly and 44 mark2. The repeated cardattack and unclejimmy sections in lost count once each alongside tullyelly. These are review observations. The comparison reads current rows.

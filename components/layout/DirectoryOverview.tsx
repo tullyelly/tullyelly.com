@@ -59,7 +59,13 @@ export default function DirectoryOverview({
                         ? 3
                         : 2
                 }
-                className={facts.length === 1 ? "grid-cols-1" : undefined}
+                className={
+                  facts.length === 1
+                    ? "grid-cols-1"
+                    : chart && facts.length === 3
+                      ? "[&>:last-child]:col-span-2"
+                      : undefined
+                }
                 ariaLabel={statsLabel}
               >
                 {facts.map((stat) => (

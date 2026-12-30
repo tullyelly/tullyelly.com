@@ -31,12 +31,12 @@ export default function VisitOverview({
         value: g.visits,
         details: (
           <>
-            <p>
+            <p className="!m-0">
               {g.state} · {g.places}{" "}
               {g.places === 1 ? places.slice(0, -1) : places} · {g.visits}{" "}
               {g.visits === 1 ? "visit" : "visits"}
             </p>
-            <p>
+            <p className="!m-0">
               Latest visit{" "}
               {g.latest
                 ? fmtDate(g.latest, "America/Chicago", "long")
