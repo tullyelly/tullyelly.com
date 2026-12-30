@@ -135,3 +135,21 @@ describe("TCDb trade partner pages", () => {
     ).toHaveAttribute("href", "/stored-clan-route");
   });
 });
+
+it("previews the alphabetical leader on a tie and distinguishes cards from trades", async () => {
+  const { listTcdbTradePartnersFromDb } =
+    await import("@/lib/tcdb-trade-partners-db");
+  const [partner] = await listTcdbTradePartnersFromDb();
+  jest
+    .mocked(listTcdbTradePartnersFromDb)
+    .mockResolvedValueOnce([
+      partner,
+      { ...partner, id: 2, tcdbUsername: "alpha", latestTradeDate: undefined },
+    ]);
+  render(await PartnerListPage());
+  expect(
+    screen.getByRole("link", { name: "Open alpha history" }),
+  ).toHaveAttribute("href", "/cardattack/tcdb-trade-partners/2");
+  expect(screen.getByText("Latest trade unavailable")).toBeVisible();
+  expect(screen.getByText("2 trades · 3 sent · 4 received")).toBeVisible();
+});
