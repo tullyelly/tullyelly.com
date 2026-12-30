@@ -22,6 +22,7 @@ export type SearchBlock = {
   recordPath?: string;
 };
 export type Passages = {
+  subjects?: { slug: string; ordinal?: number; label?: string }[];
   search?: SearchBlock[];
   sections: Passage[];
   mentions: { slug: string; ordinal?: number }[];
@@ -43,6 +44,7 @@ export function inferPassages(
   slug?: string,
   images: readonly string[] = [],
 ): Passages {
+  const subjects: NonNullable<Passages["subjects"]> = [];
   const sections: Passage[] = [];
   const mentions: Passages["mentions"] = [];
   const search: SearchBlock[] = [];
@@ -169,6 +171,15 @@ export function inferPassages(
       }
     }
     if (visible) {
+      if (jsx && (node.name === "PersonTag" || node.name === "ClanTag")) {
+        const tag = literal(node, "tag");
+        if (tag)
+          subjects.push({
+            slug: tag,
+            ordinal: section?.ordinal,
+            label: literal(node, "displayName"),
+          });
+      }
       const value =
         node.type === "text"
           ? node.value
@@ -189,7 +200,12 @@ export function inferPassages(
     node.children?.forEach((child) => visit(child, section, visible));
   }
   visit(tree);
-  return { sections, mentions, search };
+  return {
+    sections,
+    mentions,
+    search,
+    ...(subjects.length ? { subjects } : {}),
+  };
 }
 
 export function passageHref(url: string, ordinal?: number) {

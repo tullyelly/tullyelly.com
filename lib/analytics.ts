@@ -1,4 +1,6 @@
 export type EventName =
+  | "search.completed"
+  | "search.selected"
   | "menu.desktop.open"
   | "menu.desktop.click"
   | "menu.mobile.open"
@@ -30,6 +32,13 @@ export const analytics: Analytics = {
   track(name, props = {}) {
     const globalScope = globalThis as any;
 
+    // A general SDK may attach the full current URL or a user identifier.
+    // Search quality events require an explicitly enabled, injected recorder.
+    if (
+      name.startsWith("search.") &&
+      (!recorder || process.env.NEXT_PUBLIC_ANALYTICS_ENABLED !== "1")
+    )
+      return;
     if (recorder) {
       try {
         recorder({ name, props });

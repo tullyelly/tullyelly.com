@@ -622,3 +622,152 @@ test("caption-only, alt-only and amendment text return one story with exact jump
   expect(await searchSite("unsearchable")).toEqual([]);
   expect(await searchSite("Secret fallback")).toEqual([]);
 });
+
+test.each(["Giannis Bucks", "Bucks Giannis"])(
+  "intersects verified subject tags ahead of ordinary hits for %s",
+  async (q) => {
+    const directory = "/unclejimmy/squads";
+    mockGetMenu.mockResolvedValueOnce({
+      tree: [directory, "/shaolin/tags"].map((href) => ({
+        kind: "link",
+        id: href,
+        label: "Browse",
+        href,
+      })),
+    });
+    mockMetadata.mockResolvedValueOnce(
+      new Map(
+        [
+          ["freak", "Giannis Antetokounmpo"],
+          ["bucks-n-six", "Milwaukee Bucks"],
+        ].map(([slug, displayName]) => [
+          slug,
+          {
+            slug,
+            displayName,
+            href: directory + "/" + slug,
+            hrefKind: "squad",
+            isClickable: true,
+            meta: {
+              identity: {
+                kind: "group",
+                contexts: { unclejimmy: { role: "squad" } },
+              },
+            },
+          },
+        ]),
+      ),
+    );
+    mockGetPublishedPosts.mockReturnValueOnce([
+      post({ tags: ["freak", "bucks-n-six"] }),
+      post({ title: q, slug: "other", url: "/shaolin/other" }),
+    ]);
+    const result = await searchResults(q);
+    expect(result.sharedCount).toBe(1);
+    expect(result.results.map((r) => r.title)).toEqual([
+      "Collecting Stories",
+      q,
+    ]);
+    expect(result.remove).toHaveLength(2);
+  },
+);
+
+test("published relevance benchmark distinguishes joint tags, exact labels, aliases and restricted identities", async () => {
+  const fs = await import("node:fs");
+  const posts = JSON.parse(
+    fs.readFileSync(".contentlayer/generated/Post/_index.json", "utf8"),
+  ).filter((p: { draft?: boolean }) => !p.draft);
+  mockGetPublishedPosts.mockReturnValue(posts);
+  mockGetMenu.mockResolvedValue({
+    tree: [
+      "/shaolin/tags",
+      "/cardattack/homies",
+      "/cardattack/clans",
+      "/unclejimmy/squads",
+    ].map((href) => ({
+      id: href,
+      label: href.split("/").pop(),
+      href,
+      kind: "link",
+    })),
+  });
+  const identities = [
+    ["freak", "Giannis Antetokounmpo", "cardattack", "homie"],
+    ["bucks-n-six", "Milwaukee Bucks", "cardattack", "clan"],
+    ["giannis-lovefest", "Giannis Lovefest", "unclejimmy", "squad"],
+    ["hidden-subject", "PrivateFixtureName", "cardattack", "homie"],
+  ];
+  const data = new Map<string, unknown>();
+  for (const [slug, displayName, context, role] of identities)
+    data.set(slug, {
+      slug,
+      displayName,
+      isClickable: slug !== "hidden-subject",
+      hrefKind: role,
+      href: "/" + context + "/" + role + "s/" + slug,
+      meta: {
+        identity: {
+          kind: role === "homie" ? "person" : "group",
+          contexts: { [context]: { role } },
+        },
+      },
+    });
+  data.set("player-alias", {
+    slug: "player-alias",
+    displayName: "Fixture Greek",
+    isClickable: true,
+  });
+  mockTagAliases.mockResolvedValue(new Map([["player-alias", "freak"]]));
+  mockMetadata.mockResolvedValue(data);
+  const { sql } = await import("@/lib/db");
+  jest.mocked(sql).mockResolvedValue([]);
+  const start = performance.now();
+  const joint = await searchResults("Giannis Bucks");
+  const reverse = await searchResults("Bucks Giannis");
+  expect(joint.results.map((r) => r.id)).toEqual(
+    reverse.results.map((r) => r.id),
+  );
+  expect(joint.sharedCount).toBe(
+    posts.filter(
+      (p: { tags: string[] }) =>
+        p.tags.includes("freak") && p.tags.includes("bucks-n-six"),
+    ).length,
+  );
+  expect(joint.results[0].reason).toContain("Same section");
+  expect(new Set(joint.results.map((r) => r.id)).size).toBe(
+    joint.results.length,
+  );
+  expect(joint.results.some((r) => r.href === "/shaolin/lost")).toBe(false);
+  const use = await searchResults("our boi");
+  expect(
+    use.results.find((r) => r.href === "/shaolin/manager")?.reason,
+  ).toContain("Written as");
+  expect(
+    use.results
+      .filter((r) => r.reason.startsWith("Written as"))
+      .map((r) => r.href),
+  ).not.toContain("/shaolin/lost");
+  expect(
+    (await searchResults("Fixture Greek")).results.some((r) =>
+      r.reason.startsWith("Alias for"),
+    ),
+  ).toBe(true);
+  expect((await searchResults("PrivateFixtureName")).identities).toHaveLength(
+    0,
+  );
+  expect((await searchResults("Giannis Lovefest")).identities[0].slug).toBe(
+    "giannis-lovefest",
+  );
+  if (process.env.DOJO_BENCH)
+    console.info(
+      "connected",
+      Math.round(performance.now() - start),
+      joint.sharedCount,
+      joint.results[0].href,
+      Buffer.byteLength(
+        JSON.stringify(
+          joint.results.slice(0, 5).map(({ title, href }) => ({ title, href })),
+        ),
+      ),
+    );
+});

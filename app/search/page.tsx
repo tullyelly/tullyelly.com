@@ -1,3 +1,5 @@
+import SearchMeasurement from "@/components/navigation/SearchMeasurement";
+import { refineSearch, dateBasis } from "@/lib/search/refine";
 import { ChroniclePreview } from "@/app/shaolin/_components/ChronicleListClient";
 import FullBleedPage from "@/components/layout/FullBleedPage";
 import PageIntro from "@/components/layout/PageIntro";
@@ -15,7 +17,17 @@ export const dynamic = "force-dynamic";
 
 type PageProps = {
   searchParams: Promise<
-    { q?: string; type?: string; order?: string; page?: string } | undefined
+    | {
+        q?: string;
+        related?: string;
+        from?: string;
+        to?: string;
+        ego?: string;
+        type?: string;
+        order?: string;
+        page?: string;
+      }
+    | undefined
   >;
 };
 
@@ -69,12 +81,30 @@ function highlight(value: string, query: string) {
 export default async function SearchPage({ searchParams }: PageProps) {
   const params = (await searchParams) ?? {};
   const query = cleanQuery(params.q);
+  const started = performance.now();
   const {
-    identities: people,
-    results: hits,
+    identities: allPeople,
+    results: allHits,
     correction,
     partial,
-  } = await searchResults(query);
+    explore,
+    relatedCount,
+    remove,
+    alternatives,
+    sharedCount,
+  } = params.related === "1" || params.related === "only"
+    ? await searchResults(query, Infinity, true)
+    : await searchResults(query);
+  const elapsed = performance.now() - started;
+  const { hits, fields, invalid, personas, dated } = refineSearch(allHits, {
+    ...params,
+    related: explore ? params.related : undefined,
+  });
+  const active = Object.keys(fields).length > 0;
+  const people =
+    active || invalid || (params.related === "only" && !!explore)
+      ? []
+      : allPeople;
   const type =
     params.type === "people" ||
     params.type === "record" ||
@@ -107,15 +137,27 @@ export default async function SearchPage({ searchParams }: PageProps) {
   const identities = direct.slice(offset, offset + size);
   const filtered = hits.filter((hit) => type === "all" || type === hit.type);
   if (order !== "best")
-    filtered.sort((a, b) =>
-      a.date && b.date
-        ? (order === "newest" ? -1 : 1) * a.date.localeCompare(b.date)
-        : Number(Boolean(b.date)) - Number(Boolean(a.date)),
+    filtered.sort(
+      (a, b) =>
+        Number(!!a.related) - Number(!!b.related) ||
+        (a.date && b.date
+          ? (order === "newest" ? -1 : 1) * a.date.localeCompare(b.date)
+          : Number(Boolean(b.date)) - Number(Boolean(a.date))),
     );
   const start = Math.max(0, offset - direct.length);
   const results = filtered.slice(start, start + size - identities.length);
-  function address(nextType: string, nextOrder: string, nextPage = 1) {
+  function address(
+    nextType: string,
+    nextOrder: string,
+    nextPage = 1,
+    omit = "",
+    connection = params.related,
+  ) {
     const state = new URLSearchParams({ q: query });
+    if (explore && (connection === "1" || connection === "only"))
+      state.set("related", connection);
+    for (const [key, value] of Object.entries(fields))
+      if (key !== omit) state.set(key, value);
     if (nextType !== "all") state.set("type", nextType);
     if (nextOrder !== "best") state.set("order", nextOrder);
     if (nextPage > 1) state.set("page", String(nextPage));
@@ -125,6 +167,16 @@ export default async function SearchPage({ searchParams }: PageProps) {
   return (
     <FullBleedPage width="standard">
       <section className="space-y-4 pb-10 [overflow-wrap:anywhere]">
+        {normalize(query) && (
+          <SearchMeasurement
+            key={query}
+            total={allPeople.length + allHits.length}
+            partial={!!partial}
+            elapsed={elapsed}
+            offset={offset}
+            completion={Object.keys(params).every((key) => key === "q")}
+          />
+        )}
         <PageIntro
           title="Search the dojo"
           compactProductionLink
@@ -179,6 +231,178 @@ export default async function SearchPage({ searchParams }: PageProps) {
             </form>
           }
         />
+        {remove?.length ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <span>
+              {sharedCount} shared Chronicles{active ? " before filters" : ""}
+            </span>
+            {remove.map((item) => (
+              <Link
+                prefetch={false}
+                className="link-blue py-2"
+                key={item.query}
+                href={{ pathname: "/search", query: { q: item.query } }}
+              >
+                Remove {item.name}
+              </Link>
+            ))}
+          </div>
+        ) : null}
+        {alternatives?.length ? (
+          <nav aria-label="Choose a subject" className="flex flex-wrap gap-3">
+            Choose a subject{" "}
+            {alternatives.map((item) => (
+              <Link
+                key={item.query}
+                href={{ pathname: "/search", query: { q: item.query } }}
+                className="link-blue"
+              >
+                {item.name} ({item.query})
+              </Link>
+            ))}
+          </nav>
+        ) : null}
+        {explore && (
+          <nav aria-label="Search connections" className="flex flex-wrap gap-3">
+            {params.related === "1" || params.related === "only" ? (
+              <>
+                <Link
+                  className="link-blue py-2"
+                  prefetch={false}
+                  href={address("all", order, 1, "", "")}
+                >
+                  Direct results only
+                </Link>
+                <Link
+                  className="link-blue py-2"
+                  prefetch={false}
+                  href={address(
+                    "all",
+                    order,
+                    1,
+                    "",
+                    params.related === "only" ? "1" : "only",
+                  )}
+                >
+                  {params.related === "only"
+                    ? "Include direct results"
+                    : "Related stories only"}{" "}
+                  ({relatedCount})
+                </Link>
+              </>
+            ) : (
+              <Link
+                className="link-blue py-2"
+                prefetch={false}
+                href={address(type, order, 1, "", "1")}
+              >
+                Explore stories connected to {explore}
+              </Link>
+            )}
+          </nav>
+        )}
+        {(dated || personas.length > 1 || active || invalid) && (
+          <div className="space-y-2">
+            <form
+              aria-label="Refine results"
+              action="/search"
+              method="get"
+              className="flex flex-wrap items-end gap-3"
+              key={address(type, order)}
+            >
+              <input type="hidden" name="q" value={query} />
+              {type !== "all" && (
+                <input type="hidden" name="type" value={type} />
+              )}
+              {order !== "best" && (
+                <input type="hidden" name="order" value={order} />
+              )}
+              {explore &&
+                (params.related === "1" || params.related === "only") && (
+                  <input type="hidden" name="related" value={params.related} />
+                )}
+              {personas.length > 1 && (
+                <label>
+                  Chronicle alter ego
+                  <select
+                    name="ego"
+                    className="form-input block"
+                    defaultValue={fields.ego ?? ""}
+                  >
+                    <option value="">All alter egos</option>
+                    {personas.map((ego) => (
+                      <option key={ego}>{ego}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {dated && (
+                <>
+                  <label>
+                    From
+                    <input
+                      className="form-input block"
+                      name="from"
+                      type="date"
+                      defaultValue={fields.from}
+                    />
+                  </label>
+                  <label>
+                    Through
+                    <input
+                      className="form-input block"
+                      name="to"
+                      type="date"
+                      defaultValue={fields.to}
+                    />
+                  </label>
+                </>
+              )}
+              <button className="btn" type="submit">
+                Apply filters
+              </button>
+            </form>
+            {dated && (
+              <p className="text-sm">
+                Chronicles use publication dates. Record dates are labeled
+                below. Date filters exclude undated results.
+              </p>
+            )}
+            {invalid && (
+              <p role="alert">
+                Choose valid dates with the start on or before the end.
+              </p>
+            )}
+            <div className="flex flex-wrap gap-3">
+              {Object.entries(fields).map(([key, value]) => (
+                <Link
+                  className="link-blue py-2"
+                  key={key}
+                  href={address(type, order, 1, key)}
+                >
+                  Remove{" "}
+                  {key === "ego"
+                    ? "alter ego"
+                    : key === "from"
+                      ? "start date"
+                      : "end date"}{" "}
+                  {value}
+                </Link>
+              ))}
+              {(active ||
+                invalid ||
+                params.related === "only" ||
+                params.related === "1") && (
+                <Link
+                  className="link-blue py-2"
+                  href={{ pathname: "/search", query: { q: query } }}
+                >
+                  Reset filters
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
         {partial ? (
           <p role="status">
             Some sources are incomplete. Counts include available matches only.
@@ -260,6 +484,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
                   return (
                     <li
                       key={slug}
+                      data-result-type="people"
                       data-result-key={"identity-" + slug}
                       className="flex flex-wrap items-center justify-between gap-x-4 py-2"
                     >
@@ -355,6 +580,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
                 return (
                   <li
                     key={result.id}
+                    data-result-type={result.type}
                     data-result-key={result.id}
                     className="grid gap-2 rounded-xl border-b border-black/10 px-4 py-3 odd:bg-white/80 even:bg-[var(--surface-card)] sm:grid-cols-[8rem_1fr] sm:rounded-none"
                   >
@@ -368,7 +594,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
                       </Badge>
                       {result.type !== "chronicle" && result.date ? (
                         <time dateTime={result.date}>
-                          {fmtDate(result.date)}
+                          {dateBasis(result.category)} {fmtDate(result.date)}
                         </time>
                       ) : null}
                       {result.type === "page" && result.persona ? (

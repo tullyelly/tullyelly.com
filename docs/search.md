@@ -161,3 +161,49 @@ deployed data before deciding whether further optimization is needed.
 - Check a caption-only phrase in an opted-in gallery and compare the trade view.
   No existing gallery was bulk edited. Confirm restricted and unavailable
   sources do not remove unrelated public results.
+
+## Search measurement
+
+Search quality events require both the existing opt-in flag and an explicitly installed recorder that accepts the coarse fields only. There is no production sink configured here. Generic SDKs may attach URLs or identifiers, so the search events stop before those adapters. The Vercel browser hook drops search URLs and URLs carrying q. This does not redact server access logs. Do not enable collection for a benchmark.
+
+For submitted searches the denominator is completed, unfiltered query views with outcome complete. A true zero has no eligible result of any type. Divide those zeros by that denominator. Report partial completions separately, including known source failures. A reader retry that completes is another observation. Canceled or abandoned requests before rendering contribute nothing. Same-query rerenders are suppressed within a mounted view. History remounts can count again. Upstream fallbacks that silently return empty data can still resemble true zeroes.
+
+Report selections per completed view, including partial views in that denominator. Count one native link activation, whether keyboard or touch. Repeated deliberate actions can exceed one per view. This is an aggregate action rate, not a percentage of unique readers. Ranks include previous pages. Compare the latency buckets under 100 ms, 100–499 ms, 500–1499 ms and 1500 ms or more over completed requests per surface. Submitted timing covers server search. Suggestion timing covers successful fetch and parsing after debounce. Canceled, stale or failed suggestions do not count. Keep suggestion counts and selections separate from submitted searches. No event links a selection to a particular query.
+
+## Connected search review (WU-1560)
+
+Run `DOJO_BENCH=1 npm run test:prepared -- --runInBand site-search.test search-page.test` after preparation. Compare the same published corpus, menu, empty identity snapshot and mocked source variants on main at `08febaf7` and this branch. The original 13 queries over 433 posts retained their first choices, counts and first-five payloads. Bytes measure JSON title and href pairs only, excluding rendered markup, reasons and passage links.
+
+| Query               | Results | Expected first choice and separate jump where verified | Bytes |
+| ------------------- | ------: | ------------------------------------------------------ | ----: |
+| homies              |      33 | Homies directory                                       |   277 |
+| restaurant reviews  |       2 | Table Schema                                           |   104 |
+| Giannis or Giannnis |      48 | daddy kane                                             |   281 |
+| Greek Freak         |       4 | 2020-21 championship binders, section 1                |   251 |
+| Giannis Lovefest    |       2 | giannis lovefest, section 5                            |   109 |
+| 880998              |       2 | lost, section 4                                        |    85 |
+| 2001 Upper Deck     |       3 | lost, section 4                                        |   139 |
+
+Additional first choices match the baseline. Both doom vomitspit and random sock return vomitspit once (51 bytes), with a section 1 jump for random sock. 30732 returns brickhead once with section 2 (51 bytes). Cardboard Legacy returns four results led by kohler section 4 (201 bytes). An unknown phrase returns zero. With 250 eligible trade summaries, 880998 opens the trade first (149 bytes). With the source unavailable, expect a partial response with lost first (85 bytes). The title always opens the whole story.
+
+| Fixture         | Baseline batch ms  | Connected batch ms |
+| --------------- | ------------------ | ------------------ |
+| Standard        | 381, 205, 173, 182 | 247, 150, 148, 148 |
+| Trade summaries | 326, 259, 262, 259 | 302, 241, 338, 277 |
+| Trade outage    | 252, 239, 223, 235 | 258, 236, 248, 228 |
+
+Each row includes an initial pass and three warm passes. The standard warm median went from 182 to 148 ms. Each side loaded menu, posts, metadata and aliases 52 times each. Shared machine load and mocked I/O limit timing comparisons. Consider another engine only if repeat measurements on representative workloads show sustained latency, poor recall or ranking failures that local changes cannot resolve. Require equivalent access checks, freshness, privacy and fallback coverage first.
+
+The separate connected fixture adds public identities, a disabled identity and a verified alias. Six searches took 99 ms together. Giannis Bucks in either order returned 20 distinct shared Chronicles (319 bytes for the first five), led by 2020-21 championship binders with both subjects in section 3. Giannis Lovefest identifies the Squad. The written phrase “our boi” identifies manager. An alias alone cannot prove wording. Disabled names supply no profile choice. Unit cases cover ambiguous choices, missing sources and aggregate events without recording search text or result URLs.
+
+### Review on phone and desktop
+
+Run `npm run test:navigation -- --project facelift -g "Connected search"`. Compare the [phone filters](evidence/wu-1560/filters-390.png) and [desktop filters](evidence/wu-1560/filters-1366.png), then the [phone jump](evidence/wu-1560/joint-390.png) and [desktop jump](evidence/wu-1560/joint-1366.png).
+
+1. Type Greek Freak in the header. Select Giannis with ArrowDown and Enter. Follow Milwaukee Bucks and open lost. The Bucks tag is direct. Giannis reaches lost through the fixture membership only. Check focus on Back and the story URL on Forward.
+2. Open `/search?q=Giannis&related=only` and find lost once via Milwaukee Bucks. Submit Giannis Bucks. Expect lost to disappear from the shared list.
+3. Choose cardattack and a start date of 2000-01-01. Apply, reload, follow the first section jump and check its target in the viewport. Go Back to the focused jump and reset filters.
+
+Both viewport runs verified Back restored the profile and results scroll offsets within five pixels, including a 250 ms delay on the results response. The offline browser uses the header with a routed suggestion, fixture profiles and published passage metadata. It exercises touch and keyboard at 390 × 844 and keyboard at 1366 × 768. Check live permissions, real suggestion data, delayed layout and exact scroll restoration across Back and Forward on an integrated build with the profile and directory branches. No live telemetry or database writes are needed for this review.
+
+On this branch, verify:agent passed with 330 Jest suites, 2,499 tests passing, six skipped and a successful production build. The component suite passed 68 tests. Offline navigation passed 110 tests and reduced-motion coverage passed both tests. Both connected journeys also passed separately after the delayed response check was added. Database-writing integration, live collection, deployment and authenticated production journeys were excluded.

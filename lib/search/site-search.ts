@@ -1,18 +1,25 @@
 import "server-only";
+import { connectedStories } from "./connections";
+import { subjectParts, jointStories } from "./subjects";
 import { attachRecordPassages } from "./record-passages";
 import { publicRecords, musicRecords } from "./records";
-import type { Passages } from "../chronicle-passages";
+import { passageHref, type Passages } from "../chronicle-passages";
 import { findPassages } from "./passages";
 import { normalize, scoreFields, correctionFor } from "./matching";
 import { getTagMetadataSnapshot } from "@/lib/tags-server";
 import {
   collectIdentities,
   rankIdentities,
+  writingEvidence,
   type SearchIdentity,
 } from "./identities";
 import { verifyProfiles } from "./identity-routes";
 import { getTagAliasSnapshot } from "@/lib/tag-aliases-server";
-import { equivalentTagSlugs, type TagAliasIndex } from "@/lib/tag-aliases";
+import {
+  canonicalTagSlug,
+  equivalentTagSlugs,
+  type TagAliasIndex,
+} from "@/lib/tag-aliases";
 
 import type { Post } from "contentlayer/generated";
 import { getPublishedPosts } from "@/lib/blog";
@@ -33,6 +40,7 @@ export type SiteSearchDocument = {
   date?: string;
   infinityStone?: boolean;
   persona?: string;
+  personas?: string[];
   external?: boolean;
   target?: "_self" | "_blank";
 };
@@ -40,6 +48,7 @@ export type SiteSearchDocument = {
 export type SiteSearchResult = Omit<SiteSearchDocument, "source"> & {
   id: string;
   reason: string;
+  related?: boolean;
   passages?: string[];
   score: number;
 };
@@ -104,6 +113,14 @@ function buildChronicleDocuments(
       ],
       category: "Chronicle",
       persona: post.resolvedAlterEgo,
+      personas: [
+        ...new Set([
+          post.resolvedAlterEgo,
+          ...((post.passages as Passages | undefined)?.sections ?? []).map(
+            (s) => s.persona,
+          ),
+        ]),
+      ],
     }));
 }
 
@@ -183,6 +200,7 @@ export function rankSiteSearchDocuments(
 export async function searchResults(
   query: string,
   limit = DEFAULT_SITE_SEARCH_LIMIT,
+  includeRelated = false,
 ) {
   if (!normalize(query)) return { identities: [], results: [] };
   let partial = false;
@@ -249,11 +267,20 @@ export async function searchResults(
       : identities.length === 1
         ? identities[0]
         : undefined;
+  const uses = subject && writingEvidence(subject, effective);
+  const alias = subject?.aliases?.some(
+    (a) => normalize(a) === normalize(effective),
+  );
+  const usedUrls = new Set(
+    posts.filter((p) => uses?.has(p.slug) && !p.draft).map((p) => p.url),
+  );
   if (subject?.archive) {
     for (const story of stories)
-      if (story.keywords.includes(subject.slug)) {
+      if (
+        story.keywords.includes(subject.slug) &&
+        (!uses || usedUrls.has(story.href))
+      )
         story.keywords.push(effective);
-      }
   }
   const direct = new Set(
     identities.flatMap((match) => [match.profile, match.archive]),
@@ -263,14 +290,94 @@ export async function searchResults(
     effective,
     limit,
   );
-  for (const result of results)
+  for (const result of results) {
     if (
-      subject?.archive &&
-      result.keywords.includes(subject.slug) &&
-      !result.passages?.length
+      result.type !== "chronicle" ||
+      !subject?.archive ||
+      !result.keywords.includes(subject.slug)
     )
+      continue;
+    if (uses && usedUrls.has(result.href)) {
+      result.reason = "Written as “" + effective + "” · " + subject.name;
+      const source = stories.find(
+        (story) => story.href === result.href,
+      )?.source;
+      const proven = source?.subjects?.filter(
+        (m) =>
+          canonicalTagSlug(m.slug, aliases) === subject.slug &&
+          normalize(m.label ?? "") === normalize(effective),
+      );
+      result.passages = [
+        ...new Set(
+          proven?.flatMap((m) =>
+            m.ordinal && source?.sections[m.ordinal - 1]?.ordinal === m.ordinal
+              ? [passageHref(result.href, m.ordinal)]
+              : [],
+          ),
+        ),
+      ];
+    } else if (alias) result.reason = "Alias for " + subject.name;
+    else if (!uses && !result.passages?.length)
       result.reason = "Tagged · " + subject.name;
-  return { identities, results, partial, correction };
+  }
+  const parts = subjectParts(effective, candidates, records);
+  const shared = jointStories(parts, stories, aliases);
+  const alternatives = parts.flatMap((part, index) =>
+    part.choices.length > 1
+      ? part.choices.map((choice) => ({
+          name: choice.name,
+          query: parts
+            .map((p, i) => (i === index ? choice.id : p.text))
+            .join(" "),
+        }))
+      : [],
+  );
+  const remove =
+    shared && shared.selected.length > 1
+      ? shared.selected.map((item) => ({
+          name: item.name,
+          query: parts
+            .filter((p) => p.choices[0].id !== item.id)
+            .map((p) => p.text)
+            .join(" "),
+        }))
+      : undefined;
+  const combined = [...(shared?.results ?? []), ...results];
+  const unique = [
+    ...new Map(combined.reverse().map((hit) => [hit.id, hit])).values(),
+  ].sort(
+    (a, b) =>
+      b.score - a.score ||
+      a.title.localeCompare(b.title) ||
+      a.href.localeCompare(b.href),
+  );
+  const ranked = shared ? unique.slice(0, limit) : results;
+  const explore = subject?.archive && !shared ? subject : undefined;
+  let related: SiteSearchResult[] = [];
+  if (includeRelated && explore) {
+    try {
+      related = await connectedStories(
+        explore,
+        candidates,
+        stories,
+        aliases,
+        new Set(ranked.map((r) => r.href)),
+      );
+    } catch {
+      partial = true;
+    }
+  }
+  return {
+    identities,
+    explore: explore?.name,
+    relatedCount: related.length,
+    results: [...ranked, ...related].slice(0, limit),
+    partial,
+    correction,
+    remove,
+    alternatives,
+    sharedCount: shared?.results.length,
+  };
 }
 
 export async function searchSite(
