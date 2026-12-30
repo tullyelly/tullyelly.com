@@ -372,7 +372,7 @@ export async function listTradeMeasurements(tradeId: string) {
   const rows = await sql<{
     day: string;
   }>`SELECT DISTINCT to_char(snapshot_date,'YYYY-MM-DD') AS day
- FROM dojo.v_set_collector_header_snapshot WHERE tcdb_trade_id::text=${id}`;
+ FROM dojo.set_collector_snapshot WHERE tcdb_trade_id=${id}`;
   return rows.map((row) => ({
     tradeDate: row.day,
     side: "measurement" as const,
