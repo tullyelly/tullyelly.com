@@ -65,10 +65,43 @@ refresh of every rendered menu.
 
 ## Mobile and protected discovery
 
-The mobile drawer preserves quick Shaolin landing access beneath Home and exposes
-allowed non-landing Shaolin children in its ordinary persona accordion, including
-Chronicle tags. Both controls use distinct IDs; the accordion omits the landing
-link already provided above. Future allowed children flow from the shared menu.
+The header uses the same filtered tree as command search and the persona
+directories. Chronicles opens the published Shaolin landing directly. Its
+remaining links, including tags, appear beside the five topic choices in
+Explore. Account controls stay separate. On phones use All topics to reach
+them from a detail view.
+
+### Explore grouping and maintenance
+
+[Explore](../lib/menu/explore.ts) groups existing links under Trading cards
+(cardattack), Music (theabbott), Family, hobbies & reviews (unclejimmy),
+Plans & prototypes (mark2) and About the site (tullyelly), in that order.
+Collection, Trading and Places divide the card links. Family, Hobbies and
+Reviews divide Uncle Jimmy's. The original labels and hints distinguish
+players from artists and teams from music groups.
+
+Publish an application beneath its existing owner through the usual reviewed
+menu process. Unknown links appear in that topic's Explore group automatically.
+For a more specific grouping adjust groupFor and extend the
+[discovery fixture](../vitest/menu.discovery.test.tsx). Keep source order
+within groups. Empty groups disappear. Neither a missing landing nor an
+unavailable child can be restored from the vocabulary.
+
+On open, compare the current path with allowed internal links, ignoring
+query, fragment and trailing slash. Exact links alone get the current-page
+marker. A detail uses the longest matching directory at a segment boundary.
+Persona roots, /stats and /credits match exactly. Home, Search and unknown
+paths start with no selection. The two layouts share the CommandMenu opener.
+MobileHeader uses one nav-mobile-search button (WU-1564)
+and the shared search provider. Keep the drawer free of search inputs.
+
+[Desktop](evidence/wu-1580/explore-1440.png) and
+[phone](evidence/wu-1580/explore-390.png) show the signed-out Chromium
+fixture on the Giannis profile. To review, start at home, choose Trading cards
+and Homies, then open Giannis and reopen Explore. Choose Clans, go Back,
+then compare Music and Homies. Find restaurant reviews under Family, hobbies
+& reviews. Return to the topics for Chronicle tags. Try Escape and Ctrl or
+Command + K from inside Explore.
 
 Analytics administration lives in the request-scoped Admin layout, behind
 `admin.app.view`, owner session identity and strict `admin.analytics.manage`.
@@ -110,7 +143,7 @@ Unclejimmy Fam, Squads, the legacy squad, volleyball, Bricks and review director
 Shaolin Chronicles/tags; Mark2 Scrolls; and all five release logs. Entity details
 and compatibility aliases remain reachable through their directories rather than
 becoming top-level menu entries. Home persona cards, menu breadcrumbs, mobile
-accordion and command/site search continue using their existing contracts.
+drill-down and command/site search continue using their existing contracts.
 
 No menu SQL is required by this facelift. This is a code/fixture coverage audit,
 not evidence that an earlier migration was applied to either connected database.
@@ -135,15 +168,20 @@ is also the control's accessible description. The label stays its name.
 Both searches use `flattenLinks`, which retains authored keywords and adds
 the hint and synonyms for internal links. Check both searches against the
 signed-out and restricted fixtures in `vitest/menu.discovery.test.tsx`.
-Command search shows exact labels first, including every matching persona.
-Without an exact label it uses exact keyword matches, then falls back to
-the existing fuzzy search if neither matches. Full site search keeps its
-existing scoring and Chronicle sources.
+The phone header, desktop header and keyboard shortcut open one command menu.
+It ranks up to six current menu destinations immediately. Cached recent links
+must still occur in that menu or match a currently published Chronicle.
+The server supplies fresh Chronicle titles for up to eight recent paths.
+After 180 ms, a private uncached POST adds up
+to two identities with separate profile and archive actions and three stories.
+Changing the text or closing cancels pending work. Enter submits the entire
+query until an arrow selects a destination. Search events omit query text
+and suggestion titles. See [Search the dojo](search.md) for evidence.
 
 ## People and groups in submitted searches
 
 Submitting Search all tullyelly or visiting `/search?q=Giannis` uses the same
-server search. Up to four identities appear before up to 30 ordinary results.
+server search. Direct identities and ordinary results share pages of 15.
 Exact public names lead, followed by exact tags, reviewed aliases and published
 nicknames. Prefixes require three characters. Names and canonical slugs settle
 ties. Membership and collecting reasons never supply search names.
@@ -155,7 +193,7 @@ Chronicle tags access and at least one published post. Repeated tags and aliases
 in one post count once. Missing archive access hides the count. A verified zero
 has no link. If profile validation fails, an eligible archive can still appear.
 Missing metadata leaves ordinary results available. Direct destinations are
-removed from ordinary results before applying the limit.
+removed from ordinary results before counting and paging.
 
 ### Acceptance walkthrough
 

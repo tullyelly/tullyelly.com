@@ -16,15 +16,6 @@ async function renderProfile(slug: string) {
       siteTitle="tullyelly"
       currentPersona={null}
       menuItems={[]}
-      menu={{ persona: "unclejimmy", sections: [] }}
-      menuChildren={{
-        tullyelly: [],
-        shaolin: [],
-        cardattack: [],
-        unclejimmy: [],
-        mark2: [],
-        theabbott: [],
-      }}
     >
       <link rel="canonical" href={alternates.canonical} />
       <FamPage params={params} />

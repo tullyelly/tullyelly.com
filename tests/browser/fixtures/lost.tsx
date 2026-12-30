@@ -12,15 +12,6 @@ async function renderThread(thread: string, entries: ChronicleExcerpt[]) {
     siteTitle: "tullyelly",
     currentPersona: null,
     menuItems: [],
-    menu: { persona: "unclejimmy", sections: [] },
-    menuChildren: {
-      tullyelly: [],
-      shaolin: [],
-      cardattack: [],
-      unclejimmy: [],
-      mark2: [],
-      theabbott: [],
-    },
     children: <div id="lost-client">__READING__</div>,
   }).then((view) =>
     renderToStaticMarkup(view).replace("__READING__", () =>

@@ -1,8 +1,11 @@
+import { ChroniclePreview } from "@/app/shaolin/_components/ChronicleListClient";
 import FullBleedPage from "@/components/layout/FullBleedPage";
 import PageIntro from "@/components/layout/PageIntro";
 import Link from "next/link";
 import type { Route } from "next";
-import { cn } from "@/lib/utils";
+import { fmtDate } from "@/lib/datetime";
+import { clampDirectoryPage } from "@/lib/directory-state";
+import { normalize } from "@/lib/search/matching";
 import { makeListGenerateMetadata } from "@/lib/seo/factories";
 import DataToolbar from "@/components/ui/DataToolbar";
 import { Badge } from "@/app/ui/Badge";
@@ -11,10 +14,12 @@ import { searchResults } from "@/lib/search/site-search";
 export const dynamic = "force-dynamic";
 
 type PageProps = {
-  searchParams: Promise<{ q?: string } | undefined>;
+  searchParams: Promise<
+    { q?: string; type?: string; order?: string; page?: string } | undefined
+  >;
 };
 
-export const generateMetadata = makeListGenerateMetadata({
+const listMetadata = makeListGenerateMetadata({
   path: "/search",
   getTitle: (q) => {
     const base = "Search | tullyelly";
@@ -27,36 +32,114 @@ export const generateMetadata = makeListGenerateMetadata({
   },
 });
 
+function cleanQuery(q: unknown) {
+  return typeof q === "string"
+    ? q
+        .trim()
+        .slice(0, 120)
+        .replace(/[\uD800-\uDBFF]$/, "")
+    : "";
+}
+
+export async function generateMetadata({ searchParams }: PageProps) {
+  const params = await searchParams;
+  return listMetadata({
+    searchParams: Promise.resolve({ q: cleanQuery(params?.q) }),
+  });
+}
+
+function highlight(value: string, query: string) {
+  const words = new Set(normalize(query).split(" "));
+  return Array.from(
+    value.matchAll(/[\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+/gu),
+    ({ 0: part, index }) =>
+      normalize(part) && words.has(normalize(part)) ? (
+        <mark
+          className="rounded bg-[var(--cream)] font-semibold text-ink"
+          key={index}
+        >
+          {part}
+        </mark>
+      ) : (
+        part
+      ),
+  );
+}
+
 export default async function SearchPage({ searchParams }: PageProps) {
   const params = (await searchParams) ?? {};
-  const rawQuery = params?.q ?? "";
-  const query = rawQuery.trim();
-  const { results, identities } = await searchResults(query);
-
+  const query = cleanQuery(params.q);
+  const {
+    identities: people,
+    results: hits,
+    correction,
+    partial,
+  } = await searchResults(query);
+  const type =
+    params.type === "people" ||
+    params.type === "page" ||
+    params.type === "chronicle"
+      ? params.type
+      : "all";
+  const order =
+    params.order === "newest" || params.order === "oldest"
+      ? params.order
+      : "best";
+  const counts = {
+    all: people.length + hits.length,
+    people: people.length,
+    page: hits.filter((h) => h.type === "page").length,
+    chronicle: hits.filter((h) => h.type === "chronicle").length,
+  };
+  const total = counts[type];
+  const size = 15;
+  const page = clampDirectoryPage(
+    typeof params.page === "string" && /^[1-9]\d{0,6}$/.test(params.page)
+      ? Number(params.page)
+      : 1,
+    total,
+    size,
+  );
+  const offset = (page - 1) * size;
+  const direct = type === "all" || type === "people" ? people : [];
+  const identities = direct.slice(offset, offset + size);
+  const filtered = hits.filter((hit) => type === "all" || type === hit.type);
+  if (order !== "best")
+    filtered.sort((a, b) =>
+      a.date && b.date
+        ? (order === "newest" ? -1 : 1) * a.date.localeCompare(b.date)
+        : Number(Boolean(b.date)) - Number(Boolean(a.date)),
+    );
+  const start = Math.max(0, offset - direct.length);
+  const results = filtered.slice(start, start + size - identities.length);
+  function address(nextType: string, nextOrder: string, nextPage = 1) {
+    const state = new URLSearchParams({ q: query });
+    if (nextType !== "all") state.set("type", nextType);
+    if (nextOrder !== "best") state.set("order", nextOrder);
+    if (nextPage > 1) state.set("page", String(nextPage));
+    return ("/search?" + state) as Route;
+  }
+  const term = correction ?? query;
   return (
     <FullBleedPage width="standard">
-      <section className="space-y-6 [overflow-wrap:anywhere]">
+      <section className="space-y-4 pb-10 [overflow-wrap:anywhere]">
         <PageIntro
-          title="Search"
+          title="Search the dojo"
+          compactProductionLink
           description={
             query ? (
-              <>
-                Showing{" "}
-                {identities.length ? (
+              <span role="status">
+                {total} {total === 1 ? "match" : "matches"} for{" "}
+                <strong>{query}</strong>
+                {correction ? (
                   <>
-                    {identities.length}{" "}
-                    {identities.length === 1 ? "identity" : "identities"}{" "}
-                    and{" "}
+                    {" "}
+                    · Showing matches for <strong>{correction}</strong>
                   </>
                 ) : null}
-                {results.length}{" "}
-                {results.length === 1
-                  ? "page or Chronicle"
-                  : "pages or Chronicles"}{" "}
-                for <strong>{query}</strong>
-              </>
+              </span>
             ) : (
-              "Search people, groups, pages and Chronicles."
+              "Find a person, a page or a few words you remember from a Chronicle."
             )
           }
         />
@@ -72,34 +155,93 @@ export default async function SearchPage({ searchParams }: PageProps) {
               <input
                 type="search"
                 name="q"
+                maxLength={120}
                 aria-label="Search tullyelly"
                 placeholder="Search tullyelly"
                 key={query}
                 defaultValue={query}
-                className="form-input min-w-0 flex-1 sm:max-w-72"
+                className="form-input min-w-0 flex-1 text-base"
               />
               <button type="submit" className="btn shrink-0">
                 Search
               </button>
+              {query ? (
+                <Link
+                  aria-label="Clear search"
+                  href="/search"
+                  className="btn shrink-0 !text-white !no-underline"
+                >
+                  Clear
+                </Link>
+              ) : null}
             </form>
           }
-          actions={
-            query ? (
-              <Link
-                href="/search"
-                className="btn whitespace-nowrap !text-white !no-underline"
-              >
-                Clear search
-              </Link>
-            ) : null
-          }
         />
+        {partial ? (
+          <p role="status">
+            Some sources are unavailable. Try searching again in a moment.
+          </p>
+        ) : null}
+        {query ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <nav
+              aria-label="Result type"
+              className="grid w-full grid-cols-2 gap-1 sm:flex sm:w-auto sm:flex-wrap"
+            >
+              {(["all", "people", "page", "chronicle"] as const).map(
+                (key, i) => (
+                  <Link
+                    key={key}
+                    prefetch={false}
+                    href={address(key, order)}
+                    aria-current={type === key ? "page" : undefined}
+                    className={
+                      "inline-flex min-h-11 items-center justify-between gap-2 rounded-full px-3 text-sm font-medium !no-underline " +
+                      (type === key
+                        ? "bg-[var(--green)] !text-white"
+                        : "bg-white/70 !text-ink")
+                    }
+                  >
+                    {["All", "People & groups", "Pages", "Chronicles"][i]}{" "}
+                    <span className="tabular-nums">{counts[key]}</span>
+                  </Link>
+                ),
+              )}
+            </nav>
+            {filtered.filter((h) => h.date).length > 1 ? (
+              <nav
+                aria-label="Sort results"
+                className="flex flex-wrap gap-3 text-sm"
+              >
+                {["best", "newest", "oldest"].map((key, i) => (
+                  <Link
+                    prefetch={false}
+                    href={address(type, key)}
+                    key={key}
+                    className={
+                      "inline-flex min-h-11 items-center " +
+                      (order === key
+                        ? "font-bold !text-ink !no-underline"
+                        : "underline")
+                    }
+                    aria-current={order === key ? "page" : undefined}
+                  >
+                    {["Best match", "Newest", "Oldest"][i]}
+                  </Link>
+                ))}
+              </nav>
+            ) : null}
+          </div>
+        ) : null}
         {identities.length ? (
-          <section aria-labelledby="subjects" className="space-y-2">
-            <h2 id="subjects" className="text-lg font-semibold">
+          <section aria-labelledby="subjects" className="space-y-0">
+            <h2
+              id="subjects"
+              className="rounded-t-xl bg-[var(--green)] px-4 py-2 text-base font-semibold !text-white"
+            >
               People and groups
             </h2>
-            <ul className="divide-y rounded-2xl border bg-white px-4">
+            <ul className="divide-y rounded-b-xl border bg-white/70 px-4">
               {identities.map(
                 ({ slug, name, context, profile, archive, count }) => {
                   const label = name + " (" + context + ", #" + slug + ")";
@@ -108,6 +250,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
                   return (
                     <li
                       key={slug}
+                      data-result-key={"identity-" + slug}
                       className="flex flex-wrap items-center justify-between gap-x-4 py-2"
                     >
                       <div className="min-w-0">
@@ -149,72 +292,146 @@ export default async function SearchPage({ searchParams }: PageProps) {
             </ul>
           </section>
         ) : null}
-        {identities.length && results.length ? (
-          <h2 className="text-lg font-semibold">Pages and Chronicles</h2>
-        ) : null}
-        {query ? (
-          results.length ? (
-            <ol className="space-y-3">
+
+        {results.length ? (
+          <section aria-labelledby="matches">
+            <h2
+              id="matches"
+              className="rounded-t-xl bg-[var(--green)] px-4 py-2 text-base font-semibold !text-white"
+            >
+              {results.every((r) => r.type === "page")
+                ? "Pages"
+                : results.every((r) => r.type === "chronicle")
+                  ? "Chronicles"
+                  : "Pages and Chronicles"}
+            </h2>
+            <ol
+              className="!my-0 list-none space-y-2 !pl-0 sm:space-y-0"
+              start={offset + identities.length + 1}
+            >
               {results.map((result) => {
-                const linkContent = (
+                const title = highlight(result.title, term);
+                const tag = result.tags?.find((t) =>
+                  normalize(t).includes(normalize(term)),
+                );
+                const evidence = (
                   <>
-                    <span className="flex items-center gap-2">
-                      <span className="text-base font-medium text-[color:var(--text-strong,#0e2240)]">
-                        {result.title}
-                      </span>
-                      <Badge className="bg-[color:var(--surface-subtle,#f8fafc)] text-[color:var(--text-muted,#58708c)] ring-[color:var(--border-subtle,#d1d5db)]">
-                        {result.type === "chronicle" ? "Chronicle" : "Page"}
-                      </Badge>
+                    <span className="text-xs text-ink/70">
+                      {result.reason}
+                      {tag ? " · #" + tag : ""}
                     </span>
-                    <span className="mt-1 text-xs text-[color:var(--text-muted,#58708c)]">
-                      {result.persona ? `${result.persona} | ` : ""}
-                      {result.href}
-                    </span>
-                    {result.description ? (
-                      <span className="mt-1 text-sm text-[color:var(--text-muted,#58708c)]">
-                        {result.description}
-                      </span>
+                    <p className="!my-1 text-sm leading-relaxed text-ink/85">
+                      {highlight(result.description, term)}
+                    </p>
+                    {result.passages?.length ? (
+                      <div className="flex flex-wrap gap-x-4">
+                        {result.passages.map((href) => (
+                          <Link
+                            key={href}
+                            href={href as Route}
+                            prefetch={false}
+                            className="inline-flex min-h-11 items-center text-sm font-medium"
+                          >
+                            Jump to section {href.split("-").at(-1)}
+                            <span className="sr-only"> of {result.title}</span>
+                          </Link>
+                        ))}
+                      </div>
                     ) : null}
                   </>
                 );
-
                 return (
-                  <li key={`${result.type}:${result.href}`}>
-                    {result.external ? (
-                      <a
-                        href={result.href}
-                        className={cn(
-                          "flex flex-col rounded-2xl border border-[color:var(--border-subtle,#d1d5db)] bg-white px-4 py-3 transition hover:border-[color:var(--brand-blue,#0077c0)] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-blue,#0077c0)] focus-visible:ring-offset-2",
-                        )}
-                        rel="noreferrer noopener"
-                        target={result.target ?? "_blank"}
+                  <li
+                    key={result.href}
+                    data-result-key={result.id}
+                    className="grid gap-2 rounded-xl border-b border-black/10 px-4 py-3 odd:bg-white/80 even:bg-[var(--surface-card)] sm:grid-cols-[8rem_1fr] sm:rounded-none"
+                  >
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-ink/75 sm:flex-col sm:items-start">
+                      <Badge>
+                        {result.type === "page" ? "Page" : "Chronicle"}
+                      </Badge>
+                      {result.type === "page" && result.date ? (
+                        <time dateTime={result.date}>
+                          {fmtDate(result.date)}
+                        </time>
+                      ) : null}
+                      {result.type === "page" && result.persona ? (
+                        <span>{result.persona}</span>
+                      ) : null}
+                    </div>
+                    {result.type === "chronicle" ? (
+                      <ChroniclePreview
+                        titleContent={title}
+                        row={{
+                          url: result.href,
+                          title: result.title,
+                          date: result.date,
+                          infinityStone: result.infinityStone,
+                          alterEgo:
+                            result.persona as import("@/lib/alterEgo").AlterEgo,
+                        }}
                       >
-                        {linkContent}
-                      </a>
+                        {evidence}
+                      </ChroniclePreview>
                     ) : (
-                      <Link
-                        href={result.href as Route}
-                        className={cn(
-                          "flex flex-col rounded-2xl border border-[color:var(--border-subtle,#d1d5db)] bg-white px-4 py-3 transition hover:border-[color:var(--brand-blue,#0077c0)] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-blue,#0077c0)] focus-visible:ring-offset-2",
-                        )}
-                      >
-                        {linkContent}
-                      </Link>
-                    )}
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-baseline gap-x-3">
+                          {result.external ? (
+                            <a
+                              href={result.href}
+                              target={result.target ?? "_blank"}
+                              rel="noreferrer noopener"
+                              className="font-semibold"
+                            >
+                              {title}
+                            </a>
+                          ) : (
+                            <Link
+                              href={result.href as Route}
+                              prefetch={false}
+                              className="font-semibold"
+                            >
+                              {title}
+                            </Link>
+                          )}
+                        </div>
+                        {evidence}
+                      </div>
+                    )}{" "}
                   </li>
                 );
               })}
             </ol>
-          ) : identities.length ? null : (
-            <p className="text-sm text-[color:var(--text-muted,#58708c)]">
-              No matches found for {query}. Try a shorter name, nickname or tag.
-            </p>
-          )
-        ) : (
-          <p className="text-sm text-[color:var(--text-muted,#58708c)]">
-            No search query yet.
+          </section>
+        ) : null}
+        {total > size ? (
+          <nav
+            aria-label="Search pages"
+            className="flex items-center justify-center gap-5"
+          >
+            {page > 1 ? (
+              <Link prefetch={false} href={address(type, order, page - 1)}>
+                Previous
+              </Link>
+            ) : null}
+            Page {page} of {Math.ceil(total / size)}
+            {page * size < total ? (
+              <Link prefetch={false} href={address(type, order, page + 1)}>
+                Next
+              </Link>
+            ) : null}
+          </nav>
+        ) : null}
+        {!total && query ? (
+          <p>
+            No matches found.{" "}
+            {counts.all ? (
+              <Link href={address("all", "best")}>Show all types</Link>
+            ) : (
+              "Try a shorter name, a nickname or a trade number."
+            )}
           </p>
-        )}
+        ) : null}
       </section>
     </FullBleedPage>
   );

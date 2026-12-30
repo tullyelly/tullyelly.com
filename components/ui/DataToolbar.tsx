@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 type DataToolbarProps = {
   view?: PublicDirectory;
+  siteQuery?: string;
   search?: ReactNode;
   filters?: ReactNode;
   actions?: ReactNode;
@@ -16,6 +17,7 @@ type DataToolbarProps = {
 
 export default function DataToolbar({
   view,
+  siteQuery,
   search,
   filters,
   actions,
@@ -49,6 +51,14 @@ export default function DataToolbar({
       ) : null}
       {view && (
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink/70">
+          {siteQuery?.trim() ? (
+            <a
+              className="mr-2 inline-flex min-h-11 items-center font-semibold underline"
+              href={"/search?q=" + encodeURIComponent(siteQuery.trim())}
+            >
+              Search all tullyelly
+            </a>
+          ) : null}
           <ShareButton view={view} title="Directory view" />
           <span>Includes applied search text and filters.</span>
         </div>

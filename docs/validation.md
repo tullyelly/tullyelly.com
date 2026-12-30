@@ -33,7 +33,7 @@ menu/search review keyboard and narrow layouts. For tooling inspect failures
 and diagnostics. For database changes use mocks and the [manual handoff](manual-migrations.md).
 Keep [live read-only navigation](#return-navigation) separate from fixtures
 and physical gestures. [WU-1587](https://tullyelly.atlassian.net/browse/WU-1587)
-owns the cross-site journey index.
+tracks the [cross-site journeys](#cross-site-journeys).
 
 See [the December validation measurements](evidence/wu-1618-validation.md) for
 application timings, local fixture comparisons and pending hosted observations.
@@ -481,6 +481,22 @@ verify:agent and full application CI. No repository setting is changed by code.
 
 Pre-push uses the same selection and focused validation. Application scope falls
 back to the existing hook. A focused validation failure blocks push.
+
+## Cross-site journeys
+
+Run `npm run test:navigation -- --project facelift` for the
+[offline directory journeys](../tests/browser/facelift.spec.ts).
+Use `npm run test:components` for [viewer parity](../vitest/menu.discovery.test.tsx).
+Keep connected checks separate.
+
+| Entry                                | Check                                                                                                                 | Owner or pending extension                                                         |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Home, Explore, Trading cards, Homies | Open Giannis, switch to teams, return to the filtered directory                                                       | WU-1587, welcome cards pending WU-1601                                             |
+| Search for Giannis                   | [Identity search](../__tests__/site-search.test.ts) with `npm test -- --runInBand site-search`, then profile and tags | Browser integration pending WU-1567 and WU-1579                                    |
+| Set Collector                        | Check set detail and trading fixtures                                                                                 | Set to trade gallery pending WU-1545                                               |
+| Shared directory URL                 | Reload a filtered directory and inspect the query                                                                     | Shared views pending WU-1557                                                       |
+| Open Explore, resize across lg       | Dismiss the old overlay, verify Chronicles                                                                            | Device handoff pending WU-1590                                                     |
+| Water, nikkigirl above the video     | Back to the same paragraph, Tab to the video, Forward to Fam                                                          | [Return probes](#return-navigation), record drift and physical gestures separately |
 
 ## Return navigation
 

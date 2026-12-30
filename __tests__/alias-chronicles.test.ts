@@ -86,3 +86,38 @@ test("usage aggregation preserves authored display text without duplicating peop
       .sort(),
   ).toEqual(["King James", "the King"]);
 });
+
+test("direct comes before inherited evidence even when a group tag occurs first", async () => {
+  const { identityEvidence } = await import("@/lib/identity-evidence");
+  const row = identityEvidence(
+    {
+      slug: "one",
+      url: "/shaolin/one",
+      title: "One",
+      summary: "",
+      date: "2026-01-01",
+      tags: ["group", "calvin", "cal"],
+    },
+    ["cal", "group"],
+    aliases,
+  );
+  expect(row.reasons).toEqual(["Direct #cal", "Via #group"]);
+  expect(row.tags).toEqual(["cal", "group"]);
+});
+test("Lulu is a single direct match on lost without inheriting collection subjects", async () => {
+  const { identityEvidence } = await import("@/lib/identity-evidence");
+  const post = JSON.parse(
+    (await import("node:fs")).readFileSync(
+      ".contentlayer/generated/Post/chronicles__lost.mdx.json",
+      "utf8",
+    ),
+  ) as import("@/lib/blog").TaggedPost;
+  expect(post.tags).toContain("lulu");
+  const row = identityEvidence(
+    { ...post, tags: [...post.tags, "lulu"] },
+    ["lulu"],
+    aliases,
+  );
+  expect(row.reasons).toEqual(["Direct #lulu"]);
+  expect(row.affiliated).toBe(false);
+});

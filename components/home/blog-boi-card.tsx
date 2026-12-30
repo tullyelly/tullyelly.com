@@ -7,16 +7,20 @@ import {
   HomeCardRows,
 } from "@/components/home/home-card-row";
 import { HomeCard } from "@/components/home/home-card";
-import { fmtDate } from "@/lib/datetime";
+import { HomeChronicle } from "./home-chronicle";
 import { getRecentBlogPosts, type RecentBlogPost } from "@/lib/blog";
 
-export async function BlogBoiCard() {
+export async function BlogBoiCard({
+  excludeSlug,
+}: { excludeSlug?: string } = {}) {
   const posts: RecentBlogPost[] = await getRecentBlogPosts(5);
-  const postsWithDate = posts.map((post) => ({
-    ...post,
-    publishedLabel: fmtDate(post.publishedAt),
-    href: `/shaolin/${post.slug}` as Route,
-  }));
+  const postsWithDate = posts
+    .filter((post) => post.slug !== excludeSlug)
+    .map((post) => ({
+      ...post,
+
+      href: `/shaolin/${post.slug}` as Route,
+    }));
   const postRows = postsWithDate.slice(0, 4);
   const viewAllHref = "/shaolin" as Route;
 
@@ -27,36 +31,22 @@ export async function BlogBoiCard() {
         never know who might show up along the way.
       </p>
       <p className="m-0 mt-2">
-        These are the five most recent chronicles. If you want to try my wu-tang
-        style, let us begin.
+        Recent Chronicles shown here: {postRows.length}. If you want to try my
+        wu-tang style, let us begin.
       </p>
     </CardInfoPopover>
   );
 
   return (
     <HomeCard title="Blog Boi" info={info}>
-      {posts.length === 0 ? (
+      {postsWithDate.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           No posts yet; the dojo is still warming up.
         </p>
       ) : (
         <HomeCardRows>
           {postRows.map((post) => (
-            <HomeCardRowLink
-              key={post.slug}
-              href={post.href}
-              className="flex items-baseline gap-2"
-            >
-              <span className="truncate underline decoration-current underline-offset-2">
-                {post.title}
-              </span>
-              <div className="ml-auto flex items-center gap-2">
-                <span className="text-xs text-muted-foreground whitespace-nowrap underline decoration-current underline-offset-2">
-                  {post.publishedLabel}
-                </span>
-                <HomeCardRowSpinner />
-              </div>
-            </HomeCardRowLink>
+            <HomeChronicle key={post.slug} post={post} />
           ))}
           <HomeCardRowLink
             href={viewAllHref}

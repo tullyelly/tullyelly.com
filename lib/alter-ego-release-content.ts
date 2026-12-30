@@ -16,6 +16,7 @@ export type ReleasePostSource = {
   title?: string;
   tags?: readonly string[];
   draft?: boolean;
+  infinityStone?: boolean;
 };
 
 export type ExtractedReleaseSection = {
@@ -32,6 +33,7 @@ export type AlterEgoReleaseEntry = ExtractedReleaseSection & {
   postSlug: string;
   postUrl: string;
   postTitle: string;
+  infinityStone?: boolean;
   postDate: string;
   postTags: readonly string[];
 };
@@ -205,6 +207,7 @@ export function getAlterEgoReleaseEntries(
           ...section,
           postSlug: post.slug,
           postUrl: post.url || `/shaolin/${post.slug}`,
+          infinityStone: post.infinityStone,
           postTitle: post.title ?? post.slug,
           postDate: post.date,
           postTags: post.tags ?? [],

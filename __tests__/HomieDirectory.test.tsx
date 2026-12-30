@@ -60,11 +60,20 @@ describe("HomieDirectory desktop editing", () => {
     fireEvent.change(input, { target: { value: "Giannis" } });
     await waitFor(() => expect(count).toHaveTextContent("1 homie"));
     expect(count).not.toHaveClass("sr-only");
+    expect(
+      controls.getByRole("link", { name: "Search all tullyelly" }),
+    ).toHaveAttribute("href", "/search?q=Giannis");
     fireEvent.change(input, { target: { value: "zzz" } });
     await waitFor(() => expect(count).toHaveTextContent("0 homies"));
+    expect(
+      controls.getByRole("link", { name: "Search all tullyelly" }),
+    ).toHaveAttribute("href", "/search?q=zzz");
     fireEvent.click(controls.getByText("Clear filters"));
     await waitFor(() => expect(count).toHaveClass("sr-only"));
     expect(count).toHaveTextContent("2 homies");
+    expect(
+      controls.queryByRole("link", { name: "Search all tullyelly" }),
+    ).toBeNull();
   });
 
   it("toggles a focused editing table with room for the full name", () => {
