@@ -59,3 +59,29 @@ test.each(["bonnie", "i-got-next"])(
     ]);
   },
 );
+
+test("descriptions follow filenames across folder order and preserve prefix fallback", async () => {
+  const gallery = await Carousel({
+    folder: "birthday-weekend/serve",
+    altPrefix: "Game",
+    descriptions: JSON.stringify({
+      "serve-13.webp": { alt: "Ready", caption: "First point" },
+      "../other.webp": { caption: "Ignore" },
+      "missing.webp": { alt: "Ignore" },
+    }),
+  });
+  expect(gallery?.props.slides[5]).toMatchObject({
+    alt: "Ready",
+    caption: "First point",
+  });
+  expect(gallery?.props.slides[0].alt).toMatch(/^Game:/);
+  expect(JSON.stringify(gallery?.props.slides)).not.toContain("Ignore");
+  expect(
+    (
+      await Carousel({
+        folder: "birthday-weekend/serve",
+        descriptions: "invalid",
+      })
+    )?.props.slides,
+  ).toHaveLength(8);
+});
