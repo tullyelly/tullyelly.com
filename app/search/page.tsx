@@ -334,7 +334,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
                 );
                 return (
                   <li
-                    key={result.href}
+                    key={result.id}
                     data-result-key={result.id}
                     className="grid gap-2 rounded-xl border-b border-black/10 px-4 py-3 odd:bg-white/80 even:bg-[var(--surface-card)] sm:grid-cols-[8rem_1fr] sm:rounded-none"
                   >

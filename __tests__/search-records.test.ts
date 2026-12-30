@@ -83,3 +83,29 @@ test("LEGO, shop and same-name offices use separate directory links", async () =
     "union-IL",
   ]);
 });
+import { musicRecords } from "@/lib/search/records";
+import type { Post } from "contentlayer/generated";
+test("Crates retains published sources and omits provider URLs", () => {
+  const rows = musicRecords(
+    ["a", "b", "draft"].map((url) => ({
+      url,
+      draft: url === "draft",
+      resolvedAlterEgo: "theabbott",
+      musicUsages: [
+        {
+          type: "video",
+          song: "Vomitspit",
+          artistTag: "doom",
+          album: "mm..food",
+          url: "tracking",
+        },
+        { type: "playlist" },
+      ],
+    })) as unknown as Post[],
+    new Map([["doom", { displayName: "MF DOOM" }]]),
+  );
+  expect(rows.map((r) => r.href)).toEqual(["a", "a", "b", "b"]);
+  expect(rows[0].description).toContain("MF DOOM");
+  expect(rows[1].title).toBe("Music appearance");
+  expect(JSON.stringify(rows)).not.toContain("tracking");
+});

@@ -1,3 +1,4 @@
+import { appearanceTitle, collectCrateAppearances } from "@/lib/music/crates";
 import { listBricksSummaries } from "@/lib/bricks-content";
 import { listLcsSummaries } from "@/lib/lcs-content";
 import { listUspsSummaries } from "@/lib/usps-content";
@@ -129,4 +130,36 @@ export async function publicRecords(visible: Set<string>, failed: () => void) {
         }),
     )
   ).flat();
+}
+
+export function musicRecords(
+  posts: Parameters<typeof collectCrateAppearances>[0],
+  names: ReadonlyMap<string, { displayName: string }>,
+) {
+  return collectCrateAppearances(posts).map((row) => {
+    const artist = row.artistTag
+      ? (names.get(row.artistTag)?.displayName ?? row.artistTag)
+      : "";
+    const title = appearanceTitle(
+      row,
+      row.artistTag ? { [row.artistTag]: artist } : {},
+    );
+    const details = [artist, row.album, row.chronicleTitle].filter(
+      (t) => t && t !== title,
+    );
+    return record(
+      row.type === "playlist"
+        ? "Playlist"
+        : row.song
+          ? "Song"
+          : row.album
+            ? "Album"
+            : "Video",
+      title,
+      row.chronicleUrl,
+      details.join(" · "),
+      [artist, row.title ?? "", row.album ?? ""].filter(Boolean),
+      row.chronicleDate,
+    );
+  });
 }
