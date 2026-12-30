@@ -140,3 +140,25 @@ describe("bricks route pages", () => {
 
 // Each mounted directory starts a new browsing journey.
 beforeEach(() => window.history.replaceState(null, "", "/"));
+
+it("previews repeated sessions without inferring a completion date", async () => {
+  const build = {
+    subset: "lego",
+    publicId: "12",
+    setName: "Station",
+    reviewScore: 8,
+    sessionCount: 2,
+  };
+  listBricksSummariesMock.mockResolvedValue([
+    build,
+    { ...build, publicId: "13", setName: "Engine", sessionCount: 1 },
+  ]);
+  render(await UncleJimmyBricksLegoPage());
+  expect(screen.getByRole("link", { name: "Open Station" })).toHaveAttribute(
+    "href",
+    "/unclejimmy/bricks/12",
+  );
+  expect(
+    screen.getByText("2 sessions · Latest build unavailable"),
+  ).toBeVisible();
+});

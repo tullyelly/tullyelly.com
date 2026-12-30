@@ -41,3 +41,26 @@ export function filterAndSortVisitDirectoryRows<Row extends VisitDirectoryRow>(
       : latestDifference;
   });
 }
+
+export function visitsByState(rows: VisitDirectoryRow[]) {
+  const groups = new Map<
+    string,
+    { places: number; visits: number; latest?: string }
+  >();
+  for (const row of rows) {
+    const state = row.state?.trim();
+    if (!state) continue;
+    const group = groups.get(state) ?? { places: 0, visits: 0 };
+    group.places++;
+    group.visits += row.visitCount;
+    const date = row.latestVisitDate;
+    if (
+      date &&
+      Number.isFinite(Date.parse(date)) &&
+      (!group.latest || Date.parse(date) > Date.parse(group.latest))
+    )
+      group.latest = date;
+    groups.set(state, group);
+  }
+  return Array.from(groups, ([state, group]) => ({ state, ...group }));
+}
