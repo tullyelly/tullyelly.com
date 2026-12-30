@@ -6,14 +6,20 @@ import Link from "next/link";
 import { allPosts } from "contentlayer/generated";
 
 import DataPageShell from "@/components/layout/DataPageShell";
-import PageIntro from "@/components/layout/PageIntro";
+import DirectoryComparison from "@/components/layout/DirectoryComparison";
+import OverviewProfileLink from "@/components/directory/OverviewProfileLink";
+import { getTagAliasSnapshot } from "@/lib/tag-aliases-server";
 import { Card } from "@ui";
 import { listIdentities } from "@/lib/identity-server";
-import { collectCrateAppearances } from "@/lib/music/crates";
+import {
+  collectCrateAppearances,
+  creditedAppearances,
+} from "@/lib/music/crates";
 import { getTagMetadataBatch } from "@/lib/tags-server";
 
 export default async function Page() {
   const appearances = collectCrateAppearances(allPosts);
+  const credits = creditedAppearances(appearances, await getTagAliasSnapshot());
   const artistSlugs = Array.from(
     new Set(
       appearances.flatMap((appearance) =>
@@ -24,7 +30,9 @@ export default async function Page() {
   const [homies, clans, artistMetadata] = await Promise.all([
     listIdentities({ context: "theabbott", kind: "person" }),
     listIdentities({ context: "theabbott", kind: "group" }),
-    getTagMetadataBatch(artistSlugs),
+    getTagMetadataBatch([
+      ...new Set([...artistSlugs, ...credits.map((c) => c.slug)]),
+    ]),
   ]);
   const artistTags = artistSlugs.map(
     (slug) => [slug, artistMetadata.get(slug)?.displayName ?? slug] as const,
@@ -32,47 +40,71 @@ export default async function Page() {
 
   return (
     <DataPageShell width="wide">
-      <PageIntro
-        eyebrow="theabbott"
+      <DirectoryComparison
         title="The Crates"
-        description="Explore songs, videos and playlists, then revisit the Chronicles where they appeared."
+        description="Explore music and revisit the Chronicles where it appeared."
+        statsLabel="Published music"
+        stats={[
+          { label: "Appearances", value: appearances.length },
+          { label: "Credited artists and groups", value: credits.length },
+          {
+            label: "Homies",
+            value: (
+              <Link className="link-blue" href="/theabbott/homies">
+                Browse Homies ({homies.length})
+              </Link>
+            ),
+          },
+          {
+            label: "Clans",
+            value: (
+              <Link className="link-blue" href="/theabbott/clans">
+                Browse Clans ({clans.length})
+              </Link>
+            ),
+          },
+        ]}
+        comparison="Credited appearances"
+        scope="Each credited video or playlist counts, including repeats in one Chronicle."
+        unit="appearances"
+        visitKey="crate-credits"
+        choices={credits.map((c) => ({
+          id: c.slug,
+          name: artistMetadata.get(c.slug)?.displayName ?? c.slug,
+          value: c.count,
+          details: (
+            <>
+              <p>
+                {artistMetadata.get(c.slug)?.displayName ?? c.slug} · {c.count}{" "}
+                appearances in {c.stories}{" "}
+                {c.stories === 1 ? "Chronicle" : "Chronicles"}
+              </p>
+              Latest{" "}
+              <OverviewProfileLink
+                directory="/theabbott/crates"
+                href={c.latest.chronicleUrl}
+              >
+                {c.latest.chronicleTitle}
+              </OverviewProfileLink>
+            </>
+          ),
+        }))}
       />
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card as="section">
-          <h2 className="text-xl font-semibold">Artists and groups</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {homies.length} Homies and {clans.length} Clans to explore. More
-            artists and tags appear below.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Link href="/theabbott/homies" className="btn">
-              Browse Homies
-            </Link>
-            <Link href="/theabbott/clans" className="btn">
-              Browse Clans
-            </Link>
-          </div>
-        </Card>
-        <Card as="section">
-          <h2 className="text-xl font-semibold">Dedicated collections</h2>
-          <ul className="mt-3 space-y-2">
-            <li>
-              <Link href="/theabbott/heels-have-eyes" className="link-blue">
-                Heels Have Eyes
-              </Link>
-            </li>
-            <li>
-              <Link href="/theabbott/roadwork-rappin" className="link-blue">
-                Roadwork Rappin
-              </Link>
-            </li>
-          </ul>
-        </Card>
-      </div>
       <CratesDirectory
         appearances={appearances}
         artistNames={Object.fromEntries(artistTags)}
       />
+      <Card as="section">
+        <h2 className="font-semibold">Dedicated collections</h2>
+        <div className="flex flex-wrap gap-4">
+          <Link href="/theabbott/heels-have-eyes" className="link-blue">
+            Heels Have Eyes
+          </Link>
+          <Link href="/theabbott/roadwork-rappin" className="link-blue">
+            Roadwork Rappin
+          </Link>
+        </div>
+      </Card>
       {artistTags.length > 0 ? (
         <section className="space-y-3">
           <h2 className="text-2xl font-semibold">Artists and tags</h2>
