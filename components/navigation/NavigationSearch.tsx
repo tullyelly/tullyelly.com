@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import type { Route } from "next";
 import { analytics } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
@@ -35,8 +35,8 @@ export default function NavigationSearch({
   onQueryChange,
 }: NavigationSearchProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const initialQuery = searchParams?.get("q") ?? "";
+
+  const initialQuery = "";
   const [query, setQuery] = React.useState(initialQuery);
   const inputRef = React.useRef<HTMLInputElement | null>(null);
 
@@ -69,7 +69,7 @@ export default function NavigationSearch({
     const target = `/search?q=${encodeURIComponent(trimmed)}`;
     analytics.track("nav.search.submit", {
       persona,
-      query: trimmed,
+
       queryLength: trimmed.length,
       mode: "submit",
     });
@@ -123,7 +123,7 @@ export default function NavigationSearch({
     (suggestion: SuggestionSource) => {
       analytics.track("nav.search.submit", {
         persona,
-        query: suggestion.title,
+
         queryLength: suggestion.title.length,
         mode: "suggestion",
       });

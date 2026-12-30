@@ -1,4 +1,7 @@
 import "server-only";
+import type { Passages } from "../chronicle-passages";
+import { findPassages } from "./passages";
+import { normalize, scoreFields, correctionFor } from "./matching";
 import { getTagMetadataSnapshot } from "@/lib/tags-server";
 import {
   collectIdentities,
@@ -14,62 +17,35 @@ import { getPublishedPosts } from "@/lib/blog";
 import { flattenLinks } from "@/lib/menu.flatten";
 import { getMenu } from "@/lib/menu/getMenu";
 
-export const DEFAULT_SITE_SEARCH_LIMIT = 30;
+export const DEFAULT_SITE_SEARCH_LIMIT = Infinity;
 
 export type SiteSearchDocument = {
+  source?: Passages;
+  tags?: string[];
   type: "page" | "chronicle";
   title: string;
   href: string;
   description: string;
   keywords: string[];
   category?: string;
+  date?: string;
+  infinityStone?: boolean;
   persona?: string;
   external?: boolean;
   target?: "_self" | "_blank";
 };
 
-export type SiteSearchResult = SiteSearchDocument & {
+export type SiteSearchResult = Omit<SiteSearchDocument, "source"> & {
+  id: string;
+  reason: string;
+  passages?: string[];
   score: number;
 };
-
-function normalize(value: string): string {
-  return value.trim().toLocaleLowerCase().replace(/\s+/g, " ");
-}
 
 function canonicalHref(href: string): string {
   const normalized = href.trim();
   if (normalized === "/") return normalized;
   return normalized.replace(/\/$/, "");
-}
-
-function scoreDocument(document: SiteSearchDocument, query: string): number {
-  const needle = normalize(query);
-  if (!needle) return 0;
-
-  let score = 0;
-  const title = normalize(document.title);
-  if (title === needle) score += 100;
-  else if (title.includes(needle)) score += 70;
-
-  const keywords = document.keywords.map(normalize);
-  if (keywords.some((value) => value === needle)) score += 50;
-  else if (keywords.some((value) => value.includes(needle))) score += 35;
-
-  if (normalize(document.description).includes(needle)) score += 20;
-  if (normalize(document.persona ?? "").includes(needle)) score += 15;
-  if (normalize(document.category ?? "").includes(needle)) score += 15;
-  if (normalize(document.href).includes(needle)) score += 5;
-
-  if (score === 0) {
-    const words = needle.split(/\s+/).filter(Boolean);
-    const fields = [title, ...keywords, normalize(document.description)];
-    if (
-      words.length > 1 &&
-      words.every((word) => fields.some((field) => field.includes(word)))
-    )
-      return 1;
-  }
-  return score;
 }
 
 function buildPageDocuments(
@@ -107,13 +83,22 @@ function buildChronicleDocuments(
     .filter((post) => !post.draft)
     .map((post) => ({
       type: "chronicle" as const,
+      date: post.date,
+      infinityStone: post.infinityStone,
       title: post.title,
+      source: post.passages as Passages | undefined,
+      tags: post.tags,
       href: post.url,
       description: post.summary,
       keywords: [
-        ...new Set(
-          (post.tags ?? []).flatMap((tag) => equivalentTagSlugs(tag, aliases)),
-        ),
+        ...new Set([
+          ...(post.tags ?? []).flatMap((tag) =>
+            equivalentTagSlugs(tag, aliases),
+          ),
+          ...((post.passages as Passages | undefined)?.sections ?? []).map(
+            (section) => section.persona,
+          ),
+        ]),
       ],
       category: "Chronicle",
       persona: post.resolvedAlterEgo,
@@ -130,13 +115,45 @@ export function rankSiteSearchDocuments(
 
   const byHref = new Map<string, SiteSearchResult>();
   for (const document of documents) {
-    const score = scoreDocument(document, normalizedQuery);
+    const { source, ...record } = document;
+    const { excerpt, exact, passages } = findPassages(
+      source,
+      record.href,
+      normalizedQuery,
+    );
+    const score = Math.max(
+      scoreFields(
+        document.title,
+        document.keywords,
+        [
+          document.type === "page" ? document.href : "",
+          document.description,
+          document.persona ?? "",
+          document.category ?? "",
+        ],
+        normalizedQuery,
+      ),
+      exact ? 150 : excerpt ? 15 : 0,
+    );
     if (score <= 0) continue;
 
     const key = canonicalHref(document.href);
     const existing = byHref.get(key);
     if (!existing || score > existing.score) {
-      byHref.set(key, { ...document, score });
+      byHref.set(key, {
+        ...record,
+        passages,
+        description: excerpt || record.description,
+        score,
+        id: key,
+        reason: exact
+          ? "Reference"
+          : excerpt
+            ? "Passage"
+            : normalize(document.title).includes(normalizedQuery)
+              ? "Title"
+              : "Details",
+      });
     }
   }
 
@@ -155,42 +172,91 @@ export async function searchResults(
   limit = DEFAULT_SITE_SEARCH_LIMIT,
 ) {
   if (!normalize(query)) return { identities: [], results: [] };
-  const [{ tree }, aliases] = await Promise.all([
-    getMenu(),
-    getTagAliasSnapshot(),
+  let partial = false;
+  function unavailable<T>(fallback: T) {
+    partial = true;
+    return fallback;
+  }
+  const [tree, aliases, posts] = await Promise.all([
+    getMenu()
+      .then((menu) => menu.tree)
+      .catch(() => unavailable([])),
+    getTagAliasSnapshot().catch(() => unavailable(new Map<string, string>())),
+    Promise.resolve()
+      .then(() => getPublishedPosts())
+      .catch(() => unavailable([])),
   ]);
-  const posts = getPublishedPosts();
+
   const pages = buildPageDocuments(tree, aliases);
   const visible = new Set(
     pages
       .filter((page) => !page.external)
       .map((page) => canonicalHref(page.href)),
   );
-  let identities: SearchIdentity[] = [];
+  const stories = buildChronicleDocuments(posts, aliases);
+  let candidates: SearchIdentity[] = [];
+
   try {
-    const candidates = collectIdentities(
+    candidates = collectIdentities(
       posts,
       aliases,
       await getTagMetadataSnapshot(),
       visible,
     );
-    identities = (
-      await verifyProfiles(rankIdentities(candidates, query))
-    ).slice(0, 4);
   } catch {
+    partial = true;
     console.warn("[search] Identity matches unavailable");
+  }
+  let matches = rankIdentities(candidates, query);
+  const documents = [...pages, ...stories];
+  // A real prose match must not disappear because a similar name exists.
+  let correction: string | undefined;
+  if (!matches.length && /^[a-z]{5,24}$/.test(normalize(query))) {
+    const results = rankSiteSearchDocuments(documents, query, limit);
+    if (results.length)
+      return { identities: matches, results, partial, correction };
+    correction = correctionFor(normalize(query), [
+      ...candidates.flatMap((c) => [c.name, ...c.terms]),
+      ...pages.map((d) => d.title),
+      ...stories.map((d) => d.title),
+    ]);
+    if (!correction)
+      return { identities: matches, results, partial, correction };
+    matches = rankIdentities(candidates, correction);
+  }
+  const identities = await verifyProfiles(matches);
+  const effective = correction ?? query;
+  const exact = identities.filter((c) =>
+    [c.name, ...c.terms].some((t) => normalize(t) === normalize(effective)),
+  );
+  const subject =
+    exact.length === 1
+      ? exact[0]
+      : identities.length === 1
+        ? identities[0]
+        : undefined;
+  if (subject?.archive) {
+    for (const story of stories)
+      if (story.keywords.includes(subject.slug)) {
+        story.keywords.push(effective);
+      }
   }
   const direct = new Set(
     identities.flatMap((match) => [match.profile, match.archive]),
   );
   const results = rankSiteSearchDocuments(
-    [...pages, ...buildChronicleDocuments(posts, aliases)].filter(
-      (doc) => !direct.has(canonicalHref(doc.href)),
-    ),
-    query,
+    documents.filter((doc) => !direct.has(canonicalHref(doc.href))),
+    effective,
     limit,
   );
-  return { identities, results };
+  for (const result of results)
+    if (
+      subject?.archive &&
+      result.keywords.includes(subject.slug) &&
+      !result.passages?.length
+    )
+      result.reason = "Tagged · " + subject.name;
+  return { identities, results, partial, correction };
 }
 
 export async function searchSite(

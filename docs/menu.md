@@ -92,7 +92,7 @@ query, fragment and trailing slash. Exact links alone get the current-page
 marker. A detail uses the longest matching directory at a segment boundary.
 Persona roots, /stats and /credits match exactly. Home, Search and unknown
 paths start with no selection. The two layouts share the CommandMenu opener.
-When integrating WU-1564 keep one nav-mobile-search button in MobileHeader
+MobileHeader uses one nav-mobile-search button (WU-1564)
 and the shared search provider. Keep the drawer free of search inputs.
 
 [Desktop](evidence/wu-1580/explore-1440.png) and
@@ -168,15 +168,20 @@ is also the control's accessible description. The label stays its name.
 Both searches use `flattenLinks`, which retains authored keywords and adds
 the hint and synonyms for internal links. Check both searches against the
 signed-out and restricted fixtures in `vitest/menu.discovery.test.tsx`.
-Command search shows exact labels first, including every matching persona.
-Without an exact label it uses exact keyword matches, then falls back to
-the existing fuzzy search if neither matches. Full site search keeps its
-existing scoring and Chronicle sources.
+The phone header, desktop header and keyboard shortcut open one command menu.
+It ranks up to six current menu destinations immediately. Cached recent links
+must still occur in that menu or match a currently published Chronicle.
+The server supplies fresh Chronicle titles for up to eight recent paths.
+After 180 ms, a private uncached POST adds up
+to two identities with separate profile and archive actions and three stories.
+Changing the text or closing cancels pending work. Enter submits the entire
+query until an arrow selects a destination. Search events omit query text
+and suggestion titles. See [Search the dojo](search.md) for evidence.
 
 ## People and groups in submitted searches
 
 Submitting Search all tullyelly or visiting `/search?q=Giannis` uses the same
-server search. Up to four identities appear before up to 30 ordinary results.
+server search. Direct identities and ordinary results share pages of 15.
 Exact public names lead, followed by exact tags, reviewed aliases and published
 nicknames. Prefixes require three characters. Names and canonical slugs settle
 ties. Membership and collecting reasons never supply search names.
@@ -188,7 +193,7 @@ Chronicle tags access and at least one published post. Repeated tags and aliases
 in one post count once. Missing archive access hides the count. A verified zero
 has no link. If profile validation fails, an eligible archive can still appear.
 Missing metadata leaves ordinary results available. Direct destinations are
-removed from ordinary results before applying the limit.
+removed from ordinary results before counting and paging.
 
 ### Acceptance walkthrough
 

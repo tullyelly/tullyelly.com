@@ -227,6 +227,12 @@ describe("navigation analytics instrumentation", () => {
   });
 
   it("tracks command menu open, search, and select with axe coverage", async () => {
+    localStorage.setItem(
+      "te_cmdk_recent_v1",
+      JSON.stringify([
+        { href: "/admin/removed", title: "Revoked destination" },
+      ]),
+    );
     const { container } = render(
       <Wrapper>
         <CommandMenu />
@@ -244,6 +250,7 @@ describe("navigation analytics instrumentation", () => {
     });
 
     const command = await screen.findByPlaceholderText(/find a page/i);
+    expect(screen.queryByText("Revoked destination")).toBeNull();
     fireEvent.change(command, { target: { value: "scrolls" } });
 
     await waitFor(() => {

@@ -25,6 +25,7 @@ describe("Search page", () => {
         {
           type: "chronicle",
           title: "Collecting Stories",
+          infinityStone: true,
           href: "/shaolin/collecting-stories",
           description: "Notes from collecting.",
           keywords: ["cards"],
@@ -42,6 +43,7 @@ describe("Search page", () => {
     expect(screen.getByText("Clans")).toBeInTheDocument();
     expect(screen.getByText("Collecting Stories")).toBeInTheDocument();
     expect(screen.getByText("Page")).toBeInTheDocument();
+    expect(screen.getByLabelText("Infinity Stone")).toBeVisible();
     expect(screen.getByText("Chronicle")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Clear search" })).toHaveClass(
       "!text-white",
@@ -86,4 +88,55 @@ test("links name their subject and distinguish unknown counts from zero", async 
   ).toHaveAttribute("href", "/shaolin/tags/freak");
   expect(screen.getAllByText("No tagged Chronicles")).toHaveLength(1);
   expect(screen.queryByText(/No matches/)).toBeNull();
+});
+
+test("pages beyond thirty and clamps stale pages after filtering", async () => {
+  mockSearchSite.mockResolvedValue({
+    identities: [],
+    results: Array.from({ length: 34 }, (_, i) => ({
+      title: "Story " + i,
+      type: "chronicle",
+      href: "/shaolin/" + i,
+      description: "Remember this",
+      passages: ["/shaolin/" + i + "#release-section-2"],
+    })),
+  });
+  render(
+    await SearchPage({
+      searchParams: Promise.resolve({
+        q: "remember",
+        type: "chronicle",
+        page: "99",
+      }),
+    }),
+  );
+  expect(screen.getAllByRole("listitem")).toHaveLength(4);
+  expect(screen.getByRole("link", { name: "Story 33" })).toHaveAttribute(
+    "href",
+    "/shaolin/33",
+  );
+  expect(
+    screen.getByRole("link", { name: /Jump to section 2 of Story 33/ }),
+  ).toHaveAttribute("href", "/shaolin/33#release-section-2");
+  expect(screen.getByRole("link", { name: "Previous" })).toHaveAttribute(
+    "href",
+    "/search?q=remember&type=chronicle&page=2",
+  );
+});
+
+test("builds public navigation from validated search fields alone", async () => {
+  mockSearchSite.mockResolvedValue({ identities: [], results: [] });
+  const params = {
+    q: "a & b",
+    type: "bogus",
+    page: "-1",
+    order: "unknown",
+    returnTo: "https://example.org",
+  };
+  render(await SearchPage({ searchParams: Promise.resolve(params) }));
+  expect(screen.getByRole("link", { name: /^Chronicles/ })).toHaveAttribute(
+    "href",
+    "/search?q=a+%26+b&type=chronicle",
+  );
+  expect(screen.queryByText("Share this view")).toBeNull();
 });
