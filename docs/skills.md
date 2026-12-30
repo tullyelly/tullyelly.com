@@ -78,3 +78,5 @@ reviewed files, retained behavior and checkout/remote comparisons.
 
 [Cross-assistant acceptance](shared-skills-acceptance.md) contains the identical
 read-only prompt, candidate evidence and recorded post-merge observations.
+
+[log-lcs](../.agents/skills/log-lcs/SKILL.md) handles Explicit card shop or retail visits, for example Log Three Stars yesterday.
