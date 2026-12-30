@@ -1,3 +1,4 @@
+import { SectionLinks } from "@/components/layout/PageSections";
 import {
   safeDirectoryReturn,
   withDirectoryReturn,
@@ -109,6 +110,21 @@ export default async function Page({ params, searchParams }: PageProps) {
       title={ranking.name}
       eyebrow={`Jersey ${ranking.homie_id}`}
       summaryLayout="compact"
+      navigation={
+        <SectionLinks
+          sections={[
+            { id: "collection-summary-0", title: "Collection history" },
+            (!!chronicleTagMetadata || tradePartners.length > 0) && {
+              id: "homie-relationships",
+              title: "Relationships",
+            },
+            chronicleTagMetadata && {
+              id: "homie-chronicles",
+              title: "Chronicles and names",
+            },
+          ]}
+        />
+      }
       summaryContent={
         rankSnapshots.length > 0 ? (
           <TcdbCardHistorySummary>
@@ -148,19 +164,6 @@ export default async function Page({ params, searchParams }: PageProps) {
         },
       ]}
     >
-      <nav aria-label="On this page" className="flex flex-wrap gap-3">
-        <a href="#collection-summary-0" className="link-blue">
-          Collection history
-        </a>
-        <a href="#homie-relationships" className="link-blue">
-          Relationships
-        </a>
-        {chronicleTagMetadata ? (
-          <a href="#homie-chronicles" className="link-blue">
-            Chronicles and names
-          </a>
-        ) : null}
-      </nav>
       <div id="homie-relationships" className="scroll-mt-24 space-y-5">
         {chronicleTagMetadata ? (
           <CollectionRelationships

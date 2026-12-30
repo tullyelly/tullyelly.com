@@ -812,3 +812,10 @@ test("historical homie redirects preserve only safe directory return state", asy
     "redirect:/cardattack/homies/king-james?returnTo=%2Fcardattack%2Fhomies",
   );
 });
+
+it("keeps missing rankings distinct from a measured zero", async () => {
+  const { formatRankingNumber } =
+    await import("@/components/tcdb/RankingDetailPage");
+  expect(formatRankingNumber(null)).toBe("Not available");
+  expect(formatRankingNumber(0)).toBe("0");
+});

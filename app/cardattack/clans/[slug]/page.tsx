@@ -1,3 +1,4 @@
+import { SectionLinks } from "@/components/layout/PageSections";
 import CollectionRelationships from "@/components/identity/CollectionRelationships";
 import { notFound } from "next/navigation";
 import { Card } from "@ui";
@@ -122,6 +123,21 @@ export default async function Page({ params }: PageProps) {
       topHref={TCDB_CLAN_RANKINGS_PATH}
       topLabel="Back to clans"
       summaryLayout="compact"
+      navigation={
+        <SectionLinks
+          sections={[
+            ...rankings.map((row, index) => ({
+              id: `collection-summary-${index}`,
+              title: formatClanSportLabel(row.sport) + " history",
+            })),
+            { id: "clan-memberships", title: "Members and relationships" },
+            chronicleTagMetadata && {
+              id: "clan-chronicles",
+              title: "Chronicles and names",
+            },
+          ]}
+        />
+      }
       fieldGroups={rankings.map((row) => {
         const sportSnapshots = rankSnapshotsBySport.get(row.sport) ?? [];
 
@@ -169,25 +185,6 @@ export default async function Page({ params }: PageProps) {
         };
       })}
     >
-      <nav aria-label="On this page" className="flex flex-wrap gap-3">
-        {rankings.map((row, index) => (
-          <a
-            key={row.sport}
-            href={`#collection-summary-${index}`}
-            className="link-blue"
-          >
-            {formatClanSportLabel(row.sport)} history
-          </a>
-        ))}
-        <a href="#clan-memberships" className="link-blue">
-          Members and relationships
-        </a>
-        {chronicleTagMetadata ? (
-          <a href="#clan-chronicles" className="link-blue">
-            Chronicles and names
-          </a>
-        ) : null}
-      </nav>
       <div id="clan-memberships" className="scroll-mt-24 space-y-5">
         {chronicleTagMetadata ? (
           <CollectionRelationships
