@@ -221,7 +221,7 @@ test("removing a refinement resets stale paging, retains date and drops unrelate
     }),
   );
   expect(
-    screen.getByRole("link", { name: "Remove ego unclejimmy" }),
+    screen.getByRole("link", { name: "Remove alter ego unclejimmy" }),
   ).toHaveAttribute("href", "/search?q=mixed&from=2026-01-01");
   expect(screen.getByLabelText("Chronicle alter ego")).toHaveValue(
     "unclejimmy",

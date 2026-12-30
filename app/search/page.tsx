@@ -233,7 +233,9 @@ export default async function SearchPage({ searchParams }: PageProps) {
         />
         {remove?.length ? (
           <div className="flex flex-wrap items-center gap-3">
-            <span>{sharedCount} shared Chronicles</span>
+            <span>
+              {sharedCount} shared Chronicles{active ? " before filters" : ""}
+            </span>
             {remove.map((item) => (
               <Link
                 prefetch={false}
@@ -378,7 +380,13 @@ export default async function SearchPage({ searchParams }: PageProps) {
                   key={key}
                   href={address(type, order, 1, key)}
                 >
-                  Remove {key} {value}
+                  Remove{" "}
+                  {key === "ego"
+                    ? "alter ego"
+                    : key === "from"
+                      ? "start date"
+                      : "end date"}{" "}
+                  {value}
                 </Link>
               ))}
               {(active ||

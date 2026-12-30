@@ -12,6 +12,7 @@ export async function getMenu() {
     tree: [
       "/cardattack/tcdb-trades",
       "/cardattack/homies",
+      "/cardattack/clans",
       "/unclejimmy/squads",
       "/shaolin/tags",
     ].map((href) => ({
@@ -24,6 +25,15 @@ export async function getMenu() {
 }
 export async function getTagMetadataSnapshot() {
   const players = [
+    {
+      slug: "bucks-n-six",
+      displayName: "Milwaukee Bucks",
+      href: "/cardattack/clans/bucks-n-six",
+      hrefKind: "clan",
+      meta: {
+        identity: { kind: "group", contexts: { cardattack: { role: "clan" } } },
+      },
+    },
     {
       slug: "freak",
       displayName: "Giannis Antetokounmpo",
@@ -54,7 +64,10 @@ export async function getTagMetadataSnapshot() {
   );
 }
 export const isNextBuild = () => false;
-export const sql = async () => [{ href: "/cardattack/homies/freak" }];
+export const sql = async () => [
+  { href: "/cardattack/homies/freak" },
+  { href: "/cardattack/clans/bucks-n-six" },
+];
 export const makeListGenerateMetadata = () => undefined;
 export const listTcdbTradesFromDb = async () => [
   {
@@ -77,3 +90,10 @@ export const getScrolls = listSetCollectorSummaryRows;
 export const extractReviewSectionsWithOffsets = () => [];
 
 export const resolveCanonicalTagSlug = async (slug: string) => slug;
+
+export const listIdentityGroups = async (slug: string) =>
+  slug === "freak" ? [{ slug: "bucks-n-six" }] : [];
+export const listGroupMembers = async (slug: string) =>
+  slug === "bucks-n-six" ? [{ slug: "freak" }] : [];
+export const listCollectionInspirations = async () => [];
+export const listCollectionsInspiredBy = async () => [];
