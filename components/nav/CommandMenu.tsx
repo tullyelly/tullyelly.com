@@ -16,10 +16,8 @@ import {
   CommandShortcut,
 } from "@/components/ui/command";
 import * as Lucide from "lucide-react";
-import {
-  useSearchSuggestions,
-  type Suggestion,
-} from "@/components/navigation/useSearchSuggestions";
+import { useSearchSuggestions } from "@/components/navigation/useSearchSuggestions";
+import { shortlist, type Suggestion } from "@/lib/search/suggestions";
 import { normalize, scoreFields } from "@/lib/search/matching";
 import { searchSelected } from "@/lib/search/metrics";
 import { analytics } from "@/lib/analytics";
@@ -175,13 +173,6 @@ export function useCommandMenu() {
   return ctx;
 }
 
-type PersonaGroup = {
-  key: string;
-  label: string;
-  items: FlatLink[];
-};
-
-const GENERAL_PERSONA_KEY = "__general";
 const GENERAL_PERSONA_LABEL = "General";
 
 function Icon({ name, className }: { name?: string; className?: string }) {
@@ -190,39 +181,6 @@ function Icon({ name, className }: { name?: string; className?: string }) {
   if (typeof maybeIcon !== "function") return null;
   const Component = maybeIcon as React.ComponentType<{ className?: string }>;
   return <Component className={className} aria-hidden="true" />;
-}
-
-function buildPersonaGroups(flat: FlatLink[]): PersonaGroup[] {
-  const order: string[] = [];
-  const lookup = new Map<string, PersonaGroup>();
-
-  for (const link of flat) {
-    const key = link.persona?.id ?? GENERAL_PERSONA_KEY;
-    if (!lookup.has(key)) {
-      lookup.set(key, {
-        key,
-        label: link.persona?.label ?? GENERAL_PERSONA_LABEL,
-        items: [],
-      });
-      order.push(key);
-    }
-    const group = lookup.get(key);
-    if (group) {
-      group.items.push(link);
-    }
-  }
-
-  return order.map((key) => {
-    const group = lookup.get(key);
-    if (!group) {
-      return {
-        key,
-        label: GENERAL_PERSONA_LABEL,
-        items: [],
-      } satisfies PersonaGroup;
-    }
-    return group;
-  });
 }
 
 function buildHotkeyLookup(flat: FlatLink[]): Map<number, FlatLink> {
@@ -236,15 +194,16 @@ function buildHotkeyLookup(flat: FlatLink[]): Map<number, FlatLink> {
   return map;
 }
 
-function suggestionGroups(items: Suggestion[]) {
-  const groups = new Map<string, Suggestion[]>();
+type MenuMatch = Suggestion & { link?: FlatLink };
+function suggestionGroups(items: MenuMatch[]) {
+  const groups: { heading: string; rows: MenuMatch[] }[] = [];
   for (const item of items) {
     const heading = item.group ?? "People and groups";
-    const rows = groups.get(heading) ?? [];
-    rows.push(item);
-    groups.set(heading, rows);
+    const previous = groups.at(-1);
+    if (previous?.heading === heading) previous.rows.push(item);
+    else groups.push({ heading, rows: [item] });
   }
-  return Array.from(groups, ([heading, rows]) => ({ heading, rows }));
+  return groups;
 }
 
 export default function CommandMenu() {
@@ -294,7 +253,7 @@ export default function CommandMenu() {
     (link) => !link.featured,
   );
 
-  const personaGroups = React.useMemo(() => {
+  const matches = React.useMemo(() => {
     const query = normalize(searchQuery);
     if (!query) return [];
     const ranked = flat
@@ -314,8 +273,19 @@ export default function CommandMenu() {
           a.link.label.localeCompare(b.link.label) ||
           a.link.href.localeCompare(b.link.href),
       );
-    return buildPersonaGroups(ranked.slice(0, 6).map((item) => item.link));
-  }, [flat, searchQuery]);
+    const remote = suggestions?.items ?? [];
+    const destinations = new Set(remote.flatMap((r) => [r.href, r.archive]));
+    const local = ranked
+      .filter(({ link }) => !destinations.has(link.href))
+      .map(({ link, score }) => ({
+        link,
+        priority: score,
+        href: link.href,
+        title: link.label,
+        group: link.persona?.label ?? GENERAL_PERSONA_LABEL,
+      }));
+    return shortlist<MenuMatch>([...local, ...remote]);
+  }, [flat, searchQuery, suggestions]);
 
   const handleSelect = React.useCallback(
     (link: FlatLink) => {
@@ -472,23 +442,8 @@ export default function CommandMenu() {
       });
     }
 
-    if (isSearching && personaGroups.length) {
-      nodes.push({
-        key: "all",
-        element: (
-          <>
-            {personaGroups.map((group) => (
-              <CommandGroup key={group.key} heading={group.label}>
-                {group.items.map((link) => renderItem(link))}
-              </CommandGroup>
-            ))}
-          </>
-        ),
-      });
-    }
-
     return nodes;
-  }, [featured, personaGroups, recentLinks, renderItem, searchQuery]);
+  }, [featured, recentLinks, renderItem, searchQuery]);
 
   return (
     <CommandDialog
@@ -540,9 +495,7 @@ export default function CommandMenu() {
           }}
         />
         <span role="status" className="sr-only">
-          {suggestions
-            ? suggestions.items.length + " additional suggestions"
-            : ""}
+          {suggestions ? matches.length + " suggestions" : ""}
         </span>
         <CommandList className="max-h-[min(52dvh,26rem)]">
           <CommandEmpty>
@@ -559,82 +512,78 @@ export default function CommandMenu() {
           {suggestions?.correction && (
             <p className="px-2 text-sm">Matches for {suggestions.correction}</p>
           )}
-          {suggestions &&
-            suggestionGroups(suggestions.items).map(({ heading, rows }) => (
-              <CommandGroup key={heading} heading={heading}>
-                {rows.map((item) => {
-                  const go = (href: string) => {
-                    setOpen(false);
-                    searchSelected(
-                      "suggestions",
-                      undefined,
-                      suggestions.items.indexOf(item) + 1,
-                    );
-                    router.push(href as Route);
-                  };
-                  const Mark = item.action
-                    ? /Squad|Clan/.test(item.detail ?? "")
-                      ? Lucide.Users
-                      : Lucide.User
-                    : item.group === "Chronicles"
-                      ? Lucide.BookOpen
-                      : Lucide.FileText;
-                  return (
-                    <div
-                      key={item.href}
-                      role="presentation"
-                      className="flex items-center gap-1"
-                    >
-                      <CommandItem
-                        value={item.href}
-                        aria-label={
-                          item.action
-                            ? item.title +
-                              ", " +
-                              item.detail +
-                              ", " +
-                              item.action
-                            : undefined
-                        }
-                        onSelect={() => go(item.href)}
-                        className="min-w-0 flex-1 gap-2"
-                      >
-                        <Mark
-                          aria-hidden
-                          className="size-4 shrink-0 text-[var(--bucks-green)]"
-                        />
-                        <span className="min-w-0">
-                          <span className="block text-sm font-semibold leading-tight [overflow-wrap:anywhere]">
-                            {item.title}
-                          </span>
-                          <span className="block text-xs opacity-80">
-                            {item.detail}
-                            {item.action === "Tagged stories"
-                              ? " · Tagged stories"
-                              : ""}
-                          </span>
-                        </span>
-                      </CommandItem>
-                      {item.archive && (
-                        <CommandItem
-                          value={item.archive}
-                          aria-label={
-                            "Tagged stories for " +
-                            item.title +
-                            ", " +
-                            item.detail
-                          }
-                          className="max-w-20 justify-center text-center text-xs font-semibold text-[var(--bucks-green)] sm:max-w-none"
-                          onSelect={() => go(item.archive!)}
-                        >
-                          Tagged stories
-                        </CommandItem>
-                      )}
-                    </div>
+          {suggestionGroups(matches).map(({ heading, rows }) => (
+            <CommandGroup key={rows[0].href} heading={heading}>
+              {rows.map((item) => {
+                if (item.link) return renderItem(item.link);
+                const go = (href: string) => {
+                  setOpen(false);
+                  searchSelected(
+                    "suggestions",
+                    undefined,
+                    matches.indexOf(item) + 1,
                   );
-                })}
-              </CommandGroup>
-            ))}
+                  router.push(href as Route);
+                };
+                const Mark = item.action
+                  ? /Squad|Clan/.test(item.detail ?? "")
+                    ? Lucide.Users
+                    : Lucide.User
+                  : item.group === "Chronicles"
+                    ? Lucide.BookOpen
+                    : Lucide.FileText;
+                return (
+                  <div
+                    key={item.href}
+                    role="presentation"
+                    className="flex items-center gap-1"
+                  >
+                    <CommandItem
+                      value={item.href}
+                      aria-label={
+                        item.action
+                          ? item.title + ", " + item.detail + ", " + item.action
+                          : undefined
+                      }
+                      onSelect={() => go(item.href)}
+                      className="min-w-0 flex-1 gap-2"
+                    >
+                      <Mark
+                        aria-hidden
+                        className="size-4 shrink-0 text-[var(--bucks-green)]"
+                      />
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold leading-tight [overflow-wrap:anywhere]">
+                          {item.title}
+                        </span>
+                        <span className="block text-xs opacity-80">
+                          {item.detail}
+                          {item.action === "Tagged stories"
+                            ? " · Tagged stories"
+                            : ""}
+                        </span>
+                      </span>
+                    </CommandItem>
+                    {item.archive && (
+                      <CommandItem
+                        value={item.archive}
+                        aria-label={
+                          "Tagged stories for " +
+                          item.title +
+                          ", " +
+                          item.detail
+                        }
+                        className="max-w-20 justify-center text-center text-xs font-semibold text-[var(--bucks-green)] sm:max-w-none"
+                        onSelect={() => go(item.archive!)}
+                      >
+                        Tagged stories
+                      </CommandItem>
+                    )}
+                  </div>
+                );
+              })}
+            </CommandGroup>
+          ))}
           {searchQuery.trim() ? (
             <div className="sticky bottom-0 mt-2 border-t border-black/10 bg-[var(--surface)] pt-2">
               <CommandGroup heading="Search the whole site" className="mb-0">
