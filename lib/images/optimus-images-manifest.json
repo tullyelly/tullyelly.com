@@ -127,6 +127,12 @@
     "/images/optimus/aden-first/volleyball/volleyball-5.webp",
     "/images/optimus/aden-first/wisconsin.webp",
     "/images/optimus/aftermath/aftermath.webp",
+    "/images/optimus/agents/3-stars/3-stars-0.webp",
+    "/images/optimus/agents/3-stars/3-stars-1.webp",
+    "/images/optimus/agents/creeper.webp",
+    "/images/optimus/agents/great-lakes/great-lakes-0.webp",
+    "/images/optimus/agents/great-lakes/great-lakes-1.webp",
+    "/images/optimus/agents/sticker.webp",
     "/images/optimus/air-france/946574/1-946574.webp",
     "/images/optimus/air-france/946574/2-946574.webp",
     "/images/optimus/air-france/946574/3-946574.webp",
@@ -3145,6 +3151,36 @@
       "src": "/images/optimus/aftermath/aftermath.webp",
       "width": 1920,
       "height": 1440
+    },
+    {
+      "src": "/images/optimus/agents/3-stars/3-stars-0.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/agents/3-stars/3-stars-1.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/agents/creeper.webp",
+      "width": 472,
+      "height": 964
+    },
+    {
+      "src": "/images/optimus/agents/great-lakes/great-lakes-0.webp",
+      "width": 1920,
+      "height": 2560
+    },
+    {
+      "src": "/images/optimus/agents/great-lakes/great-lakes-1.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
+      "src": "/images/optimus/agents/sticker.webp",
+      "width": 1920,
+      "height": 1446
     },
     {
       "src": "/images/optimus/air-france/946574/1-946574.webp",
