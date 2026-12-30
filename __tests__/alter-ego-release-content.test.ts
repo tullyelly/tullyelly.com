@@ -3,6 +3,7 @@ jest.mock("contentlayer/generated", () => ({ allPosts: [] }));
 
 import {
   extractReleaseSections,
+  latestReleaseSummaries,
   filterReleaseEntries,
   getAlterEgoReleaseEntries,
   getLandingReleaseEntries,
@@ -238,4 +239,20 @@ it("searches published release text without rewriting sections or duplicating en
   expect(filterReleaseEntries(entries, "tag-one")[0].sectionOrdinal).toBe(1);
   expect(filterReleaseEntries(entries, "absent")).toEqual([]);
   expect(filterReleaseEntries(entries, "")).toBe(entries);
+});
+
+it("sends one dated, published title per canonical log using release ordering", () => {
+  const section =
+    '<ReleaseSection alterEgo="cardattack">Private body</ReleaseSection>';
+  expect(latestReleaseSummaries([]).size).toBe(0);
+  const summaries = latestReleaseSummaries([
+    post("draft", "2026-11-05", section, { draft: true }),
+    post("a", "2026-11-02", section),
+    post("z", "2026-11-02", section + section),
+    post("old", "2026-10-31", section),
+    post("missing", "invalid", section),
+  ]);
+  expect([...summaries]).toEqual([
+    ["/cardattack/releases", "2026-11-02 · Post z"],
+  ]);
 });

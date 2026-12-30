@@ -1,4 +1,9 @@
 import "server-only";
+import type { NavItem } from "@/types/nav";
+import {
+  getPersonaReleaseLogHref,
+  isPersonaReleaseFeed,
+} from "@/lib/persona-release-feeds";
 
 import { allPosts } from "contentlayer/generated";
 
@@ -198,11 +203,18 @@ export function getAlterEgoReleaseEntries(
   alterEgo: PersonaReleaseFeed,
   posts: readonly ReleasePostSource[] = allPosts,
 ): AlterEgoReleaseEntry[] {
+  return releaseEntries(posts, alterEgo);
+}
+
+function releaseEntries(
+  posts: readonly ReleasePostSource[],
+  alterEgo?: PersonaReleaseFeed,
+) {
   return posts
     .filter((post) => !post.draft)
     .flatMap((post) =>
       extractReleaseSections(post.body?.raw ?? "")
-        .filter((section) => section.alterEgo === alterEgo)
+        .filter((section) => !alterEgo || section.alterEgo === alterEgo)
         .map((section) => ({
           ...section,
           postSlug: post.slug,
@@ -309,4 +321,38 @@ export function filterReleaseEntries(
         ),
       )
     : entries;
+}
+
+// Only immutable published content is shared. The viewer's menu is never cached.
+export function latestReleaseSummaries(posts: readonly ReleasePostSource[]) {
+  const summaries = new Map<string, string>();
+  for (const entry of releaseEntries(posts)) {
+    if (!isPersonaReleaseFeed(entry.alterEgo)) continue;
+    const href = getPersonaReleaseLogHref(entry.alterEgo);
+    if (
+      summaries.has(href) ||
+      !entry.postTitle.trim() ||
+      !Number.isFinite(Date.parse(entry.postDate))
+    )
+      continue;
+    summaries.set(
+      href,
+      entry.postDate.slice(0, 10) + " · " + entry.postTitle.trim(),
+    );
+  }
+  return summaries;
+}
+let summaries: ReturnType<typeof latestReleaseSummaries> | undefined;
+export function withReleaseSummaries(nodes: NavItem[]): NavItem[] {
+  return nodes.map((node) => {
+    if (node.hidden) return node;
+    if (node.kind === "group" || node.kind === "persona")
+      return node.children
+        ? { ...node, children: withReleaseSummaries(node.children) }
+        : node;
+    if (node.kind !== "link" || !node.href.endsWith("/releases")) return node;
+    summaries ??= latestReleaseSummaries(allPosts);
+    const latestRelease = summaries.get(node.href);
+    return latestRelease ? { ...node, latestRelease } : node;
+  });
 }

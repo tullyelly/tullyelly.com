@@ -485,3 +485,29 @@ it("recovers from malformed pins and drops withdrawn destinations on a viewer ch
   );
   expect(screen.queryByLabelText("Favorites on this device")).toBeNull();
 });
+
+it("uses the one authorized log and keeps the schedule separate", async () => {
+  const { tree } = await getMenu();
+  const menu = buildExplore(tree);
+  for (const section of menu.sections) {
+    const logs = section.groups.filter((group) => group.title === "What’s new");
+    expect(
+      logs.flatMap((group) => group.links.map((link) => link.href)),
+    ).toEqual(["/" + section.persona + "/releases"]);
+  }
+  const restricted = tree.map((node) =>
+    node.kind === "persona"
+      ? {
+          ...node,
+          children: node.children?.filter(
+            (link) => !("href" in link) || !link.href.endsWith("/releases"),
+          ),
+        }
+      : node,
+  );
+  expect(
+    buildExplore(restricted)
+      .sections.flatMap((topic) => topic.groups)
+      .some((group) => group.title === "What’s new"),
+  ).toBe(false);
+});

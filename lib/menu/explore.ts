@@ -1,3 +1,7 @@
+import {
+  getPersonaReleaseLogHref,
+  isPersonaReleaseFeed,
+} from "@/lib/persona-release-feeds";
 import { __normalizeMenuPath } from "@/lib/menu.index";
 import type { NavItem, Persona } from "@/types/nav";
 
@@ -20,7 +24,11 @@ const topics: [Persona, string][] = [
 function groupFor(persona: Persona, href: string) {
   const path = href.split(/[?#]/)[0].replace(/\/+$/, "");
   if (path === "/" + persona) return "Overview";
-  if (path.endsWith("/releases")) return "Release log";
+  if (
+    isPersonaReleaseFeed(persona) &&
+    href === getPersonaReleaseLogHref(persona)
+  )
+    return "What’s new";
   const slug = path.split("/").pop();
   if (persona === "cardattack") {
     switch (slug) {

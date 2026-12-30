@@ -181,10 +181,16 @@ export function Destinations({
         </h3>
         {!topic && menu.chronicles && <PinButton href={menu.chronicles.href} />}
       </div>
-      <div className={topic ? "grid lg:grid-cols-2" : "grid"}>
+      <div
+        className={
+          topic && title !== "What’s new" ? "grid lg:grid-cols-2" : "grid"
+        }
+      >
         {links.map((link) => {
           const external = link.kind === "external";
-          const hint = external ? undefined : destinationCopy(link.href)?.hint;
+          const hint = external
+            ? undefined
+            : (link.latestRelease ?? destinationCopy(link.href)?.hint);
           return (
             <div key={link.id} className="flex min-w-0 items-center">
               <Link
