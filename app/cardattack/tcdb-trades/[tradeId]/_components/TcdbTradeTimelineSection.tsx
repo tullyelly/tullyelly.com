@@ -29,8 +29,17 @@ const DAY_LABEL: Record<TradeChronicleDay["side"], string> = {
   sent: "Package Sent",
   received: "Package Received",
   archived: "Trade Archived",
+  story: "Related Chronicle",
+  measurement: "Set progress",
+  processing: "Processing",
 };
 
+const secondaryStyle = {
+  chipClassName:
+    "bg-[color:var(--trade-charcoal)] text-[color:var(--trade-off-white)]",
+  sourceLinkClassName:
+    "text-[color:var(--trade-charcoal)] hover:text-[color:var(--trade-blue)]",
+};
 const SIDE_STYLES: Record<
   TradeChronicleDay["side"],
   {
@@ -50,12 +59,10 @@ const SIDE_STYLES: Record<
     sourceLinkClassName:
       "text-[color:var(--trade-blue)] hover:text-[color:var(--trade-blue)]",
   },
-  archived: {
-    chipClassName:
-      "bg-[color:var(--trade-charcoal)] text-[color:var(--trade-off-white)]",
-    sourceLinkClassName:
-      "text-[color:var(--trade-charcoal)] hover:text-[color:var(--trade-blue)]",
-  },
+  story: secondaryStyle,
+  measurement: secondaryStyle,
+  processing: secondaryStyle,
+  archived: secondaryStyle,
 };
 
 const tradeNarrativeBodyClassName =
@@ -264,13 +271,13 @@ export default async function TcdbTradeChronicleFeed({
                           ["--mdx-divider-color" as string]:
                             day.side === "received"
                               ? "var(--trade-blue)"
-                              : day.side === "archived"
+                              : day.side !== "sent"
                                 ? "var(--trade-charcoal)"
                                 : "var(--trade-rust)",
                           ["--mdx-marker-color" as string]:
                             day.side === "received"
                               ? "var(--trade-blue)"
-                              : day.side === "archived"
+                              : day.side !== "sent"
                                 ? "var(--trade-charcoal)"
                                 : "var(--trade-rust)",
                         }}

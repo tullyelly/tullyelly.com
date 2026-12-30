@@ -80,3 +80,5 @@ reviewed files, retained behavior and checkout/remote comparisons.
 read-only prompt, candidate evidence and recorded post-merge observations.
 
 [log-lcs](../.agents/skills/log-lcs/SKILL.md) handles Explicit card shop or retail visits, for example Log Three Stars yesterday.
+
+[log-tcdb-trade](../.agents/skills/log-tcdb-trade/SKILL.md) handles Explicit TCDb trade facts and later processing, for example Finish sorting trade 899599 today.
