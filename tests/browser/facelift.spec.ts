@@ -1427,3 +1427,159 @@ for (const width of [390, 1440]) {
     });
   });
 }
+
+for (const phone of [true, false]) {
+  test.describe("shortcuts " + (phone ? "phone" : "desktop"), () => {
+    test.use({
+      hasTouch: phone,
+      viewport: { width: phone ? 390 : 1440, height: 900 },
+    });
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript(() => {
+        sessionStorage.setItem("explore-journey", "1");
+        sessionStorage.setItem("shortcuts", "1");
+        sessionStorage.setItem(
+          "shortcut-admin",
+          sessionStorage.getItem("shortcut-admin") ?? "1",
+        );
+      });
+    });
+    test("shared device, refresh, Search and removal", async ({
+      page,
+    }, info) => {
+      const use = async (el: ReturnType<Page["locator"]>) => {
+        if (phone) await el.tap();
+        else await el.press("Enter");
+      };
+      const toggle = page.getByTestId(
+        phone ? "nav-mobile-trigger" : "nav-desktop-menu",
+      );
+      const panel = page.getByRole("dialog", { name: "Explore" });
+      const pins = panel.getByRole("region", { name: /Favorites/ });
+      const recent = panel.getByRole("region", { name: /Recent/ });
+      const back = async () => {
+        if (phone) await use(panel.getByRole("button", { name: "All topics" }));
+      };
+      await mount(page);
+      await use(toggle);
+      await expect(panel.locator("[data-explore-topic]")).toHaveCount(5);
+      await expect(panel.getByRole("region")).toHaveCount(0);
+      await use(panel.getByTestId("topic-mark2"));
+      await expect(panel.locator('a[href="/mark2/admin"]')).toBeVisible();
+      await back();
+      await use(panel.getByTestId("topic-cardattack"));
+      await use(panel.getByRole("button", { name: /^Pin Set Collector/ }));
+      await use(panel.getByRole("link", { name: "Clans", exact: true }));
+      await expect(page).toHaveURL(/cardattack\/clans$/);
+      await use(toggle);
+      await back();
+      await use(panel.getByTestId("topic-theabbott"));
+      await use(
+        panel.getByRole("button", { name: /^Pin Homies, Music artists/ }),
+      );
+      await use(panel.getByRole("link", { name: "The Crates", exact: true }));
+      await expect(page).toHaveURL(/theabbott\/crates$/);
+      await use(toggle);
+      await back();
+      await expect(recent.locator("a")).toHaveAttribute(
+        "href",
+        "/cardattack/clans",
+      );
+      await use(recent.locator("a"));
+      await expect(page).toHaveURL(/cardattack\/clans$/);
+      await page.goBack();
+      await expect(page).toHaveURL(/theabbott\/crates$/);
+      await page.evaluate(() => {
+        sessionStorage.setItem("shortcut-admin", "0");
+        localStorage.setItem(
+          "te_cmdk_recent_v1",
+          JSON.stringify([
+            { href: "/mark2/admin", title: "Stale private title" },
+            "//unsafe",
+            "/cardattack/set-collector",
+            "/cardattack/clans?x#y",
+            "/cardattack/clans",
+            "/unclejimmy/table-schema",
+            "/mark2",
+            "/cardattack",
+          ]),
+        );
+      });
+      await page.reload();
+      await use(toggle);
+      await back();
+      await expect(pins.locator("a")).toHaveCount(2);
+      await expect(recent.locator("a")).toHaveCount(3);
+      expect(
+        await recent
+          .locator("a")
+          .evaluateAll((links) => links.map((a) => a.getAttribute("href"))),
+      ).toEqual(["/cardattack/clans", "/unclejimmy/table-schema", "/mark2"]);
+      await expect(panel).not.toContainText("Stale private title");
+      await expect(panel.locator('a[href="/mark2/admin"]')).toHaveCount(0);
+      await page.mouse.move(0, 0);
+      await page.screenshot({
+        path: info.outputPath(phone ? "phone.png" : "desktop.png"),
+        animations: "disabled",
+      });
+      await page.keyboard.press("Control+k");
+      const input = page.getByPlaceholder(/find a page/i);
+      await expect(input).toBeFocused();
+      await expect(page.getByRole("dialog")).not.toContainText(
+        "Stale private title",
+      );
+      await input.fill("admin");
+      await expect(page.getByRole("option")).toHaveCount(1);
+      await expect(page.getByRole("option")).toHaveText(/Search all tullyelly/);
+      await page.keyboard.press("Escape");
+      await use(toggle);
+      await back();
+      await use(recent.getByRole("button", { name: /Clear/ }));
+      await expect(recent).toHaveCount(0);
+      await expect(pins.locator("a")).toHaveCount(2);
+      await use(pins.getByRole("button").first());
+      await expect(pins.getByRole("button")).toBeFocused();
+      await use(pins.getByRole("button"));
+      await expect(panel.getByTestId("topic-cardattack")).toBeFocused();
+      await page.reload();
+      await use(toggle);
+      await back();
+      await expect(panel.getByRole("region")).toHaveCount(0);
+    });
+    test("blocked storage leaves ordinary browsing available", async ({
+      page,
+    }) => {
+      await page.addInitScript(() =>
+        Object.defineProperty(window, "localStorage", {
+          get() {
+            throw new Error("blocked");
+          },
+        }),
+      );
+      await mount(page);
+      await page
+        .getByTestId(phone ? "nav-mobile-trigger" : "nav-desktop-menu")
+        .click();
+      const panel = page.getByRole("dialog", { name: "Explore" });
+      await panel.getByTestId("topic-cardattack").click();
+      await panel.getByRole("button", { name: /^Pin Set Collector/ }).click();
+      await expect(panel.getByRole("status")).toContainText("Allow storage");
+      await panel.getByRole("link", { name: "Set Collector" }).click();
+      await expect(page).toHaveURL(/set-collector$/);
+    });
+  });
+}
+test("shortcuts sync between tabs", async ({ page, context }) => {
+  const other = await context.newPage();
+  for (const tab of [page, other]) {
+    await tab.setViewportSize({ width: 1280, height: 800 });
+    await mount(tab, "navigation-fixture");
+    await tab.getByTestId("nav-desktop-menu").click();
+  }
+  await page.getByTestId("topic-cardattack").click();
+  await page.getByRole("button", { name: /^Pin Set Collector/ }).click();
+  const favorites = other.getByRole("region", { name: /Favorites/ });
+  await expect(favorites).toContainText("Set Collector");
+  await favorites.getByRole("button").click();
+  await expect(page.getByRole("region", { name: /Favorites/ })).toHaveCount(0);
+});
