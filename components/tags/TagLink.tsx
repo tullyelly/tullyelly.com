@@ -32,6 +32,7 @@ export function TagMetadataProvider({
 
 export type TagLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
   tag: string;
+  contextHref?: string;
   directoryReturn?: string;
   metadata?: TagLinkMetadata;
 };
@@ -39,6 +40,7 @@ export type TagLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
 /** All tag references share this contract, including plain text for disabled tags. */
 export default function TagLink({
   tag,
+  contextHref,
   directoryReturn,
   metadata,
   children,
@@ -70,11 +72,19 @@ export default function TagLink({
       </span>
     );
   }
+  const destination =
+    contextHref?.startsWith("/") && !contextHref.startsWith("//")
+      ? contextHref
+      : href;
   return (
     <Link
       {...props}
       className={className}
-      href={directoryReturn ? withDirectoryReturn(href, directoryReturn) : href}
+      href={
+        directoryReturn
+          ? withDirectoryReturn(destination, directoryReturn)
+          : destination
+      }
       prefetch={props.prefetch ?? false}
     >
       {children}

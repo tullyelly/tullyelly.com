@@ -16,6 +16,7 @@ import { clampDirectoryPage, safeDirectoryReturn } from "@/lib/directory-state";
 type DirectoryIdentity = {
   id: number;
   slug: string;
+  contextHref?: string;
   displayName: string;
   aliases?: string[];
 };
@@ -106,9 +107,10 @@ export default function IdentityDirectoryClient({
           .slice((current - 1) * pageSize, current * pageSize)
           .map((identity) => (
             <Card as="li" key={identity.id} className="min-w-0 p-4">
-              <h2 className="!m-0 break-words text-lg font-semibold">
+              <h2 className="!m-0 [overflow-wrap:anywhere] text-lg font-semibold">
                 <TagLink
                   tag={identity.slug}
+                  contextHref={identity.contextHref}
                   directoryReturn={returnTo}
                   className="link-blue"
                 >
