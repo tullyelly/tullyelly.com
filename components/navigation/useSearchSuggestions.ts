@@ -2,8 +2,16 @@
 import { searchCompleted } from "@/lib/search/metrics";
 import { useEffect, useState } from "react";
 
+export type Suggestion = {
+  href: string;
+  title: string;
+  detail?: string;
+  group: string;
+  archive?: string;
+  action?: "Profile" | "Tagged stories";
+};
 type Suggestions = {
-  items: { href: string; title: string; detail: string }[];
+  items: Suggestion[];
   correction?: string;
   partial?: boolean;
 };

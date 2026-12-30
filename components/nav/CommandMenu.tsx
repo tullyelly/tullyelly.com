@@ -16,7 +16,10 @@ import {
   CommandShortcut,
 } from "@/components/ui/command";
 import * as Lucide from "lucide-react";
-import { useSearchSuggestions } from "@/components/navigation/useSearchSuggestions";
+import {
+  useSearchSuggestions,
+  type Suggestion,
+} from "@/components/navigation/useSearchSuggestions";
 import { normalize, scoreFields } from "@/lib/search/matching";
 import { searchSelected } from "@/lib/search/metrics";
 import { analytics } from "@/lib/analytics";
@@ -231,6 +234,17 @@ function buildHotkeyLookup(flat: FlatLink[]): Map<number, FlatLink> {
     }
   }
   return map;
+}
+
+function suggestionGroups(items: Suggestion[]) {
+  const groups = new Map<string, Suggestion[]>();
+  for (const item of items) {
+    const heading = item.group ?? "People and groups";
+    const rows = groups.get(heading) ?? [];
+    rows.push(item);
+    groups.set(heading, rows);
+  }
+  return Array.from(groups, ([heading, rows]) => ({ heading, rows }));
 }
 
 export default function CommandMenu() {
@@ -542,36 +556,85 @@ export default function CommandMenu() {
               {index < sections.length - 1 ? <CommandSeparator /> : null}
             </React.Fragment>
           ))}
-          {suggestions?.items.length ? (
-            <CommandGroup
-              heading={
-                suggestions.correction
-                  ? "Matches for " + suggestions.correction
-                  : "People and Chronicles"
-              }
-            >
-              {suggestions.items.map((item, index) => (
-                <CommandItem
-                  key={JSON.stringify([item.href, item.title, item.detail])}
-                  value={JSON.stringify([item.href, item.title, item.detail])}
-                  onSelect={() => {
+          {suggestions?.correction && (
+            <p className="px-2 text-sm">Matches for {suggestions.correction}</p>
+          )}
+          {suggestions &&
+            suggestionGroups(suggestions.items).map(({ heading, rows }) => (
+              <CommandGroup key={heading} heading={heading}>
+                {rows.map((item) => {
+                  const go = (href: string) => {
                     setOpen(false);
-                    searchSelected("suggestions", undefined, index + 1);
-                    router.push(item.href as Route);
-                  }}
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate font-medium">
-                      {item.title}
-                    </span>
-                    <span className="block text-xs opacity-80">
-                      {item.detail}
-                    </span>
-                  </span>
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          ) : null}
+                    searchSelected(
+                      "suggestions",
+                      undefined,
+                      suggestions.items.indexOf(item) + 1,
+                    );
+                    router.push(href as Route);
+                  };
+                  const Mark = item.action
+                    ? /Squad|Clan/.test(item.detail ?? "")
+                      ? Lucide.Users
+                      : Lucide.User
+                    : item.group === "Chronicles"
+                      ? Lucide.BookOpen
+                      : Lucide.FileText;
+                  return (
+                    <div
+                      key={item.href}
+                      role="presentation"
+                      className="flex items-center gap-1"
+                    >
+                      <CommandItem
+                        value={item.href}
+                        aria-label={
+                          item.action
+                            ? item.title +
+                              ", " +
+                              item.detail +
+                              ", " +
+                              item.action
+                            : undefined
+                        }
+                        onSelect={() => go(item.href)}
+                        className="min-w-0 flex-1 gap-2"
+                      >
+                        <Mark
+                          aria-hidden
+                          className="size-4 shrink-0 text-[var(--bucks-green)]"
+                        />
+                        <span className="min-w-0">
+                          <span className="block text-sm font-semibold leading-tight [overflow-wrap:anywhere]">
+                            {item.title}
+                          </span>
+                          <span className="block text-xs opacity-80">
+                            {item.detail}
+                            {item.action === "Tagged stories"
+                              ? " · Tagged stories"
+                              : ""}
+                          </span>
+                        </span>
+                      </CommandItem>
+                      {item.archive && (
+                        <CommandItem
+                          value={item.archive}
+                          aria-label={
+                            "Tagged stories for " +
+                            item.title +
+                            ", " +
+                            item.detail
+                          }
+                          className="max-w-20 justify-center text-center text-xs font-semibold text-[var(--bucks-green)] sm:max-w-none"
+                          onSelect={() => go(item.archive!)}
+                        >
+                          Tagged stories
+                        </CommandItem>
+                      )}
+                    </div>
+                  );
+                })}
+              </CommandGroup>
+            ))}
           {searchQuery.trim() ? (
             <div className="sticky bottom-0 mt-2 border-t border-black/10 bg-[var(--surface)] pt-2">
               <CommandGroup heading="Search the whole site" className="mb-0">

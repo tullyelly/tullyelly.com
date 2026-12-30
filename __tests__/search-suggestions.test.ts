@@ -55,3 +55,39 @@ test("recent stories require published evidence and exclude drafts and admin lin
     ).json(),
   ).toEqual([{ href: "/shaolin/story", title: "Published" }]);
 });
+
+test("keeps same-name identities distinct and exposes only eligible actions", async () => {
+  const base = {
+    name: "Shared",
+    terms: ["secret"],
+    context: "Homie",
+    count: 1234,
+  };
+  jest.mocked(searchResults).mockResolvedValue({
+    partial: false,
+    correction: undefined,
+    results: [],
+    identities: [
+      { ...base, slug: "one", profile: "/one", archive: "/tags/one" },
+      { ...base, slug: "two", archive: "/tags/two" },
+    ],
+  });
+  const { items } = await (await POST(request("Shared"))).json();
+  expect(items).toEqual([
+    {
+      title: "Shared",
+      detail: "Homie",
+      group: "People and groups",
+      href: "/one",
+      archive: "/tags/one",
+      action: "Profile",
+    },
+    {
+      title: "Shared",
+      detail: "Homie",
+      group: "People and groups",
+      href: "/tags/two",
+      action: "Tagged stories",
+    },
+  ]);
+});
