@@ -215,7 +215,7 @@ const compareTournamentSummaryDesc = (
   return compareTournamentIds(b.tournamentId, a.tournamentId);
 };
 
-const extractTournamentSectionsWithOffsets = (
+export const extractTournamentSectionsWithOffsets = (
   raw: string,
   tournamentId?: string,
 ): ExtractedSection[] => {

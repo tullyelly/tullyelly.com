@@ -629,8 +629,8 @@ export default function CommandMenu() {
             >
               {suggestions.items.map((item) => (
                 <CommandItem
-                  key={item.href}
-                  value={item.href}
+                  key={JSON.stringify([item.href, item.title, item.detail])}
+                  value={JSON.stringify([item.href, item.title, item.detail])}
                   onSelect={() => {
                     setOpen(false);
                     router.push(item.href as Route);

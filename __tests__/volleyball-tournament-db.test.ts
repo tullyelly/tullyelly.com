@@ -44,7 +44,10 @@ describe("volleyball tournament db helper", () => {
     });
 
     expect(mockSql).toHaveBeenCalledTimes(1);
-    const [, values] = mockSql.mock.calls[0] as [TemplateStringsArray, unknown[]];
+    const [, values] = mockSql.mock.calls[0] as [
+      TemplateStringsArray,
+      unknown[],
+    ];
     expect(values).toEqual(["1", "2026-02-14"]);
   });
 
@@ -89,7 +92,10 @@ describe("volleyball tournament db helper", () => {
     });
 
     expect(mockSql).toHaveBeenCalledTimes(1);
-    const [, values] = mockSql.mock.calls[0] as [TemplateStringsArray, unknown[]];
+    const [, values] = mockSql.mock.calls[0] as [
+      TemplateStringsArray,
+      unknown[],
+    ];
     expect(values).toEqual(["2"]);
   });
 
@@ -139,7 +145,10 @@ describe("volleyball tournament db helper", () => {
     ]);
 
     expect(mockSql).toHaveBeenCalledTimes(1);
-    const [, values] = mockSql.mock.calls[0] as [TemplateStringsArray, unknown[]];
-    expect(values).toEqual([]);
+    const [, values] = mockSql.mock.calls[0] as [
+      TemplateStringsArray,
+      unknown[],
+    ];
+    expect(values).toEqual([null]);
   });
 });

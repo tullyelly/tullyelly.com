@@ -1,6 +1,6 @@
 import { getScrolls } from "@/lib/scrolls";
-import { listReviewSummaries } from "@/lib/review-content";
-import { getPublishedPosts } from "@/lib/blog";
+import { listReviewSummariesFromContent } from "@/lib/review-content";
+import type { Post } from "contentlayer/generated";
 import { getVolleyballTournamentListSummaries } from "@/lib/volleyball-tournament-db";
 import { appearanceTitle, collectCrateAppearances } from "@/lib/music/crates";
 import { listBricksSummaries } from "@/lib/bricks-content";
@@ -16,7 +16,9 @@ import {
 } from "@/lib/set-collector-content";
 import type { SiteSearchDocument } from "./site-search";
 
-export function record(
+const limit = 2000;
+const options = { limit: limit + 1, propagateFailure: true };
+function record(
   category: string,
   title: string,
   href: string,
@@ -28,7 +30,7 @@ export function record(
 }
 
 async function sets() {
-  return (await listSetCollectorSummaryRows()).map((s) => {
+  return (await listSetCollectorSummaryRows(options)).map((s) => {
     const title = s.setName.startsWith(String(s.releaseYear))
       ? s.setName
       : s.releaseYear + " " + s.setName;
@@ -50,19 +52,19 @@ async function sets() {
 }
 
 async function trades() {
-  return (await listTcdbTradesFromDb()).map((t) =>
+  return (await listTcdbTradesFromDb(options)).map((t) =>
     record(
       "Trade",
       "TCDb " + t.tradeId,
       "/cardattack/tcdb-trades/" + encodeURIComponent(t.tradeId),
       t.partner + " · " + t.status,
-      [t.tradeId],
+      [t.tradeId, t.partner],
       t.startDate,
     ),
   );
 }
 async function partners() {
-  return (await listTcdbTradePartnersFromDb()).map((p) =>
+  return (await listTcdbTradePartnersFromDb(options)).map((p) =>
     record(
       "Trade partner",
       p.tcdbUsername,
@@ -74,7 +76,7 @@ async function partners() {
   );
 }
 async function builds() {
-  return (await listBricksSummaries("lego")).map((b) =>
+  return (await listBricksSummaries("lego", options)).map((b) =>
     record(
       "LEGO set",
       b.setName,
@@ -86,7 +88,7 @@ async function builds() {
   );
 }
 async function shops() {
-  return (await listLcsSummaries()).map((s) =>
+  return (await listLcsSummaries(options)).map((s) =>
     record(
       "Card shop",
       s.name,
@@ -98,7 +100,7 @@ async function shops() {
   );
 }
 async function offices() {
-  return (await listUspsSummaries()).map((s) =>
+  return (await listUspsSummaries(options)).map((s) =>
     record(
       "Post office",
       s.cityName + ", " + s.state,
@@ -110,24 +112,27 @@ async function offices() {
   );
 }
 function reviews(
-  kind: Parameters<typeof listReviewSummaries>[0],
+  kind: Parameters<typeof listReviewSummariesFromContent>[0],
   label: string,
   path: string,
 ) {
-  return async () =>
-    (await listReviewSummaries(kind, getPublishedPosts())).map((r) =>
+  return async (posts: Post[]) =>
+    listReviewSummariesFromContent(
+      kind,
+      posts.filter((p) => p.body?.raw?.includes("review")),
+    ).map((r) =>
       record(
         label,
         r.name,
         path + "/" + encodeURIComponent(r.externalId),
         r.visitCount === 1 ? "1 review" : r.visitCount + " reviews",
-        [],
+        [r.externalId.replaceAll("-", " ")],
         r.latestPostDate,
       ),
     );
 }
 async function events() {
-  return (await getVolleyballTournamentListSummaries()).map((t) =>
+  return (await getVolleyballTournamentListSummaries(options)).map((t) =>
     record(
       "Volleyball",
       t.tournamentName,
@@ -152,7 +157,7 @@ async function releases() {
       ),
     );
 }
-const sources: [string, () => Promise<SiteSearchDocument[]>][] = [
+const sources: [string, (posts: Post[]) => Promise<SiteSearchDocument[]>][] = [
   ["/cardattack/tcdb-trades", trades],
   ["/cardattack/tcdb-trade-partners", partners],
   ["/unclejimmy/bricks", builds],
@@ -165,7 +170,7 @@ const sources: [string, () => Promise<SiteSearchDocument[]>][] = [
   ],
   [
     "/unclejimmy/golden-age",
-    reviews("golden-age", "Golden Age", "/unclejimmy/golden-age"),
+    reviews("golden-age", "Antique shop", "/unclejimmy/golden-age"),
   ],
   [
     "/unclejimmy/call-a-save-point",
@@ -175,7 +180,11 @@ const sources: [string, () => Promise<SiteSearchDocument[]>][] = [
   ["/cardattack/set-collector", sets],
 ];
 
-export async function publicRecords(visible: Set<string>, failed: () => void) {
+export async function publicRecords(
+  visible: Set<string>,
+  failed: () => void,
+  posts: Post[] = [],
+) {
   if (isNextBuild()) return [];
   return (
     await Promise.all(
@@ -183,7 +192,9 @@ export async function publicRecords(visible: Set<string>, failed: () => void) {
         .filter(([path]) => visible.has(path))
         .map(async ([, read]) => {
           try {
-            return await read();
+            const rows = await read(posts);
+            if (rows.length > limit) failed();
+            return rows.slice(0, limit);
           } catch {
             failed();
             return [];

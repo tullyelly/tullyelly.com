@@ -19,6 +19,7 @@ export type SearchBlock = {
   ordinal?: number;
   text: string;
   reference?: boolean;
+  recordPath?: string;
 };
 export type Passages = {
   search?: SearchBlock[];
@@ -134,15 +135,21 @@ export function inferPassages(
       if (visible) {
         const bricks = literal(node, "bricks");
         const shop = literal(node, "lcs");
-        for (const text of [
-          section.trade,
-          literal(node, "releaseId"),
-          bricks && normalizeBricksPublicId(bricks),
-          shop?.replace(/-/g, " "),
-        ]) {
-          if (text)
-            search.push({ ordinal: section.ordinal, text, reference: true });
-        }
+        const targets = [
+          ["/cardattack/tcdb-trades", section.trade],
+          ["/mark2/shaolin-scrolls", literal(node, "releaseId")],
+          ["/unclejimmy/bricks", bricks && normalizeBricksPublicId(bricks)],
+          ["/cardattack/lcs", shop],
+          ["/cardattack/usps", literal(node, "usps")],
+        ] as const;
+        for (const [path, id] of targets)
+          if (id)
+            search.push({
+              ordinal: section.ordinal,
+              text: id.replace(/-/g, " "),
+              reference: true,
+              recordPath: path + "/" + encodeURIComponent(id),
+            });
       }
     }
     if (jsx && node.name === "SetCollector") {
@@ -153,6 +160,7 @@ export function inferPassages(
         if (visible)
           search.push({
             ordinal,
+            recordPath: "/cardattack/set-collector/" + encodeURIComponent(slug),
             text: slug.replace(/-/g, " "),
             reference: true,
           });

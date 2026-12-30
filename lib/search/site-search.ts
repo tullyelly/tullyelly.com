@@ -1,4 +1,5 @@
 import "server-only";
+import { attachRecordPassages } from "./record-passages";
 import { publicRecords, musicRecords } from "./records";
 import type { Passages } from "../chronicle-passages";
 import { findPassages } from "./passages";
@@ -127,7 +128,9 @@ export function rankSiteSearchDocuments(
         [document.title, ...document.keywords].some(
           (t) => normalize(t) === normalizedQuery,
         )
-        ? 160
+        ? document.category === "Trade partner"
+          ? 170
+          : 160
         : 0,
       scoreFields(
         document.title,
@@ -217,7 +220,8 @@ export async function searchResults(
     console.warn("[search] Identity matches unavailable");
   }
   let matches = rankIdentities(candidates, query);
-  const records = await publicRecords(visible, () => unavailable([]));
+  const records = await publicRecords(visible, () => unavailable([]), posts);
+  if (records.length) attachRecordPassages(stories, posts, records);
   const documents = [...pages, ...stories, ...music, ...records];
   // A real prose match must not disappear because a similar name exists.
   let correction: string | undefined;

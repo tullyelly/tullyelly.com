@@ -111,7 +111,7 @@ test("Crates retains published sources and omits provider URLs", () => {
 });
 jest.mock("@/lib/blog", () => ({ getPublishedPosts: () => [] }));
 jest.mock("@/lib/review-content", () => ({
-  listReviewSummaries: async () => [
+  listReviewSummariesFromContent: () => [
     { externalId: "34", name: "GTA VI", visitCount: 2 },
   ],
 }));
@@ -144,4 +144,21 @@ test("only dated release summaries with version aliases", async () => {
   );
   expect(rows).toHaveLength(1);
   expect(rows[0].keywords).toContain("1.2.3");
+});
+test("one capped read marks overflow and preserves independent matches", async () => {
+  mockSets.mockReset().mockResolvedValue(
+    Array.from({ length: 2001 }, (_, i) => ({
+      setName: "Deck",
+      releaseYear: 2001,
+      setSlug: String(i),
+    })),
+  );
+  const failed = jest.fn();
+  const rows = await publicRecords(
+    new Set(["/cardattack/set-collector", "/cardattack/tcdb-trades"]),
+    failed,
+  );
+  expect(rows).toHaveLength(2003);
+  expect(mockSets).toHaveBeenCalledTimes(1);
+  expect(failed).toHaveBeenCalledTimes(1);
 });

@@ -187,7 +187,10 @@ export async function getTcdbTradeSummaryFromDb(
   return toTcdbTradeSummary(row);
 }
 
-export async function listTcdbTradesFromDb(): Promise<TcdbTradeSummary[]> {
+export async function listTcdbTradesFromDb(options?: {
+  limit: number;
+  propagateFailure?: boolean;
+}): Promise<TcdbTradeSummary[]> {
   const rows = await sql<TcdbTradeSummaryRow>`
     SELECT
       trade.trade_id,
@@ -212,7 +215,9 @@ export async function listTcdbTradesFromDb(): Promise<TcdbTradeSummary[]> {
       ON day.trade_id = trade.trade_id
     GROUP BY trade.id, trade.trade_id, partner.id, partner.tcdb_username,
       partner.name, partner.city_state, partner.country, trade.received, trade.sent
-  `;
+    ORDER BY trade.id DESC
+      LIMIT ${options?.limit ?? null}
+    `;
 
   return rows
     .map(toTcdbTradeSummary)

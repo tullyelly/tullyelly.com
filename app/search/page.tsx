@@ -180,7 +180,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
         />
         {partial ? (
           <p role="status">
-            Some sources are unavailable. Try searching again in a moment.
+            Some sources are incomplete. Counts include available matches only.
           </p>
         ) : null}
         {query ? (

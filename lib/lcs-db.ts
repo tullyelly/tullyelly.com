@@ -71,6 +71,7 @@ function shouldSkipLcsDb(): boolean {
 async function withLcsDbFallback<T>(
   query: () => Promise<T>,
   fallback: T,
+  propagateFailure = false,
 ): Promise<T> {
   if (shouldSkipLcsDb()) {
     return fallback;
@@ -78,7 +79,8 @@ async function withLcsDbFallback<T>(
 
   try {
     return await query();
-  } catch {
+  } catch (error) {
+    if (propagateFailure) throw error;
     return fallback;
   }
 }
@@ -103,9 +105,13 @@ function toLcsSummary(row: LcsSummaryRow): LcsSummary {
   };
 }
 
-export async function listLcsSummariesFromDb(): Promise<LcsSummary[]> {
-  return withLcsDbFallback(async () => {
-    const rows = await sql<LcsSummaryRow>`
+export async function listLcsSummariesFromDb(options?: {
+  limit: number;
+  propagateFailure?: boolean;
+}): Promise<LcsSummary[]> {
+  return withLcsDbFallback(
+    async () => {
+      const rows = await sql<LcsSummaryRow>`
       SELECT
         header.lcs_slug,
         header.lcs_name,
@@ -131,10 +137,14 @@ export async function listLcsSummariesFromDb(): Promise<LcsSummary[]> {
         MAX(day.visit_date) DESC NULLS LAST,
         header.lcs_name ASC,
         header.lcs_slug ASC
+      LIMIT ${options?.limit ?? null}
     `;
 
-    return rows.map(toLcsSummary);
-  }, []);
+      return rows.map(toLcsSummary);
+    },
+    [],
+    options?.propagateFailure,
+  );
 }
 
 export async function getLcsSummaryFromDb(

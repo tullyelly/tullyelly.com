@@ -155,6 +155,7 @@ function shouldSkipSetCollectorDb(): boolean {
 async function withSetCollectorDbFallback<T>(
   query: () => Promise<T>,
   fallback: T,
+  propagateFailure = false,
 ): Promise<T> {
   if (shouldSkipSetCollectorDb()) {
     return fallback;
@@ -162,7 +163,8 @@ async function withSetCollectorDbFallback<T>(
 
   try {
     return await query();
-  } catch {
+  } catch (error) {
+    if (propagateFailure) throw error;
     return fallback;
   }
 }
@@ -222,11 +224,13 @@ function toSetCollectorSnapshot(
   };
 }
 
-export async function listSetCollectorSummariesFromDb(): Promise<
-  SetCollectorSummary[]
-> {
-  return withSetCollectorDbFallback(async () => {
-    const rows = await sql<SetCollectorSummaryRow>`
+export async function listSetCollectorSummariesFromDb(options?: {
+  limit: number;
+  propagateFailure?: boolean;
+}): Promise<SetCollectorSummary[]> {
+  return withSetCollectorDbFallback(
+    async () => {
+      const rows = await sql<SetCollectorSummaryRow>`
       WITH collector AS (
         SELECT *
         FROM dojo.v_set_collector_header_snapshot
@@ -292,10 +296,14 @@ export async function listSetCollectorSummariesFromDb(): Promise<
         stats.latest_snapshot_date DESC NULLS LAST,
         headers.release_year DESC,
         headers.id DESC
+      LIMIT ${options?.limit ?? null}
     `;
 
-    return rows.map(toSetCollectorSummary);
-  }, []);
+      return rows.map(toSetCollectorSummary);
+    },
+    [],
+    options?.propagateFailure,
+  );
 }
 
 export async function getSetCollectorSummaryFromDb(
