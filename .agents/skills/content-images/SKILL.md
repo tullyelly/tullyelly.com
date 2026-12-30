@@ -94,3 +94,13 @@ before replacing `--dry-run` with `--approve DIGEST`. On interruption report
 partial publication, re-preview and reuse only the unchanged approved plan.
 Verify public bytes even with mirrors. Review mappings and unchanged manifest.
 Require separate authorization for Git removal, review and release.
+
+For a multi-folder story, reconcile the pinned roster against current inventory,
+the WU-1534 ledger, mixed folders, privacy, ownership and nested trade galleries.
+Keep the exact JSON outside the checkout. Follow the [batch procedure](../../../docs/images.md#historical-optimus-migration).
+Preview once with `npm run images:migrate -- --batch FILE --dry-run`. Show the
+full path review and one rollup including release capacity. Ask once per batch,
+never per folder. Bind James's approval in this conversation to that digest
+only. Re-preview on interruption and verify earlier successes before resuming.
+A missing mirror blocks publication. After recovery and clean export checks,
+request one separate decision on the exact combined Git removal list.
