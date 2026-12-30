@@ -173,12 +173,9 @@ export default async function IdentityDetailPage({
       </div>
       <div id="identity-chronicles" className="scroll-mt-24">
         <SquadMemberPosts
+          identities={[identity, ...parentGroups, ...descendants]}
           tag={identity.slug}
           posts={posts}
-          includesAffiliatedClans={kind === "person" && parentGroups.length > 0}
-          includesAffiliatedMembers={
-            kind === "group" && inheritedChronicleTags.length > 0
-          }
         />
       </div>
     </DataPageShell>

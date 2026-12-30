@@ -1,3 +1,4 @@
+import { checkPublishedPassages } from "../check-published-passages";
 import { dimensions } from "../optimus-catalog.mjs";
 import { validateCatalog, verifyRemote } from "../verify-optimus.mjs";
 /** Focused compilation and asset checks; never evaluate authored MDX or call a database. */
@@ -36,6 +37,8 @@ export async function validateChangedContent(
         join(root, `content/chronicles/${slug}.mdx`),
         "utf8",
       );
+      if (profile.baseline)
+        checkPublishedPassages(root, profile.baseline, slug, source);
       if (!supportedMdx(source)) throw new Error("Unsupported MDX");
       const { data, content } = matter(source);
       if (
@@ -55,7 +58,12 @@ export async function validateChangedContent(
       await compile(content);
       for (const image of checkChroniclePublication(slug, root).assets)
         images.add(image);
-    } catch {
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        error.message.startsWith("Review published links:")
+      )
+        throw error;
       throw new Error(
         `Chronicle validation failed: content/chronicles/${slug}.mdx`,
       );

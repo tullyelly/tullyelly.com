@@ -399,38 +399,23 @@ describe("TCDB rankings pages", () => {
       }),
     );
 
-    expect(
-      screen.getByText("chronicle display names for giannis antetokounmpo"),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Names I’ve used/)).toBeInTheDocument();
     expect(screen.queryByText("Chronicle names")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("heading", {
         name: "Display names for Giannis Antetokounmpo",
       }),
     ).not.toBeInTheDocument();
-    const chronicleNamesSection = screen
-      .getByText("chronicle display names for giannis antetokounmpo")
-      .closest("section");
-    const chronicleNamesItems = chronicleNamesSection?.querySelectorAll("li");
-    expect(chronicleNamesItems?.[0]).toHaveTextContent("Default tag");
-    expect(chronicleNamesItems?.[0]).toHaveTextContent("#freak");
-    expect(chronicleNamesItems?.[0]).toHaveTextContent("Total uses");
-    expect(chronicleNamesItems?.[0]).toHaveTextContent("3 mentions");
-    expect(chronicleNamesItems?.[1]).toHaveTextContent("giannis");
     expect(screen.getByText("giannis")).toBeInTheDocument();
     expect(screen.getByText("the greek freak")).toBeInTheDocument();
     expect(
       screen.getByText("2 mentions across 2 chronicles"),
     ).toBeInTheDocument();
-    expect(screen.getByText("Default tag")).toBeInTheDocument();
-    expect(screen.getByText("#freak")).toBeInTheDocument();
-    expect(screen.getByText("Total uses")).toBeInTheDocument();
-    expect(screen.getByText("3 mentions")).toBeInTheDocument();
     expect(
       screen.queryByRole("link", { name: "Chronicle tag" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "recent chronicles for freak" }),
+      screen.getByRole("heading", { name: "In the Chronicles" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Ultralight Beam" }),
@@ -529,7 +514,7 @@ describe("TCDB rankings pages", () => {
       "href",
       "/shaolin/wu-tang-clans",
     );
-    expect(screen.getByText(/or an affiliated clan/)).toBeVisible();
+    expect(screen.getByText(/Via #bucks-n-six/)).toBeVisible();
   });
 
   it("renders homie detail with numeric fallback when no tag slug exists", async () => {
@@ -575,12 +560,7 @@ describe("TCDB rankings pages", () => {
       }),
     );
 
-    expect(
-      screen.getByText("chronicle display names for giannis antetokounmpo"),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Default tag")).toBeInTheDocument();
-    expect(screen.getByText("#freak")).toBeInTheDocument();
-    expect(screen.getByText("Total uses")).toBeInTheDocument();
+    expect(screen.getByText(/Names I’ve used/)).toBeInTheDocument();
     expect(screen.getByText("1 mention")).toBeInTheDocument();
     expect(mockGetStoredTagMetadataForHrefKind).toHaveBeenCalledWith({
       slug: null,
@@ -668,20 +648,14 @@ describe("TCDB rankings pages", () => {
     expect(footballSection).toHaveTextContent("TCDb CARD HISTORY");
     expect(footballChart).toHaveAttribute("data-sport", "football");
     expect(footballChart).toHaveAttribute("data-snapshots", "2");
-    expect(
-      screen.getByText("chronicle display names for milwaukee bucks"),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Default tag")).toBeInTheDocument();
-    expect(screen.getByText("#milwaukee-bucks")).toBeInTheDocument();
-    expect(screen.getByText("Total uses")).toBeInTheDocument();
-    expect(screen.getByText("3 mentions")).toBeInTheDocument();
+    expect(screen.getByText(/Names I’ve used/)).toBeInTheDocument();
     expect(screen.getByText("bucks")).toBeInTheDocument();
     expect(
       screen.getByText("2 mentions across 2 chronicles"),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", {
-        name: "recent chronicles for milwaukee-bucks",
+        name: "In the Chronicles",
       }),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "wu-tang clans" })).toHaveAttribute(
@@ -781,7 +755,7 @@ describe("TCDB rankings pages", () => {
     expect(
       screen.getByRole("link", { name: "Ultralight Beam" }),
     ).toHaveAttribute("href", "/shaolin/ultralight-beam");
-    expect(screen.getByText(/or an affiliated member/)).toBeVisible();
+    expect(screen.getByText(/Via #freak/)).toBeVisible();
   });
 
   it("renders TCDB ranking row links without dialog attributes", () => {
