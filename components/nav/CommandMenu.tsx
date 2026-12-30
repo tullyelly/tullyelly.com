@@ -20,12 +20,8 @@ import { useSearchSuggestions } from "@/components/navigation/useSearchSuggestio
 import { normalize, scoreFields } from "@/lib/search/matching";
 import { analytics } from "@/lib/analytics";
 import { flattenLinks, type FlatLink } from "@/lib/menu.flatten";
-import {
-  readRecent,
-  RECENTS_UPDATED_EVENT,
-  saveRecent,
-  upsertRecent,
-} from "@/lib/menu.recents";
+import { recordRecentVisit } from "@/lib/menu.recents";
+import { useRecentDestinations } from "./useRecentDestinations";
 import { TEST_MENU_ITEMS } from "@/lib/menu.test-data";
 import { isTestMenuModeEnabled } from "@/lib/escape-hatches";
 
@@ -240,20 +236,12 @@ export default function CommandMenu() {
   const { open, setOpen, items, restoreFocus } = useCommandMenu();
   const router = useRouter();
   const flat = React.useMemo(() => flattenLinks(items), [items]);
-  const [recentItems, setRecentItems] = React.useState(() => readRecent());
   const prevOpenRef = React.useRef(open);
   const lastSearchLen = React.useRef<number | null>(null);
   const [searchQuery, setSearchQuery] = React.useState("");
   const suggestions = useSearchSuggestions(open ? searchQuery : "");
   const deliberate = React.useRef(false);
   const openViaTest = React.useCallback(() => setOpen(true), [setOpen]);
-
-  React.useEffect(() => {
-    const refresh = () => setRecentItems(readRecent());
-    refresh();
-    window.addEventListener(RECENTS_UPDATED_EVENT, refresh);
-    return () => window.removeEventListener(RECENTS_UPDATED_EVENT, refresh);
-  }, []);
 
   React.useEffect(() => {
     if (open && !prevOpenRef.current) {
@@ -287,76 +275,9 @@ export default function CommandMenu() {
 
   const hotkeyLookup = React.useMemo(() => buildHotkeyLookup(flat), [flat]);
 
-  const byHref = React.useMemo(() => {
-    const map = new Map<string, FlatLink>();
-    for (const link of flat) {
-      if (!map.has(link.href)) {
-        map.set(link.href, link);
-      }
-    }
-    return map;
-  }, [flat]);
-
-  const [stories, setStories] = React.useState<Map<string, FlatLink>>(
-    () => new Map(),
+  const recentLinks = useRecentDestinations(items, open).filter(
+    (link) => !link.featured,
   );
-  React.useEffect(() => {
-    if (!open) return;
-    const paths = recentItems
-      .map((item) => item.href)
-      .filter(
-        (path) => /^\/shaolin\/[a-z0-9-]+$/.test(path) && !byHref.has(path),
-      );
-    if (!paths.length) return;
-    const controller = new AbortController();
-    async function validate() {
-      try {
-        const response = await fetch("/api/search/recents", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(paths),
-          signal: controller.signal,
-          cache: "no-store",
-        });
-        if (!response.ok) return;
-        const data: { title: string; href: string }[] = await response.json();
-        const verified = new Map<string, FlatLink>();
-        for (const { title, href } of data)
-          if (paths.includes(href))
-            verified.set(href, {
-              id: "story:" + href,
-              kind: "link",
-              label: title,
-              href,
-              featured: false,
-              pathLabels: ["Chronicle", title],
-              keywords: [],
-            });
-        if (!controller.signal.aborted) setStories(verified);
-      } catch {
-        /* Menu recents still work offline. */
-      }
-    }
-    void validate();
-    return () => {
-      controller.abort();
-      setStories(new Map());
-    };
-  }, [byHref, open, recentItems]);
-
-  const recentLinks = React.useMemo(() => {
-    const items: FlatLink[] = [];
-    const featuredHrefs = new Set(featured.map((link) => link.href));
-    const seenHrefs = new Set<string>();
-    for (const recent of recentItems) {
-      if (featuredHrefs.has(recent.href) || seenHrefs.has(recent.href))
-        continue;
-      seenHrefs.add(recent.href);
-      const link = byHref.get(recent.href) ?? stories.get(recent.href);
-      if (link) items.push(link);
-    }
-    return items;
-  }, [byHref, featured, recentItems, stories]);
 
   const personaGroups = React.useMemo(() => {
     const query = normalize(searchQuery);
@@ -383,14 +304,10 @@ export default function CommandMenu() {
 
   const handleSelect = React.useCallback(
     (link: FlatLink) => {
-      setRecentItems((prev) => {
-        const next = upsertRecent(prev, {
-          href: link.href,
-          title: link.label,
-          ...(link.persona?.label ? { category: link.persona.label } : {}),
-        });
-        saveRecent(next);
-        return next;
+      recordRecentVisit({
+        href: link.href,
+        title: link.label,
+        ...(link.persona?.label ? { category: link.persona.label } : {}),
       });
 
       analytics.track("menu.cmdk.select", {

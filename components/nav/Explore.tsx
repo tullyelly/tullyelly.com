@@ -15,6 +15,9 @@ import { cn } from "@/lib/utils";
 import { DestinationLabel } from "./DestinationLabel";
 import { handleSameRouteNoop, isSameRoute } from "./sameRoute";
 
+import { useRecentDestinations } from "./useRecentDestinations";
+import { normalizeRecentHref } from "@/lib/menu.recents";
+
 const row =
   "flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-[color:var(--ink)] no-underline hover:bg-[color:var(--surface-page)] focus-visible:outline-2 focus-visible:outline-[color:var(--blue)]";
 export function Chronicles({ menu }: { menu: ExploreMenu }) {
@@ -29,6 +32,43 @@ export function Chronicles({ menu }: { menu: ExploreMenu }) {
     >
       Chronicles
     </Link>
+  );
+}
+export function Shortcuts({
+  menu,
+  close,
+}: {
+  menu: ExploreMenu;
+  close: () => void;
+}) {
+  const path = normalizeRecentHref(usePathname());
+  const recent = useRecentDestinations(menu.tree)
+    .filter((link) => link.href !== path)
+    .slice(0, 3);
+  if (!recent.length) return null;
+  return (
+    <section
+      aria-label="Recent destinations"
+      className="mb-2 border-b border-[color:var(--border-subtle)] pb-2"
+    >
+      <h3 className="px-3 text-xs font-semibold uppercase tracking-wider text-[color:var(--blue-contrast)]">
+        Recent destinations
+      </h3>
+      {recent.map((link) => (
+        <Link
+          key={link.href}
+          className={cn(
+            row,
+            "!text-[color:var(--ink)] !no-underline break-words",
+          )}
+          href={link.href}
+          aria-description={link.hint}
+          onClick={close}
+        >
+          <DestinationLabel hint={link.hint}>{link.label}</DestinationLabel>
+        </Link>
+      ))}
+    </section>
   );
 }
 export function Topics({
@@ -152,6 +192,7 @@ export function DesktopExplore({
   return (
     <div className="grid grid-cols-[15rem_1fr]">
       <div className="max-h-[70dvh] overflow-y-auto overscroll-contain border-r border-[color:var(--border-subtle)] p-3">
+        <Shortcuts menu={menu} close={close} />
         <Topics
           menu={menu}
           selected={topic}

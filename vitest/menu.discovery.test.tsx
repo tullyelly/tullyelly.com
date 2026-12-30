@@ -399,3 +399,35 @@ for (const mobile of [false, true]) {
     },
   );
 }
+
+import { Shortcuts } from "@/components/nav/Explore";
+import { RECENT_STORAGE_KEY, recordRecentVisit } from "@/lib/menu.recents";
+
+it("filters before limiting and resolves both Homies from the current menu", async () => {
+  state.caps = new Set(["admin.app.view", "admin.membership.manage"]);
+  const menu = buildExplore((await getMenu()).tree);
+  localStorage.setItem(
+    RECENT_STORAGE_KEY,
+    JSON.stringify([
+      "//unsafe",
+      "/mark2/admin",
+      "/gone",
+      { href: "/cardattack/homies?x#y", title: "Secret" },
+      "/cardattack/homies",
+      "/theabbott/homies",
+      "/cardattack/clans",
+      "/mark2",
+    ]),
+  );
+  render(<Shortcuts menu={menu} close={vi.fn()} />);
+  const paths = () =>
+    screen.getAllByRole("link").map((a) => a.getAttribute("href"));
+  expect(paths()).toEqual([
+    "/cardattack/homies",
+    "/theabbott/homies",
+    "/cardattack/clans",
+  ]);
+  expect(screen.queryByText("Secret")).toBeNull();
+  recordRecentVisit({ href: "/mark2", title: "stale" });
+  await waitFor(() => expect(paths()[0]).toBe("/mark2"));
+});

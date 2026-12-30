@@ -92,6 +92,7 @@ export function buildExplore(tree: NavItem[]) {
       });
   }
   return {
+    tree,
     chronicles,
     archive: stories.filter((link) => link !== chronicles),
     sections,
