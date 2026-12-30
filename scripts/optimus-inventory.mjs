@@ -120,7 +120,7 @@ function consumers(tree, paths, dirty) {
   return { owners, published, confirmed };
 }
 
-export async function inventory(scope) {
+export async function inventory(scope, ledger) {
   const head = git("rev-parse", "HEAD").trim();
   const tree = new Map();
   for (const line of git("ls-tree", "-rlz", head).split("\0").filter(Boolean)) {
@@ -309,7 +309,15 @@ export async function inventory(scope) {
       }
     }
   }
-  return { head, before, manifestHash: hash(manifest), drift, entries, tree };
+  return {
+    ledgerDirty: ledger && (!tree.has(ledger) || dirty.has(ledger)),
+    head,
+    before,
+    manifestHash: hash(manifest),
+    drift,
+    entries,
+    tree,
+  };
 }
 
 export function printInventory({ head, tree, entries, drift }, details) {
