@@ -23,10 +23,17 @@ BEGIN
  THEN RAISE EXCEPTION 'Unexpected experience ownership, ACL, constraint or index'; END IF;
 END $rights$;
 DO $verify$ BEGIN
+ -- DataGrip may transmit the complete dollar-quoted source with CRLF.
  IF NOT EXISTS (SELECT FROM pg_proc WHERE oid='dojo.xp_lcs_save_v1(uuid,jsonb,text)'::regprocedure
-   AND proowner=current_user::regrole AND NOT prosecdef AND md5(prosrc)='75428f1b0851f4b832cdeeb424581b95'
+   AND encode(sha256(convert_to(prosrc,'UTF8')),'hex') IN (
+    '2c12824c57f6c048398f8bd67f8d12b3bdc2928a6935f2849c6c019423ddbd75',
+    'f80caccc44a5b94ec42256c756b185ae23652af81141ce1628933ab7fa225c9a'))
+ THEN RAISE EXCEPTION '114 capture function body differs from both reviewed line endings'; END IF;
+ IF NOT EXISTS (SELECT FROM pg_proc WHERE oid='dojo.xp_lcs_save_v1(uuid,jsonb,text)'::regprocedure
+   AND proowner=current_user::regrole AND NOT prosecdef
    AND proconfig=ARRAY['search_path=pg_catalog, pg_temp'] AND proacl IS NOT NULL
    AND NOT EXISTS (SELECT FROM aclexplode(proacl) a WHERE a.grantee<>proowner))
- OR EXISTS(SELECT FROM dojo.xp_lcs_receipt) OR (to_regclass('dojo.xp_shop_report') IS NULL OR (SELECT count(*) FROM dojo.xp_reviewer WHERE identity_kind='owner')<>1 OR (SELECT count(*) FROM dojo.xp_criterion WHERE kind='lcs' AND version=1)<>5)
- THEN RAISE EXCEPTION 'Unexpected capture definition, access or data'; END IF;
+ THEN RAISE EXCEPTION '114 capture owner, execution mode, search path or ACL mismatch'; END IF;
+ IF EXISTS(SELECT FROM dojo.xp_lcs_receipt) OR (to_regclass('dojo.xp_shop_report') IS NULL OR (SELECT count(*) FROM dojo.xp_reviewer WHERE identity_kind='owner')<>1 OR (SELECT count(*) FROM dojo.xp_criterion WHERE kind='lcs' AND version=1)<>5)
+ THEN RAISE EXCEPTION '114 unexpected capture receipts or missing domain prerequisites'; END IF;
 END $verify$;

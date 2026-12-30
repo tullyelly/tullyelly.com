@@ -1,9 +1,9 @@
 {
   "canonicalPath": "db/migrations/114_xp_lcs_save_v1.sql",
-  "canonicalSha256": "81a4250ca5753841cbe09995f82cb8be43195dd3ab1c00237420b1a394c9f2bf",
+  "canonicalSha256": "43685d9c8cbcc3661b6ad93d9f764b7a7099ec2cf240ffd95a6be6e14e31faf2",
   "assertionsPath": "db/operations/114_assertions.sql",
-  "assertionsSha256": "18fa042b96f5fb98f99349a0b15eb4df7180ab5780fb44544801084887696227",
+  "assertionsSha256": "82aeda4e7469ab70fdeb76f0017da1ea9961fc63ec51a7578be1307835c172e3",
   "ledgerPath": "db/operations/114_record_applied.sql",
-  "ledgerSha256": "f3f001d27305d0b7806679661ec1cba13c22f585fe1938eb668e7656ef47ea73",
+  "ledgerSha256": "85160a5208fe834913d5f64c884cadbb386a52516a90320cb275324f9a63b2f1",
   "mode": "record-after-success"
 }
