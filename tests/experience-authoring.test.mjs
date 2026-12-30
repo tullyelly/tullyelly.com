@@ -1,0 +1,114 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import {
+  sectionFor,
+  chooseSaved,
+  experienceFindings,
+  draftPlan,
+} from "../scripts/experience-authoring.mjs";
+const date = "2026-12-30";
+const row = {
+  id: randomUUID(),
+  collection: "lcs",
+  on: "2026-12-29",
+  name: "Three Stars",
+  key: "three-stars",
+  revision: 1,
+  publishable: true,
+  links: [],
+};
+const source = `---
+draft: true
+date: "${date}"
+---
+My prose.
+
+![keep](/images/keep.webp)
+`;
+const draft = { source, date, draft: true };
+test("chooser excludes drafts from publication and retains exact positions", () => {
+  const link = {
+    slug: "agents",
+    ordinal: 2,
+    sourceHash: "a".repeat(64),
+    verified: true,
+    status: "draft",
+  };
+  const rows = [{ ...row, links: [link] }];
+  assert.equal(
+    chooseSaved(rows, {
+      state: "pending",
+      name: "stars",
+      on: row.on,
+      id: row.id,
+    })[0].state,
+    "prepared",
+  );
+  const published = { ...link, status: "published" };
+  assert.deepEqual(
+    chooseSaved([
+      { ...row, links: [link, published, { ...published, ordinal: 4 }] },
+    ])[0].stories,
+    ["/shaolin/agents#release-section-2", "/shaolin/agents#release-section-4"],
+  );
+});
+test("copy only, guarded append, interruption, edited source and private data", () => {
+  const input = { rows: [row], date, drafts: [draft] };
+  const preview = draftPlan(input);
+  assert.equal(preview.merged, undefined);
+  assert.match(preview.snippet, /lcsDate="2026-12-29"/);
+  assert.equal(
+    draftPlan({ ...input, drafts: [], edit: true }).merged,
+    undefined,
+  );
+  assert.throws(() => draftPlan({ ...input, drafts: [draft, draft] }));
+  const edit = { ...input, edit: true, expectedHash: preview.sourceHash };
+  assert.throws(() =>
+    draftPlan({ ...edit, drafts: [{ ...draft, source: source + "more" }] }),
+  );
+  const { merged } = draftPlan(edit);
+  assert.ok(merged.startsWith(source));
+  assert.equal(
+    draftPlan({ ...edit, drafts: [{ ...draft, source: merged }] }).merged,
+    merged,
+  );
+  assert.throws(() =>
+    draftPlan({
+      ...edit,
+      drafts: [{ ...draft, source: merged.replace("Activity", "Edited") }],
+    }),
+  );
+  assert.throws(() => sectionFor({ ...row, publishable: false }, date));
+  assert.throws(() => sectionFor({ ...row, privateNote: "secret" }, date));
+  assert.throws(() => sectionFor({ ...row, key: '"><Tag />' }, date));
+  assert.deepEqual(experienceFindings(merged, [row]), []);
+  assert.equal(experienceFindings(merged, [])[0].issue, "orphan");
+  assert.equal(
+    experienceFindings(merged.replace("lcs=", "bricks="), [row])[0].issue,
+    "invalid-experience-source",
+  );
+  assert.equal(
+    experienceFindings(merged.replace(/experienceId="[^"]+"/, ""), [row])[0]
+      .issue,
+    "missing-link",
+  );
+});
+test("all collection routes preserve independent dates", () => {
+  for (const collection of [
+    "bricks",
+    "sets",
+    "trade",
+    "usps",
+    "save-point",
+    "golden-age",
+    "table-schema",
+    "crates",
+  ]) {
+    const item = { ...row, collection, key: "123", measuredOn: "2026-12-15" };
+    const mdx = sectionFor(item, date);
+    if (collection === "bricks") assert.match(mdx, /bricksDate="2026-12-29"/);
+    if (collection === "sets") assert.match(mdx, /snapshotDate="2026-12-15"/);
+    assert.deepEqual(experienceFindings(source + mdx, [item]), []);
+  }
+});

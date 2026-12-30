@@ -1,3 +1,4 @@
+import { experienceFindings } from "./experience-authoring.mjs";
 import { readCatalog, checkMirrors } from "./optimus-catalog.mjs";
 import { readFile, readdir } from "node:fs/promises";
 import { resolve, relative, sep } from "node:path";
@@ -107,6 +108,7 @@ export async function checkAdvisory(target, payload, root = process.cwd()) {
   const report = {
     slug,
     date,
+    experiences: experienceFindings(target.text, payload?.experiences),
     unusedImages: [],
     brokenImages: [],
     missingSnapshots: [],
