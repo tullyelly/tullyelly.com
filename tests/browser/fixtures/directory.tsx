@@ -911,6 +911,11 @@ function NavigationFixture({ children }: { children?: React.ReactNode }) {
         .map((r) => ({
           id: String(r.id),
           label: r.label,
+          latestRelease:
+            r.href === "/cardattack/releases" &&
+            sessionStorage.getItem("discovery")
+              ? "2026-12-01 · A day at the card shop"
+              : undefined,
           featureKey: r.feature_key ?? undefined,
           kind: r.href?.startsWith("https:")
             ? ("external" as const)
@@ -1052,6 +1057,27 @@ createRoot(document.getElementById("root")!).render(
       <h1>Trade timeline</h1>
       <FolderImageCarousel slides={slides} label="Trade 859536" />
     </main>
+  ) : sessionStorage.getItem("discovery") && location.pathname !== "/" ? (
+    <NavigationFixture>
+      <main className="mx-auto max-w-[72rem] p-4">
+        <PageIntro
+          title={
+            location.pathname === "/theabbott/homies/doom"
+              ? "MF DOOM"
+              : location.pathname === "/theabbott/crates"
+                ? "The Crates"
+                : location.pathname === "/cardattack/releases"
+                  ? "cardattack releases"
+                  : "Shaolin Scrolls"
+          }
+          description={
+            location.pathname.startsWith("/theabbott")
+              ? "theabbott"
+              : "Release information"
+          }
+        />
+      </main>
+    </NavigationFixture>
   ) : sessionStorage.getItem("explore-journey") &&
     location.pathname.startsWith("/cardattack/homies") ? (
     <NavigationFixture>

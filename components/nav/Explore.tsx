@@ -3,10 +3,11 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ChevronRight, ExternalLink } from "lucide-react";
-import { analytics } from "@/lib/analytics";
+import { ExploreSelection } from "./useExploreMeasurement";
 import { destinationCopy } from "@/lib/menu/destination-copy";
 import {
   exploreContext,
+  nextDestination,
   type ExploreMenu,
   type Destination,
   type Topic,
@@ -14,9 +15,6 @@ import {
 import { cn } from "@/lib/utils";
 import { DestinationLabel } from "./DestinationLabel";
 import { handleSameRouteNoop, isSameRoute } from "./sameRoute";
-
-import { useRecentDestinations } from "./useRecentDestinations";
-import { normalizeRecentHref } from "@/lib/menu.recents";
 
 import { ExplorePins, Pins, PinButton } from "./ExplorePins";
 const row =
@@ -35,22 +33,11 @@ export function Chronicles({ menu }: { menu: ExploreMenu }) {
     </Link>
   );
 }
-export function Shortcuts({
-  menu,
-  close,
-}: {
-  menu: ExploreMenu;
-  close: () => void;
-}) {
-  const path = normalizeRecentHref(usePathname());
+export function Shortcuts({ close }: { close: () => void }) {
+  const select = React.useContext(ExploreSelection);
   const state = React.useContext(Pins);
   const pins = state?.pins ?? [];
-  const recent = useRecentDestinations(menu.tree)
-    .filter(
-      (link) =>
-        link.href !== path && !pins.some((pin) => pin.href === link.href),
-    )
-    .slice(0, 3);
+  const recent = state?.recent ?? [];
   function section(title: string, links: typeof recent, favorite: boolean) {
     if (!links.length) return null;
     return (
@@ -89,7 +76,18 @@ export function Shortcuts({
               )}
               href={link.href}
               aria-description={link.hint}
-              onClick={close}
+              onClick={(e) => {
+                if (
+                  e.metaKey ||
+                  e.ctrlKey ||
+                  e.altKey ||
+                  e.shiftKey ||
+                  e.button !== 0
+                )
+                  return;
+                select(favorite ? "favorite" : "recent");
+                close();
+              }}
             >
               <DestinationLabel hint={link.hint}>{link.label}</DestinationLabel>
             </Link>
@@ -144,18 +142,28 @@ export function Destinations({
   menu,
   topic,
   close,
-  mobile = false,
 }: {
   menu: ExploreMenu;
   topic?: Topic;
   close: () => void;
-  mobile?: boolean;
 }) {
   const path = usePathname() ?? "/";
   const query = useSearchParams()?.toString();
   const current = exploreContext(menu, path)?.current;
   const owner = topic?.persona ?? "shaolin";
-  function click(e: React.MouseEvent<HTMLAnchorElement>, link: Destination) {
+  const shortcuts = React.useContext(Pins);
+  const next =
+    shortcuts &&
+    nextDestination(path, owner, shortcuts.catalog, [
+      ...shortcuts.pins,
+      ...shortcuts.recent,
+    ]);
+  const select = React.useContext(ExploreSelection);
+  function click(
+    e: React.MouseEvent<HTMLAnchorElement>,
+    link: Destination,
+    suggested: boolean,
+  ) {
     if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.button !== 0)
       return;
     if (
@@ -163,11 +171,13 @@ export function Destinations({
       isSameRoute(query ? path + "?" + query : path, link.href)
     )
       return handleSameRouteNoop(e, close);
-    analytics.track(mobile ? "menu.mobile.click" : "menu.desktop.click", {
-      path: link.href,
-      featureKey: link.featureKey ?? null,
-      persona: owner,
-    });
+    select(
+      suggested
+        ? "suggestion"
+        : link.kind === "link" && link.href === "/" + owner + "/releases"
+          ? "release"
+          : "directory",
+    );
     close();
   }
   const groups =
@@ -181,10 +191,17 @@ export function Destinations({
         </h3>
         {!topic && menu.chronicles && <PinButton href={menu.chronicles.href} />}
       </div>
-      <div className={topic ? "grid lg:grid-cols-2" : "grid"}>
+      <div
+        className={
+          topic && title !== "What’s new" ? "grid lg:grid-cols-2" : "grid"
+        }
+      >
         {links.map((link) => {
+          const suggested = next?.href === link.href ? next.reason : undefined;
           const external = link.kind === "external";
-          const hint = external ? undefined : destinationCopy(link.href)?.hint;
+          const hint = external
+            ? undefined
+            : (link.latestRelease ?? destinationCopy(link.href)?.hint);
           return (
             <div key={link.id} className="flex min-w-0 items-center">
               <Link
@@ -196,17 +213,20 @@ export function Destinations({
                     ? "nav-menu-" + owner + "-overview"
                     : "menu-item-" + (link.featureKey ?? link.id)
                 }
-                aria-description={hint}
+                aria-description={suggested ?? hint}
                 aria-current={current === link ? "page" : undefined}
                 className={cn(
                   row,
                   "min-w-0 !text-[color:var(--ink)] !no-underline",
+                  suggested && "bg-[color:var(--surface-page)]",
                   current === link &&
                     "bg-[color:var(--surface-page)] !underline",
                 )}
-                onClick={(e) => click(e, link)}
+                onClick={(e) => click(e, link, !!suggested)}
               >
-                <DestinationLabel hint={hint}>{link.label}</DestinationLabel>
+                <DestinationLabel hint={suggested ?? hint}>
+                  {link.label}
+                </DestinationLabel>
                 {link.badge && (
                   <span className="text-xs">{link.badge.text}</span>
                 )}
@@ -237,7 +257,7 @@ export function DesktopExplore({
     <ExplorePins menu={menu}>
       <div className="grid grid-cols-[15rem_1fr]">
         <div className="max-h-[70dvh] overflow-y-auto overscroll-contain border-r border-[color:var(--border-subtle)] p-3">
-          <Shortcuts menu={menu} close={close} />
+          <Shortcuts close={close} />
           <Topics
             menu={menu}
             selected={topic}

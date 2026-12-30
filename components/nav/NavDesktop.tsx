@@ -7,7 +7,10 @@ import { DesktopExplore, Chronicles } from "./Explore";
 import { useCommandMenu } from "./CommandMenu";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { analytics } from "@/lib/analytics";
+import {
+  ExploreSelection,
+  useExploreMeasurement,
+} from "./useExploreMeasurement";
 import { Icon, isActiveHref } from "./menuUtils";
 import { useNavController } from "@/components/nav/NavController";
 import { useNavResetOnRouteChange } from "@/hooks/useNavResetOnRouteChange";
@@ -32,6 +35,7 @@ export default function NavDesktop({ tree }: { tree: NavItem[] }) {
   }, [pathname, searchParams]);
   const { registerCloseHandler } = useNavController();
   const [open, setOpen] = React.useState(false);
+  const select = useExploreMeasurement("desktop", open, searchOpen);
   const menuTriggerRef = React.useRef<HTMLButtonElement | null>(null);
   useNavResetOnRouteChange();
 
@@ -55,7 +59,6 @@ export default function NavDesktop({ tree }: { tree: NavItem[] }) {
   function handleOpenChange(next: boolean) {
     if (next) {
       setSearch(false);
-      analytics.track("menu.desktop.open", { root: "global" });
     }
     setOpen(next);
   }
@@ -143,7 +146,9 @@ export default function NavDesktop({ tree }: { tree: NavItem[] }) {
               aria-label="Explore"
               className="w-[min(49rem,calc(100vw-2rem))] rounded-2xl border border-[color:var(--border-subtle)] bg-white p-0 text-[color:var(--ink)] shadow-xl"
             >
-              <DesktopExplore menu={menu} close={closeMenu} />
+              <ExploreSelection.Provider value={select}>
+                <DesktopExplore menu={menu} close={closeMenu} />
+              </ExploreSelection.Provider>
             </PopoverContent>
           </Popover>
         )}

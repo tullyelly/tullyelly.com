@@ -3,12 +3,7 @@ import type { CapabilityKey as CapabilityKeyType } from "@/app/_auth/capabilitie
 export type CapabilityKey = CapabilityKeyType;
 
 export type Persona =
-  | "shaolin"
-  | "mark2"
-  | "tullyelly"
-  | "cardattack"
-  | "theabbott"
-  | "unclejimmy";
+  "shaolin" | "mark2" | "tullyelly" | "cardattack" | "theabbott" | "unclejimmy";
 
 export type BadgeTone = "info" | "success" | "warn" | "danger" | "new";
 export type BadgeType = "featured";
@@ -44,6 +39,7 @@ export interface PersonaItem extends BaseItem {
 
 export interface LinkItem extends BaseItem {
   kind: "link";
+  latestRelease?: string;
   href: string;
 }
 

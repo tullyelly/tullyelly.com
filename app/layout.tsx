@@ -1,3 +1,4 @@
+import { withReleaseSummaries } from "@/lib/alter-ego-release-content";
 import ReadingReturn from "@/components/nav/ReadingReturn";
 import { getTagMetadataSnapshot } from "@/lib/tags-server";
 import { TagMetadataProvider } from "@/components/tags/TagLink";
@@ -84,7 +85,7 @@ export default async function RootLayout({
             <Providers>
               <AppShell
                 announcement={announcement}
-                menuItems={menu.tree}
+                menuItems={withReleaseSummaries(menu.tree)}
                 siteTitle={SITE_TITLE}
                 currentPersona={currentPersona}
                 pathname={pathname}

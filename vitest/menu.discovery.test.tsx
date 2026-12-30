@@ -419,7 +419,11 @@ it("filters before limiting and resolves both Homies from the current menu", asy
       "/mark2",
     ]),
   );
-  render(<Shortcuts menu={menu} close={vi.fn()} />);
+  render(
+    <ExplorePins menu={menu}>
+      <Shortcuts close={vi.fn()} />
+    </ExplorePins>,
+  );
   const paths = () =>
     screen.getAllByRole("link").map((a) => a.getAttribute("href"));
   expect(paths()).toEqual([
@@ -485,3 +489,54 @@ it("recovers from malformed pins and drops withdrawn destinations on a viewer ch
   );
   expect(screen.queryByLabelText("Favorites on this device")).toBeNull();
 });
+
+it("uses the one authorized log and keeps the schedule separate", async () => {
+  const { tree } = await getMenu();
+  const menu = buildExplore(tree);
+  for (const section of menu.sections) {
+    const logs = section.groups.filter((group) => group.title === "What’s new");
+    expect(
+      logs.flatMap((group) => group.links.map((link) => link.href)),
+    ).toEqual(["/" + section.persona + "/releases"]);
+  }
+  const restricted = tree.map((node) =>
+    node.kind === "persona"
+      ? {
+          ...node,
+          children: node.children?.filter(
+            (link) => !("href" in link) || !link.href.endsWith("/releases"),
+          ),
+        }
+      : node,
+  );
+  expect(
+    buildExplore(restricted)
+      .sections.flatMap((topic) => topic.groups)
+      .some((group) => group.title === "What’s new"),
+  ).toBe(false);
+});
+
+import { ExplorePins } from "@/components/nav/ExplorePins";
+import { nextDestination } from "@/lib/menu/explore";
+import { publicDestinations as catalogFor } from "@/lib/menu/shortcuts";
+it.each([
+  ["cardattack", "clans"],
+  ["theabbott", "crates"],
+] as const)(
+  "only explains eligible %s profile routes",
+  async (persona, slug) => {
+    const allowed = catalogFor((await getMenu()).tree);
+    const href = "/" + persona + "/" + slug;
+    const profile = "/" + persona + "/homies/giannis";
+    expect(nextDestination(profile, persona, allowed, [])?.href).toBe(href);
+    expect(
+      nextDestination(profile, persona, allowed, [{ href }]),
+    ).toBeUndefined();
+    expect(
+      nextDestination(profile + "/unknown", persona, allowed, []),
+    ).toBeUndefined();
+    expect(nextDestination(href, persona, allowed, [])).toBeUndefined();
+    allowed.delete(href);
+    expect(nextDestination(profile, persona, allowed, [])).toBeUndefined();
+  },
+);
