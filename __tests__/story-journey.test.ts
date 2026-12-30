@@ -78,3 +78,36 @@ test("generated positions address actual JSX even after frontmatter and Unicode"
   }
   expect((fixture("wildfires").passages as Passages).sections).toHaveLength(1);
 });
+
+test("set titles stay whole and both Upper Deck trades keep their own passages", async () => {
+  const { setStoryRows } = await import("@/lib/set-chronicles");
+  const rows = setStoryRows(
+    [fixture("lost"), fixture("madvillainy")],
+    "2001-upper-deck",
+    "2001 Upper Deck",
+  );
+  expect(rows).toHaveLength(2);
+  for (const [slug, n, trade] of [
+    ["lost", 4, "880998"],
+    ["madvillainy", 2, "859536"],
+  ] as const) {
+    const row = rows.find((r) => r.slug === slug);
+    expect(row?.url).toBe("/shaolin/" + slug);
+    expect(row?.jumps).toContainEqual({
+      href: row?.url + "#release-section-" + n,
+      label: expect.stringContaining(trade),
+    });
+  }
+});
+
+test("blank canvas has one direct row with Milwaukee as additional evidence", async () => {
+  const { identityEvidence } = await import("@/lib/identity-evidence");
+  const { chronicleRow } = await import("@/lib/chronicle-row");
+  const post = fixture("blank-canvas");
+  const row = identityEvidence(
+    chronicleRow(post, new Map()),
+    ["freak", "bucks-n-six"],
+    new Map(),
+  );
+  expect(row.reasons).toEqual(["Direct #freak", "Via #bucks-n-six"]);
+});

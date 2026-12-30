@@ -328,7 +328,7 @@ test("each Fam invitation enters its scene, returns by Back and connects through
       page.getByRole("heading", { name: /Collections inspired by/i }),
     ).toBeAttached();
     await expect(
-      page.getByRole("heading", { name: /recent chronicles for/i }),
+      page.getByRole("heading", { name: /^In the Chronicles$/i }),
     ).toBeAttached();
 
     await expect(page.locator("link[rel=canonical]")).toHaveAttribute(

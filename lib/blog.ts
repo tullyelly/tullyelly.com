@@ -5,9 +5,13 @@ export type RecentBlogPost = {
   slug: string;
   title: string;
   publishedAt: string;
+  infinityStone?: boolean;
+  persona?: string;
 };
 
 export type TaggedPost = {
+  alterEgo?: import("./alterEgo").AlterEgo;
+  infinityStone?: boolean;
   slug: string;
   title: string;
   summary: string;
@@ -46,6 +50,8 @@ export async function getRecentBlogPosts(limit = 5): Promise<RecentBlogPost[]> {
     .map((post) => ({
       slug: post.slug,
       title: post.title,
+      infinityStone: post.infinityStone,
+      persona: post.resolvedAlterEgo,
       publishedAt: new Date(post.date).toISOString(),
     }));
 }
@@ -56,6 +62,8 @@ export async function getInfinityStonePosts(): Promise<RecentBlogPost[]> {
     .map((post) => ({
       slug: post.slug,
       title: post.title,
+      infinityStone: post.infinityStone,
+      persona: post.resolvedAlterEgo,
       publishedAt: new Date(post.date).toISOString(),
     }));
 }
@@ -110,6 +118,8 @@ export function getTaggedPostsForTags(tags: readonly string[]): TaggedPost[] {
       slug: post.slug,
       title: post.title,
       summary: post.summary ?? "",
+      alterEgo: post.resolvedAlterEgo as import("./alterEgo").AlterEgo,
+      infinityStone: post.infinityStone,
       date: post.date,
       url: post.url,
       tags: (post.tags ?? []).map((t) => t.toLowerCase()),

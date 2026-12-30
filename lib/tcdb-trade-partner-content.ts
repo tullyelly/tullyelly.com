@@ -3,7 +3,10 @@ import { allPosts } from "contentlayer/generated";
 import type { TaggedPost } from "@/lib/blog";
 import type { TcdbTradePartnerContentTag } from "@/lib/tcdb-trade-partners-db";
 
-export type RelatedTradePartnerChronicle = TaggedPost & { reasons: string[] };
+export type RelatedTradePartnerChronicle = TaggedPost & {
+  reasons: string[];
+  jump?: { href: string; label: string };
+};
 
 export function getRelatedTradePartnerChronicles(
   tradeIds: readonly string[],
@@ -36,6 +39,19 @@ export function getRelatedTradePartnerChronicles(
         : [
             {
               slug: post.slug,
+              alterEgo: post.resolvedAlterEgo as import("./alterEgo").AlterEgo,
+              infinityStone: post.infinityStone,
+              jump:
+                matches.length === 1
+                  ? {
+                      href: passageHref(post.url, matches[0].ordinal),
+                      label:
+                        "Section " +
+                        matches[0].ordinal +
+                        " · Trade #" +
+                        matches[0].trade,
+                    }
+                  : undefined,
               title: post.title,
               summary: post.summary ?? "",
               date: post.date,
