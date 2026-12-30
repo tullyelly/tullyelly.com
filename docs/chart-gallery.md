@@ -131,3 +131,7 @@ Offline checks also cover 320px, tablet widths, enlarged text, simulated
 clipboard sharing, keyboard focus, ties and full CSV and PNG downloads.
 The built routes verified profile and set navigation with browser Back.
 Authenticated controls, physical devices and screen readers remain manual.
+
+## Directory openings
+
+DirectoryComparison previews the ten highest positive observations with stable name and ID ties. Supply a unique visit key and details with a separate action. Fewer than two eligible observations use the chart-free opening. Use the original DirectoryOverview chart slot for specialized plots.

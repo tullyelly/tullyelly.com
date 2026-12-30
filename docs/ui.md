@@ -307,3 +307,7 @@ explicit site search for their local text, including empty results. Clans
 passes the applied server query. ReadingReturn identifies each result by
 its canonical destination or identity slug and preserves section fragments.
 See the [phone and desktop walkthrough](search.md).
+
+## Directory openings
+
+Use DirectoryOverview for a single title, one sentence and at most four whole-directory facts. Preserve measured zero. Omit absent facts and leave filtered counts with the toolbar. Use the overview slot in CollectionDirectoryPage to replace the hero.
