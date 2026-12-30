@@ -1,3 +1,4 @@
+import { SectionLinks } from "@/components/layout/PageSections";
 import FamLink from "@/app/unclejimmy/lost/FamLink";
 import CollectionRelationships from "@/components/identity/CollectionRelationships";
 import DataPageShell from "@/components/layout/DataPageShell";
@@ -47,7 +48,12 @@ export default async function UncleJimmySquadJeffMeffPage() {
   return (
     <DataPageShell width="wide">
       <div className="space-y-8">
-        <PageIntro eyebrow="unclejimmy · Fam" title="jeff meff" />
+        <PageIntro
+          compactProductionLink
+          className="pt-2 md:pt-3 space-y-1"
+          eyebrow="unclejimmy · Fam"
+          title="jeff meff"
+        />
         <p className="text-[16px] md:text-[18px] text-muted-foreground">
           <i>jeff meff</i> is the next dedicated page in 🎙<i>unclejimmy</i>
           &rsquo;s squad. He's the greatest teammate, always sporting a smile,
@@ -71,17 +77,13 @@ export default async function UncleJimmySquadJeffMeffPage() {
       <SectionDivider className="my-6" />
       <VolleyballTournamentDirectory />
       <SectionDivider className="my-6" />
-      <nav aria-label="On this page" className="flex flex-wrap gap-3">
-        <a className="link-blue" href="#family-story">
-          Personal story
-        </a>
-        <a className="link-blue" href="#family-collections">
-          Collections
-        </a>
-        <a className="link-blue" href="#family-chronicles">
-          Chronicles
-        </a>
-      </nav>
+      <SectionLinks
+        sections={[
+          { id: "family-story", title: "Personal story" },
+          { id: "family-collections", title: "Collections" },
+          { id: "family-chronicles", title: "Chronicles" },
+        ]}
+      />
       <section
         id="family-story"
         aria-label="Personal story"

@@ -9,34 +9,40 @@ test.beforeAll(async () => {
   const { build } = await import("vite");
   const { default: tailwind } = await import("@tailwindcss/postcss");
 
-  const stories = ["lost", "madvillainy", "i-got-next"].map((slug) => {
-    const {
-      title,
-      url,
-      date,
-      summary,
-      passages,
-      tags,
-      resolvedAlterEgo,
-      infinityStone,
-    } = JSON.parse(
-      readFileSync(
-        ".contentlayer/generated/Post/chronicles__" + slug + ".mdx.json",
-        "utf8",
-      ),
-    );
-    return {
-      slug,
-      title,
-      url,
-      date,
-      summary,
-      passages,
-      tags,
-      resolvedAlterEgo,
-      infinityStone,
-    };
-  });
+  const stories = ["lost", "madvillainy", "i-got-next", "manager"].map(
+    (slug) => {
+      const {
+        title,
+        url,
+        date,
+        summary,
+        passages,
+        tags,
+        personTagUsages,
+        clanTagUsages,
+        resolvedAlterEgo,
+        infinityStone,
+      } = JSON.parse(
+        readFileSync(
+          ".contentlayer/generated/Post/chronicles__" + slug + ".mdx.json",
+          "utf8",
+        ),
+      );
+      return {
+        slug,
+        title,
+        url,
+        date,
+        summary,
+        passages,
+        tags,
+        personTagUsages,
+        clanTagUsages,
+        resolvedAlterEgo,
+        infinityStone,
+      };
+    },
+  );
   const slides = (
     JSON.parse(readFileSync("lib/images/optimus-images-manifest.json", "utf8"))
       .images as { src: string }[]
@@ -63,6 +69,7 @@ test.beforeAll(async () => {
         summary,
         tags,
         personTagUsages,
+        clanTagUsages,
         resolvedAlterEgo,
         passages,
         infinityStone,
@@ -74,6 +81,7 @@ test.beforeAll(async () => {
         summary,
         tags,
         personTagUsages,
+        clanTagUsages,
         resolvedAlterEgo,
         passages,
         infinityStone,
@@ -1277,3 +1285,37 @@ for (const width of [390, 1440]) {
     });
   });
 }
+
+for (const width of [390, 1366])
+  test("Writing names and Back " + width, async ({ page }, info) => {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 768 });
+    await mount(page, "review/giannis?names=1");
+    await page
+      .locator("summary")
+      .filter({ hasText: "Names I’ve used" })
+      .press("Enter");
+    await page
+      .getByRole("button", { name: "our boi", exact: true })
+      .press("Enter");
+    await expect(
+      page.getByText("1 matching Chronicle", { exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: /Clear name/ })
+      .scrollIntoViewIfNeeded();
+    await page.screenshot({ path: info.outputPath("name-" + width + ".png") });
+    await page.getByRole("button", { name: /Clear name/ }).click();
+    await page.goBack();
+    await expect(
+      page.getByRole("button", { name: /Clear name/ }),
+    ).toBeVisible();
+    await page.goto("http://directory.test/review/bucks");
+    await page
+      .locator("summary")
+      .filter({ hasText: "Names I’ve used" })
+      .press("Enter");
+    await page.locator("details button").first().press("Enter");
+    await expect(
+      page.getByRole("button", { name: /Clear name/ }),
+    ).toBeVisible();
+  });
