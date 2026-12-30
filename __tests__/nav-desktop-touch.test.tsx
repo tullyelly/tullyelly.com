@@ -65,10 +65,11 @@ describe("NavDesktop", () => {
       name: "Search tullyelly",
     });
     expect(screen.getByTestId("nav-desktop")).toHaveClass("lg:block");
+    expect(trigger).toHaveTextContent(/^Search$/);
     fireEvent.click(trigger);
 
     expect(
-      await screen.findByPlaceholderText("Find a page or search tullyelly…"),
+      await screen.findByPlaceholderText("Find a page or search…"),
     ).toBeVisible();
   });
 

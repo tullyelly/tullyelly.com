@@ -17,8 +17,7 @@ export default function DesktopSearchTrigger() {
       className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-3 text-sm font-medium text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
     >
       <Search className="size-4 shrink-0" aria-hidden="true" />
-      <span className="hidden xl:inline 2xl:hidden">Search</span>
-      <span className="hidden 2xl:inline">Search tullyelly</span>
+      <span className="hidden xl:inline">Search</span>
     </button>
   );
 }

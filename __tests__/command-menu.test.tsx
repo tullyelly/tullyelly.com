@@ -114,10 +114,9 @@ describe("CommandMenu", () => {
       ),
     ).toBe(false);
 
-    fireEvent.change(
-      screen.getByPlaceholderText("Find a page or search tullyelly…"),
-      { target: { value: "Recent" } },
-    );
+    fireEvent.change(screen.getByPlaceholderText("Find a page or search…"), {
+      target: { value: "Recent" },
+    });
 
     const personaHeadings = await screen.findAllByText("Mark II");
     expect(
@@ -172,9 +171,7 @@ describe("CommandMenu", () => {
       </CommandMenuProvider>,
     );
 
-    const input = await screen.findByPlaceholderText(
-      "Find a page or search tullyelly…",
-    );
+    const input = await screen.findByPlaceholderText("Find a page or search…");
     fireEvent.change(input, { target: { value: "Recent cards" } });
 
     fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
@@ -204,9 +201,7 @@ describe("CommandMenu", () => {
     trigger.focus();
     fireEvent.click(trigger);
 
-    const input = await screen.findByPlaceholderText(
-      "Find a page or search tullyelly…",
-    );
+    const input = await screen.findByPlaceholderText("Find a page or search…");
     fireEvent.keyDown(input, { key: "Escape" });
 
     await waitFor(() => expect(trigger).toHaveFocus());
@@ -241,7 +236,7 @@ describe("CommandMenu", () => {
       trigger.focus();
       fireEvent.keyDown(trigger, { key: "k", ctrlKey: true });
       const input = await screen.findByPlaceholderText(
-        "Find a page or search tullyelly…",
+        "Find a page or search…",
       );
       await waitFor(() => expect(input).toHaveFocus());
       expect(screen.getByRole("dialog")).not.toHaveAttribute(

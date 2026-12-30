@@ -500,7 +500,7 @@ export default function CommandMenu() {
           value={searchQuery}
           maxLength={120}
           enterKeyHint="search"
-          placeholder="Find a page or search tullyelly…"
+          placeholder="Find a page or search…"
           onValueChange={(value) => {
             setChoice("site-search");
             setSearchQuery(value);
