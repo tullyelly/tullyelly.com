@@ -174,7 +174,7 @@ export default async function Page({ params, searchParams }: PageProps) {
         ) : null}
         <TradePartnerRelations partners={tradePartners} />
         <RelatedIdentities
-          title="Clans"
+          title="Member of"
           identities={relatedClans}
           context="cardattack"
         />
