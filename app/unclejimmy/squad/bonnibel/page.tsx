@@ -1,3 +1,4 @@
+import { SectionLinks } from "@/components/layout/PageSections";
 import FamLink from "@/app/unclejimmy/lost/FamLink";
 import CollectionRelationships from "@/components/identity/CollectionRelationships";
 import DataPageShell from "@/components/layout/DataPageShell";
@@ -42,7 +43,12 @@ export default async function UncleJimmySquadBonnibelPage() {
   return (
     <DataPageShell width="wide">
       <div className="space-y-8">
-        <PageIntro eyebrow="unclejimmy · Fam" title="bonnibel" />
+        <PageIntro
+          compactProductionLink
+          className="pt-2 md:pt-3 space-y-1"
+          eyebrow="unclejimmy · Fam"
+          title="bonnibel"
+        />
         <p className="text-[16px] md:text-[18px] text-muted-foreground">
           <i>bonnibel</i> is the OG seed from 🎙<i>unclejimmy</i>&rsquo;s squad.
           As such, she&rsquo;s being gifted the first dedicated page for any
@@ -62,17 +68,13 @@ export default async function UncleJimmySquadBonnibelPage() {
         </p>
       </div>
       <SectionDivider className="my-6" />
-      <nav aria-label="On this page" className="flex flex-wrap gap-3">
-        <a className="link-blue" href="#family-story">
-          Personal story
-        </a>
-        <a className="link-blue" href="#family-collections">
-          Collections
-        </a>
-        <a className="link-blue" href="#family-chronicles">
-          Chronicles
-        </a>
-      </nav>
+      <SectionLinks
+        sections={[
+          { id: "family-story", title: "Personal story" },
+          { id: "family-collections", title: "Collections" },
+          { id: "family-chronicles", title: "Chronicles" },
+        ]}
+      />
       <section
         id="family-story"
         aria-label="Personal story"

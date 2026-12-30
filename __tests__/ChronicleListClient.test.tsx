@@ -1,3 +1,4 @@
+import ProfileChronicles from "@/components/identity/ProfileChronicles";
 import CratesDirectory from "@/components/theabbott/CratesDirectory";
 import { fireEvent, render, screen } from "@testing-library/react";
 import ChronicleListClient, {
@@ -245,4 +246,42 @@ it("distinguishes missing data from an empty list", () => {
   expect(screen.getByText("Chronicles are unavailable.")).toBeVisible();
   view.rerender(<EmbeddedChronicles rows={[]} />);
   expect(screen.getByText("No related Chronicles yet.")).toBeVisible();
+});
+
+it("selects only the named story, preserving unrelated controls through clear and popstate", () => {
+  window.history.replaceState(
+    null,
+    "",
+    "/profile?sort=name&chronicles.scope=affiliated&chronicles.page=2#stories",
+  );
+  render(
+    <ProfileChronicles
+      posts={rows.map((row, i) => ({
+        ...row,
+        searchTerms: row.tags,
+        reasons: [],
+        direct: i === 0,
+        affiliated: i !== 0,
+      }))}
+      tag="freak"
+      displayNames={[
+        {
+          displayName: "our boi",
+          count: 2,
+          chronicleCount: 1,
+          slugs: ["chronicle-1"],
+        },
+      ]}
+    />,
+  );
+  fireEvent.click(screen.getByText("our boi"));
+  expect(screen.getByText("1 matching Chronicle")).toBeVisible();
+  expect(location.search).toBe("?sort=name&chronicles.name=our+boi");
+  const saved = location.href;
+  fireEvent.click(screen.getByText(/Clear name/));
+  expect(location.search).toBe("?sort=name");
+  window.history.replaceState(null, "", saved);
+  fireEvent(window, new PopStateEvent("popstate"));
+  expect(screen.getByText(/Clear name/)).toBeVisible();
+  expect(location.hash).toBe("#stories");
 });

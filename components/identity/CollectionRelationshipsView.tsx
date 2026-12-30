@@ -1,3 +1,4 @@
+import RelationshipList from "./RelationshipList";
 import { Card } from "@ui";
 import TagLink from "@/components/tags/TagLink";
 import { fmtDate } from "@/lib/datetime";
@@ -35,7 +36,7 @@ export default function CollectionRelationshipsView({
               : "No collection reasons are recorded yet."}
           </p>
         ) : (
-          <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+          <RelationshipList title={title}>
             {data.entries.map(({ motivation, counts }) => {
               const related =
                 mode === "person" ? motivation.subject : motivation.person;
@@ -78,7 +79,7 @@ export default function CollectionRelationshipsView({
                 </li>
               );
             })}
-          </ul>
+          </RelationshipList>
         )}
       </Card>
       {data.aliases.length ? (

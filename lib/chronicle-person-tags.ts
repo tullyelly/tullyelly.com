@@ -16,6 +16,7 @@ export type ChroniclePersonTagSource = {
 
 export type ChronicleTagDisplayName = {
   displayName: string;
+  slugs?: string[];
   count: number;
   chronicleCount: number;
 };
@@ -34,7 +35,11 @@ function trimToValue(value: string): string | null {
 export function collectChronicleTagDisplayNames(
   posts: readonly ChroniclePersonTagSource[],
   tag: string,
-  options: { includeClanTagUsages?: boolean; aliases?: TagAliasIndex } = {},
+  options: {
+    includeSlugs?: boolean;
+    includeClanTagUsages?: boolean;
+    aliases?: TagAliasIndex;
+  } = {},
 ): ChronicleTagDisplayName[] {
   const aliases = options.aliases ?? new Map<string, string>();
   const targetSlug = canonicalTagSlug(tag, aliases);
@@ -76,6 +81,7 @@ export function collectChronicleTagDisplayNames(
       displayName,
       count,
       chronicleCount: chronicleSlugs.size,
+      ...(options.includeSlugs ? { slugs: [...chronicleSlugs] } : {}),
     }))
     .sort((a, b) => {
       if (b.count !== a.count) return b.count - a.count;
@@ -90,7 +96,7 @@ export function listChronicleTagDisplayNames(
   return collectChronicleTagDisplayNames(
     allPosts as readonly ChroniclePersonTagSource[],
     tag,
-    { aliases },
+    { aliases, includeSlugs: true },
   );
 }
 

@@ -1,10 +1,10 @@
-import PageIntro from "@/components/layout/PageIntro";
+import DirectoryOverview from "@/components/layout/DirectoryOverview";
 import IdentityDirectoryClient from "./IdentityDirectoryClient";
 import { getTagAliasSnapshot } from "@/lib/tag-aliases-server";
 import { equivalentTagSlugs } from "@/lib/tag-aliases";
 
 import DataPageShell from "@/components/layout/DataPageShell";
-import { listIdentities } from "@/lib/identity-server";
+import { getIdentityHref, listIdentities } from "@/lib/identity-server";
 import type { IdentityContext, IdentityKind } from "@/lib/identity";
 
 export default async function IdentityDirectoryPage({
@@ -27,7 +27,12 @@ export default async function IdentityDirectoryPage({
   const aliases = await getTagAliasSnapshot();
   return (
     <DataPageShell>
-      <PageIntro title={title} eyebrow={context} description={description} />
+      <DirectoryOverview
+        statsLabel="Directory total"
+        stats={[{ label: title, value: identities.length }]}
+        title={title}
+        description={description}
+      />
       <IdentityDirectoryClient
         directoryHref={directoryHref}
         title={title}
@@ -35,6 +40,7 @@ export default async function IdentityDirectoryPage({
         identities={identities.map((identity) => ({
           id: identity.id,
           slug: identity.slug,
+          contextHref: getIdentityHref(identity, context) ?? undefined,
           displayName: identity.displayName,
           aliases: equivalentTagSlugs(identity.slug, aliases),
         }))}

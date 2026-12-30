@@ -40,3 +40,24 @@ describe("The Crates aggregation", () => {
     ]);
   });
 });
+
+it("counts repeated credits under a canonical artist without assigning playlists", async () => {
+  const { creditedAppearances } = await import("@/lib/music/crates");
+  const row = {
+    type: "video" as const,
+    artistTag: "doom",
+    chronicleTitle: "Music",
+    chronicleUrl: "/shaolin/music",
+    chronicleDate: "2026-01-01",
+  };
+  expect(
+    creditedAppearances(
+      [
+        row,
+        { ...row, artistTag: "alias" },
+        { ...row, artistTag: undefined, type: "playlist" },
+      ],
+      new Map([["alias", "doom"]]),
+    ),
+  ).toEqual([{ slug: "doom", latest: row, count: 2, stories: 1 }]);
+});
