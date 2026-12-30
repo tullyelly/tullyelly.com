@@ -119,16 +119,18 @@ function TagLinks({
 export function ChroniclePreview({
   row,
   href = row.url,
+  titleContent,
   children,
 }: {
   row: Pick<ChronicleListRow, "title" | "url"> & Partial<ChronicleListRow>;
   href?: string;
+  titleContent?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
       <Link href={href as Route} className="link-blue font-semibold">
-        {row.title}
+        {titleContent ?? row.title}
       </Link>
       {row.infinityStone && (
         <span aria-label="Infinity Stone" title="Infinity Stone">
@@ -318,6 +320,7 @@ export default function ChronicleListClient({
   return (
     <div className="space-y-4" aria-label={archiveLabel}>
       <DataToolbar
+        siteQuery={query}
         view={{
           path: directoryHref,
           total: sortedRows.length,

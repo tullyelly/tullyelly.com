@@ -171,3 +171,10 @@ whole post. Offsets use JavaScript string indices in the MDX body.
 passage, with no ordinal for a mention outside a section. Code and ordinary
 tags provide no passage evidence. Consumers filter drafts and retain
 `resolvedAlterEgo` independently, including overrides and legacy posts.
+
+The same remark traversal builds the server search blocks in
+`passages.search`. Visible text and supported literal references keep their
+original section ordinal. Unrecognized JSX, hidden wrappers, code, expressions
+and link destinations supply no text. Draft output has no search blocks.
+Consumers must still filter publication at request time. Keep search blocks
+out of client props. The [search guide](search.md) covers passage verification.
