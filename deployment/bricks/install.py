@@ -7,6 +7,11 @@ source=pathlib.Path(sys.argv[1]);approved=sys.argv[2]
 if not source.is_absolute() or len(approved)!=64 or any(c not in '0123456789abcdef' for c in approved):raise SystemExit('Invalid reviewed artifact input')
 owner=pwd.getpwnam('giannis')
 if int(os.environ.get('SUDO_UID','-1'))!=owner.pw_uid:raise SystemExit('Use the authenticated enrolled owner sudo session')
+# Paths belong to the reviewed installer. The incoming manifest can only select a key.
+PROFILES={
+ 'bricks':('/etc/tullyelly-automation','/var/log/tullyelly-automation','bricks.json','bricks.jsonl'),
+ 'cardattack':('/etc/tullyelly-cardattack','/var/log/tullyelly-cardattack','policy.json','attempts.jsonl'),
+}
 # Permit only independently protected, argument-free operations; never general elevation.
 def protected_operation_rule(line):
  # sudo -l canonicalizes tag order independently of the source sudoers order.
@@ -18,7 +23,7 @@ for line in rules.splitlines():
  if not match:raise SystemExit('BROAD_PASSWORDLESS_SUDO: unexpected elevation; existing rules preserved')
  prior_domain=match.group(1).removeprefix('tullyelly-')
  prior_root=pathlib.Path('/opt/tullyelly-automation')/prior_domain
- prior_policy=pathlib.Path('/etc/tullyelly-automation/bricks.json') if prior_domain=='bricks' else pathlib.Path('/etc/tullyelly-cardattack/policy.json')
+ prior_policy=pathlib.Path(PROFILES[prior_domain][0])/PROFILES[prior_domain][2]
  prior_manifest=prior_root/'manifest.json'
  for path in [pathlib.Path('/usr/local/sbin')/match.group(1),prior_manifest,prior_policy]:
   state=path.lstat()
@@ -36,12 +41,9 @@ try:
  if sha(stage/'manifest.json')!=approved:raise SystemExit('Manifest does not match owner approval')
  m=json.loads((stage/'manifest.json').read_text())
  domain=m.get('domain','bricks')
- if domain not in ('bricks','cardattack'):raise SystemExit('Unknown fixed operation profile')
+ if domain not in PROFILES:raise SystemExit('Unknown fixed operation profile')
  service_name='tullyelly-'+domain
- private='/etc/tullyelly-automation' if domain=='bricks' else '/etc/tullyelly-cardattack'
- logs='/var/log/tullyelly-automation' if domain=='bricks' else '/var/log/tullyelly-cardattack'
- policy_name='bricks.json' if domain=='bricks' else 'policy.json'
- log_name='bricks.jsonl' if domain=='bricks' else 'attempts.jsonl'
+ private,logs,policy_name,log_name=PROFILES[domain]
  if m.get('sourceDirty',True):raise SystemExit('Uncommitted artifact cannot be installed')
  for name,key in [('node','nodeSha'),('runner.cjs','runnerSha'),('launcher.sh','launcherSha'),('package-lock.json','lockSha'),('guard.py','guardSha')]:
   if sha(stage/name)!=m[key]:raise SystemExit('Artifact checksum mismatch')
