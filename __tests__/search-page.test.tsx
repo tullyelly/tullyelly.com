@@ -12,7 +12,14 @@ import SearchPage from "@/app/search/page";
 describe("Search page", () => {
   it("renders Page and Chronicle result types", async () => {
     mockSearchSite.mockResolvedValue({
-      identities: [],
+      identities: [
+        {
+          slug: "freak",
+          name: "Giannis",
+          context: "CardAttack",
+          profile: "/cardattack/homies/freak",
+        },
+      ],
       results: [
         {
           type: "page",
@@ -42,6 +49,9 @@ describe("Search page", () => {
       }),
     );
 
+    expect(
+      screen.getByRole("link", { name: /Profile for Giannis/ }),
+    ).toBeVisible();
     expect(screen.getByText("Clans")).toBeInTheDocument();
     expect(screen.getByText("Collecting Stories")).toBeInTheDocument();
     expect(screen.getByText("Page")).toBeInTheDocument();

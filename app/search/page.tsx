@@ -1,3 +1,4 @@
+import { ChroniclePreview } from "@/app/shaolin/_components/ChronicleListClient";
 import FullBleedPage from "@/components/layout/FullBleedPage";
 import PageIntro from "@/components/layout/PageIntro";
 import Link from "next/link";
@@ -321,16 +322,35 @@ export default async function SearchPage({ searchParams }: PageProps) {
               start={offset + identities.length + 1}
             >
               {results.map((result) => {
-                const title = (
-                  <>
-                    {highlight(result.title, term)}{" "}
-                    {result.infinityStone ? (
-                      <span aria-label="Infinity Stone">💎</span>
-                    ) : null}
-                  </>
-                );
+                const title = highlight(result.title, term);
                 const tag = result.tags?.find((t) =>
                   normalize(t).includes(normalize(term)),
+                );
+                const evidence = (
+                  <>
+                    <span className="text-xs text-ink/70">
+                      {result.reason}
+                      {tag ? " · #" + tag : ""}
+                    </span>
+                    <p className="!my-1 text-sm leading-relaxed text-ink/85">
+                      {highlight(result.description, term)}
+                    </p>
+                    {result.passages?.length ? (
+                      <div className="flex flex-wrap gap-x-4">
+                        {result.passages.map((href) => (
+                          <Link
+                            key={href}
+                            href={href as Route}
+                            prefetch={false}
+                            className="inline-flex min-h-11 items-center text-sm font-medium"
+                          >
+                            Jump to section {href.split("-").at(-1)}
+                            <span className="sr-only"> of {result.title}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    ) : null}
+                  </>
                 );
                 return (
                   <li
@@ -346,60 +366,54 @@ export default async function SearchPage({ searchParams }: PageProps) {
                             ? "Page"
                             : "Chronicle"}
                       </Badge>
-                      {result.date ? (
+                      {result.type !== "chronicle" && result.date ? (
                         <time dateTime={result.date}>
                           {fmtDate(result.date)}
                         </time>
                       ) : null}
-                      {result.persona ? <span>{result.persona}</span> : null}
-                    </div>
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-baseline gap-x-3">
-                        {result.external ? (
-                          <a
-                            href={result.href}
-                            target={result.target ?? "_blank"}
-                            rel="noreferrer noopener"
-                            className="font-semibold"
-                          >
-                            {title}
-                          </a>
-                        ) : (
-                          <Link
-                            href={result.href as Route}
-                            prefetch={false}
-                            className="font-semibold"
-                          >
-                            {title}
-                          </Link>
-                        )}
-                        <span className="text-xs text-ink/70">
-                          {result.reason}
-                          {tag ? " · #" + tag : ""}
-                        </span>
-                      </div>
-                      <p className="!my-1 text-sm leading-relaxed text-ink/85">
-                        {highlight(result.description, term)}
-                      </p>
-                      {result.passages?.length ? (
-                        <div className="flex flex-wrap gap-x-4">
-                          {result.passages.map((href) => (
-                            <Link
-                              key={href}
-                              href={href as Route}
-                              prefetch={false}
-                              className="inline-flex min-h-11 items-center text-sm font-medium"
-                            >
-                              Jump to section {href.split("-").at(-1)}
-                              <span className="sr-only">
-                                {" "}
-                                of {result.title}
-                              </span>
-                            </Link>
-                          ))}
-                        </div>
+                      {result.type === "page" && result.persona ? (
+                        <span>{result.persona}</span>
                       ) : null}
                     </div>
+                    {result.type === "chronicle" ? (
+                      <ChroniclePreview
+                        titleContent={title}
+                        row={{
+                          url: result.href,
+                          title: result.title,
+                          date: result.date,
+                          infinityStone: result.infinityStone,
+                          alterEgo:
+                            result.persona as import("@/lib/alterEgo").AlterEgo,
+                        }}
+                      >
+                        {evidence}
+                      </ChroniclePreview>
+                    ) : (
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-baseline gap-x-3">
+                          {result.external ? (
+                            <a
+                              href={result.href}
+                              target={result.target ?? "_blank"}
+                              rel="noreferrer noopener"
+                              className="font-semibold"
+                            >
+                              {title}
+                            </a>
+                          ) : (
+                            <Link
+                              href={result.href as Route}
+                              prefetch={false}
+                              className="font-semibold"
+                            >
+                              {title}
+                            </Link>
+                          )}
+                        </div>
+                        {evidence}
+                      </div>
+                    )}{" "}
                   </li>
                 );
               })}

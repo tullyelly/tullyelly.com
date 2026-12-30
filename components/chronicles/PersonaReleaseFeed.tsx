@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { fmtDate } from "@/lib/datetime";
+import { ChroniclePreview } from "@/app/shaolin/_components/ChronicleListClient";
+
 import {
   getLandingReleaseEntries,
   releaseSectionPreview,
@@ -46,33 +47,27 @@ export default function PersonaReleaseFeed({ persona }: { persona: Persona }) {
               key={`${entry.postSlug}-${entry.sectionOrdinal}`}
               className="rounded-xl border border-border/70 p-4"
             >
-              <p className="text-sm text-muted-foreground">
-                {fmtDate(entry.postDate)}
-              </p>
-              <h2 className="font-semibold leading-snug">
-                <Link
-                  href={getReleaseSectionHref(
-                    entry.postUrl,
-                    entry.sectionOrdinal,
-                  )}
-                  className="link-blue"
-                >
-                  {entry.postTitle}
-                </Link>
-              </h2>
-              <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
-                {releaseSectionPreview(entry.bodyMdx) ||
-                  "Open the chronicle to view this release."}
-              </p>
+              <ChroniclePreview
+                row={{
+                  title: entry.postTitle,
+                  url: entry.postUrl,
+                  date: entry.postDate,
+                  infinityStone: entry.infinityStone,
+                  alterEgo: persona,
+                  summary:
+                    releaseSectionPreview(entry.bodyMdx) ||
+                    "Open the chronicle to view this release.",
+                }}
+              />{" "}
               <Link
                 href={getReleaseSectionHref(
                   entry.postUrl,
                   entry.sectionOrdinal,
                 )}
                 className="mt-2 inline-block text-sm link-blue"
-                aria-label={`Open original chronicle: ${entry.postTitle}`}
+                aria-label={`Open section ${entry.sectionOrdinal} of ${entry.postTitle}`}
               >
-                open original chronicle →
+                Open section {entry.sectionOrdinal} →
               </Link>
             </li>
           ))}

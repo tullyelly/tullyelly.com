@@ -1,3 +1,5 @@
+import { EmbeddedChronicles } from "@/app/shaolin/_components/ChronicleListClient";
+import { DEFAULT_ALTER_EGO } from "@/lib/alterEgo";
 import DirectoryReturnLink from "@/components/directory/DirectoryReturnLink";
 import ContextDirectoryReturn from "@/components/directory/ContextDirectoryReturn";
 import TagLink from "@/components/tags/TagLink";
@@ -240,18 +242,16 @@ export default async function Page({ params }: Props) {
         {chronicles.length ? (
           <Card as="section">
             <h2 className="text-2xl font-semibold">Related Chronicles</h2>
-            <ul className="mt-3 space-y-3">
-              {chronicles.map((post) => (
-                <li key={post.slug}>
-                  <Link className="link-blue font-medium" href={post.url}>
-                    {post.title}
-                  </Link>
-                  <p className="text-sm text-muted-foreground">
-                    {fmtDate(post.date)}; related by {post.reasons.join(", ")}
-                  </p>
-                </li>
-              ))}
-            </ul>
+            <EmbeddedChronicles
+              rows={chronicles.map((post) => ({
+                ...post,
+                url: post.url.split("#")[0],
+                alterEgo: post.alterEgo ?? DEFAULT_ALTER_EGO,
+                infinityStone: !!post.infinityStone,
+                reasons: ["Related by " + post.reasons.join(", ")],
+                jumps: post.jump ? [post.jump] : [],
+              }))}
+            />
           </Card>
         ) : null}
       </div>

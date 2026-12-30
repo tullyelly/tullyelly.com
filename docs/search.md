@@ -74,16 +74,10 @@ a modified click opens a separate tab at the section.
 
 ## Shared preview handoff
 
-WU-1544 is pending on main. The separate implementation at fc331324 exports
-ChroniclePreview from ChronicleListClient. Its search call site overlaps
-this page. When integrating, use the shared preview with href as row.url,
-date, infinityStone and persona as row.alterEgo. Render highlighted evidence
-and section links in its children slot without repeating the summary.
-The existing search list receives the title,
-whole-story href, date, persona, Stone flag, tags, match reason, excerpt
-and proven section links. Replace its Chronicle presentation when the
-shared preview is available. Keep selection, order, filters and totals in
-search. Literal set and shop slugs are searchable as words. Unpublished
+WU-1544 renders ChroniclePreview with the whole-story URL, highlighted title,
+date, persona and Stone flag. Its children show the reason, matching tag,
+highlighted excerpt and proven section links. Search owns selection, order,
+filters and totals. Literal set and shop slugs are searchable as words. Unpublished
 catalog labels and inferred affiliations are outside the index.
 
 ## Public records

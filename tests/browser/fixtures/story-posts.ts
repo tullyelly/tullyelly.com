@@ -1,11 +1,10 @@
+import type { Post } from "contentlayer/generated";
 import type { Passages } from "@/lib/chronicle-passages";
-
-// Inject only the generated fixture metadata, never raw or compiled MDX.
-declare const STORY_FIXTURE: {
-  title: string;
-  url: string;
-  date: string;
-  summary: string;
+import type { ImageSlide } from "@/lib/images/image-slide";
+// Only public metadata, no raw or compiled MDX.
+declare const STORY_FIXTURE: (Omit<Post, "passages"> & {
   passages: Passages;
-};
-export const allPosts = [STORY_FIXTURE];
+})[];
+declare const SLIDES: ImageSlide[];
+export const allPosts = STORY_FIXTURE;
+export const slides = SLIDES;
