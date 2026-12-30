@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/command";
 import * as Lucide from "lucide-react";
 import { useSearchSuggestions } from "@/components/navigation/useSearchSuggestions";
+import { shortlist, type Suggestion } from "@/lib/search/suggestions";
 import { normalize, scoreFields } from "@/lib/search/matching";
 import { searchSelected } from "@/lib/search/metrics";
 import { analytics } from "@/lib/analytics";
@@ -172,13 +173,6 @@ export function useCommandMenu() {
   return ctx;
 }
 
-type PersonaGroup = {
-  key: string;
-  label: string;
-  items: FlatLink[];
-};
-
-const GENERAL_PERSONA_KEY = "__general";
 const GENERAL_PERSONA_LABEL = "General";
 
 function Icon({ name, className }: { name?: string; className?: string }) {
@@ -187,39 +181,6 @@ function Icon({ name, className }: { name?: string; className?: string }) {
   if (typeof maybeIcon !== "function") return null;
   const Component = maybeIcon as React.ComponentType<{ className?: string }>;
   return <Component className={className} aria-hidden="true" />;
-}
-
-function buildPersonaGroups(flat: FlatLink[]): PersonaGroup[] {
-  const order: string[] = [];
-  const lookup = new Map<string, PersonaGroup>();
-
-  for (const link of flat) {
-    const key = link.persona?.id ?? GENERAL_PERSONA_KEY;
-    if (!lookup.has(key)) {
-      lookup.set(key, {
-        key,
-        label: link.persona?.label ?? GENERAL_PERSONA_LABEL,
-        items: [],
-      });
-      order.push(key);
-    }
-    const group = lookup.get(key);
-    if (group) {
-      group.items.push(link);
-    }
-  }
-
-  return order.map((key) => {
-    const group = lookup.get(key);
-    if (!group) {
-      return {
-        key,
-        label: GENERAL_PERSONA_LABEL,
-        items: [],
-      } satisfies PersonaGroup;
-    }
-    return group;
-  });
 }
 
 function buildHotkeyLookup(flat: FlatLink[]): Map<number, FlatLink> {
@@ -233,6 +194,18 @@ function buildHotkeyLookup(flat: FlatLink[]): Map<number, FlatLink> {
   return map;
 }
 
+type MenuMatch = Suggestion & { link?: FlatLink };
+function suggestionGroups(items: MenuMatch[]) {
+  const groups: { heading: string; rows: MenuMatch[] }[] = [];
+  for (const item of items) {
+    const heading = item.group ?? "People and groups";
+    const previous = groups.at(-1);
+    if (previous?.heading === heading) previous.rows.push(item);
+    else groups.push({ heading, rows: [item] });
+  }
+  return groups;
+}
+
 export default function CommandMenu() {
   const { open, setOpen, items, restoreFocus } = useCommandMenu();
   const router = useRouter();
@@ -240,8 +213,10 @@ export default function CommandMenu() {
   const prevOpenRef = React.useRef(open);
   const lastSearchLen = React.useRef<number | null>(null);
   const [searchQuery, setSearchQuery] = React.useState("");
+  const commandRef = React.useRef<HTMLDivElement>(null);
+  const [choice, setChoice] = React.useState("site-search");
   const suggestions = useSearchSuggestions(open ? searchQuery : "");
-  const deliberate = React.useRef(false);
+
   const openViaTest = React.useCallback(() => setOpen(true), [setOpen]);
 
   React.useEffect(() => {
@@ -252,6 +227,7 @@ export default function CommandMenu() {
     if (!open) {
       lastSearchLen.current = null;
       setSearchQuery("");
+      setChoice("site-search");
     }
   }, [open]);
 
@@ -280,7 +256,7 @@ export default function CommandMenu() {
     (link) => !link.featured,
   );
 
-  const personaGroups = React.useMemo(() => {
+  const matches = React.useMemo(() => {
     const query = normalize(searchQuery);
     if (!query) return [];
     const ranked = flat
@@ -300,8 +276,42 @@ export default function CommandMenu() {
           a.link.label.localeCompare(b.link.label) ||
           a.link.href.localeCompare(b.link.href),
       );
-    return buildPersonaGroups(ranked.slice(0, 6).map((item) => item.link));
-  }, [flat, searchQuery]);
+    const remote = suggestions?.items ?? [];
+    const destinations = new Set(remote.flatMap((r) => [r.href, r.archive]));
+    const local = ranked
+      .filter(({ link }) => !destinations.has(link.href))
+      .map(({ link, score }) => ({
+        link,
+        priority: score,
+        href: link.href,
+        title: link.label,
+        group: link.persona?.label ?? GENERAL_PERSONA_LABEL,
+      }));
+    return shortlist<MenuMatch>([...local, ...remote]);
+  }, [flat, searchQuery, suggestions]);
+
+  // A delayed response can remove a whole group before cmdk observes its selected item.
+  if (
+    searchQuery.trim() &&
+    choice !== "site-search" &&
+    !matches.some((item) => item.href === choice || item.archive === choice)
+  )
+    setChoice("site-search");
+
+  // cmdk updates aria-activedescendant on keyboard movement, but a controlled
+  // fallback after an async removal can leave the old, detached option ID.
+  React.useLayoutEffect(() => {
+    const root = commandRef.current;
+    if (!root || !searchQuery.trim()) return;
+    const option = Array.from(
+      root.querySelectorAll<HTMLElement>("[cmdk-item]"),
+    ).find((node) => node.dataset.value === choice);
+    if (!option) return;
+    for (const element of root.querySelectorAll("[cmdk-input],[cmdk-list]")) {
+      element.setAttribute("aria-activedescendant", option.id);
+    }
+    if (choice !== "site-search") option.scrollIntoView({ block: "nearest" });
+  }, [choice, matches, searchQuery]);
 
   const handleSelect = React.useCallback(
     (link: FlatLink) => {
@@ -373,7 +383,6 @@ export default function CommandMenu() {
         .filter((label) => label !== link.persona?.label);
       const contextText = contextLabels.join(" / ");
 
-      const personaLabel = link.persona?.label ?? GENERAL_PERSONA_LABEL;
       const menuItemTestId = link.featureKey
         ? `menu-item-${link.featureKey}`
         : `menu-item-${link.id}`;
@@ -381,9 +390,7 @@ export default function CommandMenu() {
       return (
         <CommandItem
           key={`${link.kind}:${link.id}`}
-          value={[link.label, personaLabel, link.keywords.join(" "), link.href]
-            .filter(Boolean)
-            .join(" ")}
+          value={link.href}
           keywords={link.keywords}
           aria-description={link.hint}
           onSelect={() => handleSelect(link)}
@@ -458,23 +465,8 @@ export default function CommandMenu() {
       });
     }
 
-    if (isSearching && personaGroups.length) {
-      nodes.push({
-        key: "all",
-        element: (
-          <>
-            {personaGroups.map((group) => (
-              <CommandGroup key={group.key} heading={group.label}>
-                {group.items.map((link) => renderItem(link))}
-              </CommandGroup>
-            ))}
-          </>
-        ),
-      });
-    }
-
     return nodes;
-  }, [featured, personaGroups, recentLinks, renderItem, searchQuery]);
+  }, [featured, recentLinks, renderItem, searchQuery]);
 
   return (
     <CommandDialog
@@ -486,32 +478,31 @@ export default function CommandMenu() {
       }}
     >
       <Command
+        ref={commandRef}
         shouldFilter={false}
         loop
+        label="Search tullyelly"
+        value={searchQuery.trim() ? choice : undefined}
+        onValueChange={setChoice}
+        disablePointerSelection
         onKeyDownCapture={(event) => {
-          if (["ArrowDown", "ArrowUp"].includes(event.key))
-            deliberate.current = true;
           if (
-            event.key === "Enter" &&
-            searchQuery.trim() &&
-            !deliberate.current &&
-            !event.nativeEvent.isComposing
-          ) {
-            event.preventDefault();
+            event.target instanceof HTMLButtonElement &&
+            event.key !== "Escape"
+          )
             event.stopPropagation();
-            handleSiteSearch();
-          }
         }}
         data-testid="cmdk"
         data-state={open ? "open" : "closed"}
-        className="bg-[var(--surface)] text-[var(--text)]"
+        className="h-auto max-h-[inherit] bg-[var(--surface)] text-[var(--text)]"
       >
         <CommandInput
+          value={searchQuery}
           maxLength={120}
           enterKeyHint="search"
           placeholder="Find a page or search tullyelly…"
           onValueChange={(value) => {
-            deliberate.current = false;
+            setChoice("site-search");
             setSearchQuery(value);
             const trimmed = value.trim();
             const length = trimmed.length;
@@ -521,69 +512,127 @@ export default function CommandMenu() {
           }}
         />
         <span role="status" className="sr-only">
-          {suggestions
-            ? suggestions.items.length + " additional suggestions"
-            : ""}
+          {suggestions ? matches.length + " suggestions" : ""}
         </span>
-        <CommandList className="max-h-[min(52dvh,26rem)]">
-          <CommandEmpty>
-            {searchQuery.trim()
-              ? "No navigation matches."
-              : "Start typing to find a destination."}
-          </CommandEmpty>
-          {sections.map((section, index) => (
-            <React.Fragment key={section.key}>
-              {section.element}
-              {index < sections.length - 1 ? <CommandSeparator /> : null}
-            </React.Fragment>
-          ))}
-          {suggestions?.items.length ? (
-            <CommandGroup
-              heading={
-                suggestions.correction
-                  ? "Matches for " + suggestions.correction
-                  : "People and Chronicles"
-              }
+        <CommandList className="flex min-h-0 max-h-none flex-col overflow-hidden p-0 [&_[cmdk-list-sizer]]:flex [&_[cmdk-list-sizer]]:min-h-0 [&_[cmdk-list-sizer]]:flex-col">
+          {/* cmdk selects the first option on edits. Keep that default in the stationary footer. */}
+          {searchQuery.trim() && (
+            <CommandItem
+              value="site-search"
+              onSelect={handleSiteSearch}
+              className="order-last mt-2 shrink-0 gap-2 border border-[var(--border-subtle)] text-sm font-semibold text-[var(--bucks-green)]"
             >
-              {suggestions.items.map((item, index) => (
-                <CommandItem
-                  key={JSON.stringify([item.href, item.title, item.detail])}
-                  value={JSON.stringify([item.href, item.title, item.detail])}
-                  onSelect={() => {
+              <Lucide.Search aria-hidden className="size-4 shrink-0" />
+              <span className="truncate">
+                See all results
+                <span className="max-[360px]:sr-only">
+                  {" "}
+                  for &quot;{searchQuery.trim()}&quot;
+                </span>
+              </span>
+              <Lucide.CornerDownLeft
+                aria-hidden
+                className="ml-auto size-4 shrink-0"
+              />
+            </CommandItem>
+          )}
+          <div
+            data-suggestion-scroll=""
+            className="max-h-[min(58dvh,29rem)] min-h-0 overflow-y-auto overscroll-contain"
+          >
+            <CommandEmpty>
+              {searchQuery.trim()
+                ? "No navigation matches."
+                : "Start typing to find a destination."}
+            </CommandEmpty>
+            {sections.map((section, index) => (
+              <React.Fragment key={section.key}>
+                {section.element}
+                {index < sections.length - 1 ? <CommandSeparator /> : null}
+              </React.Fragment>
+            ))}
+            {suggestions?.correction && (
+              <p className="px-2 text-sm">
+                Matches for {suggestions.correction}
+              </p>
+            )}
+            {suggestionGroups(matches).map(({ heading, rows }) => (
+              <CommandGroup key={rows[0].href} heading={heading}>
+                {rows.map((item) => {
+                  if (item.link) return renderItem(item.link);
+                  const go = (href: string) => {
                     setOpen(false);
-                    searchSelected("suggestions", undefined, index + 1);
-                    router.push(item.href as Route);
-                  }}
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate font-medium">
-                      {item.title}
-                    </span>
-                    <span className="block text-xs opacity-80">
-                      {item.detail}
-                    </span>
-                  </span>
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          ) : null}
-          {searchQuery.trim() ? (
-            <div className="sticky bottom-0 mt-2 border-t border-black/10 bg-[var(--surface)] pt-2">
-              <CommandGroup heading="Search the whole site" className="mb-0">
-                <CommandItem
-                  value={`Search all tullyelly ${searchQuery}`}
-                  onSelect={handleSiteSearch}
-                  className="font-medium text-[color:var(--blue-contrast)]"
-                >
-                  <Icon name="Search" className="mr-2 size-4" />
-                  <span className="truncate">
-                    Search all tullyelly for &quot;{searchQuery.trim()}&quot;
-                  </span>
-                  <Icon name="ArrowRight" className="ml-auto size-4" />
-                </CommandItem>
+                    searchSelected(
+                      "suggestions",
+                      undefined,
+                      matches.indexOf(item) + 1,
+                    );
+                    router.push(href as Route);
+                  };
+                  const Mark = item.action
+                    ? /Squad|Clan/.test(item.detail ?? "")
+                      ? Lucide.Users
+                      : Lucide.User
+                    : item.group === "Chronicles"
+                      ? Lucide.BookOpen
+                      : Lucide.FileText;
+                  return (
+                    <div
+                      key={item.href}
+                      role="presentation"
+                      className="flex items-center gap-1"
+                    >
+                      <CommandItem
+                        value={item.href}
+                        aria-label={
+                          item.action
+                            ? item.title +
+                              ", " +
+                              item.detail +
+                              ", " +
+                              item.action
+                            : undefined
+                        }
+                        onSelect={() => go(item.href)}
+                        className="min-w-0 flex-1 gap-2"
+                      >
+                        <Mark
+                          aria-hidden
+                          className="size-4 shrink-0 text-[var(--bucks-green)]"
+                        />
+                        <span className="min-w-0">
+                          <span className="block text-sm font-semibold leading-tight [overflow-wrap:anywhere]">
+                            {item.title}
+                          </span>
+                          <span className="block text-xs opacity-80">
+                            {item.detail}
+                            {item.action === "Tagged stories"
+                              ? " · Tagged stories"
+                              : ""}
+                          </span>
+                        </span>
+                      </CommandItem>
+                      {item.archive && (
+                        <CommandItem
+                          value={item.archive}
+                          aria-label={
+                            "Tagged stories for " +
+                            item.title +
+                            ", " +
+                            item.detail
+                          }
+                          className="max-w-20 justify-center text-center text-xs font-semibold text-[var(--bucks-green)] sm:max-w-none"
+                          onSelect={() => go(item.archive!)}
+                        >
+                          Tagged stories
+                        </CommandItem>
+                      )}
+                    </div>
+                  );
+                })}
               </CommandGroup>
-            </div>
-          ) : null}
+            ))}
+          </div>
         </CommandList>
       </Command>
     </CommandDialog>

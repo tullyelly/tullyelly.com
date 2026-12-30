@@ -1,3 +1,4 @@
+import { SiteSearchInput } from "@/components/ui/SearchField";
 import SearchMeasurement from "@/components/navigation/SearchMeasurement";
 import { refineSearch, dateBasis } from "@/lib/search/refine";
 import { ChroniclePreview } from "@/app/shaolin/_components/ChronicleListClient";
@@ -206,28 +207,13 @@ export default async function SearchPage({ searchParams }: PageProps) {
               role="search"
               className="flex w-full items-center gap-2"
             >
-              <input
-                type="search"
-                name="q"
-                maxLength={120}
-                aria-label="Search tullyelly"
-                placeholder="Search tullyelly"
-                key={query}
-                defaultValue={query}
-                className="form-input min-w-0 flex-1 text-base"
-              />
-              <button type="submit" className="btn shrink-0">
+              <SiteSearchInput key={query} query={query} />
+              <button
+                type="submit"
+                className="min-h-12 shrink-0 rounded-xl bg-[var(--bucks-green)] px-3 text-sm font-semibold text-white sm:px-5"
+              >
                 Search
               </button>
-              {query ? (
-                <Link
-                  aria-label="Clear search"
-                  href="/search"
-                  className="btn shrink-0 !text-white !no-underline"
-                >
-                  Clear
-                </Link>
-              ) : null}
             </form>
           }
         />
@@ -262,121 +248,158 @@ export default async function SearchPage({ searchParams }: PageProps) {
             ))}
           </nav>
         ) : null}
-        {explore && (
-          <nav aria-label="Search connections" className="flex flex-wrap gap-3">
-            {params.related === "1" || params.related === "only" ? (
-              <>
-                <Link
-                  className="link-blue py-2"
-                  prefetch={false}
-                  href={address("all", order, 1, "", "")}
-                >
-                  Direct results only
-                </Link>
-                <Link
-                  className="link-blue py-2"
-                  prefetch={false}
-                  href={address(
-                    "all",
-                    order,
-                    1,
-                    "",
-                    params.related === "only" ? "1" : "only",
-                  )}
-                >
-                  {params.related === "only"
-                    ? "Include direct results"
-                    : "Related stories only"}{" "}
-                  ({relatedCount})
-                </Link>
-              </>
-            ) : (
-              <Link
-                className="link-blue py-2"
-                prefetch={false}
-                href={address(type, order, 1, "", "1")}
-              >
-                Explore stories connected to {explore}
-              </Link>
-            )}
-          </nav>
-        )}
-        {(dated || personas.length > 1 || active || invalid) && (
+        {(explore || dated || personas.length > 1 || active || invalid) && (
           <div className="space-y-2">
-            <form
-              aria-label="Refine results"
-              action="/search"
-              method="get"
-              className="flex flex-wrap items-end gap-3"
-              key={address(type, order)}
+            <details
+              key={address(type, order) + String(invalid)}
+              open={invalid || undefined}
+              className="rounded-xl border border-[var(--border-subtle)] bg-white/60 px-3 text-sm"
             >
-              <input type="hidden" name="q" value={query} />
-              {type !== "all" && (
-                <input type="hidden" name="type" value={type} />
-              )}
-              {order !== "best" && (
-                <input type="hidden" name="order" value={order} />
-              )}
-              {explore &&
-                (params.related === "1" || params.related === "only") && (
-                  <input type="hidden" name="related" value={params.related} />
-                )}
-              {personas.length > 1 && (
-                <label>
-                  Chronicle alter ego
-                  <select
-                    name="ego"
-                    className="form-input block"
-                    defaultValue={fields.ego ?? ""}
+              <summary className="cursor-pointer py-3 font-semibold text-[var(--bucks-green)]">
+                Advanced filters
+              </summary>
+              <div className="space-y-3 pb-3">
+                {explore && (
+                  <nav
+                    aria-label="Search connections"
+                    className="flex flex-wrap gap-3"
                   >
-                    <option value="">All alter egos</option>
-                    {personas.map((ego) => (
-                      <option key={ego}>{ego}</option>
-                    ))}
-                  </select>
-                </label>
+                    {params.related === "1" || params.related === "only" ? (
+                      <>
+                        <Link
+                          className="link-blue py-2"
+                          prefetch={false}
+                          href={address("all", order, 1, "", "")}
+                        >
+                          Direct results only
+                        </Link>
+                        <Link
+                          className="link-blue py-2"
+                          prefetch={false}
+                          href={address(
+                            "all",
+                            order,
+                            1,
+                            "",
+                            params.related === "only" ? "1" : "only",
+                          )}
+                        >
+                          {params.related === "only"
+                            ? "Include direct results"
+                            : "Related stories only"}{" "}
+                          ({relatedCount})
+                        </Link>
+                      </>
+                    ) : (
+                      <Link
+                        className="link-blue py-2"
+                        prefetch={false}
+                        href={address(type, order, 1, "", "1")}
+                      >
+                        Explore stories connected to {explore}
+                      </Link>
+                    )}
+                  </nav>
+                )}
+                {(dated || personas.length > 1 || active || invalid) && (
+                  <>
+                    <form
+                      aria-label="Refine results"
+                      action="/search"
+                      method="get"
+                      className="flex flex-wrap items-end gap-3"
+                      key={address(type, order)}
+                    >
+                      <input type="hidden" name="q" value={query} />
+                      {type !== "all" && (
+                        <input type="hidden" name="type" value={type} />
+                      )}
+                      {order !== "best" && (
+                        <input type="hidden" name="order" value={order} />
+                      )}
+                      {explore &&
+                        (params.related === "1" ||
+                          params.related === "only") && (
+                          <input
+                            type="hidden"
+                            name="related"
+                            value={params.related}
+                          />
+                        )}
+                      {personas.length > 1 && (
+                        <label className="min-w-0">
+                          Chronicle alter ego
+                          <select
+                            name="ego"
+                            className="form-input block max-w-full"
+                            defaultValue={fields.ego ?? ""}
+                          >
+                            <option value="">All alter egos</option>
+                            {personas.map((ego) => (
+                              <option key={ego}>{ego}</option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
+                      {dated && (
+                        <>
+                          <label>
+                            From
+                            <input
+                              className="form-input block max-w-full"
+                              aria-invalid={invalid || undefined}
+                              name="from"
+                              type="date"
+                              defaultValue={fields.from}
+                            />
+                          </label>
+                          <label>
+                            Through
+                            <input
+                              className="form-input block max-w-full"
+                              aria-invalid={invalid || undefined}
+                              name="to"
+                              type="date"
+                              defaultValue={fields.to}
+                            />
+                          </label>
+                        </>
+                      )}
+                      <button className="btn" type="submit">
+                        Apply filters
+                      </button>
+                    </form>
+                    {dated && (
+                      <p className="text-sm">
+                        Chronicles use publication dates. Record dates are
+                        labeled below. Date filters exclude undated results.
+                      </p>
+                    )}
+                    {invalid && (
+                      <p role="alert">
+                        Choose valid dates with the start on or before the end.
+                      </p>
+                    )}
+                  </>
+                )}
+              </div>
+            </details>
+            {explore &&
+              (params.related === "1" || params.related === "only") && (
+                <Link
+                  className="inline-flex min-h-11 items-center rounded-full bg-white/80 px-3 text-sm font-medium underline"
+                  href={address(type, order, 1, "", "")}
+                >
+                  Remove{" "}
+                  {params.related === "only"
+                    ? "related stories only"
+                    : "related stories"}
+                </Link>
               )}
-              {dated && (
-                <>
-                  <label>
-                    From
-                    <input
-                      className="form-input block"
-                      name="from"
-                      type="date"
-                      defaultValue={fields.from}
-                    />
-                  </label>
-                  <label>
-                    Through
-                    <input
-                      className="form-input block"
-                      name="to"
-                      type="date"
-                      defaultValue={fields.to}
-                    />
-                  </label>
-                </>
-              )}
-              <button className="btn" type="submit">
-                Apply filters
-              </button>
-            </form>
-            {dated && (
-              <p className="text-sm">
-                Chronicles use publication dates. Record dates are labeled
-                below. Date filters exclude undated results.
-              </p>
-            )}
-            {invalid && (
-              <p role="alert">
-                Choose valid dates with the start on or before the end.
-              </p>
-            )}
             <div className="flex flex-wrap gap-3">
               {Object.entries(fields).map(([key, value]) => (
                 <Link
-                  className="link-blue py-2"
+                  className="inline-flex min-h-11 items-center rounded-full bg-white/80 px-3 text-sm font-medium underline"
                   key={key}
                   href={address(type, order, 1, key)}
                 >
@@ -394,7 +417,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
                 params.related === "only" ||
                 params.related === "1") && (
                 <Link
-                  className="link-blue py-2"
+                  className="inline-flex min-h-11 items-center rounded-full bg-white/80 px-3 text-sm font-medium underline"
                   href={{ pathname: "/search", query: { q: query } }}
                 >
                   Reset filters

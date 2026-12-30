@@ -172,15 +172,17 @@ The phone header, desktop header and keyboard shortcut open one command menu.
 It ranks up to six current menu destinations immediately. Cached recent links
 must still occur in that menu or match a currently published Chronicle.
 The server supplies fresh Chronicle titles for up to eight recent paths.
-After 180 ms, a private uncached POST adds up
-to two identities with separate profile and archive actions and three stories.
+After 180 ms a private, uncached POST supplies verified identities, records,
+releases and Chronicles. The merged list keeps at most six distinct rows.
+Profile and tagged stories are sibling options in one row. Only authorized
+destinations appear. Local results remain available during errors.
 Changing the text or closing cancels pending work. Enter submits the entire
 query until an arrow selects a destination. Search events omit query text
 and suggestion titles. See [Search the dojo](search.md) for evidence.
 
 ## People and groups in submitted searches
 
-Submitting Search all tullyelly or visiting `/search?q=Giannis` uses the same
+Choosing See all results or visiting `/search?q=Giannis` uses the same
 server search. Direct identities and ordinary results share pages of 15.
 Exact public names lead, followed by exact tags, reviewed aliases and published
 nicknames. Prefixes require three characters. Names and canonical slugs settle

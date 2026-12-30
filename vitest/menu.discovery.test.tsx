@@ -303,7 +303,10 @@ it.each([
   });
   await waitFor(() =>
     expect(
-      screen.getAllByRole("option")[0].getAttribute("data-value"),
+      screen
+        .getAllByRole("option")
+        .find((option) => option.closest("[data-suggestion-scroll]"))
+        ?.getAttribute("data-value"),
     ).toContain(href),
   );
 });

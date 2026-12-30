@@ -19,12 +19,6 @@ export default function DesktopSearchTrigger() {
       <Search className="size-4 shrink-0" aria-hidden="true" />
       <span className="hidden xl:inline 2xl:hidden">Search</span>
       <span className="hidden 2xl:inline">Search tullyelly</span>
-      <kbd
-        className="ml-1 hidden rounded border border-white/25 bg-black/10 px-1.5 py-0.5 font-sans text-[11px] font-normal text-white/80 2xl:inline"
-        aria-hidden="true"
-      >
-        ⌘K
-      </kbd>
     </button>
   );
 }
