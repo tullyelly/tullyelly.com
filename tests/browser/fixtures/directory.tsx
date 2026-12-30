@@ -1,4 +1,5 @@
 import { getPublishedPosts } from "./search-data";
+import { collectChronicleTagDisplayNames } from "@/lib/chronicle-person-tags";
 import ClientAppShell from "@/components/app-shell/ClientAppShell";
 import SearchPage from "@/app/search/page";
 import Link from "next/link";
@@ -978,6 +979,11 @@ function ReviewFixture({ profile }: { profile?: string } = {}) {
     } as Record<string, string[]>
   )[key];
   const rows = allPosts
+    .filter(
+      (p) =>
+        p.slug !== "manager" ||
+        new URLSearchParams(location.search).has("names"),
+    )
     .map((p) => chronicleRow(p, new Map(), subjects[0]))
     .filter(
       (r) => !subjects.length || subjects.some((t) => r.tags.includes(t)),
@@ -1000,6 +1006,9 @@ function ReviewFixture({ profile }: { profile?: string } = {}) {
         />
       ) : (
         <ProfileChronicles
+          displayNames={collectChronicleTagDisplayNames(allPosts, subjects[0], {
+            includeSlugs: true,
+          })}
           identities={[
             { slug: "freak", displayName: "giannis antetokounmpo" },
             { slug: "bucks-n-six", displayName: "milwaukee bucks" },

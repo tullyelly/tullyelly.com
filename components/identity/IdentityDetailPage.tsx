@@ -1,3 +1,4 @@
+import { SectionLinks } from "@/components/layout/PageSections";
 import { getArchiveReturnDirectory } from "@/lib/archive-return";
 import ContextDirectoryReturn from "@/components/directory/ContextDirectoryReturn";
 import type { ReactNode } from "react";
@@ -98,13 +99,9 @@ export default async function IdentityDetailPage({
       <PageIntro
         eyebrow={`${context} ${noun}`}
         title={identity.displayName}
-        description={
-          context === "theabbott"
-            ? "Music, memberships and the stories connected to this artist."
-            : kind === "person"
-              ? "Stories, groups and the collections connected to this person."
-              : "Members, shared stories and the collections connected to this group."
-        }
+        compactProductionLink
+        className="pt-2 md:pt-3 space-y-1"
+        titleClassName="[overflow-wrap:anywhere]"
         actions={
           <div className="flex flex-wrap gap-3">
             <DirectoryReturnLink directory={directoryHref} className="btn">
@@ -119,18 +116,20 @@ export default async function IdentityDetailPage({
           </div>
         }
       />
+      <SectionLinks
+        sections={[
+          (parentGroups.length > 0 || members.length > 0) && {
+            id: "identity-memberships",
+            title: "Memberships",
+          },
+          (context !== "theabbott" || !!music) && {
+            id: "identity-collections",
+            title: context === "theabbott" ? "Music" : "Collections",
+          },
+          { id: "identity-chronicles", title: "Chronicles" },
+        ]}
+      />
       {story}
-      <nav aria-label="On this page" className="flex flex-wrap gap-3">
-        <a className="link-blue" href="#identity-memberships">
-          Memberships
-        </a>
-        <a className="link-blue" href="#identity-collections">
-          {context === "theabbott" ? "Music" : "Collections"}
-        </a>
-        <a className="link-blue" href="#identity-chronicles">
-          Chronicles
-        </a>
-      </nav>
       <div id="identity-memberships" className="scroll-mt-24 space-y-4">
         <RelatedIdentities
           title={kind === "person" ? "Clans and squads" : "Member of"}
