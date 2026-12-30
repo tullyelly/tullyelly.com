@@ -2,6 +2,7 @@
 export type ImageSlide = {
   src: string;
   alt: string;
+  caption?: string;
   width?: number;
   height?: number;
 };

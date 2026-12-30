@@ -21,6 +21,10 @@ export async function POST(request: Request) {
           ]
         : []),
     ]);
+  const records = results
+    .filter((r) => r.type === "record")
+    .slice(0, 3)
+    .map(({ title, href, category }) => ({ title, href, detail: category }));
   const stories = results
     .filter((r) => r.type === "chronicle")
     .slice(0, 3)
@@ -30,7 +34,7 @@ export async function POST(request: Request) {
       detail: "Chronicle · " + reason,
     }));
   return Response.json(
-    { items: [...people, ...stories], correction },
+    { items: [...people, ...records, ...stories], correction },
     { headers: { "Cache-Control": "private, no-store" } },
   );
 }

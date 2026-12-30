@@ -332,8 +332,11 @@ export async function getLcsNarrativeDays(
   }));
 }
 
-export async function listLcsSummaries(): Promise<LcsSummary[]> {
-  return listLcsSummariesFromDb();
+export async function listLcsSummaries(options?: {
+  limit: number;
+  propagateFailure?: boolean;
+}): Promise<LcsSummary[]> {
+  return options ? listLcsSummariesFromDb(options) : listLcsSummariesFromDb();
 }
 
 export async function getLcsPageData(

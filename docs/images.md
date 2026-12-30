@@ -388,3 +388,17 @@ using a fresh destination and compare SHA-256. Follow the public upload lock
 and rollback guidance above. Review a clean export without the candidates
 before requesting separate Git removal. Release and deployment require their
 normal approvals.
+
+### Optional carousel descriptions
+
+```mdx
+<FolderImageCarousel
+  folder="serve"
+  descriptions='{"serve-13.webp":{"alt":"Player tossing the ball","caption":"First point"}}'
+/>
+```
+
+Use literal JSON keyed by public filenames relative to the resolved folder.
+Include subfolders for nested images. The thumbnail and lightbox use alt for
+accessibility and display caption separately. Unknown files and malformed
+mappings leave normal fallbacks in place. Never use storage keys or slide numbers.

@@ -99,6 +99,7 @@ function shouldSkipBricksDb(): boolean {
 async function withBricksDbFallback<T>(
   query: () => Promise<T>,
   fallback: T,
+  propagateFailure = false,
 ): Promise<T> {
   if (shouldSkipBricksDb()) {
     return fallback;
@@ -106,7 +107,8 @@ async function withBricksDbFallback<T>(
 
   try {
     return await query();
-  } catch {
+  } catch (error) {
+    if (propagateFailure) throw error;
     return fallback;
   }
 }
@@ -133,9 +135,11 @@ function toBricksSummary(row: BricksSummaryRow): BricksSummary {
 
 export async function listBricksSummariesFromDb(
   subset: BricksSubset,
+  options?: { limit: number; propagateFailure?: boolean },
 ): Promise<BricksSummary[]> {
-  return withBricksDbFallback(async () => {
-    const rows = await sql<BricksSummaryRow>`
+  return withBricksDbFallback(
+    async () => {
+      const rows = await sql<BricksSummaryRow>`
       SELECT
         header.subset,
         header.lego_id,
@@ -161,10 +165,14 @@ export async function listBricksSummariesFromDb(
       ORDER BY
         MAX(day.build_date) DESC NULLS LAST,
         header.lego_id DESC
+      LIMIT ${options?.limit ?? null}
     `;
 
-    return rows.map(toBricksSummary);
-  }, []);
+      return rows.map(toBricksSummary);
+    },
+    [],
+    options?.propagateFailure,
+  );
 }
 
 export async function getBricksSummaryFromDb(

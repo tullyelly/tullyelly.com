@@ -1,3 +1,4 @@
+import manifest from "./lib/images/optimus-images-manifest.json";
 import { inferPassages, type Passages } from "./lib/chronicle-passages";
 import path from "node:path";
 
@@ -61,7 +62,11 @@ function remarkInferReleaseSectionAlterEgo() {
     });
 
     passages.set(sourceFilePath, {
-      data: inferPassages(tree),
+      data: inferPassages(
+        tree,
+        sourceFilePath.replace(/^chronicles\//, "").replace(/\.mdx?$/, ""),
+        manifest.urls,
+      ),
       length: tree.position?.end?.offset,
     });
     if (foundAlterEgos.length > 0) {

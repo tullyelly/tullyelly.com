@@ -77,6 +77,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
   } = await searchResults(query);
   const type =
     params.type === "people" ||
+    params.type === "record" ||
     params.type === "page" ||
     params.type === "chronicle"
       ? params.type
@@ -88,6 +89,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
   const counts = {
     all: people.length + hits.length,
     people: people.length,
+    record: hits.filter((h) => h.type === "record").length,
     page: hits.filter((h) => h.type === "page").length,
     chronicle: hits.filter((h) => h.type === "chronicle").length,
   };
@@ -179,7 +181,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
         />
         {partial ? (
           <p role="status">
-            Some sources are unavailable. Try searching again in a moment.
+            Some sources are incomplete. Counts include available matches only.
           </p>
         ) : null}
         {query ? (
@@ -188,7 +190,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
               aria-label="Result type"
               className="grid w-full grid-cols-2 gap-1 sm:flex sm:w-auto sm:flex-wrap"
             >
-              {(["all", "people", "page", "chronicle"] as const).map(
+              {(["all", "people", "page", "chronicle", "record"] as const).map(
                 (key, i) => (
                   <Link
                     key={key}
@@ -202,7 +204,15 @@ export default async function SearchPage({ searchParams }: PageProps) {
                         : "bg-white/70 !text-ink")
                     }
                   >
-                    {["All", "People & groups", "Pages", "Chronicles"][i]}{" "}
+                    {
+                      [
+                        "All",
+                        "People & groups",
+                        "Pages",
+                        "Chronicles",
+                        "Records",
+                      ][i]
+                    }{" "}
                     <span className="tabular-nums">{counts[key]}</span>
                   </Link>
                 ),
@@ -303,7 +313,9 @@ export default async function SearchPage({ searchParams }: PageProps) {
                 ? "Pages"
                 : results.every((r) => r.type === "chronicle")
                   ? "Chronicles"
-                  : "Pages and Chronicles"}
+                  : results.every((r) => r.type === "record")
+                    ? "Records"
+                    : "Search results"}
             </h2>
             <ol
               className="!my-0 list-none space-y-2 !pl-0 sm:space-y-0"
@@ -342,15 +354,19 @@ export default async function SearchPage({ searchParams }: PageProps) {
                 );
                 return (
                   <li
-                    key={result.href}
+                    key={result.id}
                     data-result-key={result.id}
                     className="grid gap-2 rounded-xl border-b border-black/10 px-4 py-3 odd:bg-white/80 even:bg-[var(--surface-card)] sm:grid-cols-[8rem_1fr] sm:rounded-none"
                   >
                     <div className="flex flex-wrap items-center gap-2 text-xs text-ink/75 sm:flex-col sm:items-start">
                       <Badge>
-                        {result.type === "page" ? "Page" : "Chronicle"}
+                        {result.type === "record"
+                          ? result.category
+                          : result.type === "page"
+                            ? "Page"
+                            : "Chronicle"}
                       </Badge>
-                      {result.type === "page" && result.date ? (
+                      {result.type !== "chronicle" && result.date ? (
                         <time dateTime={result.date}>
                           {fmtDate(result.date)}
                         </time>

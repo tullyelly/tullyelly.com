@@ -1,3 +1,8 @@
+import { photoDescriptions } from "./images/photo-descriptions";
+import {
+  resolveChronicleCarouselFolder,
+  resolveChronicleImagePath,
+} from "./images/resolve-chronicle-image-path";
 import { normalizeBricksPublicId } from "./bricks-types";
 import type { AlterEgo, MdxNode } from "./alterEgo";
 import { normalizeSetCollectorSlug } from "./set-collector-types";
@@ -14,6 +19,7 @@ export type SearchBlock = {
   ordinal?: number;
   text: string;
   reference?: boolean;
+  recordPath?: string;
 };
 export type Passages = {
   search?: SearchBlock[];
@@ -32,7 +38,11 @@ function literal(node: MdxNode, name: string) {
 }
 
 // Walk the same validated JSX nodes as persona inference, retaining repeats.
-export function inferPassages(tree: MdxNode): Passages {
+export function inferPassages(
+  tree: MdxNode,
+  slug?: string,
+  images: readonly string[] = [],
+): Passages {
   const sections: Passage[] = [];
   const mentions: Passages["mentions"] = [];
   const search: SearchBlock[] = [];
@@ -42,6 +52,9 @@ export function inferPassages(tree: MdxNode): Passages {
     if (
       jsx &&
       (![
+        "ScrollAmendment",
+        "FolderImageCarousel",
+        "ChronicleImage",
         "ReleaseSection",
         "PersonTag",
         "ClanTag",
@@ -65,6 +78,46 @@ export function inferPassages(tree: MdxNode): Passages {
         ))
     )
       visible = false;
+    if (visible && slug) {
+      const add = (text?: string) => {
+        if (text?.trim())
+          search.push({ ordinal: section?.ordinal, text: text.trim() });
+      };
+      if (jsx && node.name === "FolderImageCarousel") {
+        const folder = literal(node, "folder");
+        if (folder || !node.attributes?.some((a) => a.name === "folder")) {
+          const raw = literal(node, "descriptions");
+          if (raw) {
+            const resolved = resolveChronicleCarouselFolder(slug, folder);
+            for (const photo of photoDescriptions(
+              resolved,
+              raw,
+              images,
+            ).values()) {
+              add(photo.alt);
+              add(photo.caption);
+            }
+          }
+        }
+      }
+      const image = node as MdxNode & { url?: string; alt?: string };
+      const src =
+        node.type === "image"
+          ? image.url
+          : jsx && node.name === "ChronicleImage"
+            ? literal(node, "src")
+            : undefined;
+      if (src) {
+        const url = resolveChronicleImagePath(slug, src);
+        if (
+          url.startsWith("/images/optimus/" + slug + "/") &&
+          images.includes(url)
+        ) {
+          add(node.type === "image" ? image.alt : literal(node, "alt"));
+          if (jsx) add(literal(node, "caption"));
+        }
+      }
+    }
     if (jsx && node.name === "ReleaseSection") {
       const heading = node.children?.find((child) => child.type === "heading");
       section = {
@@ -82,14 +135,21 @@ export function inferPassages(tree: MdxNode): Passages {
       if (visible) {
         const bricks = literal(node, "bricks");
         const shop = literal(node, "lcs");
-        for (const text of [
-          section.trade,
-          bricks && normalizeBricksPublicId(bricks),
-          shop?.replace(/-/g, " "),
-        ]) {
-          if (text)
-            search.push({ ordinal: section.ordinal, text, reference: true });
-        }
+        const targets = [
+          ["/cardattack/tcdb-trades", section.trade],
+          ["/mark2/shaolin-scrolls", literal(node, "releaseId")],
+          ["/unclejimmy/bricks", bricks && normalizeBricksPublicId(bricks)],
+          ["/cardattack/lcs", shop],
+          ["/cardattack/usps", literal(node, "usps")],
+        ] as const;
+        for (const [path, id] of targets)
+          if (id)
+            search.push({
+              ordinal: section.ordinal,
+              text: id.replace(/-/g, " "),
+              reference: true,
+              recordPath: path + "/" + encodeURIComponent(id),
+            });
       }
     }
     if (jsx && node.name === "SetCollector") {
@@ -100,6 +160,7 @@ export function inferPassages(tree: MdxNode): Passages {
         if (visible)
           search.push({
             ordinal,
+            recordPath: "/cardattack/set-collector/" + encodeURIComponent(slug),
             text: slug.replace(/-/g, " "),
             reference: true,
           });

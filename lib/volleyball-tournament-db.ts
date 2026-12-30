@@ -55,7 +55,9 @@ export type VolleyballTournamentListSummary = {
   latestTournamentDate: string;
 };
 
-export function normalizeVolleyballTournamentKey(tournamentKey: string): string {
+export function normalizeVolleyballTournamentKey(
+  tournamentKey: string,
+): string {
   const normalized = tournamentKey.trim();
 
   if (!normalized) {
@@ -180,9 +182,10 @@ export async function getVolleyballTournamentSummaryByKey(
   };
 }
 
-export async function getVolleyballTournamentListSummaries(): Promise<
-  VolleyballTournamentListSummary[]
-> {
+export async function getVolleyballTournamentListSummaries(options?: {
+  limit: number;
+  propagateFailure?: boolean;
+}): Promise<VolleyballTournamentListSummary[]> {
   const rows = await sql<VolleyballTournamentListSummaryRow>`
     SELECT
       tournament.tournament_key,
@@ -208,7 +211,8 @@ export async function getVolleyballTournamentListSummaries(): Promise<
         ELSE NULL
       END DESC NULLS LAST,
       tournament.tournament_key DESC
-  `;
+      LIMIT ${options?.limit ?? null}
+    `;
 
   return rows.map((row) => {
     const overallWins = toInteger(row.overall_wins);

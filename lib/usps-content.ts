@@ -310,8 +310,11 @@ export async function getUspsNarrativeDays(
   }));
 }
 
-export async function listUspsSummaries(): Promise<UspsSummary[]> {
-  return listUspsSummariesFromDb();
+export async function listUspsSummaries(options?: {
+  limit: number;
+  propagateFailure?: boolean;
+}): Promise<UspsSummary[]> {
+  return options ? listUspsSummariesFromDb(options) : listUspsSummariesFromDb();
 }
 
 export async function getUspsPageData(

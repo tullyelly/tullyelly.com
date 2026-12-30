@@ -1,3 +1,7 @@
+const mockTradeList = jest.fn();
+jest.mock("@/lib/tcdb-trade-db", () => ({
+  listTcdbTradesFromDb: () => mockTradeList(),
+}));
 const mockMetadata = jest.fn().mockResolvedValue(new Map());
 jest.mock("@/lib/tags-server", () => ({
   getTagMetadataSnapshot: () => mockMetadata(),
@@ -417,4 +421,204 @@ test("an authored word beats a similar title and retains the Unicode excerpt", a
   const result = await searchResults("cards");
   expect(result.correction).toBeUndefined();
   expect(result.results[0].description).toContain("cards in the drawer");
+});
+
+test("GTA VI joins a published review to its original fourth section", async () => {
+  const fs = await import("node:fs");
+  const story = JSON.parse(
+    fs.readFileSync(
+      ".contentlayer/generated/Post/chronicles__interviews.mdx.json",
+      "utf8",
+    ),
+  );
+  mockGetPublishedPosts.mockReturnValue([story]);
+  mockGetMenu.mockResolvedValue({
+    tree: [
+      {
+        href: "/unclejimmy/call-a-save-point",
+        id: "games",
+        kind: "link",
+        label: "Save point",
+      },
+    ],
+  });
+  const hits = await searchSite("GTA VI");
+  expect(hits.map((r) => r.href)).toContain(
+    "/unclejimmy/call-a-save-point/gta-vi",
+  );
+  expect(hits.find((r) => r.type === "chronicle")?.passages).toContain(
+    "/shaolin/interviews#release-section-4",
+  );
+});
+
+test("mixed source ranking and graceful outage over published posts", async () => {
+  const fs = await import("node:fs");
+  const directory = ".contentlayer/generated/Post/";
+  const posts = fs
+    .readdirSync(directory)
+    .filter((f) => f.endsWith(".mdx.json"))
+    .map((f) => JSON.parse(fs.readFileSync(directory + f, "utf8")))
+    .filter((p) => !p.draft);
+  mockGetPublishedPosts.mockReturnValue(posts);
+  const read = mockTradeList;
+  const paths = [
+    "/cardattack/tcdb-trades",
+    "/theabbott/crates",
+    "/unclejimmy/table-schema",
+    "/unclejimmy/call-a-save-point",
+    "/unclejimmy/golden-age",
+  ];
+  mockGetMenu.mockResolvedValue({
+    tree: paths.map((href) => ({
+      href,
+      id: href,
+      kind: "link",
+      label: href.split("/").pop(),
+    })),
+  });
+  const rows = Array.from({ length: 250 }, (_, i) => ({
+    tradeId: String(880998 + i),
+    partner: "Fixture user",
+    status: "Completed",
+    startDate: "2025-01-01",
+    tradePartnerId: 7,
+    sectionCount: 1,
+    cardsSent: 1,
+    cardsReceived: 1,
+    totalCardsExchanged: 2,
+  }));
+  const queries = process.env.DOJO_BENCH
+    ? [
+        "homies",
+        "restaurant reviews",
+        "Giannis",
+        "Greek Freak",
+        "Giannis Lovefest",
+        "Giannnis",
+        "doom vomitspit",
+        "random sock",
+        "30732",
+        "880998",
+        "2001 Upper Deck",
+        "Cardboard Legacy",
+        "zzzqxunfindable",
+      ]
+    : ["880998"];
+  try {
+    for (const failing of [false, true]) {
+      if (failing) read.mockRejectedValue(new Error("offline"));
+      else read.mockResolvedValue(rows);
+      const times = [];
+      let bytes = 0;
+      for (let i = 0; i < (process.env.DOJO_BENCH ? 4 : 1); i++) {
+        const start = performance.now();
+        for (const q of queries) {
+          const { results, partial } = await searchResults(q);
+          expect(partial).toBe(failing);
+          if (q === "880998") {
+            expect(results[0].href).toBe(
+              failing ? "/shaolin/lost" : "/cardattack/tcdb-trades/880998",
+            );
+            expect(
+              results.filter((r) => r.href === "/shaolin/lost"),
+            ).toHaveLength(1);
+            bytes = Buffer.byteLength(
+              JSON.stringify(
+                results.slice(0, 5).map(({ title, href }) => ({ title, href })),
+              ),
+            );
+          }
+        }
+        times.push(Math.round(performance.now() - start));
+      }
+      expect(read).toHaveBeenCalledTimes(times.length * queries.length);
+      if (process.env.DOJO_BENCH)
+        console.info("mixed", failing, times, bytes, read.mock.calls.length);
+      read.mockClear();
+    }
+  } finally {
+    read.mockReset();
+  }
+});
+
+test("a shared partner finds two original passages and leaves no labels after access changes", async () => {
+  const fs = await import("node:fs");
+  const story = JSON.parse(
+    fs.readFileSync(
+      ".contentlayer/generated/Post/chronicles__lost.mdx.json",
+      "utf8",
+    ),
+  );
+  mockGetPublishedPosts.mockReturnValue([story]);
+  const href = "/cardattack/tcdb-trades";
+  mockGetMenu.mockResolvedValue({
+    tree: [{ id: href, href, kind: "link", label: "Trades" }],
+  });
+  mockTradeList.mockResolvedValue(
+    ["880998", "910272"].map((tradeId) => ({
+      tradeId,
+      partner: "uniqueFixturePartner",
+      status: "Completed",
+    })),
+  );
+  const hits = await searchSite("uniqueFixturePartner");
+  expect(hits.filter((r) => r.type === "record")).toHaveLength(2);
+  expect(hits.find((r) => r.href === "/shaolin/lost")?.passages).toEqual([
+    "/shaolin/lost#release-section-4",
+    "/shaolin/lost#release-section-5",
+  ]);
+  mockGetMenu.mockResolvedValue({ tree: [] });
+  expect(await searchSite("uniqueFixturePartner")).toEqual([]);
+  expect(mockTradeList).toHaveBeenCalledTimes(1);
+});
+test("caption-only, alt-only and amendment text return one story with exact jumps", async () => {
+  const { inferPassages } = await import("@/lib/chronicle-passages");
+  const gallery = {
+    type: "mdxJsxFlowElement",
+    name: "FolderImageCarousel",
+    attributes: [
+      {
+        name: "descriptions",
+        value: JSON.stringify({
+          "unsearchable.webp": {
+            alt: "Sunlit rafters",
+            caption: "Final whistle",
+          },
+          "absent.webp": { caption: "Secret fallback" },
+        }),
+      },
+    ],
+  };
+  const section = {
+    type: "mdxJsxFlowElement",
+    name: "ReleaseSection",
+    attributes: [{ name: "alterEgo", value: "cardattack" }],
+    children: [
+      gallery,
+      {
+        type: "mdxJsxFlowElement",
+        name: "ScrollAmendment",
+        children: [{ type: "text", value: "revised explanation" }],
+      },
+    ],
+  };
+  const passages = inferPassages(
+    { children: [section, section] },
+    "collecting-stories",
+    [
+      "/images/optimus/collecting-stories/unsearchable.webp",
+      "/images/optimus/other/absent.webp",
+    ],
+  );
+  mockGetPublishedPosts.mockReturnValue([post({ passages })]);
+  mockGetMenu.mockResolvedValue({ tree: [] });
+  for (const q of ["Final whistle", "Sunlit rafters", "revised explanation"]) {
+    const hits = await searchSite(q);
+    expect(hits).toHaveLength(1);
+    expect(hits[0].passages).toEqual(
+      [1, 2].map((n) => "/shaolin/collecting-stories#release-section-" + n),
+    );
+  }
+  expect(await searchSite("unsearchable")).toEqual([]);
+  expect(await searchSite("Secret fallback")).toEqual([]);
 });

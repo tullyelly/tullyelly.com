@@ -20,19 +20,8 @@ import {
 import type { CrateAppearance } from "@/lib/music/crates";
 import { fmtDate } from "@/lib/datetime";
 
-export function appearanceTitle(
-  row: CrateAppearance,
-  names: Record<string, string>,
-) {
-  return (
-    row.song ??
-    row.title ??
-    row.album ??
-    (row.artistTag ? names[row.artistTag] : undefined) ??
-    row.id ??
-    "Music appearance"
-  );
-}
+import { appearanceTitle } from "@/lib/music/crates";
+export { appearanceTitle };
 export default function CratesDirectory({
   appearances,
   artistNames,

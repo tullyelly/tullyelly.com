@@ -322,8 +322,11 @@ export async function getBricksNarrativeDays(
 
 export async function listBricksSummaries(
   subset: BricksSubset,
+  options?: { limit: number; propagateFailure?: boolean },
 ): Promise<BricksSummary[]> {
-  return listBricksSummariesFromDb(subset);
+  return options
+    ? listBricksSummariesFromDb(subset, options)
+    : listBricksSummariesFromDb(subset);
 }
 
 export async function getBricksPageData(
