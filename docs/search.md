@@ -93,3 +93,12 @@ Register a public directory path and a request-time summary reader in
 href, public label, short context and optional aliases and date. Only register
 public routes. Menu visibility further narrows scope. Set Collector reads its
 summary list once and preserves unknown progress separately from zero.
+
+Contentlayer adds visible ScrollAmendment text, literal release IDs, local
+Chronicle image alternatives and explicit carousel descriptions to the original
+passage. Rebuild after the Optimus catalog changes. Missing images, external
+media, dynamic attributes and generated names provide no text. No static
+app page.mdx files exist in this revision. Keep future routes out until their
+publication rules and canonical menu destinations are verified. Public Shaolin
+Scrolls use the latest 500 directory summaries by version, with dated releases
+linked by ID. Persona feed prose stays with its source Chronicle.

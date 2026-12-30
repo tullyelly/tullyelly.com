@@ -131,3 +131,17 @@ test("reviews and events have directory targets without invented sections", asyn
   ]);
   expect(JSON.stringify(rows)).not.toContain("hidden");
 });
+jest.mock("@/lib/scrolls", () => ({
+  getScrolls: async () => [
+    { id: "51", name: "First", semver: "v1.2.3", release_date: "2026-01-01" },
+    { id: "52" },
+  ],
+}));
+test("only dated release summaries with version aliases", async () => {
+  const rows = await publicRecords(
+    new Set(["/mark2/shaolin-scrolls"]),
+    jest.fn(),
+  );
+  expect(rows).toHaveLength(1);
+  expect(rows[0].keywords).toContain("1.2.3");
+});

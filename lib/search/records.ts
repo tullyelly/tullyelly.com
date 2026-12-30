@@ -1,3 +1,4 @@
+import { getScrolls } from "@/lib/scrolls";
 import { listReviewSummaries } from "@/lib/review-content";
 import { getPublishedPosts } from "@/lib/blog";
 import { getVolleyballTournamentListSummaries } from "@/lib/volleyball-tournament-db";
@@ -137,6 +138,20 @@ async function events() {
     ),
   );
 }
+async function releases() {
+  return (await getScrolls({ limit: 500 }))
+    .filter((r) => r.release_date)
+    .map((r) =>
+      record(
+        "Release",
+        r.name,
+        "/mark2/shaolin-scrolls/" + r.id,
+        r.semver,
+        [String(r.id), r.semver, r.semver.replace(/^v/i, ""), r.label ?? ""],
+        r.release_date ?? undefined,
+      ),
+    );
+}
 const sources: [string, () => Promise<SiteSearchDocument[]>][] = [
   ["/cardattack/tcdb-trades", trades],
   ["/cardattack/tcdb-trade-partners", partners],
@@ -156,6 +171,7 @@ const sources: [string, () => Promise<SiteSearchDocument[]>][] = [
     "/unclejimmy/call-a-save-point",
     reviews("save-point", "Game", "/unclejimmy/call-a-save-point"),
   ],
+  ["/mark2/shaolin-scrolls", releases],
   ["/cardattack/set-collector", sets],
 ];
 

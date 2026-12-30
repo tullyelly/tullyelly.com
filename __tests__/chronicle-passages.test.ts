@@ -61,3 +61,35 @@ test("indexes visible Unicode only and preserves repeated section evidence", () 
     { ordinal: 2, text: "Café 🧱" },
   ]);
 });
+test.each(["serve", "birthday/serve"])(
+  "only explicit verified photo text in %s",
+  (folder) => {
+    const gallery = {
+      type: "mdxJsxFlowElement",
+      name: "FolderImageCarousel",
+      attributes: [
+        { name: "folder", value: folder },
+        { name: "altPrefix", value: "hidden" },
+        {
+          name: "descriptions",
+          value: JSON.stringify({
+            "one.webp": { alt: "Jump serve", caption: "Deciding point" },
+            "two.webp": { caption: "Not here" },
+          }),
+        },
+      ],
+    };
+    const data = inferPassages(
+      { children: [{ ...section, children: [gallery] }] },
+      "birthday",
+      [
+        "/images/optimus/birthday/serve/one.webp",
+        "/images/optimus/other/two.webp",
+      ],
+    );
+    expect(data.search).toEqual([
+      { ordinal: 1, text: "Jump serve" },
+      { ordinal: 1, text: "Deciding point" },
+    ]);
+  },
+);
