@@ -326,3 +326,12 @@ Use [the directory captures](evidence/wu-1538) to compare the 1366 × 768 and 39
 In the offline Directory review with navigation test, open and close the expanded comparison, apply Wisconsin, reload and clear. In Set Collector choose the one-card shortfall, apply it, filter to basketball, page forward and share. Open the URL in an independent context. Compare visible results, open the first set, go Back to the focused link, clear and go Back again. Confirm that the original browser stays on page two.
 
 These are intercepted public fixtures. Check real route hydration, populated and unavailable sources, authorized actions and the longest production names separately. Local fixtures cannot establish live first-row positions or production response timing.
+
+## Tag overflow
+
+Use [TagPills](../components/tags/TagPills.tsx) for ordered navigation badges.
+It shows three by default. Pass a different limit when needed. The final button
+keeps focus while a decorative chrome drop follows the measured change in
+position. Reduced motion skips the effect. Scrolling or resizing ends it early.
+Relationship lists and schema disclosures reveal structured details and keep
+their own controls.

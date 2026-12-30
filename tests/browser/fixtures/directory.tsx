@@ -1038,6 +1038,12 @@ function ReviewFixture({ profile }: { profile?: string } = {}) {
 }
 createRoot(document.getElementById("root")!).render(
   sessionStorage.getItem("connected-review") &&
+    location.pathname === "/shaolin" ? (
+    <ReviewFixture profile="archive" />
+  ) : sessionStorage.getItem("connected-review") &&
+    location.pathname === "/shaolin/tags/freak" ? (
+    <ReviewFixture profile="tag" />
+  ) : sessionStorage.getItem("connected-review") &&
     location.pathname === "/cardattack/homies/freak" ? (
     <ReviewFixture profile="giannis" />
   ) : sessionStorage.getItem("connected-review") &&

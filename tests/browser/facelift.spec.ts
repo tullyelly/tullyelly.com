@@ -2139,3 +2139,103 @@ test("Search polish keeps an intentional choice when delayed suggestions reorder
   await input.press("Enter");
   await expect(page).toHaveURL(/search\?q=homie$/);
 });
+
+for (const width of [320, 390, 1440]) {
+  test.describe("Tag overflow " + width, () => {
+    test.use({
+      hasTouch: width < 768,
+      viewport: { width, height: 900 },
+    });
+    test("flows both ways and respects reduced motion", async ({
+      page,
+    }, info) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.addInitScript(() =>
+        sessionStorage.setItem("connected-review", "1"),
+      );
+      await mount(page, "shaolin/tags/freak");
+      const toggle = page
+        .getByRole("button", { name: /Show (\d+ more|fewer) tags/ })
+        .first();
+      const pills = toggle.locator("..");
+      const url = page.url();
+      await toggle.scrollIntoViewIfNeeded();
+      const count = Number((await toggle.innerText()).slice(1));
+      const before = await pills.locator(":scope > a").allTextContents();
+      expect(before).toHaveLength(3);
+      const capture = async (name: string) => {
+        await page.screenshot({
+          path: info.outputPath(width + "-" + name + ".png"),
+        });
+      };
+      await capture("before");
+      for (const direction of ["expand", "collapse"]) {
+        if (width < 768) await toggle.tap();
+        else await toggle.press(direction === "expand" ? "Enter" : "Space");
+        await expect(toggle).toBeFocused();
+        expect(
+          await toggle.evaluate((button) => {
+            const animations = button.getAnimations({ subtree: true });
+            for (const animation of animations) {
+              animation.pause();
+              animation.currentTime = 220;
+            }
+            return animations.length;
+          }),
+        ).toBeGreaterThan(0);
+        await capture(direction);
+        await toggle.evaluate((button) =>
+          button.getAnimations({ subtree: true }).forEach((a) => a.finish()),
+        );
+        const expanded = direction === "expand";
+        await expect(toggle).toHaveAttribute("aria-expanded", String(expanded));
+        expect(
+          await toggle.evaluate(
+            (el) => el.parentElement?.lastElementChild === el,
+          ),
+        ).toBe(true);
+        const labels = await pills.locator(":scope > a").allTextContents();
+        expect(labels.slice(0, 3)).toEqual(before);
+        expect(labels).toHaveLength(expanded ? 3 + count : 3);
+        await capture(direction + "-end");
+      }
+      for (const key of ["Enter", "Space", "Enter"]) await toggle.press(key);
+      await expect(toggle).toHaveText("Show fewer");
+      await page.setViewportSize({ width: width + 1, height: 900 });
+      await expect
+        .poll(() =>
+          toggle.evaluate((el) => el.getAnimations({ subtree: true }).length),
+        )
+        .toBe(0);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.addStyleTag({ content: "html {font-size:125%}" });
+      await toggle.press("Space");
+      await toggle.press("Enter");
+      expect(
+        await toggle.evaluate(
+          (el) => el.getAnimations({ subtree: true }).length,
+        ),
+      ).toBe(0);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      await expect(page).toHaveURL(url);
+      for (const route of [
+        "/shaolin",
+        "/cardattack/homies/freak",
+        "/cardattack/clans/bucks-n-six",
+      ]) {
+        const destination = "http://directory.test" + route;
+        await page.goto(destination);
+        await toggle.press("Enter");
+        await expect(toggle).toHaveText("Show fewer");
+        await expect(toggle).toBeFocused();
+        await toggle.press("Space");
+        await expect(toggle).toHaveAttribute("aria-expanded", "false");
+        await expect(page).toHaveURL(destination);
+      }
+    });
+  });
+}
