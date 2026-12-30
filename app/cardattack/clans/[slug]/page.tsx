@@ -1,3 +1,4 @@
+import { getTagAliasSnapshot } from "@/lib/tag-aliases-server";
 import { SectionLinks } from "@/components/layout/PageSections";
 import CollectionRelationships from "@/components/identity/CollectionRelationships";
 import { notFound } from "next/navigation";
@@ -87,7 +88,10 @@ export default async function Page({ params }: PageProps) {
   const chronicleTagMetadata =
     tagMetadata?.hrefKind === "clan" ? tagMetadata : null;
   const chronicleDisplayNames = chronicleTagMetadata
-    ? listChronicleTagDisplayNames(chronicleTagMetadata.slug)
+    ? listChronicleTagDisplayNames(
+        chronicleTagMetadata.slug,
+        await getTagAliasSnapshot(),
+      )
     : [];
   const [rankSnapshots, tradePartners] = await Promise.all([
     listClanTcdbSnapshotHistory(ranking.clan_id),

@@ -673,6 +673,7 @@ describe("TCDB rankings pages", () => {
     });
     expect(mockListChronicleTagDisplayNames).toHaveBeenCalledWith(
       "milwaukee-bucks",
+      new Map(),
     );
     expect(mockGetTaggedPosts).toHaveBeenCalledWith(["milwaukee-bucks"]);
     expect(mockListClanTcdbSnapshotHistory).toHaveBeenCalledWith(12);

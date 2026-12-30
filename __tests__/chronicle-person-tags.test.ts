@@ -150,3 +150,25 @@ describe("collectChroniclePersonTagCounts", () => {
     ).toEqual([{ tag: "freak", count: 1, chronicleCount: 1 }]);
   });
 });
+
+it("keeps exact authored labels separate by identity and unique story", () => {
+  const label = { tag: "freak", displayName: "our boi" };
+  expect(
+    collectChronicleTagDisplayNames(
+      [
+        {
+          slug: "one",
+          personTagUsages: [label, label, { ...label, displayName: "our boy" }],
+        },
+        { slug: "other", personTagUsages: [{ ...label, tag: "other" }] },
+        { slug: "team", clanTagUsages: [{ ...label, tag: "bucks" }] },
+        { slug: "unknown" },
+      ],
+      "freak",
+      { includeSlugs: true },
+    ),
+  ).toEqual([
+    { displayName: "our boi", count: 2, chronicleCount: 1, slugs: ["one"] },
+    { displayName: "our boy", count: 1, chronicleCount: 1, slugs: ["one"] },
+  ]);
+});

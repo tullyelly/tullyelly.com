@@ -417,11 +417,13 @@ export default function ChronicleListClient({
 }
 
 export function EmbeddedChronicles({
+  nameSelected = false,
   rows,
   id = "chronicles",
   tagDisplayNames,
   size = 10,
 }: {
+  nameSelected?: boolean;
   rows: ChronicleListRow[] | null;
   id?: string;
   tagDisplayNames?: Record<string, string>;
@@ -429,8 +431,11 @@ export function EmbeddedChronicles({
 }) {
   const params = new URLSearchParams(useDirectorySearch());
   const key = (name: string) => id + "." + name;
-  const long = (rows?.length ?? 0) > size;
-  const mixed = rows?.some((r) => r.direct) && rows.some((r) => r.affiliated);
+  const long = nameSelected || (rows?.length ?? 0) > size;
+  const mixed =
+    !nameSelected &&
+    rows?.some((r) => r.direct) &&
+    rows.some((r) => r.affiliated);
   const q = long ? (params.get(key("q")) ?? "") : "";
   const order = long
     ? readDirectoryValue<string>(params, key("sort"), "newest", [
@@ -469,7 +474,7 @@ export function EmbeddedChronicles({
     const next = new URLSearchParams(window.location.search);
     next.delete(key("page"));
     if (field === "reset")
-      for (const name of ["q", "scope", "sort"]) next.delete(key(name));
+      for (const name of ["q", "scope", "sort", "name"]) next.delete(key(name));
     else if (value === fallback) next.delete(key(field));
     else next.set(key(field), String(value));
     navigateDirectory(next.toString(), field === "q");
