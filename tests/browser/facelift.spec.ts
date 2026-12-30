@@ -1510,6 +1510,7 @@ for (const width of [390, 1366])
       await search.fill("Giannis Bucks");
       await search.press("Enter");
       await expect(page.getByText("20 shared Chronicles")).toBeVisible();
+      await page.getByText("Advanced filters", { exact: true }).click();
       await page.getByLabel("Chronicle alter ego").selectOption("cardattack");
       await page.getByLabel("From", { exact: true }).fill("2000-01-01");
       await page.getByRole("button", { name: "Apply filters" }).click();

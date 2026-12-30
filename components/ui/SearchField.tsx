@@ -1,6 +1,6 @@
 "use client";
 import { Search, X } from "lucide-react";
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, useState, useRef } from "react";
 
 export function SearchField({
   value,
@@ -34,5 +34,23 @@ export function SearchField({
         </button>
       )}
     </div>
+  );
+}
+
+export function SiteSearchInput({ query }: { query: string }) {
+  const [value, setValue] = useState(query);
+  return (
+    <SearchField value={value} onClear={() => setValue("")}>
+      <input
+        type="search"
+        name="q"
+        maxLength={120}
+        enterKeyHint="search"
+        aria-label="Search tullyelly"
+        placeholder="Search tullyelly"
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+      />
+    </SearchField>
   );
 }
