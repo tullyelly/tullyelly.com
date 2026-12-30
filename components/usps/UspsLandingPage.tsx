@@ -1,3 +1,4 @@
+import VisitOverview from "@/components/cardattack/VisitOverview";
 import CollectionDirectoryPage from "@/components/layout/CollectionDirectoryPage";
 import UspsListClient from "@/components/usps/UspsListClient";
 import type { UspsSummary } from "@/lib/usps-db";
@@ -41,10 +42,15 @@ export default function UspsLandingPage({
 
   return (
     <CollectionDirectoryPage
-      heroEyebrow={`${config.brandTitle} ${config.collectionSectionEyebrow}`}
-      title={config.collectionHeroTitle}
-      description={config.collectionHeroDescription}
-      stats={stats}
+      overview={
+        <VisitOverview
+          rows={rows}
+          title={config.collectionHeroTitle}
+          description={config.collectionHeroDescription}
+          stats={stats}
+          places="locations"
+        />
+      }
       sectionId="usps-directory"
       sectionEyebrow={config.collectionSectionEyebrow}
       sectionTitle={config.collectionDirectoryHeading}

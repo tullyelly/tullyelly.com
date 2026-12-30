@@ -1,3 +1,4 @@
+import VisitOverview from "@/components/cardattack/VisitOverview";
 import CollectionDirectoryPage from "@/components/layout/CollectionDirectoryPage";
 import LcsListClient from "@/components/lcs/LcsListClient";
 import { fmtDate } from "@/lib/datetime";
@@ -38,10 +39,15 @@ export default function LcsLandingPage({ config, rows }: LcsLandingPageProps) {
 
   return (
     <CollectionDirectoryPage
-      heroEyebrow={`${config.brandTitle} ${config.collectionSectionEyebrow}`}
-      title={config.collectionHeroTitle}
-      description={config.collectionHeroDescription}
-      stats={stats}
+      overview={
+        <VisitOverview
+          rows={rows}
+          title={config.collectionHeroTitle}
+          description={config.collectionHeroDescription}
+          stats={stats}
+          places="shops"
+        />
+      }
       sectionId="lcs-directory"
       sectionEyebrow={config.collectionSectionEyebrow}
       sectionTitle={config.collectionDirectoryHeading}

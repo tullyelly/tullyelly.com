@@ -1,3 +1,5 @@
+import DirectoryComparison from "@/components/layout/DirectoryComparison";
+import OverviewProfileLink from "@/components/directory/OverviewProfileLink";
 import CollectionDirectoryPage from "@/components/layout/CollectionDirectoryPage";
 import BricksListClient from "@/components/bricks/BricksListClient";
 import type { BricksSummary } from "@/lib/bricks-db";
@@ -44,10 +46,41 @@ export default function BricksLandingPage({
 
   return (
     <CollectionDirectoryPage
-      heroEyebrow={`${config.brandTitle} ${config.collectionSectionEyebrow}`}
-      title={config.collectionHeroTitle}
-      description={config.collectionHeroDescription}
-      stats={stats}
+      overview={
+        <DirectoryComparison
+          title={config.collectionHeroTitle}
+          description={config.collectionHeroDescription}
+          statsLabel="Build totals"
+          stats={stats}
+          comparison="Sessions by set"
+          scope="Recorded build sessions across all sets."
+          unit="sessions"
+          visitKey={"sessions-" + config.subset}
+          choices={rows.map((row) => ({
+            id: row.publicId,
+            name: row.setName,
+            value: row.sessionCount,
+            details: (
+              <>
+                <OverviewProfileLink
+                  directory={config.collectionPath}
+                  href={config.collectionPath + "/" + row.publicId}
+                >
+                  Open {row.setName}
+                </OverviewProfileLink>
+                <p>
+                  {row.sessionCount}{" "}
+                  {row.sessionCount === 1 ? "session" : "sessions"} · Latest
+                  build{" "}
+                  {row.latestBuildDate
+                    ? fmtDate(row.latestBuildDate, "America/Chicago", "long")
+                    : "unavailable"}
+                </p>
+              </>
+            ),
+          }))}
+        />
+      }
       sectionId={`${config.subset}-directory`}
       sectionEyebrow={config.collectionSectionEyebrow}
       sectionTitle={config.collectionDirectoryHeading}

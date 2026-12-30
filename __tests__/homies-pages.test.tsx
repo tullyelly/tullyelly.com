@@ -673,6 +673,7 @@ describe("TCDB rankings pages", () => {
     });
     expect(mockListChronicleTagDisplayNames).toHaveBeenCalledWith(
       "milwaukee-bucks",
+      new Map(),
     );
     expect(mockGetTaggedPosts).toHaveBeenCalledWith(["milwaukee-bucks"]);
     expect(mockListClanTcdbSnapshotHistory).toHaveBeenCalledWith(12);
@@ -811,4 +812,11 @@ test("historical homie redirects preserve only safe directory return state", asy
   ).rejects.toThrow(
     "redirect:/cardattack/homies/king-james?returnTo=%2Fcardattack%2Fhomies",
   );
+});
+
+it("keeps missing rankings distinct from a measured zero", async () => {
+  const { formatRankingNumber } =
+    await import("@/components/tcdb/RankingDetailPage");
+  expect(formatRankingNumber(null)).toBe("Not available");
+  expect(formatRankingNumber(0)).toBe("0");
 });

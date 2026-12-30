@@ -1,3 +1,4 @@
+import DirectoryComparison from "@/components/layout/DirectoryComparison";
 import { fireEvent, within, render, screen } from "@testing-library/react";
 import DirectoryOverview from "@/components/layout/DirectoryOverview";
 import { Comparison } from "@/components/charts/Comparison";
@@ -73,4 +74,42 @@ test("one selected summary survives expansion and recovers from a removed observ
   expect(screen.getByText("Selected A")).toBeInTheDocument();
   rerender(view([]));
   expect(screen.queryByText(/Selected/)).toBeNull();
+});
+
+test("keeps zero, drops absent facts and hides a comparison with no choice", () => {
+  render(
+    <DirectoryComparison
+      title="Places"
+      description="Browse."
+      statsLabel="Totals"
+      stats={[
+        { label: "Known", value: 0 },
+        { label: "Missing", value: null },
+      ]}
+      choices={[{ id: "one", name: "Only", value: 1, details: "Preview" }]}
+      comparison="By state"
+      scope="All"
+      unit="visits"
+      visitKey="test-visits"
+    />,
+  );
+  expect(screen.getByText("0")).toBeVisible();
+  expect(screen.queryByText("Missing")).toBeNull();
+  expect(screen.queryByText("Preview")).toBeNull();
+  expect(screen.queryByText("By state")).toBeNull();
+});
+
+test("applying a preview keeps search and sort and resets paging", async () => {
+  const { default: ApplyDirectoryFilter } =
+    await import("@/components/directory/ApplyDirectoryFilter");
+  window.history.replaceState(null, "", "/shaolin?q=lost&sort=oldest&page=4");
+  render(
+    <ApplyDirectoryFilter
+      field="alterEgo"
+      value="cardattack"
+      label="Show cardattack"
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Show cardattack" }));
+  expect(location.search).toBe("?q=lost&sort=oldest&alterEgo=cardattack");
 });
