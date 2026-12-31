@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/122_xp_build_save_v1.sql",
+  "canonicalSha256": "83588661e7561efe62b825dc5869ebf5415cb650a458118071c13f23771e35fd",
+  "assertionsPath": "db/operations/122_assertions.sql",
+  "assertionsSha256": "04e478f590046e4d5c8a3ac8b98df6369bc7908c6ef185fb4e911d74c14fb846",
+  "ledgerPath": "db/operations/122_record_applied.sql",
+  "ledgerSha256": "2d76b0f10f4ea5612b76c475a6fd51f56717e2e3279038fa1e0c708abcfb105e",
+  "mode": "record-after-success"
+}

@@ -143,3 +143,10 @@ test("postal drafts use the original visit date and omit correspondence", () => 
   assert.throws(() => sectionFor({ ...office, tracking: "private" }, date));
   assert.doesNotMatch(sectionFor(office, row.on), /uspsDate/);
 });
+test("same-day Bricks uses the public number without a date override", () => {
+  const item = { ...row, collection: "bricks", key: "21266", on: date };
+  const mdx = sectionFor(item, date);
+  assert.match(mdx, /bricks="21266"/);
+  assert.doesNotMatch(mdx, /bricksDate/);
+  assert.deepEqual(experienceFindings(source + mdx, [item]), []);
+});

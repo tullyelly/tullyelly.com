@@ -1,3 +1,4 @@
+import { buildCapture } from "../scripts/automation/build-capture";
 import { playCapture } from "../scripts/automation/play";
 import { postalCapture } from "../scripts/automation/postal";
 import { antiqueCapture } from "../scripts/automation/antique";
@@ -11,6 +12,11 @@ import type { ProtectedContext } from "../scripts/automation/engine";
 const on = "2026-05-14",
   subject = randomUUID();
 const examples = [
+  [
+    buildCapture,
+    "build",
+    { subject, on, legoId: "21266", bags: "1", status: "in-progress" },
+  ],
   [playCapture, "play", { subject, on, action: "session", stop: 1 }],
   [
     postalCapture,
@@ -87,6 +93,7 @@ for (const [adapter, key, input] of examples) {
             (key === "meal" ||
             key === "antique" ||
             key === "postal" ||
+            key === "build" ||
             key === "play"
               ? "experience."
               : "card.") +

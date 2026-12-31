@@ -8,6 +8,26 @@ export const lot = z.strictObject({ key: note, quantity: count.optional() });
 export const dated = { on: z.iso.date(), subject: z.uuid(), stop: count };
 
 const statements = {
+  "experience.build.save.v1": {
+    save: "SELECT dojo.xp_build_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
+    read: `SELECT r.response AS receipt,r.digest=sha256(convert_to(p::text,'UTF8')) AND EXISTS (
+ SELECT FROM dojo.xp_build_change c JOIN dojo.xp_build b USING(event) JOIN dojo.xp_kit k USING(subject)
+ WHERE c.request_id=r.request_id AND b.event=(r.response->>'id')::uuid AND b.subject=(p->>'subject')::uuid
+ AND b.day=(p->>'on')::date AND k.lego_id=p->>'legoId' AND k.subset='lego'
+ AND c.revision=coalesce((p#>>'{replace,revision}')::integer,0)+1 AND c.status=p->>'status'
+ AND c.previous_bags IS NOT DISTINCT FROM (p#>>'{replace,expectedBags}') AND c.bags=p->>'bags'
+ AND (b.bags=c.bags OR EXISTS(SELECT FROM dojo.xp_build_change n WHERE n.event=b.event AND n.revision>c.revision))
+ AND NOT EXISTS(SELECT value FROM jsonb_array_elements_text(p->'participants') EXCEPT SELECT label FROM dojo.xp_build_participant WHERE event=b.event)
+ AND NOT EXISTS(SELECT value FROM jsonb_array_elements_text(p->'images') EXCEPT SELECT path FROM dojo.xp_build_image WHERE event=b.event)
+ AND NOT EXISTS(SELECT value FROM jsonb_array_elements_text(p->'themes') EXCEPT SELECT theme FROM dojo.xp_kit_theme WHERE subject=b.subject)
+ AND CASE WHEN p ? 'review' THEN EXISTS (
+ SELECT FROM dojo.xp_opinion o JOIN dojo.xp_revision v ON v.opinion=o.id
+ WHERE o.id=c.opinion AND o.event=b.event AND v.revision=1
+ AND v.score IS NOT DISTINCT FROM (p#>>'{review,score}')::numeric AND v.verdict IS NOT DISTINCT FROM (p#>>'{review,verdict}')
+ AND (SELECT jsonb_object_agg(a.code,a.value) FROM dojo.xp_answer a WHERE a.opinion=o.id AND a.revision=1)
+ IS NOT DISTINCT FROM nullif(p#>'{review,answers}','{}'::jsonb)) ELSE c.opinion IS NULL END
+ ) AS verified FROM (SELECT $1::uuid request_id,$2::jsonb p) input LEFT JOIN dojo.xp_build_receipt r USING(request_id)`,
+  },
   "experience.play.save.v1": {
     save: "SELECT dojo.xp_play_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
     read: `SELECT r.response AS receipt,r.digest=sha256(convert_to(p::text,'UTF8')) AND
