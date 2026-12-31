@@ -193,7 +193,7 @@ export function claim(command, input) {
       )
         throw Error("Preserve unmerged or dirty work");
       renameSync(join(directory(), file), join(directory(), "jira-finished"));
-      return;
+      return null;
     }
     if (fresh) {
       if (tip !== null) throw Error("Branch exists");

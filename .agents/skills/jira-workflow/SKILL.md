@@ -26,6 +26,14 @@ waits and closed parents alone. Read back every write, including uncertain
 results. Keep Plan, preview, investigation, status and read-only Resume free
 of writes. Use the same policy through live connectors or checkout tooling.
 
+On authorized Execute, Resume and PR delivery, use
+[review reconciliation](../../../docs/jira-workflow.md#review-completion-and-recovery).
+Generate the Jira review section from verified private scope. After App
+creation, update or promotion, verify live identity, head, ready state and
+mapping. Move only completed children to Done, subtasks first. Preserve
+drafts, owner tasks and manual decisions. Reconcile missed writes, rework
+and replacements from history and receipts. Never close an epic.
+
 Automatically start each independent review in a new linked worktree at
 verified main. Use the owning guide's claim commands before editing. Multiple
 reviews may share an epic. Resume only a verified owned continuation, including

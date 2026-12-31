@@ -40,7 +40,7 @@ function handoff(key, details, acceptance) {
 }
 
 function decide(issue, event, actor, details) {
-  const { key, status, comments, managedBlock, resolved, manual } = issue;
+  const { key, status, managedBlock, resolved, manual } = issue;
   if (issue.closed || manual) return null;
   const blocking = event === "james" || event === "acceptance";
   if (!["To Do", "In Progress", "BLOCKED"].includes(status))
@@ -51,23 +51,31 @@ function decide(issue, event, actor, details) {
   )
     return null;
   if (blocking) {
-    const body = handoff(key, details, event === "acceptance");
-    const matches = comments.filter((c) =>
-      c.body.startsWith("[WU handoff " + key + "]"),
-    );
-    const [existing] = matches;
-    if (
-      matches.length > 1 ||
-      (existing &&
-        (!existing.id ||
-          existing.author !== actor ||
-          existing.verified !== true))
-    )
-      throw Error("Reconcile existing handoff on " + key);
-    if (existing?.body !== body)
-      return { kind: "comment", key, body, commentId: existing?.id ?? null };
+    return blockForJames(issue, actor, details, event === "acceptance");
   } else if (status === "BLOCKED" && resolved !== true) return null;
-  const destination = blocking ? "BLOCKED" : "In Progress";
+  return transition(issue, "In Progress");
+}
+
+export function blockForJames(issue, actor, details, acceptance = false) {
+  const { key, comments } = issue;
+  const body = handoff(key, details, acceptance);
+  const matches = comments.filter((c) =>
+    c.body.startsWith("[WU handoff " + key + "]"),
+  );
+  const [existing] = matches;
+  if (
+    matches.length > 1 ||
+    (existing &&
+      (!existing.id || existing.author !== actor || existing.verified !== true))
+  )
+    throw Error("Reconcile existing handoff on " + key);
+  if (existing?.body !== body)
+    return { kind: "comment", key, body, commentId: existing?.id ?? null };
+  return transition(issue, "BLOCKED");
+}
+
+export function transition(issue, destination) {
+  const { key, status } = issue;
   if (status === destination) return null;
   const routes = issue.transitions.filter((t) => t.to === destination);
   if (
@@ -78,10 +86,15 @@ function decide(issue, event, actor, details) {
   return { kind: "transition", key, destination, id: routes[0].id ?? null };
 }
 
-function checkReceipt(action, issue, actor) {
+export function checkReceipt(
+  action,
+  issue,
+  actor,
+  allowed = ["In Progress", "BLOCKED"],
+) {
   if (
     action.kind === "transition" &&
-    ["In Progress", "BLOCKED"].includes(action.destination) &&
+    allowed.includes(action.destination) &&
     issue.status === action.destination
   )
     return;

@@ -43,3 +43,23 @@ none of these examples substitutes for that check.
   James as reviewer cannot repair ownership. Prepare and verify App access before
   closing it, then create a replacement for the same branch/SHA through the App
   helper. Verify its author and rerun normal hosted checks before approval.
+
+## Ready review examples
+
+Use [review reconciliation](jira-workflow.md#review-completion-and-recovery).
+These historical examples are fixtures only.
+
+- In [#815](https://github.com/tullyelly/tullyelly.com/pull/815), assess
+  WU-1668 through WU-1673 separately against search scope, commits and tests.
+  If all six are verified ready, complete those six. WU-1667 remains with
+  James. After a timeout on the third transition read it back and continue
+  only the missing work.
+- In [#817](https://github.com/tullyelly/tullyelly.com/pull/817), a verified
+  search change can complete WU-1668. Classify WU-1422 as Partial or blocked
+  while its physical row remains outstanding. Removing the Chronicle marker
+  cannot finish that task. WU-1419 is Reference only.
+- Updating an existing draft with a ready request still requires a live
+  non-draft readback. On promotion, compare the exact head and mapping again.
+  If an abandoned review has an equivalent merged replacement, preserve Done.
+  If only one child requires new implementation, update its mapping and
+  reopen only that verified automated completion.

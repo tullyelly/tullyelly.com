@@ -57,6 +57,14 @@ After creation, verify the returned PR author is the expected App bot, differs
 from the approver, and has the intended base, branch and exact SHA before
 reporting it ready for approval.
 
+On authorized Execute, Resume and PR delivery, use
+[review reconciliation](../../../docs/jira-workflow.md#review-completion-and-recovery).
+Generate the Jira review section from verified private scope. After App
+creation, update or promotion, verify live identity, head, ready state and
+mapping. Move only completed children to Done, subtasks first. Preserve
+drafts, owner tasks and manual decisions. Reconcile missed writes, rework
+and replacements from history and receipts. Never close an epic.
+
 If a human-owned PR was created by mistake, its author cannot be changed. Preserve
 the branch/commits, record its URL and review/check context, and prepare a
 replacement through the App helper. The helper rejects an existing human-owned
