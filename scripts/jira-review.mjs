@@ -118,6 +118,33 @@ function replaced(issue) {
   return false;
 }
 
+// Jira Cloud can append Markdown reference definitions to an App-owned body.
+// Match only this project's generated links for keys in the private selection.
+function matchesSection(body, section, rows) {
+  if (typeof body !== "string" || body.split("## Jira review at ").length !== 2)
+    return false;
+  const normalized = "\n" + body.replaceAll("\r\n", "\n").trimEnd();
+  const marker = "\n" + section;
+  const start = normalized.indexOf(marker);
+  if (start < 0) return false;
+  const suffix = normalized.slice(start + marker.length);
+  if (!suffix) return true;
+  const keys = new Set(rows.map((row) => row.key));
+  return (
+    suffix.startsWith("\n\n") &&
+    suffix
+      .slice(2)
+      .split(/\n+/)
+      .every((line) => {
+        const match =
+          /^\[(WU-\d+)\]: https:\/\/tullyelly\.atlassian\.net\/browse\/\1\?atlOrigin=[a-zA-Z0-9_-]+=*$/.exec(
+            line,
+          );
+        return match && keys.delete(match[1]);
+      })
+  );
+}
+
 function verifyReview(plan, claim, diff, pr, bot) {
   const section = reviewSection(plan, claim, diff);
   if (
@@ -134,11 +161,7 @@ function verifyReview(plan, claim, diff, pr, bot) {
     pr.baseSha !== plan.base ||
     !isDeepStrictEqual([...pr.files].sort(), [...diff.files].sort()) ||
     !isDeepStrictEqual([...pr.commits].sort(), [...diff.commits].sort()) ||
-    typeof pr.body !== "string" ||
-    pr.body.split("## Jira review at ").length !== 2 ||
-    !("\n" + pr.body.replaceAll("\r\n", "\n").trimEnd()).endsWith(
-      "\n" + section,
-    )
+    !matchesSection(pr.body, section, plan.rows)
   )
     throw Error(
       "Reconcile live PR identity, revisions, diff and exact mapping",

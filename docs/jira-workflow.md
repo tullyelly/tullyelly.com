@@ -290,7 +290,9 @@ credentials in evidence. No service, new token or scheduling access is needed.
   a short scope. Completed rows also require commit (full SHA), files (review
   paths changed by that commit) and evidence. Use the group names above.
   The helper checks the claimed scope, local HEAD, commit range and diff.
-  Append its output once at the end of the reviewed App body.
+  Append its output once at the end of the reviewed App body. Jira Cloud
+  may append its own atlOrigin link definitions for listed keys. Verify the
+  exact section and reject any other suffix.
 - Run `node scripts/jira-workflow.mjs review-step FILE` with the verified
   non-secret RELEASE_APP_SLUG and JIRA_OWNER. Retain plan and supply mode
   (deliver, execute or resume), authorized, actor, owner and two independently

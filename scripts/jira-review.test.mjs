@@ -316,3 +316,21 @@ test("real review files must belong to their mapped commit, not just the same PR
     rmSync(cwd, { recursive: true, force: true });
   }
 });
+
+test("Jira Cloud link definitions after the exact section are metadata only", () => {
+  const f = fixture();
+  const footer =
+    "\n\n[WU-1668]: https://tullyelly.atlassian.net/browse/WU-1668?atlOrigin=example";
+  f.pr.body = "Review\n\n" + f.section() + footer;
+  assert.equal(f.step().destination, "Done");
+  for (const suffix of [
+    footer + "\n- WU-99",
+    footer.replace("tullyelly.", "other."),
+    footer.replace("/WU-1668", "/WU-99"),
+    footer.replaceAll("WU-1668", "WU-99"),
+    footer + footer,
+  ]) {
+    f.pr.body = f.section() + suffix;
+    assert.throws(() => f.step(), /Reconcile/);
+  }
+});
