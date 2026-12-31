@@ -12,6 +12,7 @@ const pageDescription =
   "Sign in with Google to access tullyelly projects, admin tools, and protected routes.";
 
 export const metadata = {
+  robots: { index: false, follow: false },
   title: pageTitle,
   description: pageDescription,
   alternates: { canonical: canonicalUrl("login") },

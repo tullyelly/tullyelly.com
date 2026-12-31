@@ -50,7 +50,7 @@ describe("set collector route pages", () => {
       "Set Collector | cardattack vault",
     );
     expect(setCollectorLandingMetadata.alternates?.canonical).toBe(
-      "https://tullyelly.com/cardattack/set-collector",
+      "https://www.tullyelly.com/cardattack/set-collector",
     );
     expect(setCollectorLandingMetadata.openGraph?.url).toBe(
       "/cardattack/set-collector",
@@ -138,7 +138,7 @@ describe("set collector route pages", () => {
       "1991 Upper Deck 1991-92 Upper Deck. Set size: 500 cards. 456 of 500 cards; 91.2% complete. Latest snapshot: 2026-04-10.",
     );
     expect(metadata.alternates?.canonical).toBe(
-      "https://tullyelly.com/cardattack/set-collector/1991-92-upper-deck",
+      "https://www.tullyelly.com/cardattack/set-collector/1991-92-upper-deck",
     );
     expect(metadata.openGraph?.url).toBe(
       "/cardattack/set-collector/1991-92-upper-deck",

@@ -20,7 +20,7 @@ it("uses canonical identities and authored names without browse parameters", asy
   });
   expect(metadata.title).toContain("Authored Artist");
   expect(metadata.alternates?.canonical).toBe(
-    "https://tullyelly.com/theabbott/homies/canonical",
+    "https://www.tullyelly.com/theabbott/homies/canonical",
   );
 });
 it("preserves authored family previews without needing an identity lookup", async () => {
@@ -41,7 +41,7 @@ it("preserves authored family previews without needing an identity lookup", asyn
   expect(metadata.title).toBe("Bonnibel's story");
   expect(metadata.openGraph?.images).toEqual(["/family.webp"]);
   expect(metadata.alternates?.canonical).toBe(
-    "https://tullyelly.com/unclejimmy/fam/bonnibel",
+    "https://www.tullyelly.com/unclejimmy/fam/bonnibel",
   );
   expect(readIdentity).not.toHaveBeenCalled();
 });

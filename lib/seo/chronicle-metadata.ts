@@ -1,3 +1,4 @@
+import { authoredCanonical } from "./url";
 import type { Metadata } from "next";
 
 import { SHARED_OPEN_GRAPH_FIELDS, SHARED_TWITTER_FIELDS } from "./constants";
@@ -16,7 +17,9 @@ export function buildChronicleMetadata({
   return {
     title,
     description: summary,
-    alternates: { canonical },
+    alternates: canonical
+      ? { canonical: authoredCanonical(canonical) }
+      : undefined,
     openGraph: {
       ...SHARED_OPEN_GRAPH_FIELDS,
       title,

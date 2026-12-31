@@ -4,7 +4,7 @@ import {
   SHARED_TWITTER_FIELDS,
   SITE_NAME,
 } from "./constants";
-import { clampDescription } from "./url";
+import { authoredCanonical, clampDescription } from "./url";
 import type { SeoInput, PageFrontmatter } from "./types";
 
 /** Build metadata with the site-wide preview image unless a route supplies one. */
@@ -25,7 +25,9 @@ export function buildMetadata(input: SeoInput): Metadata {
   const metadata: Metadata = {
     title,
     description: desc,
-    alternates: canonical ? { canonical } : undefined,
+    alternates: canonical
+      ? { canonical: authoredCanonical(canonical) }
+      : undefined,
     openGraph: {
       ...SHARED_OPEN_GRAPH_FIELDS,
       title,

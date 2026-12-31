@@ -18,6 +18,7 @@ import ShareButton from "@/components/share/ShareButton";
 import { SectionDivider } from "@/components/SectionDivider";
 import { fmtDate } from "@/lib/datetime";
 import { getTagMetadataBatch } from "@/lib/tags-server";
+import { chronicleUrl } from "@/lib/seo/url";
 import { buildChronicleMetadata } from "@/lib/seo/chronicle-metadata";
 
 type Params = { slug: string };
@@ -36,11 +37,11 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const post = allPosts.find((p) => p.slug === slug && !p.draft);
-  if (!post) return {};
+  if (!post) return { robots: { index: false, follow: false } };
   return buildChronicleMetadata({
     title: post.title,
     summary: post.summary,
-    canonical: post.canonical ?? undefined,
+    canonical: post.canonical || chronicleUrl(post.slug) || undefined,
   });
 }
 

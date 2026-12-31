@@ -1,59 +1,85 @@
-import { getPublishedPosts } from "@/lib/blog";
 import type { MetadataRoute } from "next";
+import { getPublishedPosts } from "@/lib/blog";
+import { isNextBuild } from "@/lib/env";
+import { PERSONA_RELEASE_FEEDS } from "@/lib/persona-release-feeds";
 import { getScrollsPage } from "@/lib/scrolls";
+import { authoredCanonical, canonicalFor, chronicleUrl } from "@/lib/seo/url";
 
-const baseUrl = "https://tullyelly.com";
+// Scrolls are request-time data. Never bake an empty directory into the build.
+export const dynamic = "force-dynamic";
 
-async function fetchScrollEntries() {
-  const pageSize = 200;
+const entrances = [
+  "/",
+  "/credits",
+  "/stats",
+  "/shaolin",
+  "/shaolin/tags",
+  ...Object.values(PERSONA_RELEASE_FEEDS).flatMap(({ baseRoute }) => [
+    baseRoute,
+    `${baseRoute}/releases`,
+  ]),
+  "/mark2/shaolin-scrolls",
+  "/cardattack/homies",
+  "/cardattack/clans",
+  "/cardattack/categories",
+  "/cardattack/tcdb-trades",
+  "/cardattack/tcdb-trade-partners",
+  "/cardattack/hof",
+  "/cardattack/set-collector",
+  "/cardattack/lcs",
+  "/cardattack/usps",
+  "/theabbott/crates",
+  "/theabbott/homies",
+  "/theabbott/clans",
+  "/theabbott/heels-have-eyes",
+  "/theabbott/roadwork-rappin",
+  "/tullyelly/ruins",
+  "/unclejimmy/fam",
+  "/unclejimmy/squads",
+  "/unclejimmy/squad",
+  "/unclejimmy/squad/volleyball",
+  "/unclejimmy/bricks",
+  "/unclejimmy/call-a-save-point",
+  "/unclejimmy/golden-age",
+  "/unclejimmy/table-schema",
+  "/unclejimmy/cute-stamps",
+  "/unclejimmy/hug-ball",
+  "/unclejimmy/lost",
+];
+
+async function addScrolls(urls: Set<string>) {
   let offset = 0;
-  let total = Number.MAX_SAFE_INTEGER;
-  const entries: MetadataRoute.Sitemap = [];
-
   try {
-    while (offset < total) {
+    for (;;) {
       const { items, page } = await getScrollsPage({
-        limit: pageSize,
+        limit: 200,
         offset,
         sort: "semver:desc",
       });
-      total = page.total;
       if (!items.length) break;
-
-      for (const item of items) {
-        entries.push({
-          url: `${baseUrl}/mark2/shaolin-scrolls/${item.id}`,
-          lastModified: item.release_date
-            ? new Date(item.release_date)
-            : undefined,
-        });
+      for (const { id, status } of items) {
+        // The public detail view also serves in-progress and archived releases.
+        if (
+          /^[1-9]\d*$/.test(id) &&
+          ["planned", "released", "archived"].includes(status)
+        )
+          urls.add(canonicalFor(`/mark2/shaolin-scrolls/${id}`));
       }
-
       offset += items.length;
-      if (items.length < pageSize) break;
+      if (offset >= page.total) break;
     }
   } catch {
-    return [];
+    console.warn("[sitemap] Scrolls unavailable at offset", offset);
   }
-
-  return entries;
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
-  const scrollEntries = await fetchScrollEntries();
-
-  return [
-    { url: baseUrl, lastModified: now },
-    { url: `${baseUrl}/mark2/shaolin-scrolls`, lastModified: now },
-    ...scrollEntries,
-    { url: `${baseUrl}/shaolin`, lastModified: now },
-    ...getPublishedPosts().map((post) => ({
-      url: `${baseUrl}/shaolin/${post.slug}`,
-      lastModified: new Date(post.date),
-    })),
-    { url: `${baseUrl}/theabbott/heels-have-eyes`, lastModified: now },
-    { url: `${baseUrl}/theabbott/roadwork-rappin`, lastModified: now },
-    { url: `${baseUrl}/tullyelly/ruins`, lastModified: now },
-  ];
+  const urls = new Set(entrances.map(canonicalFor));
+  for (const post of getPublishedPosts()) {
+    const url = chronicleUrl(post.slug);
+    if (url && (!post.canonical || authoredCanonical(post.canonical) === url))
+      urls.add(url);
+  }
+  if (!isNextBuild()) await addScrolls(urls);
+  return Array.from(urls, (url) => ({ url }));
 }
