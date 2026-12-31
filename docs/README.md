@@ -46,7 +46,7 @@ gate, exact release binding and recovery procedure.
 [Credential maintenance](credential-maintenance.md) owns the separate protected
 password replacement path; it does not execute analytics migrations.
 
-The [Jira workflow](jira-workflow.md) owns shared daily epic branches and commit
+The [Jira workflow](jira-workflow.md) owns isolated review branches and commit
 attribution. [Manual migrations](manual-migrations.md) owns new DataGrip packages
 and the [handoff template](templates/manual-migration-handoff.md).
 

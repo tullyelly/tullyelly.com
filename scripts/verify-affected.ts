@@ -16,7 +16,7 @@ function selection(baseline: string) {
   const { paths, affected, changed } = publicationImpact(baseline, target);
   for (const path of paths) {
     if (
-      !/^(?:content\/chronicles\/[a-z0-9-]+\.mdx|lib\/images\/optimus-(?:remote|images-manifest)\.json|public\/images\/optimus\/.+\.(?:webp|png|jpe?g|gif)|\.jira\/active-epic\.json)$/.test(
+      !/^(?:content\/chronicles\/[a-z0-9-]+\.mdx|lib\/images\/optimus-(?:remote|images-manifest)\.json|public\/images\/optimus\/.+\.(?:webp|png|jpe?g|gif))$/.test(
         path,
       )
     )

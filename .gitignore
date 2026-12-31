@@ -70,3 +70,4 @@ build/
 .contentlayer/
 .turbo/
 .env*
+/.jira/active-epic.json

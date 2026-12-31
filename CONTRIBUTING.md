@@ -2,8 +2,8 @@
 
 1. Inspect the current checkout and [AGENTS.md](AGENTS.md), then follow the
    relevant contracts in the [docs index](docs/README.md).
-2. Follow [the Jira workflow](docs/jira-workflow.md): reuse one shared daily
-   epic branch, including James's supplied-key Chronicles. Attribute commits to
+2. Follow [the Jira workflow](docs/jira-workflow.md): claim one linked worktree
+   per review, including supplied-key Chronicles. Attribute commits to
    their actual child items and preserve unrelated changes.
 3. Update the owning docs alongside changes to behavior or tooling.
 4. Follow the selected profile and extras in [validation](docs/validation.md#choose-checks). Record incomplete checks and prerequisites.

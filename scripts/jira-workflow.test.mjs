@@ -1,227 +1,185 @@
+import { promisify } from "node:util";
 import { test } from "@jest/globals";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { execFileSync } from "node:child_process";
-import { validate, chicagoDay, selectBranch } from "./jira-workflow.mjs";
-const active = {
-  epic: "WU-1260",
-  branch: "epic/WU-1260-tags",
-  day: "2026-11-15",
-  timezone: "America/Chicago",
-};
-const context = {
-  ...active,
-  verifiedAt: "2026-11-15T18:00:00Z",
-  items: [{ key: "WU-1271", parent: "WU-1260", kind: "work" }],
-};
-const base = {
-  active,
-  context,
-  branch: active.branch,
-  day: active.day,
-  message: "[WU-1271] Workflow",
-  paths: ["scripts/tool.mjs"],
-};
-test("child changes retain branch and require matching attribution", () => {
-  assert.deepEqual(validate(base), ["WU-1271"]);
-  const next = {
-    ...context,
-    items: [{ key: "WU-1270", parent: active.epic, kind: "work" }],
-  };
-  assert.deepEqual(
-    validate({
-      ...base,
-      context: next,
-      message: "[WU-1270] Migration workflow",
-    }),
-    ["WU-1270"],
-  );
-  assert.throws(() => validate({ ...base, context: next }), /keys/);
+import { execFile, execFileSync } from "node:child_process";
+import { validate, chicagoDay } from "./jira-workflow.mjs";
+
+const item = (key, kind = "work") => ({
+  key,
+  kind,
+  parent: "WU-10",
+  epic: "WU-10",
 });
-test("stale day, conflicting branch, invalid/missing key and unknown context fail", () => {
-  for (const update of [
-    { day: "2026-11-16" },
-    { branch: "personal" },
-    { message: "No issue" },
-    { context: { ...context, verifiedAt: null } },
-    { context: { ...context, branch: "other" } },
-  ])
-    assert.throws(() => validate({ ...base, ...update }));
-  assert.equal(chicagoDay(new Date("2026-11-16T02:00:00Z")), "2026-11-15");
-});
-test("cross-epic content exception is limited to content; combined commits map each key", () => {
-  const content = {
-    ...context,
-    items: [{ key: "WU-932", parent: "WU-900", kind: "content" }],
+const bricks = item("WU-11"),
+  other = item("WU-12"),
+  story = {
+    ...item("WU-13", "content"),
+    type: "subtask",
+    parent: "WU-99",
+    epic: "WU-98",
   };
-  assert.deepEqual(
+test("exact scope, ancestry, day and content paths", () => {
+  const check = (
+    items,
+    message,
+    path = "script",
+    verifiedAt = new Date().toISOString(),
+  ) =>
     validate({
-      ...base,
-      context: content,
-      message: "[WU-932] Chronicle",
-      paths: ["content/chronicles/example.mdx"],
-    }),
-    ["WU-932"],
-  );
+      branch: "feature/a",
+      context: { items, verifiedAt, branch: "feature/a" },
+      message,
+      paths: [path],
+      day: chicagoDay(),
+    });
+  check([story], "[WU-13] Chronicle", "content/chronicles/a.mdx");
   assert.throws(
-    () =>
-      validate({ ...base, context: content, message: "[WU-932] Chronicle" }),
+    () => check([story], "[WU-13] Chronicle", "content/chronicles/a.mdx.js"),
     /non-content/,
   );
-  const multi = {
-    ...context,
-    items: [
-      ...context.items,
-      { key: "WU-1270", parent: active.epic, kind: "work" },
-    ],
-  };
-  assert.throws(
-    () =>
-      validate({
-        ...base,
-        context: multi,
-        message: "[WU-1271] [WU-1270] Both",
-      }),
-    /scope/,
-  );
-  validate({
-    ...base,
-    context: multi,
-    message:
-      "[WU-1271] [WU-1270] Both\n\nWU-1271: attribution\nWU-1270: handoff",
-  });
+  assert.throws(() => check([{ ...story, type: null }], "[WU-13] a"));
+  assert.throws(() => check([bricks], "[WU-12] a"), /keys/);
+  assert.throws(() => check([bricks], "[WU-11] a", "a", "2000-01-01"), /stale/);
+  assert.throws(() => check([bricks, other], "[WU-11] [WU-12] a"), /scope/);
+  check([bricks, other], "[WU-11] [WU-12] a\n\nWU-11: first\nWU-12: second");
 });
-test("temporary git fixture rejects index/head races and recovers session context without network", () => {
-  const dir = mkdtempSync(join(tmpdir(), "jira-workflow-"));
+test("linked claims isolate same-epic reviews and Chronicle drafts across remote movement and merge", async () => {
+  const root = mkdtempSync(join(tmpdir(), "review-"));
   const script = join(process.cwd(), "scripts/jira-workflow.mjs");
-  const git = (...a) =>
-    execFileSync("git", a, { cwd: dir, encoding: "utf8" }).trim();
-  try {
-    git("init", "-b", active.branch);
-    git("config", "user.name", "Fixture");
-    git("config", "user.email", "fixture@example.invalid");
-    writeFileSync(join(dir, "file"), "initial");
-    git("add", "file");
-    git("commit", "-m", "fixture only");
-    mkdirSync(join(dir, ".jira"));
-    const liveActive = { ...active, day: chicagoDay() };
-    writeFileSync(
-      join(dir, ".jira/active-epic.json"),
-      JSON.stringify(liveActive),
-    );
-    const liveContext = { ...context, day: liveActive.day };
-    const head = git("rev-parse", "HEAD");
-    const tree = git("write-tree");
-    writeFileSync(join(dir, "file"), "other stream");
-    git("add", "file");
-    assert.notEqual(git("write-tree"), tree);
-    assert.equal(git("rev-parse", "HEAD"), head);
-    // Two sessions retain independent child attribution on the same branch.
-    writeFileSync(
-      join(dir, ".git", "session-a.json"),
-      JSON.stringify(liveContext),
-    );
-    writeFileSync(
-      join(dir, ".git", "session-b.json"),
-      JSON.stringify({
-        ...liveContext,
-        items: [{ key: "WU-1270", parent: active.epic, kind: "work" }],
-      }),
-    );
-    assert.throws(() =>
-      execFileSync("node", [script, "commit", head, tree, base.message], {
-        cwd: dir,
-        env: {
-          ...process.env,
-          JIRA_CONTEXT_FILE: join(dir, ".git/session-a.json"),
-        },
-        stdio: "pipe",
-      }),
-    );
-    assert.equal(git("rev-parse", "HEAD"), head);
-    const nextTree = git("write-tree");
-    execFileSync("node", [script, "commit", head, nextTree, base.message], {
-      cwd: dir,
-      env: {
-        ...process.env,
-        JIRA_CONTEXT_FILE: join(dir, ".git/session-a.json"),
-      },
+  let owner = "session";
+  const run = (cwd, cmd, ...args) =>
+    execFileSync(cmd, args, {
+      cwd,
+      encoding: "utf8",
+      env: { ...process.env, JIRA_OWNER: owner },
       stdio: "pipe",
-    });
-    assert.equal(git("log", "-1", "--format=%s"), base.message);
-    assert.notEqual(git("rev-parse", "HEAD"), head);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test("branch discovery deduplicates local/remote refs, retains legacy names and stops on ambiguous or stale selection", () => {
-  const c = {
-    epic: active.epic,
-    day: active.day,
-    open: true,
-    merged: false,
-    branch: "existing-shared-name",
-  };
-  assert.equal(selectBranch([c, c], active), c.branch);
-  assert.equal(selectBranch([], active), null);
-  assert.throws(
-    () => selectBranch([c, { ...c, branch: "another" }], active),
-    /Multiple/,
-  );
-  for (const update of [
-    { day: "2026-11-14" },
-    { open: false },
-    { merged: true },
-  ])
-    assert.throws(() => selectBranch([{ ...c, ...update }], active), /stale/);
-});
-
-test("explicit outside-epic authorization preserves the real parent and binds to branch and day", () => {
-  const item = { key: "WU-1272", parent: "WU-1251", kind: "work" };
-  const state = {
-    ...base,
-    message: "[WU-1272] Audit",
-    context: { ...context, items: [item] },
-  };
-  assert.throws(() => validate(state), /does not belong/);
-  const branchException = {
-    epic: active.epic,
-    branch: active.branch,
-    authorizedAt: "2026-11-15T20:45:00Z",
-    reason: "Keep current branch as exception",
-  };
-  const approved = {
-    ...state,
-    context: { ...context, items: [{ ...item, branchException }] },
-  };
-  assert.deepEqual(validate(approved), ["WU-1272"]);
-  assert.equal(approved.context.items[0].parent, "WU-1251");
-  for (const update of [
-    { epic: "WU-1245" },
-    { branch: "other" },
-    { authorizedAt: "2026-11-14T20:45:00Z" },
-    { authorizedAt: "invalid" },
-    { reason: " " },
-  ]) {
-    assert.throws(
-      () =>
-        validate({
-          ...state,
-          context: {
-            ...context,
-            items: [
-              { ...item, branchException: { ...branchException, ...update } },
-            ],
-          },
+    }).trim();
+  const git = (cwd, ...args) => run(cwd, "git", ...args);
+  const repo = join(root, "repo"),
+    origin = join(root, "remote");
+  try {
+    git(root, "init", "--bare", "-b", "main", origin);
+    git(root, "init", "-b", "main", repo);
+    git(repo, "config", "user.name", "Fixture");
+    git(repo, "config", "user.email", "test@example.org");
+    git(repo, "remote", "add", "origin", origin);
+    git(repo, "commit", "--allow-empty", "-m", "base");
+    git(repo, "push", "origin", "main");
+    writeFileSync(join(repo, "draft"), "untouched");
+    git(repo, "add", "draft");
+    const index = git(repo, "write-tree");
+    const claim = (cwd, command, selected, extra = {}) => {
+      const input = join(root, "input");
+      writeFileSync(
+        input,
+        JSON.stringify({
+          items: [selected],
+          verifiedAt: new Date().toISOString(),
+          main: git(repo, "rev-parse", "origin/main"),
+          tip: null,
+          head: git(cwd, "rev-parse", "HEAD"),
+          branch: git(cwd, "branch", "--show-current"),
+          merged: false,
+          ...extra,
         }),
-      /does not belong/,
+      );
+      return run(cwd, "node", script, command, input);
+    };
+    const start = (i) => JSON.parse(claim(repo, "start", i));
+    const raceFile = join(root, "race.json");
+    writeFileSync(
+      raceFile,
+      JSON.stringify({
+        items: [item("WU-14")],
+        verifiedAt: new Date().toISOString(),
+        main: git(repo, "rev-parse", "HEAD"),
+        tip: null,
+      }),
     );
+    const results = await Promise.allSettled(
+      ["one", "two"].map((id) =>
+        promisify(execFile)("node", [script, "start", raceFile], {
+          cwd: repo,
+          env: { ...process.env, JIRA_OWNER: id },
+        }),
+      ),
+    );
+    assert.equal(results.filter((r) => r.status === "fulfilled").length, 1);
+    assert.match(
+      results.find((r) => r.status === "rejected").reason.message,
+      /EEXIST|already claimed/,
+    );
+    const a = start(bricks);
+    owner = "second";
+    assert.throws(() => claim(a.checkout, "resume", bricks), /owner/);
+    assert.throws(() => claim(a.checkout, "adopt", other), /claimed/);
+    assert.throws(() => start(bricks), /already claimed/);
+    const b = start(other),
+      c = start(story);
+    owner = "session";
+    for (const [review, i, path] of [
+      [a, bricks, "bricks"],
+      [b, other, "tool"],
+      [c, story, "content/chronicles/a.mdx"],
+    ]) {
+      const d = review.checkout;
+      owner = review === a ? "session" : "second";
+      run(d, "mkdir", "-p", "content/chronicles");
+      writeFileSync(join(d, path), "work");
+      git(d, "add", path);
+      const head = git(d, "rev-parse", "HEAD"),
+        tree = git(d, "write-tree");
+      const commit = (h, t) =>
+        run(d, "node", script, "commit", h, t, "[" + i.key + "] work");
+      assert.throws(() => commit(head, "bad"), /advanced/);
+      assert.throws(() => commit("bad", tree), /advanced/);
+      commit(head, tree);
+      assert.equal(git(d, "diff", "--name-only", "origin/main...HEAD"), path);
+      git(d, "push", "origin", "HEAD");
+    }
+    assert.equal(index, git(repo, "write-tree"));
+    assert.equal(readFileSync(join(repo, "draft"), "utf8"), "untouched");
+    owner = "session";
+    const d = a.checkout,
+      tip = git(d, "rev-parse", "HEAD");
+    assert.throws(() => claim(d, "resume", bricks), /remote/);
+    claim(d, "resume", bricks, { tip });
+    git(d, "push", "origin", "HEAD:main");
+    git(repo, "fetch", "origin");
+    assert.throws(() => claim(d, "resume", bricks, { tip }), /Reconcile/);
+    claim(d, "finish", bricks, { tip, mergedHead: tip });
+    assert.throws(() => claim(d, "adopt", bricks, { tip }), /Merged/);
+    const fresh = start(bricks);
+    assert.notEqual(fresh.branch, a.branch);
+    assert.equal(git(fresh.checkout, "rev-parse", "HEAD"), tip);
+    const next = fresh.checkout;
+    writeFileSync(join(next, "bricks"), "new review");
+    git(next, "commit", "-am", "[WU-11] Review edit");
+    const upstream = join(root, "upstream");
+    git(root, "clone", origin, upstream);
+    writeFileSync(join(upstream, "bricks"), "main edit");
+    git(
+      upstream,
+      "-c",
+      "user.name=Fixture",
+      "-c",
+      "user.email=test@example.org",
+      "commit",
+      "-am",
+      "upstream",
+    );
+    git(upstream, "push", "origin", "main");
+    git(next, "fetch", "origin");
+    assert.throws(() => git(next, "rebase", "origin/main"), /conflict/i);
+    const message = join(root, "message");
+    writeFileSync(message, "[WU-11] Review edit");
+    run(next, "node", script, "check", message);
+    owner = "outsider";
+    assert.throws(() => run(next, "node", script, "check", message), /owner/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
-  assert.throws(
-    () => validate({ ...approved, context: { ...context, items: [item] } }),
-    /does not belong/,
-  );
-});
+}, 30000);
