@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/135_stop_experiences.sql",
+  "canonicalSha256": "a69ea691bc52b840f9310ba1f6901be7109c829a3d4dc0f8ccb0ab39db0941ce",
+  "assertionsPath": "db/operations/135_assertions.sql",
+  "assertionsSha256": "215857c9915e3a46ff1a31bb3d57fae5d6da691160e369e883bd2d5b4420c14c",
+  "ledgerPath": "db/operations/135_record_applied.sql",
+  "ledgerSha256": "4537315f04507e8f613caafa92f226c325d7916ea5c0bece0f2f9f5ed4927927",
+  "mode": "record-after-success"
+}

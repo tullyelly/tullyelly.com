@@ -271,3 +271,11 @@ After independent ledger and effect verification, James alone runs `bash deploym
 Both ledger rows matched the [canonical checksum](../db/operations/134_record_applied.json) with applied status and no error. Development recorded 134 at 20:36:48 UTC and production at 20:37:24 UTC. All 26 [effect checks](../db/operations/134_assertions.sql) passed on both branches in read-only projections for the expected DataGrip operator. Development retained both receipts and audits with LCS disabled and USPS enabled. Production retained neither pilot data nor enabled operations. Both groups had zero sessions.
 
 The development diagnostic bundle, installed Node executable, manifest and guard passed checksum verification. James still needs to run the owner diagnostic above to demonstrate denial and replay through the same login. No SQL rerun is needed.
+
+### December 31 | Independent LCS denial verified, 135 prepared
+
+James reported successful development LCS denial and USPS replay through one login. Independent inspection after rollback found one receipt per workflow, two audits, unchanged Three Stars and Menasha facts, zero group sessions and no production pilot records. All 26 effect checks for 134 passed on both branches.
+
+James runs [135](../db/migrations/135_stop_experiences.sql) in DataGrip and only on success [the matching ledger](../db/operations/135_record_applied.sql), development first. Repeat after development validation and production approval. Stop on failure and reconcile before any retry. SQL and PL/pgSQL parsing, offline checksum checks and all 27 read-only precondition projections for the expected operator passed on both targets.
+
+Only the development enrollment switch turns off. Keep the USPS operation approval intact to test the group switch. Production remains disabled. After ledger verification James alone runs `bash deployment/experiences/verify-development.sh` with the updated manifest pin. Require both readiness calls and both direct saves to return the exact disabled error and the diagnostic to roll back. Stop on any other result. Recheck receipts, audits and sessions. The USPS approval could become effective again on group activation. Clear stale approvals before rotation or resumption.
