@@ -150,6 +150,31 @@ describe("ReleaseSection", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("offers copy only with both a public owner and a source anchor", async () => {
+    const { rerender } = render(
+      await ReleaseSection({
+        ...baseProps,
+        publicChroniclePath: "/shaolin/lost",
+      }),
+    );
+    expect(screen.queryByLabelText("Copy section link")).toBeNull();
+    rerender(await ReleaseSection({ ...baseProps, sectionOrdinal: 4 }));
+    expect(screen.queryByLabelText("Copy section link")).toBeNull();
+    rerender(
+      await ReleaseSection({
+        ...baseProps,
+        sectionOrdinal: 4,
+        publicChroniclePath: "/shaolin/lost",
+      }),
+    );
+    expect(
+      screen.getByRole("button", { name: "Copy section link" }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Link to this section" }),
+    ).toHaveAttribute("href", "#release-section-4");
+  });
+
   it("renders a divider when a plain section explicitly requests one", async () => {
     const ui = await ReleaseSection({ ...baseProps, divider: true });
     const { container } = render(ui);

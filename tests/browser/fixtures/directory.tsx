@@ -30,6 +30,7 @@ import TagDirectoryClient from "@/app/shaolin/tags/_components/TagDirectoryClien
 import ArchiveReturnLink from "@/components/directory/ArchiveReturnLink";
 import ScrollsPageClient from "@/app/mark2/shaolin-scrolls/_components/ScrollsPageClient";
 import ScrollActionBar from "@/app/mark2/shaolin-scrolls/_components/ActionBar";
+import ShareButton from "@/components/share/ShareButton";
 import TradeHeader from "@/components/tcdb/TradeHeader";
 import TcdbTradeListClient from "@/app/cardattack/tcdb-trades/_components/TcdbTradeListClient";
 import TcdbTradePartnerListClient from "@/app/cardattack/tcdb-trade-partners/_components/TcdbTradePartnerListClient";
@@ -760,6 +761,11 @@ function ArchivesFixture() {
             <h2>
               {s.persona} {s.trade}
             </h2>
+            <ShareButton
+              title="Copy section link"
+              path={story.url}
+              sectionOrdinal={s.ordinal}
+            />
             {s.trade === "859536" && (
               <>
                 <FolderImageCarousel slides={slides} label="Trade 859536" />

@@ -93,6 +93,7 @@ async function PostContent({ slug }: { slug: string }) {
               sections={(post.passages as Passages | undefined)?.sections}
             />
             <ChronicleMdxRenderer
+              publicChroniclePath={post.url}
               code={post.body.code}
               slug={post.slug}
               postDate={post.date}

@@ -82,6 +82,30 @@ describe("ShareButton", () => {
     expect(screen.getByText("Link copied")).toBeVisible();
   });
 
+  it("recovers a denied section copy without a native share or a false success", async () => {
+    const share = jest.fn();
+    setNavigatorProperty("share", share);
+    setNavigatorProperty("clipboard", {
+      writeText: jest.fn().mockRejectedValue(new Error("Denied")),
+    });
+    render(
+      <ToastProvider>
+        <ShareButton
+          title="Copy section link"
+          path="/shaolin/lost"
+          sectionOrdinal={4}
+        />
+        <Toaster />
+      </ToastProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Copy section link" }));
+    expect(await screen.findByLabelText("Production link")).toHaveValue(
+      "https://www.tullyelly.com/shaolin/lost#release-section-4",
+    );
+    expect(share).not.toHaveBeenCalled();
+    expect(screen.queryByText("Link copied")).toBeNull();
+  });
+
   it("treats cancellation as a normal outcome", async () => {
     const writeText = jest.fn();
     setNavigatorProperty(

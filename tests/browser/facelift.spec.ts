@@ -2320,3 +2320,80 @@ for (const origin of [
     });
   }
 }
+
+for (const origin of [
+  "http://localhost:3000",
+  "https://fixture.vercel.app",
+  "https://www.tullyelly.com",
+]) {
+  test(`copy exact Chronicle passages from ${origin}`, async ({ browser }) => {
+    const sender = await browser.newPage({
+      viewport: { width: 390, height: 760 },
+      hasTouch: true,
+    });
+    const reader = await browser.newPage();
+    try {
+      await sender.addInitScript(() => {
+        Object.defineProperty(navigator, "share", {
+          value: () => {
+            document.body.dataset.native = "unexpected";
+          },
+        });
+        Object.defineProperty(navigator, "clipboard", {
+          value: {
+            writeText: async (url: string) => {
+              document.body.dataset.link = url;
+              document.body.dataset.copies = String(
+                Number(document.body.dataset.copies ?? 0) + 1,
+              );
+            },
+          },
+        });
+      });
+      for (const [slug, ordinal, trade] of [
+        ["lost", 4, "880998"],
+        ["madvillainy", 2, "859536"],
+      ] as const) {
+        const path = "shaolin/" + slug;
+        const id = "#release-section-" + ordinal;
+        await mount(
+          sender,
+          path + "?returnTo=/private#release-section-1",
+          origin,
+        );
+        const section = sender.locator(id);
+        const button = section.getByRole("button", {
+          name: "Copy section link",
+        });
+        await button.focus();
+        await expect(button).toBeFocused();
+        const before = await sender.evaluate(() => [location.href, scrollY]);
+        await button.press("Enter");
+        const expected = "https://www.tullyelly.com/" + path + id;
+        await expect(sender.locator("body")).toHaveAttribute(
+          "data-link",
+          expected,
+        );
+        await section.getByRole("button", { name: "Link copied" }).tap();
+        await expect(sender.locator("body")).toHaveAttribute(
+          "data-copies",
+          "2",
+        );
+        await expect(sender.locator("body")).not.toHaveAttribute(
+          "data-native",
+          "unexpected",
+        );
+        expect(await sender.evaluate(() => [location.href, scrollY])).toEqual(
+          before,
+        );
+        const url = new URL(expected);
+        await mount(reader, url.pathname.slice(1) + url.hash);
+        await expect(reader.locator(id + " h2")).toContainText(trade);
+        await expect(reader.locator(id + " h2")).toBeInViewport();
+      }
+    } finally {
+      await reader.close();
+      await sender.close();
+    }
+  });
+}
