@@ -105,7 +105,7 @@ async function main() {
         ...sqlPaths,
         "deployment/bricks/host-pins.json",
         "deployment/bricks/native-pins.json",
-        "deployment/bricks/definer-pins.json",
+        "deployment/bricks/definer-pins-126.json",
         "deployment/bricks/trigger-policy.json",
         "deployment/bricks/install.py",
         "deployment/bricks/launcher.sh",
@@ -136,7 +136,7 @@ async function main() {
     guardSha: sha(await readFile(`${output}/guard.py`)),
     hostPins: pins,
     definerPins: JSON.parse(
-      await readFile("deployment/bricks/definer-pins.json", "utf8"),
+      await readFile("deployment/bricks/definer-pins-126.json", "utf8"),
     ),
     nativePins: JSON.parse(
       await readFile("deployment/bricks/native-pins.json", "utf8"),

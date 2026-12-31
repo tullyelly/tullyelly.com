@@ -14,6 +14,7 @@ const profiles = {
     migrations: [
       "db/migrations/105_bricks_automation_boundary.sql",
       "db/migrations/106_bricks_application_policy.sql",
+      "db/migrations/126_protected_dependencies.sql",
     ],
     routines: 7,
     inputBytes: 16384,
@@ -27,7 +28,10 @@ const profiles = {
     api: "cardattack_api",
     privateSchema: "cardattack_private",
     health: "SELECT cardattack_api.health_v1() AS result",
-    migrations: ["db/migrations/109_cardattack_membership_boundary.sql"],
+    migrations: [
+      "db/migrations/109_cardattack_membership_boundary.sql",
+      "db/migrations/126_protected_dependencies.sql",
+    ],
     routines: 8,
     inputBytes: 131072,
     outputBytes: 4194304,

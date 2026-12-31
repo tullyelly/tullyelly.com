@@ -1,5 +1,7 @@
 # Protected CardAttack membership updates; WU-1469
 
+**Compatibility hold.** Keep callers paused pending [126 and host verification](experience-rehearsal.md#protected-dependency-repair-126). Earlier acceptance documents the previous installation.
+
 Status: the owner-activated production workflow is demonstrated. James completed
 109/110 and both ledgers in both environments, private password resets, disabled
 host installation, private reads, the development proof and production activation.
