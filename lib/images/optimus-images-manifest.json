@@ -1814,7 +1814,9 @@
     "/images/optimus/scenario/refractor.webp",
     "/images/optimus/scenario/rookies.webp",
     "/images/optimus/scenario/stamps.webp",
+    "/images/optimus/searching/iconic.webp",
     "/images/optimus/searching/liquid-metal-tags.webp",
+    "/images/optimus/searching/oasis.webp",
     "/images/optimus/secret-identity/chart.webp",
     "/images/optimus/secret-identity/favre.webp",
     "/images/optimus/secret-identity/gangsta/gangsta-0.webp",
@@ -11589,9 +11591,19 @@
       "height": 2550
     },
     {
+      "src": "/images/optimus/searching/iconic.webp",
+      "width": 1920,
+      "height": 2550
+    },
+    {
       "src": "/images/optimus/searching/liquid-metal-tags.webp",
       "width": 480,
       "height": 382
+    },
+    {
+      "src": "/images/optimus/searching/oasis.webp",
+      "width": 1920,
+      "height": 2550
     },
     {
       "src": "/images/optimus/secret-identity/chart.webp",

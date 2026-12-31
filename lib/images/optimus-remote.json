@@ -13208,6 +13208,22 @@
     "sha256": "18f04adb6089925d85afa5d42f403c89dae81a578de3b07f133a5b22e00be297"
   },
   {
+    "src": "/images/optimus/searching/iconic.webp",
+    "key": "images/optimus/searching/iconic.373d8bb2666b0a092abe157061d75e68ac2211643b588e2dc2f951f9857867a0.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 361126,
+    "sha256": "373d8bb2666b0a092abe157061d75e68ac2211643b588e2dc2f951f9857867a0"
+  },
+  {
+    "src": "/images/optimus/searching/oasis.webp",
+    "key": "images/optimus/searching/oasis.f02e3f4020a3192f3778e81c7c537d71c054bf006c4521a997e10105a8065b94.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 459282,
+    "sha256": "f02e3f4020a3192f3778e81c7c537d71c054bf006c4521a997e10105a8065b94"
+  },
+  {
     "src": "/images/optimus/secret-identity/chart.webp",
     "key": "images/optimus/secret-identity/chart.6db7086f185ea6099878e33f94742f1fa0c01d8997e8642e939b7797d3133a0b.webp",
     "width": 1528,
