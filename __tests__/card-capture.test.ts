@@ -120,11 +120,16 @@ for (const [adapter, key, input] of examples) {
         open: async () => ({
           end: async () => {},
           async query(sql, args) {
-            if (sql.startsWith("SELECT dojo.")) {
+            if (
+              sql.startsWith("SELECT dojo.") ||
+              sql.startsWith("SELECT xp_lcs_api.")
+            ) {
               expect(sql).toBe(
-                "SELECT dojo.xp_" +
-                  key +
-                  "_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
+                key === "lcs"
+                  ? "SELECT xp_lcs_api.save_v1($1::uuid,$2::jsonb,$3::text) AS result"
+                  : "SELECT dojo.xp_" +
+                      key +
+                      "_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
               );
               saves++;
               receipt = {
@@ -142,7 +147,12 @@ for (const [adapter, key, input] of examples) {
               verified = false;
               throw Error("lost reply");
             }
-            if (sql.startsWith("SELECT r.response"))
+            if (
+              key === "lcs"
+                ? sql ===
+                  "SELECT receipt,verified FROM xp_lcs_api.read_v1($1::uuid,$2::jsonb)"
+                : sql.startsWith("SELECT r.response")
+            )
               return { rows: [{ receipt, verified: true }] };
             return { rows: [] };
           },
