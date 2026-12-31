@@ -139,3 +139,13 @@ test("missing commit proof rolls back without retry or private notes in host aud
   ).toHaveLength(1);
   expect(JSON.stringify(audit.mock.calls)).not.toContain("private detail");
 });
+test("development checks native privileges and the complete owner dependency set before health", () => {
+  expect(lcsCatalog.match(/WITH subject AS/g)).toHaveLength(2);
+  expect(lcsCatalog).toContain("has_function_privilege('xp_lcs_owner'");
+  expect(lcsCatalog).toContain("WHERE n.nspname IN ('dojo','auth')");
+  expect(lcsCatalog).not.toMatch(
+    /bricks_routine_owner|cardattack_routine_owner|xp_lcs_runtime_prod/,
+  );
+  expect(lcsCatalog).toContain("a.provolatile='v'");
+  expect(lcsCatalog).toContain("NOT a.proleakproof");
+});

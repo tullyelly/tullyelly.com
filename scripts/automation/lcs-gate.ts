@@ -1,6 +1,19 @@
 import type { DatabaseSession } from "./engine";
 import { z } from "zod";
 
+import {
+  nativePolicySql,
+  ownerNativePolicySql,
+  definerDependencySql,
+} from "./catalog";
+
+// Development only. Include all dojo/auth routines, even inaccessible ones.
+const nativePin =
+  "793a79a611960fa551d8656758b301abc72585a663c1b19162a33fe9a4a6b319";
+const dependencyPin =
+  "79b70b384787d90c70a3985bc4dbb00ac7a72b95fbd11c6ee02b74e546a836cd";
+const ownerPolicy = (sql: string) =>
+  sql.replaceAll("bricks_routine_owner", "xp_lcs_owner");
 // Fixed development-only checks in addition to the caller's protected host policy.
 export const lcsCatalog = `WITH expected(signature,lf,crlf) AS (VALUES
  ('xp_lcs_private.authorize_v1()','c6245693171e5a32fe0462504d76ba6798c42bd78a407bd2b7bcc51dd62b1087','ee4a6ede9c8e87f3a00e3bc267b04ab0d6059cf5a3b8466c40528d7ea0a0d59b'),
@@ -11,7 +24,7 @@ export const lcsCatalog = `WITH expected(signature,lf,crlf) AS (VALUES
  ('dojo.xp_lcs_save_v1(uuid,jsonb,text)','2c12824c57f6c048398f8bd67f8d12b3bdc2928a6935f2849c6c019423ddbd75','f80caccc44a5b94ec42256c756b185ae23652af81141ce1628933ab7fa225c9a')
 ), actual AS (
  SELECT n.nspname||'.'||p.proname||'('||replace(pg_catalog.oidvectortypes(p.proargtypes),' ','')||')' signature,
- p.oid,p.proowner,p.prosecdef,p.proconfig,p.proacl, p.prolang,n.nspname,encode(sha256(convert_to(p.prosrc,'UTF8')),'hex') AS digest
+ p.provolatile,p.proparallel,p.proleakproof,p.prokind,p.oid,p.proowner,p.prosecdef,p.proconfig,p.proacl, p.prolang,n.nspname,encode(sha256(convert_to(p.prosrc,'UTF8')),'hex') AS digest
  FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
  WHERE n.nspname IN ('xp_lcs_api','xp_lcs_private') OR (n.nspname='dojo' AND p.proname='xp_lcs_save_v1')
 )
@@ -23,10 +36,17 @@ SELECT current_setting('neon.branch_id',true)='br-crimson-fog-ae22ws22'
  AND EXISTS(SELECT FROM pg_catalog.pg_roles WHERE rolname=session_user AND rolcanlogin
  AND NOT (rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls OR rolinherit))
  AND NOT EXISTS(SELECT FROM pg_catalog.pg_auth_members WHERE member=current_user::regrole)
+ AND (${nativePolicySql})='${nativePin}'
+ AND (${ownerPolicy(ownerNativePolicySql)})='${nativePin}'
+ AND (${ownerPolicy(definerDependencySql)})='${dependencyPin}'
+ AND EXISTS(SELECT FROM pg_catalog.pg_roles WHERE rolname='xp_lcs_owner'
+ AND NOT (rolcanlogin OR rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls OR rolinherit))
+ AND NOT EXISTS(SELECT FROM pg_catalog.pg_auth_members WHERE member='xp_lcs_owner'::regrole)
  AND count(*)=6 AND count(a.oid)=6 AND count(e.signature)=6
  AND bool_and(a.digest IN (e.lf,e.crlf) AND a.prosecdef=(a.nspname<>'dojo')
  AND a.proowner=CASE WHEN a.nspname='dojo' THEN 'tullyelly_admin'::regrole ELSE 'xp_lcs_owner'::regrole END
  AND a.proconfig IS NOT DISTINCT FROM ARRAY['search_path=pg_catalog, pg_temp']
+ AND a.provolatile='v' AND a.proparallel='u' AND NOT a.proleakproof AND a.prokind='f'
  AND a.prolang=(SELECT oid FROM pg_catalog.pg_language WHERE lanname='plpgsql')
  AND a.proacl IS NOT NULL AND has_function_privilege(current_user,a.oid,'EXECUTE')=(a.nspname='xp_lcs_api')
  AND NOT EXISTS(SELECT FROM aclexplode(a.proacl) acl WHERE acl.grantee<>a.proowner AND
