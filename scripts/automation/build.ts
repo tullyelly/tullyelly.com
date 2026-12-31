@@ -83,8 +83,7 @@ async function main() {
         `/var/log/tullyelly-${domain}`,
       );
   await writeFile(`${output}/guard.py`, guard);
-  if (!candidate)
-    await copyFile("deployment/bricks/install.py", `${output}/install.py`);
+  await copyFile("deployment/bricks/install.py", `${output}/install.py`);
   await copyFile("package-lock.json", `${output}/package-lock.json`);
   const manifest = {
     version: 1,
@@ -153,9 +152,7 @@ async function main() {
     JSON.stringify(
       {
         manifestSha,
-        installerSha: candidate
-          ? null
-          : sha(await readFile(`${output}/install.py`)),
+        installerSha: sha(await readFile(`${output}/install.py`)),
         files: manifest,
       },
       null,

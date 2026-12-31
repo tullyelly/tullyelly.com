@@ -1,10 +1,18 @@
 #!/usr/bin/env python3
 """Owner-operated installation only. Never reads/provisions database credentials."""
 import hashlib,json,os,pathlib,pwd,grp,subprocess,sys,tempfile,shutil,datetime,re
-if os.geteuid()!=0 or len(sys.argv)!=3:
+stage_lcs=sys.argv[3:]==['--stage-lcs-dev']
+if os.geteuid()!=0 or (len(sys.argv)!=3 and not stage_lcs):
  raise SystemExit('Usage: sudo python3 install.py /absolute/reviewed/artifact REVIEWED_MANIFEST_SHA256')
 source=pathlib.Path(sys.argv[1]);approved=sys.argv[2]
 if not source.is_absolute() or len(approved)!=64 or any(c not in '0123456789abcdef' for c in approved):raise SystemExit('Invalid reviewed artifact input')
+if stage_lcs:
+ if not sys.flags.isolated or pathlib.Path(__file__).parent!=pathlib.Path('/root'):
+  raise SystemExit('Use isolated Python with a reviewed root copy')
+ script=pathlib.Path(__file__)
+ if script.is_symlink() or script.stat().st_uid!=0 or script.stat().st_mode&0o022:
+  raise SystemExit('Protected installer required')
+ os.umask(0o077)
 owner=pwd.getpwnam('giannis')
 if int(os.environ.get('SUDO_UID','-1'))!=owner.pw_uid:raise SystemExit('Use the authenticated enrolled owner sudo session')
 # Paths belong to the reviewed installer. The incoming manifest can only select a key.
@@ -31,16 +39,37 @@ for line in rules.splitlines():
  prior_hash=hashlib.sha256(prior_manifest.read_bytes()).hexdigest()
  if json.loads(prior_policy.read_text()).get('manifestSha')!=prior_hash:raise SystemExit('Existing protected operation approval drift')
  if hashlib.sha256((pathlib.Path('/usr/local/sbin')/match.group(1)).read_bytes()).hexdigest()!=json.loads(prior_manifest.read_text()).get('launcherSha'):raise SystemExit('Existing protected launcher drift')
+if stage_lcs:
+ for parent in ['/opt','/etc','/var','/var/log','/usr/local/sbin','/etc/sudoers.d']:
+  path=pathlib.Path(parent)
+  if path.resolve()!=path or path.stat().st_uid!=0 or path.stat().st_mode&0o022:
+   raise SystemExit('Unsafe service parent')
+ PROFILES['lcs-dev']=('/etc/tullyelly-lcs-dev','/var/log/tullyelly-lcs-dev','policy.json','attempts.jsonl')
 base=pathlib.Path('/opt/tullyelly-automation');base.mkdir(mode=0o755,exist_ok=True)
 if base.is_symlink() or base.stat().st_uid!=0 or base.stat().st_mode&0o022:raise SystemExit('Protected parent required')
 stage=pathlib.Path(tempfile.mkdtemp(prefix='.operation-',dir=base))
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 try:
  for name in ['node','runner.cjs','manifest.json','launcher.sh','package-lock.json','guard.py']:
-  shutil.copyfile(source/name,stage/name);os.chmod(stage/name,0o444)
+  if stage_lcs:
+   # Read checkout inputs only with the calling owner’s permissions.
+   with (stage/name).open('xb') as output:
+    subprocess.run(['/usr/bin/cat','--',str(source/name)],stdout=output,timeout=30,
+                   user=owner.pw_uid,group=owner.pw_gid,extra_groups=[],check=True)
+  else:shutil.copyfile(source/name,stage/name)
+  os.chmod(stage/name,0o444)
  if sha(stage/'manifest.json')!=approved:raise SystemExit('Manifest does not match owner approval')
  m=json.loads((stage/'manifest.json').read_text())
  domain=m.get('domain','bricks')
+ if stage_lcs:
+  if domain!='lcs-dev' or m.get('version')!=1 or m.get('sourceDirty') is not False or set(m.get('hostPins',{}))!={'development'} or not m['hostPins']['development']:
+   raise SystemExit('Clean development-only LCS candidate required')
+  for path in [base/domain,*PROFILES[domain][:2],'/usr/local/sbin/tullyelly-lcs-dev','/etc/sudoers.d/tullyelly-lcs-dev']:
+   if os.path.lexists(path):raise SystemExit('Existing LCS path preserved')
+  for lookup in (pwd.getpwnam,grp.getgrnam):
+   try:lookup('tullyelly-lcs-dev')
+   except KeyError:continue
+   raise SystemExit('Existing LCS identity preserved')
  if domain not in PROFILES:raise SystemExit('Unknown fixed operation profile')
  service_name='tullyelly-'+domain
  private,logs,policy_name,log_name=PROFILES[domain]
@@ -56,16 +85,18 @@ try:
  if service.pw_gid in os.getgrouplist(owner.pw_name,owner.pw_gid):raise SystemExit('Caller must not belong to the secret group')
  dest=base/domain
  if dest.exists():raise SystemExit('Existing installation preserved; owner-reviewed upgrade required')
+ if stage_lcs and (service.pw_uid==0 or service.pw_gid==0 or set(os.getgrouplist(service_name,service.pw_gid))!={service.pw_gid}):
+  raise SystemExit('Isolated service required')
  os.chmod(stage/'node',0o555);os.chmod(stage/'launcher.sh',0o555);os.chmod(stage,0o755)
  stage.rename(dest)
  launcher_path='/usr/local/sbin/'+service_name
  if os.path.lexists(launcher_path):raise SystemExit('Existing launcher preserved')
- shutil.copyfile(dest/'launcher.sh',launcher_path);os.chmod(launcher_path,0o555)
+ if not stage_lcs:shutil.copyfile(dest/'launcher.sh',launcher_path);os.chmod(launcher_path,0o555)
  for directory in [private,logs]:
   path=pathlib.Path(directory)
   if domain=='cardattack' and os.path.lexists(path):raise SystemExit('Existing CardAttack private directory preserved; inspect before recovery')
   if path.exists() and (path.is_symlink() or path.stat().st_uid!=0 or path.stat().st_mode&0o022):raise SystemExit('Protected directory required')
-  path.mkdir(mode=0o750,exist_ok=True)
+  path.mkdir(mode=0o750,exist_ok=not stage_lcs)
   if any(x.startswith('system.posix_acl_') for x in os.listxattr(path)):raise SystemExit('Unexpected private directory ACL')
   os.chown(path,0,service.pw_gid);os.chmod(path,0o750)
  log=pathlib.Path(logs)/log_name
@@ -74,6 +105,9 @@ try:
  policy=pathlib.Path(private)/policy_name
  with policy.open('x') as f:json.dump({'version':1,'allowedUid':owner.pw_uid,'actorId':'3139edc3-2957-4804-aabc-814070eab5d2','manifestSha':approved,'environment':'development','readEnabled':False,'writeEnabled':False,'developmentProofEnabled':False,'expiresAt':(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(days=90)).isoformat().replace('+00:00','Z')},f,indent=2)
  os.chown(policy,0,service.pw_gid);os.chmod(policy,0o640)
+ if stage_lcs:
+  print('Staged LCS disabled. No credential, launcher in PATH or sudo rule created.')
+  sys.exit(0)
  sudoers=pathlib.Path('/etc/sudoers.d')/service_name
  if sudoers.exists():raise SystemExit('Existing sudoers preserved')
  content=f'Defaults:{owner.pw_name} timestamp_timeout=0,env_reset,!setenv\n{owner.pw_name} ALL=({service_name}) NOPASSWD:NOSETENV: /usr/local/sbin/{service_name} ""\n'

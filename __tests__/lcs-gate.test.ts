@@ -28,12 +28,47 @@ test("125 pins every exact source on disk and in the adapter", () => {
     prev.split("$body$")[1],
     read("db/migrations/114_xp_lcs_save_v1.sql").split("$save$")[1],
   );
-  for (const body of bodies)
-    for (const text of [checks, lcsCatalog]) {
+  const current = read("db/migrations/127_lcs_enrollment_window.sql")
+    .split("$body$")
+    .filter((_, i) => i % 2);
+  expect(current).toHaveLength(2);
+  for (const [index, body] of bodies.entries())
+    for (const text of [
+      checks,
+      ...(index === 0 || index === 4 ? [] : [lcsCatalog]),
+    ]) {
       expect(text).toContain(hash(body));
       expect(text).toContain(hash(body.replaceAll("\n", "\r\n")));
       expect(text).not.toContain(hash(body + " "));
     }
+});
+test("127 pins the updated authorization and health checks without enrollment", () => {
+  const meta = JSON.parse(read("db/operations/127_record_applied.json"));
+  const migration = read(meta.canonicalPath),
+    effects = read(meta.assertionsPath),
+    record = read(meta.ledgerPath);
+  expect(hash(migration)).toBe(meta.canonicalSha256);
+  expect(hash(effects)).toBe(meta.assertionsSha256);
+  expect(hash(record)).toBe(meta.ledgerSha256);
+  expect(record).toContain(effects.trim());
+  expect(migration).toContain(
+    hash(read("db/migrations/126_protected_dependencies.sql")),
+  );
+  expect(migration).not.toMatch(
+    /ALTER ROLE|CREATE ROLE|UPDATE xp_lcs_private.control|GRANT .* TO PUBLIC/i,
+  );
+  expect(migration).toContain(
+    "IF current_setting('neon.branch_id')='br-crimson-fog-ae22ws22' THEN\n  ALTER TABLE xp_lcs_private.control DROP CONSTRAINT",
+  );
+  expect(effects).toContain("runtime='xp_lcs_runtime_prod'");
+  for (const body of migration.split("$body$").filter((_, i) => i % 2)) {
+    expect(body).toContain("enrolled_at<=clock_timestamp()");
+    expect(body).toContain("interval '2160 hours'");
+    for (const version of [body, body.replaceAll("\n", "\r\n")]) {
+      expect(lcsCatalog).toContain(hash(version));
+      expect(effects).toContain(hash(version));
+    }
+  }
 });
 test("one private audit row under the same request lock and no enrollment", () => {
   expect(sql).not.toMatch(

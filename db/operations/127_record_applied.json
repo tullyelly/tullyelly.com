@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/127_lcs_enrollment_window.sql",
+  "canonicalSha256": "4391018fae2869c48f683ddcd4916154ff38a726605829cfbcabf7a4d49e31b3",
+  "assertionsPath": "db/operations/127_assertions.sql",
+  "assertionsSha256": "6f74e00420b599514ed0533066e139f43669fd348b0bb7cefe4adb4df3573cbb",
+  "ledgerPath": "db/operations/127_record_applied.sql",
+  "ledgerSha256": "7ee5ab017909cb149480757c64dd1687b18743e7f5112c0bd7478d7c86ab8e3e",
+  "mode": "record-after-success"
+}

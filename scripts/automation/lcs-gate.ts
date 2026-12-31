@@ -16,8 +16,8 @@ const ownerPolicy = (sql: string) =>
   sql.replaceAll("bricks_routine_owner", "xp_lcs_owner");
 // Fixed development-only checks in addition to the caller's protected host policy.
 export const lcsCatalog = `WITH expected(signature,lf,crlf) AS (VALUES
- ('xp_lcs_private.authorize_v1()','c6245693171e5a32fe0462504d76ba6798c42bd78a407bd2b7bcc51dd62b1087','ee4a6ede9c8e87f3a00e3bc267b04ab0d6059cf5a3b8466c40528d7ea0a0d59b'),
- ('xp_lcs_api.health_v1()','c29c8bc6b61adfeb26ec6c7f83426233e7c99f95e64756b183b7306109a8b8f5','e17fc7d0b888532b0cc97982f96ed3b8e569fa4d1657e9004da3c00bad5e6d41'),
+ ('xp_lcs_private.authorize_v1()','41a928e6025526d01183c12c4805a9b25681658b62eda562bd7136870b0f319c','9751291179bdf94ed691d7f5700248f68094722ee8181c5b6fab21fa76f4c24f'),
+ ('xp_lcs_api.health_v1()','838f07da357f9f0ffea06b872f28d822b985eb15892ff264d558544f7ab6a7ec','e59c6f77e4d1f5e96d4bed8f121feaa67ed1dfa947432d5596a4f592ba1fd531'),
  ('xp_lcs_api.commit_check_v1(uuid,text)','c7dd4827ce46920fca4e0ad4528070c7f74aae59d8d30cfeae3199ffdb9b8b61','6b5dc4dcbb3f1f607685731032dc2f9190d9eeb3f84fcc2abbf9a39202803bc6'),
  ('xp_lcs_api.save_v1(uuid,jsonb,text)','80d9ff9de583c7209f38df19a8b4b278bfc496ecb066ad7eace46f2c6f8264c2','6598001520ca67f8221609743e80abad69577aec77e5deab5db9a1b5e0cb3361'),
  ('xp_lcs_api.read_v1(uuid,jsonb)','ea00a821ec1b02e3387b2a0fb38c9c7ce4a207bb23ce963bc1fe997e9cf85324','114c88d0ae89799465e8ae1a69a4c394501e48bcf93ea52ced4f6b94c51d0deb'),
