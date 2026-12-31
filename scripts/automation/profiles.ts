@@ -57,16 +57,18 @@ export function checkEnrollment(value: unknown, now = Date.now()) {
 }
 
 // Deliberately absent from installedDomain and the production installer.
-export const lcsCandidate = {
-  domain: "lcs-dev",
-  service: "tullyelly-lcs-dev",
-  runner: "scripts/automation/lcs-runner.ts",
-  config: "/etc/tullyelly-lcs-dev/policy.json",
-  secret: "/etc/tullyelly-lcs-dev/secret.json",
-  audit: "/var/lib/tullyelly-lcs-dev/attempts.jsonl",
-  api: "xp_lcs_api",
-  privateSchema: "xp_lcs_private",
-  health: "SELECT xp_lcs_api.health_v1() AS result",
+export const experiencesCandidate = {
+  domain: "experiences-dev",
+  service: "tullyelly-experiences-dev",
+  runner: "scripts/automation/experiences-runner.ts",
+  config: "/etc/tullyelly-experiences-dev/policy.json",
+  secret: "/etc/tullyelly-experiences-dev/secret.json",
+  audit: "/var/lib/tullyelly-experiences-dev/attempts.jsonl",
+  api: "experiences_api",
+  privateSchema: "experiences_private",
+  health: "",
+  launcher: "/usr/local/sbin/tullyelly-experiences-dev",
+  outputBytes: 32768,
   inputBytes: 16384,
 } as const;
 export function requireDevelopmentPolicy(
@@ -85,5 +87,5 @@ export function requireDevelopmentPolicy(
     policy.actorId !== "3139edc3-2957-4804-aabc-814070eab5d2" ||
     !(remaining > 0 && remaining <= 90 * 86400000)
   )
-    throw Error("LCS_DEVELOPMENT_POLICY");
+    throw Error("GROUP_DEVELOPMENT_POLICY");
 }

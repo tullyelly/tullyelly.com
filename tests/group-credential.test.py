@@ -7,23 +7,23 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-module = runpy.run_path("deployment/lcs/store-development.py")
+module = runpy.run_path("deployment/experiences/store-development.py")
 
 
 class PrivateSetup(unittest.TestCase):
     def test_disabled_only(self):
         now = dt.datetime.now(dt.timezone.utc)
-        policy = dict(manifestSha=module["MANIFEST"], environment="development",
+        policy = dict(manifestSha="fixture", approvals={}, environment="development",
                       allowedUid=1000, actorId="3139edc3-2957-4804-aabc-814070eab5d2",
                       readEnabled=False, writeEnabled=False, developmentProofEnabled=False,
                       expiresAt=(now + dt.timedelta(days=1)).isoformat())
         validate = module["validate_policy"]
-        validate(policy, 1000)
-        for change in [dict(environment="production"), dict(readEnabled=True), dict(writeEnabled=True),
+        validate(policy, 1000, "fixture")
+        for change in [dict(approvals={"unknown":"x"}), dict(environment="production"), dict(readEnabled=True), dict(writeEnabled=True),
                        dict(developmentProofEnabled=True), dict(manifestSha="unknown"), dict(allowedUid=0),
                        dict(expiresAt=now.isoformat()), dict(expiresAt=(now + dt.timedelta(days=91)).isoformat())]:
             with self.assertRaises(SystemExit):
-                validate({**policy, **change}, 1000)
+                validate({**policy, **change}, 1000, "fixture")
 
     def test_create_only(self):
         store = module["store"]
@@ -34,7 +34,7 @@ class PrivateSetup(unittest.TestCase):
             store(directory, 900, "fixture.invalid", "x" * 32)
             dest = directory / "secret.json"
             before = dest.read_bytes()
-            self.assertEqual(json.loads(before)["user"], "xp_lcs_runtime_dev")
+            self.assertEqual(json.loads(before)["user"], "experiences_runtime_dev")
             self.assertEqual(dest.stat().st_mode & 0o777, 0o640)
             with self.assertRaises(FileExistsError):
                 store(directory, 900, "fixture.invalid", "y" * 32)

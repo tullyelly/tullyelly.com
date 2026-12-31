@@ -1,6 +1,8 @@
+import { approvals, pilot, requireApproval } from "./writer-groups";
+import { inspectGroup } from "./group-inspect";
 import {
   installedDomain,
-  lcsCandidate,
+  experiencesCandidate,
   requireDevelopmentPolicy,
   installedProfile,
   checkEnrollment,
@@ -25,8 +27,8 @@ import { readOperationInput } from "./cli-input";
 import { execFileSync } from "node:child_process";
 import {
   strictConnection,
-  lcsDevelopmentConnection,
-  requireLcsTls,
+  experiencesDevelopmentConnection,
+  requireGroupTls,
   assertReviewedPolicies,
   assertRoutineExecutionPolicy,
 } from "./security";
@@ -44,7 +46,7 @@ export interface HostOperation {
   requestId?: string;
 }
 export interface HostProfile<T extends HostOperation> {
-  domain: InstalledDomain | "lcs-dev";
+  domain: InstalledDomain | "experiences-dev";
   schema: Zod.ZodType<T>;
   execute(
     context: ProtectedContext,
@@ -64,12 +66,20 @@ const policySchema = z
     writeEnabled: z.boolean(),
     developmentProofEnabled: z.boolean(),
     expiresAt: z.string().datetime(),
+    approvals: approvals.optional(),
   })
   .strict();
 const manifestSchema = z
   .object({
     version: z.literal(1),
-    domain: installedDomain.or(z.literal("lcs-dev")).optional(),
+    domain: installedDomain.or(z.literal("experiences-dev")).optional(),
+    groupVersion: z.literal(1).optional(),
+    operations: z
+      .tuple([
+        z.literal("card.lcs.save.v1"),
+        z.literal("experience.postal.save.v1"),
+      ])
+      .optional(),
     sourceCommit: z.string(),
     sourceDirty: z.boolean(),
     nodeSha: z.string(),
@@ -142,7 +152,9 @@ export async function runProtected<T extends HostOperation>(
     service,
     health: healthSql,
     inputBytes,
-  } = domain === "lcs-dev" ? lcsCandidate : installedProfile(domain);
+  } = domain === "experiences-dev"
+    ? experiencesCandidate
+    : installedProfile(domain);
   if (process.argv.length !== 2)
     throw new BricksLogError("ARGUMENTS_FORBIDDEN");
   if (
@@ -154,7 +166,7 @@ export async function runProtected<T extends HostOperation>(
   const policy = () =>
     policySchema.parse(JSON.parse(protectedBytes(CONFIG, "config").toString()));
   const original = policy();
-  if (domain === "lcs-dev") requireDevelopmentPolicy(original);
+  if (domain === "experiences-dev") requireDevelopmentPolicy(original);
   const passwd = readFileSync("/etc/passwd", "utf8")
     .split("\n")
     .map((line) => line.split(":"));
@@ -183,6 +195,13 @@ export async function runProtected<T extends HostOperation>(
     throw new BricksLogError("ARTIFACT_NOT_APPROVED");
   const manifest = manifestSchema.parse(JSON.parse(manifestBytes.toString()));
   if ((manifest.domain ?? "bricks") !== domain)
+    throw new BricksLogError("WRONG_OPERATION_ARTIFACT");
+  if (
+    domain === "experiences-dev" &&
+    (manifest.groupVersion !== 1 ||
+      !manifest.operations ||
+      Object.keys(manifest.hostPins).join() !== "development")
+  )
     throw new BricksLogError("WRONG_OPERATION_ARTIFACT");
   if (manifest.sourceDirty) throw new BricksLogError("UNCOMMITTED_ARTIFACT");
   const checkArtifact = async () => {
@@ -216,8 +235,9 @@ export async function runProtected<T extends HostOperation>(
   let requestedOperation: string | undefined;
   const authorize = async (write: boolean) => {
     const p = policy();
-    if (domain === "lcs-dev") {
+    if (domain === "experiences-dev") {
       requireDevelopmentPolicy(p);
+      requireApproval(requestedOperation, original.approvals, p.approvals);
       if (
         p.developmentProofEnabled !== original.developmentProofEnabled ||
         p.allowedUid !== original.allowedUid ||
@@ -282,8 +302,11 @@ export async function runProtected<T extends HostOperation>(
     async open() {
       const secret = JSON.parse(protectedBytes(SECRET, "config").toString());
       const db = new Client(
-        domain === "lcs-dev"
-          ? lcsDevelopmentConnection(secret, manifest.hostPins.development)
+        domain === "experiences-dev"
+          ? experiencesDevelopmentConnection(
+              secret,
+              manifest.hostPins.development,
+            )
           : strictConnection(
               secret,
               original.environment,
@@ -293,7 +316,7 @@ export async function runProtected<T extends HostOperation>(
       );
       try {
         await db.connect();
-        if (domain === "lcs-dev") requireLcsTls(db.connection.stream);
+        if (domain === "experiences-dev") requireGroupTls(db.connection.stream);
         await db.query("SET search_path=pg_catalog,pg_temp");
         if (domain === "cardattack")
           await db.query("SET default_transaction_isolation='read committed'");
@@ -304,17 +327,13 @@ export async function runProtected<T extends HostOperation>(
       }
     },
     async inspect(db) {
-      if (domain === "lcs-dev") {
-        // The adapter additionally checks its compiled routine and privilege pins
-        // immediately before each health, save, commit proof and readback.
-        const session = (
-          await db.query(`SELECT session_user='xp_lcs_runtime_dev' AND current_user=session_user
-        AND current_database()='tullyelly_db' AND current_setting('neon.branch_id',true)='br-crimson-fog-ae22ws22'
-        AND current_setting('transaction_isolation')='read committed'
-        AS trusted`)
-        ).rows[0];
-        if (session?.trusted !== true) throw new BricksLogError("WRONG_TARGET");
-        return session;
+      if (domain === "experiences-dev") {
+        const op = pilot.parse(requestedOperation);
+        return inspectGroup(
+          db,
+          op,
+          requireApproval(op, original.approvals, policy().approvals),
+        );
       }
       // Compare code before calling a SECURITY DEFINER routine. No trust in a
       // potentially replaced health function to attest to its own code.

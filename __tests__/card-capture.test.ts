@@ -1,4 +1,3 @@
-import { lcsCatalog } from "../scripts/automation/lcs-gate";
 import { listenCapture } from "../scripts/automation/listen";
 import { buildCapture } from "../scripts/automation/build-capture";
 import { playCapture } from "../scripts/automation/play";
@@ -119,32 +118,18 @@ for (const [adapter, key, input] of examples) {
         authorize: jest.fn(),
         audit: jest.fn(),
         checkArtifact: jest.fn(),
-        inspect: async () => ({}),
+        inspect: async () => {
+          checks++;
+          return {};
+        },
         open: async () => ({
           end: async () => {},
           async query(sql, args) {
-            if (sql === lcsCatalog) {
-              checks++;
-              return { rows: [{ verified: true }] };
-            }
-            if (sql === "SELECT xp_lcs_api.health_v1() AS result")
-              return {
-                rows: [
-                  {
-                    result: {
-                      operation: "card.lcs.save.v1",
-                      database: "tullyelly_db",
-                      branch: "br-crimson-fog-ae22ws22",
-                      login: "xp_lcs_runtime_dev",
-                      enabled: true,
-                      expiresAt: new Date(Date.now() + 60000).toISOString(),
-                    },
-                  },
-                ],
-              };
             if (
               sql ===
-              "SELECT xp_lcs_api.commit_check_v1($1::uuid,$2::text) AS allowed"
+              "SELECT experiences_api." +
+                key +
+                "_commit_v1($1::uuid,$2::text) AS allowed"
             ) {
               expect(args).toEqual([requestId, receipt?.fingerprint]);
               commits++;
@@ -153,11 +138,13 @@ for (const [adapter, key, input] of examples) {
 
             if (
               sql.startsWith("SELECT dojo.") ||
-              sql.startsWith("SELECT xp_lcs_api.")
+              sql.startsWith("SELECT experiences_api.")
             ) {
               expect(sql).toBe(
-                key === "lcs"
-                  ? "SELECT xp_lcs_api.save_v1($1::uuid,$2::jsonb,$3::text) AS result"
+                key === "lcs" || key === "postal"
+                  ? "SELECT experiences_api." +
+                      key +
+                      "_save_v1($1::uuid,$2::jsonb,$3::text) AS result"
                   : "SELECT dojo.xp_" +
                       key +
                       "_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
@@ -179,9 +166,11 @@ for (const [adapter, key, input] of examples) {
               throw Error("lost reply");
             }
             if (
-              key === "lcs"
+              key === "lcs" || key === "postal"
                 ? sql ===
-                  "SELECT receipt,verified FROM xp_lcs_api.read_v1($1::uuid,$2::jsonb)"
+                  "SELECT receipt,verified FROM experiences_api." +
+                    key +
+                    "_read_v1($1::uuid,$2::jsonb)"
                 : sql.startsWith("SELECT r.response")
             )
               return { rows: [{ receipt, verified: true }] };
@@ -203,10 +192,10 @@ for (const [adapter, key, input] of examples) {
         receipt: { id },
       });
       expect(saves).toBe(1);
-      if (key === "lcs") {
+      if (key === "lcs" || key === "postal") {
         expect(checks).toBeGreaterThanOrEqual(3);
         expect(commits).toBe(1);
-      } else expect(checks).toBe(0);
+      } else expect(commits).toBe(0);
     },
   );
 }

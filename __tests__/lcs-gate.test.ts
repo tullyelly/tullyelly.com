@@ -107,7 +107,7 @@ function session(verified: boolean, change: object = {}) {
       if (q === lcsCatalog) return { rows: [{ verified }] };
       if (q.includes("health_v1"))
         return { rows: [{ result: { ...health, ...change } }] };
-      if (q.startsWith("SELECT xp_lcs_api.save_v1"))
+      if (q.startsWith("SELECT experiences_api.lcs_save_v1"))
         return {
           rows: [
             {
@@ -166,11 +166,11 @@ test("missing commit proof rolls back without retry or private notes in host aud
         notes: "private detail",
       },
     }),
-  ).rejects.toThrow("LCS_COMMIT_DENIED");
+  ).rejects.toThrow("GROUP_COMMIT_DENIED");
   expect(queries.at(-1)).toBe("ROLLBACK");
   expect(queries).not.toContain("COMMIT");
   expect(
-    queries.filter((q) => q.startsWith("SELECT xp_lcs_api.save_v1")),
+    queries.filter((q) => q.startsWith("SELECT experiences_api.lcs_save_v1")),
   ).toHaveLength(1);
   expect(JSON.stringify(audit.mock.calls)).not.toContain("private detail");
 });

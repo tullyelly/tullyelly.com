@@ -1,4 +1,4 @@
-import { requireLcsReady, requireLcsCommit } from "./lcs-gate";
+import { pilotSql } from "./writer-groups";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { executeVerifiedWrite, type ProtectedContext } from "./engine";
@@ -77,21 +77,7 @@ const statements = {
  IS NOT DISTINCT FROM nullif(p->'answers','{}'::jsonb))
  END AS verified FROM (SELECT $1::uuid request_id,$2::jsonb p) input LEFT JOIN dojo.xp_play_receipt r USING(request_id)`,
   },
-  "experience.postal.save.v1": {
-    save: "SELECT dojo.xp_postal_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
-    read: `SELECT r.response AS receipt,r.digest=sha256(convert_to(p::text,'UTF8')) AND EXISTS(
- SELECT FROM dojo.xp_postal v JOIN dojo.xp_event e ON e.id=v.event
- JOIN dojo.xp_office o ON o.subject=v.subject JOIN dojo.xp_subject s ON s.id=v.subject
- WHERE v.event=(r.response->>'id')::uuid AND v.subject=(p->>'subject')::uuid
- AND v.day=(p->>'on')::date AND e.stop=(p->>'stop')::integer AND e.withdrawn_at IS NULL
- AND s.canonical=p->>'citySlug' AND o.state=p->>'state'
- AND (SELECT count(*) FROM dojo.xp_postal_trade WHERE visit=v.event)=jsonb_array_length(p->'trades')
- AND NOT EXISTS(SELECT FROM jsonb_array_elements(p->'trades') ref WHERE NOT EXISTS(
- SELECT FROM dojo.xp_postal_trade a JOIN dojo.xp_trade x ON x.subject=a.trade
- JOIN dojo.tcdb_trade t ON t.id=x.trade_pk
- WHERE a.visit=v.event AND a.trade=(ref->>'subject')::uuid AND t.trade_id=ref->>'tradeId'))
- ) AS verified FROM (SELECT $1::uuid request_id,$2::jsonb p) input LEFT JOIN dojo.xp_postal_receipt r USING(request_id)`,
-  },
+  "experience.postal.save.v1": pilotSql["experience.postal.save.v1"],
   "experience.antique.save.v1": {
     save: "SELECT dojo.xp_antique_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
     read: `SELECT r.response AS receipt,r.digest=sha256(convert_to(p::text,'UTF8')) AND EXISTS(
@@ -122,10 +108,7 @@ const statements = {
  AND (SELECT count(*) FROM dojo.xp_meal_photo WHERE meal=m.event)=jsonb_array_length($2::jsonb->'photos')
  ) AS verified FROM (SELECT $1::uuid AS request_id) q LEFT JOIN dojo.xp_meal_receipt r USING(request_id)`,
   },
-  "card.lcs.save.v1": {
-    save: "SELECT xp_lcs_api.save_v1($1::uuid,$2::jsonb,$3::text) AS result",
-    read: "SELECT receipt,verified FROM xp_lcs_api.read_v1($1::uuid,$2::jsonb)",
-  },
+  "card.lcs.save.v1": pilotSql["card.lcs.save.v1"],
   "card.trade.save.v1": {
     save: "SELECT dojo.xp_trade_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
     read: `SELECT r.response AS receipt, r.digest=sha256(convert_to(($2::jsonb)::text,'UTF8')) AND EXISTS(
@@ -183,15 +166,27 @@ export function defineCapture<T>(
       operation,
       requestId,
       async save(db) {
-        if (operation === "card.lcs.save.v1") await requireLcsReady(db);
         return receipt.parse(
           (await db.query(save, [requestId, payload, fingerprint])).rows[0]
             ?.result,
         );
       },
       async commitCheck(db) {
-        if (operation === "card.lcs.save.v1")
-          return requireLcsCommit(db, requestId, fingerprint);
+        if (
+          operation === "card.lcs.save.v1" ||
+          operation === "experience.postal.save.v1"
+        ) {
+          if (
+            (
+              await db.query(pilotSql[operation].commit, [
+                requestId,
+                fingerprint,
+              ])
+            ).rows[0]?.allowed !== true
+          )
+            throw Error("GROUP_COMMIT_DENIED");
+          return;
+        }
         await context.inspect(db);
       },
       async read() {
@@ -201,7 +196,7 @@ export function defineCapture<T>(
         try {
           await db.query("BEGIN READ ONLY");
           await context.inspect(db);
-          if (operation === "card.lcs.save.v1") await requireLcsReady(db);
+
           const row = (await db.query(read, [requestId, payload])).rows[0];
           if (
             !row ||

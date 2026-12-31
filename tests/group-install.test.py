@@ -25,7 +25,7 @@ class DisabledInstall(unittest.TestCase):
                 (base / "var/lib").chmod(0o775)
             script = base / "root/install.py"
             script.write_text(SCRIPT)
-            manifest = dict(domain="lcs-dev", version=1, sourceDirty=False,
+            manifest = dict(domain="experiences-dev", version=1, sourceDirty=False,groupVersion=1,operations=["card.lcs.save.v1","experience.postal.save.v1"],
                             hostPins={"development": ["a" * 64]})
             for name, key in (("node", "nodeSha"), ("runner.cjs", "runnerSha"),
                               ("launcher.sh", "launcherSha"), ("guard.py", "guardSha"),
@@ -37,7 +37,7 @@ class DisabledInstall(unittest.TestCase):
             (source / "manifest.json").write_bytes(raw)
             args = [str(script), str(source), hashlib.sha256(raw).hexdigest()]
             if flag:
-                args.append("--stage-lcs-dev")
+                args.append("--stage-experiences-dev")
             owner = SimpleNamespace(pw_uid=1000, pw_gid=1000, pw_name="giannis")
             service = SimpleNamespace(pw_uid=999, pw_gid=999, pw_shell="/usr/sbin/nologin")
             created = []
@@ -78,14 +78,15 @@ class DisabledInstall(unittest.TestCase):
                 self.assertNotEqual(result.exception.code, 0)
                 return
             self.assertEqual(result.exception.code, 0)
-            self.assertEqual(created, ["tullyelly-lcs-dev"])
+            self.assertEqual(created, ["tullyelly-experiences-dev"])
             self.assertFalse(list((base / "var/log").iterdir()))
-            audit = base / "var/lib/tullyelly-lcs-dev/attempts.jsonl"
+            audit = base / "var/lib/tullyelly-experiences-dev/attempts.jsonl"
             self.assertEqual(audit.read_bytes(), b"")
             self.assertEqual(audit.stat().st_mode & 0o777, 0o600)
-            private = base / "etc/tullyelly-lcs-dev"
+            private = base / "etc/tullyelly-experiences-dev"
             self.assertEqual(list(private.iterdir()), [private / "policy.json"])
             policy = json.loads((private / "policy.json").read_text())
+            self.assertEqual(policy["approvals"], {})
             self.assertEqual(policy["environment"], "development")
             for key in ["readEnabled", "writeEnabled", "developmentProofEnabled"]:
                 self.assertIs(policy[key], False)
@@ -96,7 +97,7 @@ class DisabledInstall(unittest.TestCase):
     def test_denials(self):
         self.run_stage(unsafe=True)
         self.run_stage(flag=False)
-        for change in [{"sourceDirty": True}, {"domain": "bricks"}, {"nodeSha": "bad"},
+        for change in [{"domain":"lcs-dev"},{"operations":["bricks.save.v1"]},{"sourceDirty": True}, {"domain": "bricks"}, {"nodeSha": "bad"},
                        {"hostPins": {"production": ["b" * 64]}}]:
             self.run_stage(change)
 

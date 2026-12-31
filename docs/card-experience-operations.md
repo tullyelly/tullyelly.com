@@ -34,3 +34,7 @@ Run the four offline helper checks using the adjacent assertion files and metada
 Remaining adoption work includes creation of new shop or trade identities, owner-reviewed changes to existing source allocations, complete collection page integration and production acceptance. No runtime installation, credential setup, write-producing fixture, deployment or public visibility change is part of this handoff.
 
 For page adoption, pass only authorized, confirmed, public measurement and source pairs to [cardHistory and CardSources](../components/experiences/CardSources.tsx) on the server. Use canonical slugs and IDs from the owning tables and the batch UUID as the association key. Render the result in the shared detail slot for a shop, trade, Homie, Clan, category or set. Public links point to the existing routes. Show full balances once even in a filtered source view. Never publish the private diagnostic output directly.
+
+## Grouped writer hold
+
+Use the [grouped pilot procedure](experience-rehearsal.md) for “show writer health”, “prepare renewals due within 30 days” and “disable LCS”. Keep standalone LCS enrollment paused. LCS and USPS share one Experiences enrollment per environment with separate approvals. Both remain disabled and unsaved. Never request standalone credentials. Preserve installed Bricks and CardAttack access.

@@ -133,6 +133,10 @@ owns research, coverage and held findings. Structural SQL, credential provisioni
 renewal, host policy changes and release approvals remain owner-operated. A ticket
 or successful readiness check never authorizes unsolicited/background writes.
 
+## Grouped writer hold
+
+Use the [grouped pilot procedure](docs/experience-rehearsal.md) for “show writer health”, “prepare renewals due within 30 days” and “disable LCS”. Keep standalone LCS enrollment paused. LCS and USPS share one Experiences enrollment per environment with separate approvals. Both remain disabled and unsaved. Never request standalone credentials. Preserve installed Bricks and CardAttack access.
+
 ## Mandatory database preparation handoff
 
 For every database mutation or ledger change, follow the existing

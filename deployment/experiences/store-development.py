@@ -1,4 +1,4 @@
-"""James only, after 129 verification and private reset. Never connects or enables access."""
+"""James only, after 130 verification and separate group approval. Never connects or enables access."""
 import datetime as dt
 import getpass
 import hashlib
@@ -11,9 +11,9 @@ import sys
 import tempfile
 import warnings
 
-MANIFEST = "42adb3c0a0f0813bb5ba3e2277fae268b9b46443b97a7fcbbff9b863eabe5fe5"
-ROOT = Path("/opt/tullyelly-automation/lcs-dev")
-PRIVATE = Path("/etc/tullyelly-lcs-dev")
+OPERATIONS = ["card.lcs.save.v1", "experience.postal.save.v1"]
+ROOT = Path("/opt/tullyelly-automation/experiences-dev")
+PRIVATE = Path("/etc/tullyelly-experiences-dev")
 
 
 def require(ok):
@@ -31,8 +31,9 @@ def check(path, mode, gid):
         require(stat.S_ISDIR(info.st_mode) and path == PRIVATE)
 
 
-def validate_policy(policy, uid):
-    require(policy["manifestSha"] == MANIFEST and policy["environment"] == "development")
+def validate_policy(policy, uid, digest):
+    require(policy["approvals"] == {})
+    require(policy["manifestSha"] == digest and policy["environment"] == "development")
     require(policy["allowedUid"] == uid and policy["actorId"] == "3139edc3-2957-4804-aabc-814070eab5d2")
     require(all(policy[k] is False for k in ("developmentProofEnabled", "writeEnabled", "readEnabled")))
     deadline = dt.datetime.fromisoformat(policy["expiresAt"].replace("Z", "+00:00"))
@@ -41,7 +42,7 @@ def validate_policy(policy, uid):
 
 def store(directory, gid, host, password):
     require(16 <= len(password) <= 1024 and password.isprintable() and password.strip() == password)
-    payload = dict(host=host, user="xp_lcs_runtime_dev", database="tullyelly_db", port=5432, password=password)
+    payload = dict(host=host, user="experiences_runtime_dev", database="tullyelly_db", port=5432, password=password)
     with tempfile.NamedTemporaryFile(dir=directory, mode="w") as f:
         json.dump(payload, f)
         f.flush()
@@ -60,7 +61,7 @@ def main():
     check(script, 0o700, 0)
     uid = pwd.getpwnam("giannis").pw_uid
     require(os.environ.get("SUDO_UID") == str(uid))
-    service = pwd.getpwnam("tullyelly-lcs-dev")
+    service = pwd.getpwnam("tullyelly-experiences-dev")
     require(service.pw_shell == "/usr/sbin/nologin" and service.pw_uid not in (0, uid))
     require(service.pw_gid != 0)
     for path in (ROOT, *ROOT.parents, *PRIVATE.parents):
@@ -70,12 +71,14 @@ def main():
     check(PRIVATE / "policy.json", 0o640, service.pw_gid)
     check(ROOT / "manifest.json", 0o444, 0)
     data = (ROOT / "manifest.json").read_bytes()
-    require(hashlib.sha256(data).hexdigest() == MANIFEST)
+    manifest = json.loads(data)
+    require(manifest["domain"] == "experiences-dev" and manifest["operations"] == OPERATIONS)
+    require(manifest["groupVersion"] == 1 and set(manifest["hostPins"]) == {"development"})
     pins = json.loads(data)["hostPins"]["development"]
-    for path in (PRIVATE / "secret.json", "/usr/local/sbin/tullyelly-lcs-dev", "/etc/sudoers.d/tullyelly-lcs-dev"):
+    for path in (PRIVATE / "secret.json", "/usr/local/sbin/tullyelly-experiences-dev", "/etc/sudoers.d/tullyelly-experiences-dev"):
         require(not os.path.lexists(path))
     policy = (PRIVATE / "policy.json").read_bytes()
-    validate_policy(json.loads(policy), uid)
+    validate_policy(json.loads(policy), uid, hashlib.sha256(data).hexdigest())
     warnings.simplefilter("error", getpass.GetPassWarning)
     host = getpass.getpass("Development hostname only (hidden): ").strip()
     require(hashlib.sha256(host.encode()).hexdigest() in pins)

@@ -93,3 +93,7 @@ Use the [event chooser](../db/diagnostics/experience-chooser.sql) for sessions a
 WU-826 and WU-1332 through WU-1334 own copy storage, canonical credit links, editing and shelf routes. Until actual copy IDs exist, leave associations absent. At integration use a foreign key to the real copy and expose only authorized explicit matches to linkedCopies. Two copies of one edition stay distinct. Never join the shelf to a listen by release number alone.
 
 Under WU-1638 verify an unrated listen without a copy, another stop on the same date, an independent guest opinion, ambiguous title handling and two later passages. Expect one event per confirmed stop, no event for the standalone opinion and no MDX during save. Verify lost-response recovery, changed-payload rejection, stale stops, revoked permissions and independent readback in development before separately authorized production activation. Reader cutover and live write tests remain pending.
+
+## Grouped writer hold
+
+Use the [grouped pilot procedure](experience-rehearsal.md) for “show writer health”, “prepare renewals due within 30 days” and “disable LCS”. Keep standalone LCS enrollment paused. LCS and USPS share one Experiences enrollment per environment with separate approvals. Both remain disabled and unsaved. Never request standalone credentials. Preserve installed Bricks and CardAttack access.

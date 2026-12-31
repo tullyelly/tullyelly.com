@@ -36,13 +36,16 @@ export function strictConnection(
     throw new BricksLogError("WRONG_TARGET");
   return verifiedConnection(c, "tullyelly:bricks:v1");
 }
-export function lcsDevelopmentConnection(secret: unknown, pins: string[]) {
+export function experiencesDevelopmentConnection(
+  secret: unknown,
+  pins: string[],
+) {
   const c = credentialSchema
-    .extend({ user: z.literal("xp_lcs_runtime_dev") })
+    .extend({ user: z.literal("experiences_runtime_dev") })
     .parse(secret);
   if (!pins.includes(sha(c.host)) || !c.host.endsWith(".neon.tech"))
     throw new BricksLogError("WRONG_TARGET");
-  return verifiedConnection(c, "tullyelly:lcs-dev:v1");
+  return verifiedConnection(c, "tullyelly:experiences-dev:v1");
 }
 function verifiedConnection(
   c: Omit<z.infer<typeof credentialSchema>, "user"> & { user: string },
@@ -99,7 +102,7 @@ export function assertRoutineExecutionPolicy(actual: Record<string, unknown>) {
     throw new BricksLogError("DATABASE_CODE_DRIFT");
 }
 
-export function requireLcsTls(socket: unknown) {
+export function requireGroupTls(socket: unknown) {
   if (
     !(socket instanceof TLSSocket) ||
     socket.encrypted !== true ||

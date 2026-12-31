@@ -1,4 +1,4 @@
-import { installedProfile, lcsCandidate } from "./profiles";
+import { installedProfile, experiencesCandidate } from "./profiles";
 /** Offline bundle preparation only. No secret, database connection or installation. */
 import { routinePolicies } from "./sql-source";
 import { build } from "esbuild";
@@ -12,8 +12,8 @@ const sha = (b: string | Buffer) =>
 async function main() {
   const args = process.argv.slice(2);
   const profile =
-    args.length === 2 && args[0] === "--domain" && args[1] === "lcs-dev"
-      ? lcsCandidate
+    args.length === 2 && args[0] === "--domain" && args[1] === "experiences-dev"
+      ? experiencesCandidate
       : installedProfile(
           args.length === 0
             ? "bricks"
@@ -22,8 +22,9 @@ async function main() {
               : null,
         );
   const { domain, runner } = profile;
-  const candidate = domain === "lcs-dev";
-  const sqlPaths = profile.domain === "lcs-dev" ? [] : profile.migrations;
+  const candidate = domain === "experiences-dev";
+  const sqlPaths =
+    profile.domain === "experiences-dev" ? [] : profile.migrations;
   const modulesRoot = realpathSync("node_modules");
   const dependency = (path: string) => {
     try {
@@ -53,8 +54,12 @@ async function main() {
   const sql = (
     await Promise.all(sqlPaths.map((path) => readFile(path, "utf8")))
   ).join("\n");
-  const functions = domain === "lcs-dev" ? [] : routinePolicies(sql, domain);
-  if (profile.domain !== "lcs-dev" && functions.length !== profile.routines)
+  const functions =
+    domain === "experiences-dev" ? [] : routinePolicies(sql, domain);
+  if (
+    profile.domain !== "experiences-dev" &&
+    functions.length !== profile.routines
+  )
     throw new Error("Unexpected reviewed function surface");
   const pins = JSON.parse(
     await readFile("deployment/bricks/host-pins.json", "utf8"),
@@ -85,6 +90,12 @@ async function main() {
   const manifest = {
     version: 1,
     domain,
+    ...(candidate
+      ? {
+          groupVersion: 1,
+          operations: ["card.lcs.save.v1", "experience.postal.save.v1"],
+        }
+      : {}),
     sourceDirty:
       execFileSync("git", ["diff", "HEAD", "--name-only"], {
         encoding: "utf8",
@@ -126,7 +137,7 @@ async function main() {
     lockSha: sha(await readFile("package-lock.json")),
     functions,
     guardSha: sha(await readFile(`${output}/guard.py`)),
-    // LCS catalog checks are compiled into the hashed runner.
+    // Experiences catalog checks are compiled into the hashed runner.
     hostPins: candidate ? { development: pins.development } : pins,
     definerPins: candidate
       ? {}

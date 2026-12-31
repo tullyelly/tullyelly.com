@@ -1,4 +1,9 @@
-import { installedProfile, type InstalledDomain } from "./profiles";
+import { experiencesEnvelope } from "./experiences-development";
+import {
+  experiencesCandidate,
+  installedProfile,
+  type InstalledDomain,
+} from "./profiles";
 /** Untrusted typed transport; no credential or mutable policy access. */
 import { spawn } from "node:child_process";
 import {
@@ -7,16 +12,25 @@ import {
 } from "../../lib/bricks-logging";
 import { cardattackEnvelopeSchema } from "../../lib/cardattack-memberships";
 export async function invokeTypedRunner(
-  domain: InstalledDomain,
+  domain: InstalledDomain | "experiences-dev",
   value: unknown,
 ): Promise<Record<string, unknown>> {
-  if (domain !== "bricks" && domain !== "cardattack")
+  if (
+    domain !== "bricks" &&
+    domain !== "cardattack" &&
+    domain !== "experiences-dev"
+  )
     throw new BricksLogError("INVALID_INPUT");
-  const profile = installedProfile(domain);
+  const profile =
+    domain === "experiences-dev"
+      ? experiencesCandidate
+      : installedProfile(domain);
   const request =
-    domain === "bricks"
-      ? automationEnvelopeSchema.parse(value)
-      : cardattackEnvelopeSchema.parse(value);
+    domain === "experiences-dev"
+      ? experiencesEnvelope.parse(value)
+      : domain === "bricks"
+        ? automationEnvelopeSchema.parse(value)
+        : cardattackEnvelopeSchema.parse(value);
   return new Promise((resolve, reject) => {
     const child = spawn(
       "/usr/bin/sudo",

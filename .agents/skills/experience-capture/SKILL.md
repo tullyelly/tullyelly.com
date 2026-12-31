@@ -10,3 +10,7 @@ Read [the workflow](../../../docs/experience-capture.md). Preserve the existing 
 3. Pass facts into resolveAccount. Bundle only essential uncertainties. Do not infer missing observations, attribution, card ownership or a second visit. Never infer a correction from a duplicate. A reviewed correction needs the identity, current revision and exact change. An explicit new identity requires verified distinguishing evidence.
 4. A ready result is a plan. Only an independently installed, owner-authorized collection operation can save it. If absent, say the action is unsaved. Never fall back to SQL or another collection. Existing Bricks instructions continue through log-bricks.
 5. Report verified IDs, dates, changes and unresolved items per action. Resume uncertain saves by receipt. Later drafting uses independent reads only and never retries a write.
+
+## Grouped writer hold
+
+Use the [grouped pilot procedure](../../../docs/experience-rehearsal.md) for “show writer health”, “prepare renewals due within 30 days” and “disable LCS”. Keep standalone LCS enrollment paused. LCS and USPS share one Experiences enrollment per environment with separate approvals. Both remain disabled and unsaved. Never request standalone credentials. Preserve installed Bricks and CardAttack access.
