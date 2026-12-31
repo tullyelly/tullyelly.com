@@ -261,6 +261,10 @@ Chronicle/listing route or trusted image path, a fixed failed-condition label, a
 optional zero-based text-sample index (0 through 3), and HTTP status when available.
 These observations are revalidated for report storage and final summaries; they
 never include page content, expected samples, image query URLs or arbitrary headers.
+The whole verification pass has a [bounded deadline](chronicle-publishing-performance.md#verification-implementation-wu-1310)
+based on the publication plan. A pass that exhausts it aborts outstanding reads
+with `code.health-verification-deadline`. Individual timeouts and the production
+job limit remain unchanged. Staged failure prevents promotion.
 Publication failures remain fatal and cannot use the Cloudflare pending exception.
 
 Page health failures preserve the exact allowlisted probe path, HTTP status and

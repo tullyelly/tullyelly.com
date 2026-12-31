@@ -97,7 +97,10 @@ export async function checkChangedPublicationHealth(
   plan: Pick<PublicationPlan, "chronicles" | "assets">,
 ) {
   const renderedAssets = new Map<string, string>();
-  for (const chronicle of plan.chronicles) {
+  // Collect per page so network completion order cannot reorder asset failures.
+  const byPage = plan.chronicles.map(() => new Map<string, string>());
+  async function checkPage(index: number) {
+    const chronicle = plan.chronicles[index];
     if (!/^\/shaolin\/[a-z0-9-]+$/.test(chronicle.path))
       throw new Error("code.health-publication");
     const { body, status } = await html(read, chronicle.path);
@@ -165,9 +168,12 @@ export async function checkChangedPublicationHealth(
           "asset-origin",
           status,
         );
-      renderedAssets.set(url.pathname + url.search, asset!);
+      byPage[index].set(url.pathname + url.search, asset!);
     }
   }
+  await boundedReads([...plan.chronicles.keys()], checkPage);
+  for (const page of byPage)
+    for (const [path, asset] of page) renderedAssets.set(path, asset);
   await boundedReads(plan.assets, async (asset) => {
     if (
       !/^\/images\/[A-Za-z0-9_./ -]+$/.test(asset.path) ||

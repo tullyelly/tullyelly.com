@@ -1,8 +1,17 @@
 /** Bounded read-only work and response reuse, owned by one verification pass. */
+const verificationWorkers = 4;
+
+// Estimate one page read and up to two image reads (original and rendered).
+// This schedules time only. Every planned and discovered URL is still checked.
+export function verificationDeadlineMs(chronicles: number, assets: number) {
+  const waves = Math.ceil((chronicles + 2 * assets) / verificationWorkers);
+  return Math.min(600_000, Math.max(120_000, waves * 2_000));
+}
+
 export async function boundedReads<T>(
   items: readonly T[],
   work: (item: T) => Promise<void>,
-  limit = 4,
+  limit = verificationWorkers,
 ) {
   let cursor = 0;
   const failures: { index: number; error: unknown }[] = [];
@@ -28,7 +37,10 @@ export function verificationReads(
   deadlineMs = 120000,
 ) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), deadlineMs);
+  const timer = setTimeout(
+    () => controller.abort(new Error("code.health-verification-deadline")),
+    deadlineMs,
+  );
   const cache = new Map<
     string,
     Promise<{

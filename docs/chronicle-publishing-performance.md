@@ -89,8 +89,13 @@ remain part of WU-1312's next authorized production test.
 
 Independent page and image reads use at most four workers per batch. Active
 readers settle before a failure is surfaced, and errors retain the original
-probe ordering. Each application verification owns a two-minute abort deadline
-in addition to existing request timeouts. Duplicate Chronicle/image GETs reuse
+probe ordering. Changed Chronicle reads use the same four-worker limit as images.
+Each staged or public verification has its own deadline. Count one read per
+Chronicle and two per asset for the original and rendered variant. Allow two
+seconds per group of four estimated reads, rounding up, with a two-minute
+minimum and a ten-minute maximum. Individual request deadlines still apply.
+Every distinct rendered URL is checked regardless of the estimate.
+Duplicate Chronicle/image GETs reuse
 response bytes only inside that pass, with a 16 MiB retention budget; owner and
 authorization responses are never cached. Staged/public passes remain separate.
 All existing content, hash, redirect and authorization assertions remain.

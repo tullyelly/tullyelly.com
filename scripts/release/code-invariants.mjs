@@ -72,6 +72,7 @@ export const codeInvariants = [
   "maintenance.archive-directory-not-empty",
   "maintenance.archive-member",
   "maintenance.archive-link",
+  "code.health-verification-deadline",
   "code.health-host",
   "code.health-path",
   "code.health-unexpected-follow",
