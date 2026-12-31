@@ -1,4 +1,8 @@
 import "server-only";
+import { isNextBuild } from "@/lib/env";
+import { directories, type Reference } from "@/lib/experiences/explore";
+import { references } from "./record-passages";
+import { sourceOrdinal } from "@/lib/chronicle-passages";
 import { connectedStories } from "./connections";
 import { subjectParts, jointStories } from "./subjects";
 import { attachRecordPassages } from "./record-passages";
@@ -385,4 +389,60 @@ export async function searchSite(
   limit = DEFAULT_SITE_SEARCH_LIMIT,
 ) {
   return (await searchResults(query, limit)).results;
+}
+// Use the same eligible public records as search, once per request.
+export async function experienceCatalog() {
+  if (isNextBuild())
+    return {
+      records: [],
+      links: new Map<string, Reference[]>(),
+      visible: new Set<string>(),
+      partial: true,
+    };
+  let partial = false;
+  const failed = () => {
+    partial = true;
+  };
+  const menu = await getMenu().catch(() => {
+    failed();
+    return null;
+  });
+  const visible = new Set(
+    buildPageDocuments(menu?.tree ?? [], new Map())
+      .filter((p) => !p.external)
+      .map((p) => canonicalHref(p.href))
+      .filter((href) => Object.values(directories).includes(href)),
+  );
+  const posts = getPublishedPosts().filter((p) => !p.draft);
+  const records = await publicRecords(visible, failed, posts);
+  const links = new Map<string, Reference[]>();
+  const eligible = new Set(records.map((r) => r.href));
+  for (const post of posts) {
+    const source = post.passages as Passages | undefined;
+    const add = (path: string, ordinal?: number) => {
+      if (!eligible.has(path)) return;
+      const href = passageHref(post.url, ordinal);
+      const list = links.get(path) ?? [];
+      if (!list.some((s) => s.href === href))
+        list.push({
+          href,
+          title: post.title + (ordinal ? " · section " + ordinal : ""),
+          date: post.date.slice(0, 10),
+        });
+      links.set(path, list);
+    };
+    for (const block of source?.search ?? [])
+      if (block.recordPath) add(block.recordPath, block.ordinal);
+    for (const ref of references(post))
+      add(ref.href, sourceOrdinal(source, ref.offset));
+  }
+  if (visible.has("/theabbott/crates")) {
+    const names = await getTagMetadataSnapshot().catch(() => {
+      failed();
+      return new Map();
+    });
+    for (const r of musicRecords(posts, names))
+      records.push({ ...r, category: "Music appearance" });
+  }
+  return { records, links, visible, partial };
 }

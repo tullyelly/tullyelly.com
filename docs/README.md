@@ -6,6 +6,7 @@ for an everyday request in ChatGPT, Owen or Cipher.
 ## Current contracts and procedures
 
 See [experience schema preparation](experience-schema.md) for WU-1633.
+See [experience discovery review](experience-explorer.md) for WU-1661.
 
 | Topic                                                         | Canonical home                                                                                                   |
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |

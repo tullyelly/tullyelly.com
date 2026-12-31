@@ -1,3 +1,4 @@
+import { Explorer } from "@/components/experiences/Explorer";
 import { SiteSearchInput } from "@/components/ui/SearchField";
 import SearchMeasurement from "@/components/navigation/SearchMeasurement";
 import { refineSearch, dateBasis } from "@/lib/search/refine";
@@ -20,6 +21,7 @@ type PageProps = {
   searchParams: Promise<
     | {
         q?: string;
+        view?: string;
         related?: string;
         from?: string;
         to?: string;
@@ -81,6 +83,7 @@ function highlight(value: string, query: string) {
 
 export default async function SearchPage({ searchParams }: PageProps) {
   const params = (await searchParams) ?? {};
+  if (params.view === "experiences") return <Explorer params={params} />;
   const query = cleanQuery(params.q);
   const started = performance.now();
   const {
@@ -198,6 +201,16 @@ export default async function SearchPage({ searchParams }: PageProps) {
             )
           }
         />
+        <Link
+          className="link-blue"
+          prefetch={false}
+          href={
+            ("/search?" +
+              new URLSearchParams({ view: "experiences", q: query })) as Route
+          }
+        >
+          Explore experiences
+        </Link>
         <DataToolbar
           ariaLabel="Site search controls"
           search={

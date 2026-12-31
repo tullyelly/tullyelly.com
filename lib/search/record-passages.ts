@@ -9,7 +9,7 @@ import type { SiteSearchDocument } from "./site-search";
 // request's eligible summaries before attaching any public labels.
 type Reference = { href: string; offset: number };
 const coordinates = new WeakMap<Post, Reference[]>();
-function references(post: Post) {
+export function references(post: Post) {
   const known = coordinates.get(post);
   if (known) return known;
   const raw = post.body?.raw ?? "";

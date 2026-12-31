@@ -135,6 +135,17 @@ function project(row: ReaderSource) {
     entries,
     stories,
     reviews,
+    history: dated.map(
+      ({ id, reviewer, guest, on, score, verdict, answers }) => ({
+        id,
+        reviewer,
+        guest,
+        on,
+        score,
+        verdict,
+        answers,
+      }),
+    ),
     historical: heads
       .filter((h) => !h.on && h.score)
       .map((h) => ({ id: h.id, score: h.score })),
