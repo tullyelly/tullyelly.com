@@ -25,6 +25,20 @@ class PrivateSetup(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 validate({**policy, **change}, 1000, "fixture")
 
+    def test_resume_without_opening_secret(self):
+        exists = module["already_stored"]
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            self.assertFalse(exists(directory, 900))
+            secret = directory / "secret.json"
+            secret.symlink_to(directory / "missing")
+            with self.assertRaises(SystemExit):
+                exists(directory, 900)
+            secret.unlink()
+            secret.touch()
+            with patch.dict(exists.__globals__, check=lambda *args: None), patch("builtins.open", side_effect=AssertionError):
+                self.assertTrue(exists(directory, 900))
+
     def test_create_only(self):
         store = module["store"]
         with tempfile.TemporaryDirectory() as tmp, patch("os.fchown"), patch.dict(store.__globals__, check=lambda *args: None):

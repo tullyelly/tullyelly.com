@@ -54,6 +54,14 @@ def store(directory, gid, host, password):
         os.link(f.name, directory / "secret.json")
 
 
+def already_stored(directory, gid):
+    path = directory / "secret.json"
+    if not os.path.lexists(path):
+        return False
+    check(path, 0o640, gid)
+    return True
+
+
 def main():
     require(os.geteuid() == 0 and sys.flags.isolated and len(sys.argv) == 1 and sys.stdin.isatty())
     script = Path(__file__)
@@ -71,17 +79,23 @@ def main():
     check(PRIVATE / "policy.json", 0o640, service.pw_gid)
     check(ROOT / "manifest.json", 0o444, 0)
     data = (ROOT / "manifest.json").read_bytes()
+    require(hashlib.sha256(data).hexdigest() == "076fc9e3f49608fad94305c78507fd811958d44f570c379e9f66577ad310f88c")
     manifest = json.loads(data)
     require(manifest["domain"] == "experiences-dev" and manifest["operations"] == OPERATIONS)
     require(manifest["groupVersion"] == 1 and set(manifest["hostPins"]) == {"development"})
     pins = json.loads(data)["hostPins"]["development"]
-    for path in (PRIVATE / "secret.json", "/usr/local/sbin/tullyelly-experiences-dev", "/etc/sudoers.d/tullyelly-experiences-dev"):
+    for path in ("/usr/local/sbin/tullyelly-experiences-dev", "/etc/sudoers.d/tullyelly-experiences-dev"):
         require(not os.path.lexists(path))
     policy = (PRIVATE / "policy.json").read_bytes()
     validate_policy(json.loads(policy), uid, hashlib.sha256(data).hexdigest())
+    if already_stored(PRIVATE, service.pw_gid):
+        print("Protected file already present. No change made. Authentication remains unverified.")
+        return
     warnings.simplefilter("error", getpass.GetPassWarning)
     host = getpass.getpass("Development hostname only (hidden): ").strip()
     require(hashlib.sha256(host.encode()).hexdigest() in pins)
+    print("Development host verified. In Neon development (br-crimson-fog-ae22ws22), use only experiences_runtime_dev.")
+    print("If you already set its private password, reuse it. Otherwise reset this group role once now in Neon.")
     value = getpass.getpass("New private development password (hidden): ")
     require(value == getpass.getpass("Repeat password (hidden): "))
     require((PRIVATE / "policy.json").read_bytes() == policy)
