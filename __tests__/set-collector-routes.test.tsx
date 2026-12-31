@@ -24,6 +24,7 @@ jest.mock("@/lib/datetime", () => ({
 }));
 
 jest.mock("@/lib/set-collector-content", () => ({
+  ...jest.requireActual("@/lib/set-collector-content"),
   getSetCollectorPageData: (...args: unknown[]) =>
     getSetCollectorPageDataMock(...args),
   listSetCollectorSummaryRows: (...args: unknown[]) =>
