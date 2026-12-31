@@ -232,3 +232,46 @@ Run `npm run test:navigation -- --project facelift -g "Connected search"`. Compa
 Both viewport runs verified Back restored the profile and results scroll offsets within five pixels, including a 250 ms delay on the results response. The offline browser uses the header with a routed suggestion, fixture profiles and published passage metadata. It exercises touch and keyboard at 390 × 844 and keyboard at 1366 × 768. Check live permissions, real suggestion data, delayed layout and exact scroll restoration across Back and Forward on an integrated build with the profile and directory branches. No live telemetry or database writes are needed for this review.
 
 On this branch, verify:agent passed with 330 Jest suites, 2,499 tests passing, six skipped and a successful production build. The component suite passed 68 tests. Offline navigation passed 110 tests and reduced-motion coverage passed both tests. Both connected journeys also passed separately after the delayed response check was added. Database-writing integration, live collection, deployment and authenticated production journeys were excluded.
+
+## Canonicals and sitemap (WU-1607)
+
+Automatic canonicals use the sharing origin regardless of the browsing host.
+The homepage is `https://www.tullyelly.com/`. A list return to Lost resolves
+to `https://www.tullyelly.com/shaolin/lost`. Filtered Homies resolves to
+`https://www.tullyelly.com/cardattack/homies`. Search keeps its controls and
+submitted terms but advertises `https://www.tullyelly.com/search` with
+`noindex, follow`. Allow crawling so readers of robots metadata see noindex.
+Explicit sharing of a validated view or section remains separate.
+
+| Source at main b50ad2e1                                           | Before | After |
+| ----------------------------------------------------------------- | -----: | ----: |
+| Home, credits, public stats, archive and tag directory            |      2 |     5 |
+| Five persona roots and their public release logs                  |      0 |    10 |
+| mark2 Scrolls directory                                           |      1 |     1 |
+| cardattack collections, trades, partners, Hall of Fame and visits |      0 |     9 |
+| theabbott music directories and writing                           |      2 |     5 |
+| tullyelly Ruins                                                   |      1 |     1 |
+| unclejimmy family directories, activities, reviews and writing    |      0 |    11 |
+| Published Chronicles                                              |    436 |   436 |
+| Scroll details with release windows                               |    190 |   190 |
+| Total with complete runtime data                                  |    632 |   668 |
+
+These are inventory counts, not a crawl. The old build could omit all Scroll
+details (442 URLs). The 2026-12-31 read-only production count matched 188
+released, one archived and one planned Scroll to their public detail windows.
+The detail route serves all three. The dynamic sitemap reads pages at request
+time, logs an unavailable page and retains prior results. Without Scrolls it
+still serves 478 URLs. Publication dates, release dates and build times do
+not establish last modification, so these entries omit lastmod.
+
+For a new directory, verify signed-out access in the route and its data reader,
+a self-canonical unfiltered URL, index permission and no redirect. Add it to
+`app/sitemap.ts` and cover it in the sitemap test. Never derive this list from
+a session menu. Exclude search, paged and filtered copies, login, profile,
+admin, forbidden, test and Blueprint fixtures, the singular trade redirect,
+tag aliases and individual identity or collection records. Fam and Squads
+are public directories. Their members stay out. Only published self-canonical
+Chronicles and public Scrolls expand automatically. Preserve authored alternate
+destinations without advertising a duplicate. WU-1608 owns preview copy.
+WU-1609 retains signed-out browser checks and the two trade 859536 gallery
+fixture failures from PR #828 at 390 and 1440 px.

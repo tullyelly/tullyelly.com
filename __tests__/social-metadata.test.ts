@@ -1,3 +1,4 @@
+import { makeListGenerateMetadata } from "@/lib/seo/factories";
 import { buildChronicleMetadata } from "@/lib/seo/chronicle-metadata";
 import {
   SHARED_OPEN_GRAPH_FIELDS,
@@ -34,7 +35,7 @@ describe("shared social preview metadata", () => {
     });
 
     expect(metadata.alternates?.canonical).toBe(
-      "https://tullyelly.com/cardattack",
+      "https://www.tullyelly.com/cardattack",
     );
     expect(metadata.openGraph).toMatchObject({
       title: "Cardattack vault",
@@ -69,5 +70,54 @@ describe("shared social preview metadata", () => {
         images: SHARED_TWITTER_FIELDS.images,
       },
     });
+  });
+});
+
+describe("production canonicals", () => {
+  it.each([
+    "http://localhost:3000",
+    "https://preview.vercel.app",
+    "https://www.tullyelly.com",
+  ])("keeps the homepage and Chronicle stable on %s", (host) => {
+    jest.replaceProperty(process, "env", {
+      ...process.env,
+      NEXT_PUBLIC_SITE_URL: host,
+    });
+    try {
+      jest.isolateModules(() => {
+        const { canonicalFor, chronicleUrl } =
+          jest.requireActual<typeof import("@/lib/seo/url")>("@/lib/seo/url");
+        expect(canonicalFor("")).toBe("https://www.tullyelly.com/");
+        expect(canonicalFor("/")).toBe("https://www.tullyelly.com/");
+        expect(canonicalFor("/Mixed%20Case?returnTo=private#section")).toBe(
+          "https://www.tullyelly.com/Mixed%20Case",
+        );
+        expect(chronicleUrl("lost")).toBe(
+          "https://www.tullyelly.com/shaolin/lost",
+        );
+      });
+    } finally {
+      jest.restoreAllMocks();
+    }
+  });
+  it.each([
+    "/cardattack/homies",
+    "/cardattack/clans",
+    "/mark2/shaolin-scrolls",
+  ])("drops repeated and incidental parameters from %s", async (path) => {
+    const generate = makeListGenerateMetadata({
+      path,
+      getTitle: (q) => q || "directory",
+      getDescription: () => "list",
+    });
+    for (const params of [
+      { q: "A&B", page: "2", filter: "x", returnTo: "private" },
+      { q: ["one", "two"], page: ["3", "4"] },
+    ]) {
+      expect(
+        (await generate({ searchParams: Promise.resolve(params) })).alternates
+          ?.canonical,
+      ).toBe("https://www.tullyelly.com" + path);
+    }
   });
 });

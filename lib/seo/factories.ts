@@ -16,17 +16,14 @@ export function makeListGenerateMetadata({
   return async function generateMetadata({
     searchParams,
   }: {
-    searchParams: Promise<{ q?: string; page?: string }>;
+    searchParams: Promise<{ q?: string | string[]; page?: string | string[] }>;
   }): Promise<Metadata> {
     const params = (await searchParams) ?? {};
-    const q = params.q?.trim() || "";
-    const page = params.page || "";
+    const q = typeof params.q === "string" ? params.q.trim() : "";
+    const page = typeof params.page === "string" ? params.page : "";
     const title = getTitle(q, page);
     const description = getDescription(q, page);
-    const canonical = canonicalFor(
-      path,
-      q ? `?q=${encodeURIComponent(q)}` : undefined,
-    );
+    const canonical = canonicalFor(path);
     return buildMetadata({
       title,
       description,

@@ -16,6 +16,7 @@ import { redactSecrets } from "@/lib/profile/redact";
 const title = "Profile | tullyelly";
 
 export const metadata = {
+  robots: { index: false, follow: false },
   title,
   description: "Profile; account and auth details.",
 };

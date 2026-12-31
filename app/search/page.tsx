@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 type PageProps = {
   searchParams: Promise<
     | {
-        q?: string;
+        q?: string | string[];
         related?: string;
         from?: string;
         to?: string;
@@ -56,9 +56,10 @@ function cleanQuery(q: unknown) {
 
 export async function generateMetadata({ searchParams }: PageProps) {
   const params = await searchParams;
-  return listMetadata({
+  const metadata = await listMetadata({
     searchParams: Promise.resolve({ q: cleanQuery(params?.q) }),
   });
+  return { ...metadata, robots: { index: false, follow: true } };
 }
 
 function highlight(value: string, query: string) {

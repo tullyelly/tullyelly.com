@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const baseUrl = "https://tullyelly.com";
+import { SHARE_ORIGIN as baseUrl } from "@/lib/share/production";
 
 export default function robots(): MetadataRoute.Robots {
   return {

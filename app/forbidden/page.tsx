@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { PageState } from "@/components/ui/PageState";
 
-export const metadata = { title: "Access denied" };
+export const metadata = {
+  title: "Access denied",
+  robots: { index: false, follow: false },
+};
 
 export default function ForbiddenPage() {
   return (

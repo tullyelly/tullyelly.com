@@ -7,7 +7,7 @@ jest.mock("@/lib/search/site-search", () => ({
   searchResults: (...args: unknown[]) => mockSearchSite(...args),
 }));
 
-import SearchPage from "@/app/search/page";
+import SearchPage, { generateMetadata } from "@/app/search/page";
 
 describe("Search page", () => {
   it("renders Page and Chronicle result types", async () => {
@@ -229,3 +229,16 @@ test("removing a refinement resets stale paging, retains date and drops unrelate
     "unclejimmy",
   );
 });
+
+it.each([{ q: "" }, { q: ["one", "two"] }, { q: "A&B / 中%23", page: "3" }])(
+  "keeps search out of the index for %p",
+  async (params) => {
+    const metadata = await generateMetadata({
+      searchParams: Promise.resolve(params),
+    });
+    expect(metadata.alternates?.canonical).toBe(
+      "https://www.tullyelly.com/search",
+    );
+    expect(metadata.robots).toEqual({ index: false, follow: true });
+  },
+);

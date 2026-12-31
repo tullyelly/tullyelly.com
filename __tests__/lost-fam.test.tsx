@@ -58,7 +58,7 @@ describe("reading from Fam", () => {
         expect(screen.getByAltText(/at the concert/)).toBeVisible();
       }
       expect((await generateMetadata({ params })).alternates?.canonical).toBe(
-        "https://tullyelly.com/unclejimmy/fam/" + slug,
+        "https://www.tullyelly.com/unclejimmy/fam/" + slug,
       );
     },
   );
@@ -96,7 +96,7 @@ it.each([
     returnTo,
   );
   expect((await generateMetadata({ params })).alternates?.canonical).toBe(
-    "https://tullyelly.com/unclejimmy/fam/" + slug,
+    "https://www.tullyelly.com/unclejimmy/fam/" + slug,
   );
   window.history.replaceState({}, "", "/");
 });

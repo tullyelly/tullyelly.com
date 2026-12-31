@@ -18,7 +18,7 @@ export type SeoInput = {
   jsonld?: Record<string, unknown>;
 };
 
-export type CanonicalFactory = (path: string, search?: string) => string;
+export type CanonicalFactory = (path: string) => string;
 
 export type PageFrontmatter = {
   title: string;

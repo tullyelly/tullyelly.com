@@ -157,7 +157,7 @@ describe("lost's original running order", () => {
   it("uses the permanent canonical and gift title", () => {
     expect(metadata.title).toBe("lost. for nikkigirl");
     expect(metadata.alternates?.canonical).toBe(
-      "https://tullyelly.com/unclejimmy/lost",
+      "https://www.tullyelly.com/unclejimmy/lost",
     );
   });
 

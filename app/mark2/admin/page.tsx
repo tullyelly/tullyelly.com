@@ -15,6 +15,7 @@ const pageDescription =
   "Manage mark2 memberships; grant or revoke access; refresh authorization caches for tullyelly operations.";
 
 export const metadata = {
+  robots: { index: false, follow: false },
   title: pageTitle,
   description: pageDescription,
   alternates: { canonical: canonicalUrl("mark2/admin") },
