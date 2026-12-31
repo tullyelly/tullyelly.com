@@ -169,3 +169,9 @@ npm run test:prepared -- --runInBand --runTestsByPath __tests__/{lcs-gate,lcs-di
 ```
 
 Repository verification passed with SKIP_DB enabled, including lint, typechecking, Prisma generation, 2,598 Jest tests and the Next production build. Six Jest tests were skipped across two skipped suites. No write-producing integration test was run.
+
+### December 31 UTC | 130 verified
+
+Both ledgers recorded the exact 130 digest, development at 06:00:44 and production at 06:01:45. Both catalog predicates passed. Neither environment had group approvals, group audit rows or an enabled standalone control. Bricks and membership receipt counts remained 1 and 13 respectively. Development recorded one bootstrap with role expiry March 31, 2027 06:00:19 UTC. Production remained NOLOGIN with no bootstrap. The development catalog, native and dependency fingerprints matched when evaluated for the group role from read-only inspection. Actual authenticated sessions and write proof remain outstanding.
+
+After review James stages the disabled development artifact once with `bash deployment/experiences/stage-development.sh` from this checkout. The [owner entry point](../deployment/experiences/stage-development.sh) pins the exact local candidate above, verifies the protected installer copy and leaves that copy under /root. The optional `--check` only checks the two source hashes. Expect disabled staging with no credential, launcher in PATH or sudo entry. Stop on any failure and inspect before resuming. Never rebuild against a later commit and silently substitute its digest.
