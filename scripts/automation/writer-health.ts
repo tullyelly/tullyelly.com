@@ -59,7 +59,7 @@ const membership = installed(
 const candidate = installed("experiences-dev");
 
 const checksum = createHash("sha256")
-  .update(readFileSync("db/migrations/130_experiences_group.sql"))
+  .update(readFileSync("db/migrations/132_experiences_session_guard.sql"))
   .digest("hex");
 const legacy = (
   schema: "automation" | "cardattack",
@@ -79,7 +79,7 @@ const exp = before
   : `
  SELECT 'Experiences',p.op,e.branch_id,e.login::text,e.enabled AND a.enabled,e.expires_at,
  (SELECT verified FROM (${experiencesCatalog}) catalog)
- AND EXISTS(SELECT FROM dojo.schema_migration WHERE filename='130_experiences_group.sql' AND checksum='${checksum}' AND status='applied' AND error_message IS NULL)
+ AND EXISTS(SELECT FROM dojo.schema_migration WHERE filename='132_experiences_session_guard.sql' AND checksum='${checksum}' AND status='applied' AND error_message IS NULL)
  AND e.login=CASE WHEN e.branch_id='br-crimson-fog-ae22ws22' THEN 'experiences_runtime_dev' ELSE 'experiences_runtime_prod' END
  AND r.rolvaliduntil IS NOT DISTINCT FROM e.expires_at AND a.operation IS NOT NULL
  FROM (VALUES ('card.lcs.save.v1'),('experience.postal.save.v1')) p(op)

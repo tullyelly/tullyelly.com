@@ -1,10 +1,10 @@
-// WU-1662. Exact same read-only catalog predicate as the 130 ledger.
+// WU-1662. Exact post-132 catalog predicate.
 export const experiencesCatalog = `WITH roles AS (
  SELECT CASE current_setting('neon.branch_id') WHEN 'br-crimson-fog-ae22ws22' THEN 'experiences_runtime_dev' ELSE 'experiences_runtime_prod' END::regrole client,
  'experiences_lcs_owner'::regrole lcs,'experiences_postal_owner'::regrole postal
 ), expected(signature,owner_id,lf,crlf) AS (VALUES
-('experiences_private.drain_v1()','tullyelly_admin'::regrole,'a199a5fca73a1c1e418234eb6a15f03958d7fde459c53b8f60aa18421b8f8ba6','98441bf6da9dbb05a95d08b62e515d6f491a4ef7491df5eddae94c0ca41c790c'),
-('experiences_private.guard_v1(text,boolean)','tullyelly_admin'::regrole,'8e5e0d41896d007dbdc344428309827ad091e8573d4f0a5125742f97c8bb22be','23017f34c63c5fc95d97b700adf0eb2f0a7c25622109a5ba16f9548f69421fd4'),
+('experiences_private.drain_v1()','tullyelly_admin'::regrole,'24157b79dc7a918f4e4ae9f4490c9ac901d2f006f1b9a0901ee6baebbe2ded02','c58b5250f0923fbf32a4458e65dc3b09ae1ebef4022c236ed483c9f640d271c5'),
+('experiences_private.guard_v1(text,boolean)','tullyelly_admin'::regrole,'f3da69e80f940945bfcec2b5d7c1c11bd4dd6fe4b930175dcd1912ccf72d120a','53ddb32996c718f30f930567961d52e854dcac5564e6bb376e05afdfdb53dc62'),
 ('experiences_api.lcs_ready_v1()','experiences_lcs_owner'::regrole,'a1d1642f92f15bf1fe8d62962a57dc3825c20225f32a0edd14bffe80084e1060','d5728ca7b2b0203b2ff75305fd9bcf1acbc29349bc8bbdb62cfa6c2378216203'),
 ('experiences_api.lcs_commit_v1(uuid,text)','experiences_lcs_owner'::regrole,'774c70e412f911e9e5d92a8d889f9df611f8519320ed1df4aaad0b54fb6948e5','aea33bba9e015a24465a2d304135d044485a8c674420a198ca782e18d9fc4346'),
 ('experiences_api.lcs_save_v1(uuid,jsonb,text)','experiences_lcs_owner'::regrole,'a10876a1ef3ff17f94908355c6b6cd81927ec24f44c5cc680bc3842b92933d20','5ce3d5e1046654ca2d3b73bb483b6bce3bdedb696bacc9c1031213c82ae731df'),

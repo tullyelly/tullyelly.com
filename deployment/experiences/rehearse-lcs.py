@@ -21,10 +21,27 @@ REQUEST = {"operation": "card.lcs.save.v1", "requestId": "7c51af02-c41d-4a91-92a
 PAYLOAD = json.dumps(REQUEST, separators=(",", ":")).encode()
 
 
+class RunnerFailure(RuntimeError):
+    pass
+
+
 def invoke():
     result = subprocess.run(["/usr/bin/sudo", "-u", SERVICE, "--", "/usr/local/sbin/" + SERVICE],
-                            input=PAYLOAD + b"\n", stdout=subprocess.PIPE, timeout=100, check=True)
-    out = json.loads(result.stdout)
+                            input=PAYLOAD + b"\n", stdout=subprocess.PIPE, timeout=100, check=False)
+    try:
+        out = json.loads(result.stdout)
+    except ValueError:
+        raise RunnerFailure("NO_VALID_RESPONSE") from None
+    if result.returncode != 0 or "error" in out:
+        code = out.get("error")
+        safe = {"GROUP_POLICY_MISMATCH", "OPERATION_DISABLED", "WRONG_TARGET", "GROUP_COMMIT_DENIED",
+                "READBACK_MISMATCH", "RECONCILE", "SQL_42501", "SQL_23505", "SQL_23503", "SQL_23514",
+                "SQL_42702", "SQL_P0001", "SQL_55P03", "SQL_57014", "AUTOMATION_UNAVAILABLE",
+                "ARTIFACT_TAMPERED", "PRIVATE_ACL_CHECK_FAILED", "OWNER_DISABLED_OR_REVOKED",
+                "OS_ISOLATION_DRIFT", "PROTECTED_IDENTITY_REQUIRED", "COMMITTED_READBACK_UNAVAILABLE",
+                "COMMIT_UNCERTAIN_READ_UNAVAILABLE"}
+        raise RunnerFailure(code if isinstance(code, str) and code in safe else "UNCLASSIFIED")
+
     r = out["receipt"]
     if not (out["database"] == "saved" and out["persisted"] is True and r["ok"] is True
             and r["outcome"] == "saved" and r["lot"] is None and r["on"] == REQUEST["input"]["on"]
@@ -68,5 +85,7 @@ def main():
 if __name__ == "__main__":
     try:
         main()
+    except RunnerFailure as failure:
+        sys.exit("Stop. Verify policy and receipt before retry. Runner category " + str(failure))
     except (Exception, KeyboardInterrupt):
         sys.exit("Stop. Verify the host policy and receipt before any retry.")

@@ -218,9 +218,29 @@ test("one enrollment, two approvals, independent stops, rotation and replay (moc
 });
 test("catalog pins and database gates cover both pilots", () => {
   const sql = readFileSync("db/migrations/130_experiences_group.sql", "utf8");
-  assert.ok(sql.includes(experiencesCatalog));
+  const repair = readFileSync(
+    "db/migrations/132_experiences_session_guard.sql",
+    "utf8",
+  );
+  assert.ok(repair.includes(experiencesCatalog));
+  const changes = repair.slice(
+    repair.indexOf("CREATE OR REPLACE FUNCTION"),
+    repair.lastIndexOf("DO $fresh$"),
+  );
+  assert.ok(changes.includes("PERFORM pg_stat_clear_snapshot()"));
+  assert.ok(changes.includes("s.usesysid=r.oid"));
   assert.ok(
-    readFileSync("db/operations/130_assertions.sql", "utf8").includes(
+    changes.includes(
+      "o.approved_at BETWEEN g.issued_at AND transaction_timestamp()",
+    ),
+  );
+  assert.doesNotMatch(
+    changes,
+    /s\.backend_start|GRANT |ALTER ROLE|UPDATE experiences_private/,
+  );
+  const original = readFileSync("db/operations/130_assertions.sql", "utf8");
+  assert.ok(
+    readFileSync("db/operations/132_assertions.sql", "utf8").includes(
       experiencesCatalog,
     ),
   );
@@ -228,9 +248,7 @@ test("catalog pins and database gates cover both pilots", () => {
     /CREATE FUNCTION experiences_.*\nLANGUAGE .* AS \$body\$([\s\S]*?)\$body\$;/g,
   )) {
     assert.ok(
-      experiencesCatalog.includes(
-        createHash("sha256").update(match[1]).digest("hex"),
-      ),
+      original.includes(createHash("sha256").update(match[1]).digest("hex")),
     );
   }
   for (const op of Object.keys(pilotSql)) {
@@ -255,4 +273,24 @@ test("catalog pins and database gates cover both pilots", () => {
     sql,
     /GRANT EXECUTE ON ALL|GRANT .* ON dojo\..* TO experiences_runtime/,
   );
+});
+
+test("post-repair guard pins exactly match the two reviewed replacements", () => {
+  const sql = readFileSync(
+    "db/migrations/132_experiences_session_guard.sql",
+    "utf8",
+  );
+  const bodies = [
+    ...sql.matchAll(
+      /CREATE OR REPLACE FUNCTION experiences_private\..*\nLANGUAGE .* AS \$body\$([\s\S]*?)\$body\$;/g,
+    ),
+  ];
+  assert.equal(bodies.length, 2);
+  for (const [, body] of bodies)
+    for (const nl of ["\n", "\r\n"])
+      assert.ok(
+        experiencesCatalog.includes(
+          createHash("sha256").update(body.replaceAll("\n", nl)).digest("hex"),
+        ),
+      );
 });

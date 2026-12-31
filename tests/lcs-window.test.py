@@ -67,12 +67,18 @@ class Proof(unittest.TestCase):
                 self.assertTrue(gate.stdin.closed)
                 self.assertEqual(call.call_count, len(results))
 
+    def test_safe_failure(self):
+        for code, expected in [("OPERATION_DISABLED","OPERATION_DISABLED"), ("private detail","UNCLASSIFIED")]:
+            result = Mock(returncode=1, stdout=json.dumps({"error": code}))
+            with patch("subprocess.run", return_value=result), self.assertRaisesRegex(owner["RunnerFailure"], "^"+expected+"$"):
+                owner["invoke"]()
+
     def test_result(self):
         req = owner["REQUEST"]
         receipt = dict(ok=True, outcome="saved", lot=None, on=req["input"]["on"], requestId=req["requestId"],
                        id=req["input"]["subject"], fingerprint=hashlib.sha256(owner["PAYLOAD"]).hexdigest())
         def result():
-            return Mock(stdout=json.dumps(dict(receipt=receipt,database="saved",persisted=True)))
+            return Mock(returncode=0, stdout=json.dumps(dict(receipt=receipt,database="saved",persisted=True)))
         with patch("subprocess.run",return_value=result()):
             self.assertEqual(owner["invoke"](), receipt)
         receipt["fingerprint"]="wrong"
