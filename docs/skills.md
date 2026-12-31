@@ -8,6 +8,8 @@ Use [log-golden-age](../.agents/skills/log-golden-age/SKILL.md) for antique shop
 
 Use [log-usps](../.agents/skills/log-usps/SKILL.md) for postal stops, service observations and explicitly confirmed trade associations.
 
+Use [log-save-point](../.agents/skills/log-save-point/SKILL.md) for play sessions and independent game reviews.
+
 ### CardAttack capture preparation
 
 Use the [owner handoff](card-experience-operations.md) for disabled operations and proof boundaries.

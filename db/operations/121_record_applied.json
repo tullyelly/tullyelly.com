@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/121_xp_play_save_v1.sql",
+  "canonicalSha256": "d90f0dfbe697ac805faea89ca4fbc737735a4785189ab9382fe9539c002035fa",
+  "assertionsPath": "db/operations/121_assertions.sql",
+  "assertionsSha256": "02854adaeea0f2dd778ec5152d28a81304201bc20efb166a482df54726fe3df6",
+  "ledgerPath": "db/operations/121_record_applied.sql",
+  "ledgerSha256": "afae067b1e31bfaf4449b345998f852d170bbb91323acf190f066d66dde9b86e",
+  "mode": "record-after-success"
+}

@@ -8,6 +8,31 @@ export const lot = z.strictObject({ key: note, quantity: count.optional() });
 export const dated = { on: z.iso.date(), subject: z.uuid(), stop: count };
 
 const statements = {
+  "experience.play.save.v1": {
+    save: "SELECT dojo.xp_play_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
+    read: `SELECT r.response AS receipt,r.digest=sha256(convert_to(p::text,'UTF8')) AND
+ CASE WHEN p->>'action'='session' THEN EXISTS (
+ SELECT FROM dojo.xp_play v JOIN dojo.xp_event e ON e.id=v.event LEFT JOIN dojo.xp_run x ON x.id=v.run
+ WHERE v.event=(r.response->>'id')::uuid AND v.subject=(p->>'subject')::uuid
+ AND v.day=(p->>'on')::date AND e.stop=(p->>'stop')::integer
+ AND v.minutes IS NOT DISTINCT FROM (p->>'minutes')::integer
+ AND v.completed IS NOT DISTINCT FROM (p->>'completed')::boolean
+ AND v.platform IS NOT DISTINCT FROM (p->>'platform')
+ AND v.achievement IS NOT DISTINCT FROM (p->>'achievement')
+ AND v.progress IS NOT DISTINCT FROM (p->>'progress')
+ AND CASE WHEN p ? 'newRun' THEN x.run_key=p->>'newRun' ELSE v.run IS NOT DISTINCT FROM (p->>'run')::uuid END
+ AND ARRAY(SELECT label FROM dojo.xp_play_companion WHERE event=v.event ORDER BY label)
+ =ARRAY(SELECT value FROM jsonb_array_elements_text(p->'companions') ORDER BY value))
+ ELSE EXISTS (
+ SELECT FROM dojo.xp_opinion o JOIN dojo.xp_revision v ON v.opinion=o.id JOIN dojo.xp_reviewer g ON g.id=o.reviewer
+ WHERE o.id=(r.response->>'id')::uuid AND o.subject=(p->>'subject')::uuid AND o.event IS NULL AND o.kind='save-point'
+ AND CASE WHEN p ? 'guest' THEN g.id=(p->>'guest')::uuid AND g.identity_kind='guest' ELSE g.identity_kind='owner' END
+ AND v.revision=1+coalesce((p#>>'{change,expectedRevision}')::integer,0) AND v.effective_on=(p->>'on')::date
+ AND v.score IS NOT DISTINCT FROM (p->>'score')::numeric AND v.verdict IS NOT DISTINCT FROM (p->>'verdict')
+ AND (SELECT jsonb_object_agg(a.code,a.value) FROM dojo.xp_answer a WHERE a.opinion=o.id AND a.revision=v.revision)
+ IS NOT DISTINCT FROM nullif(p->'answers','{}'::jsonb))
+ END AS verified FROM (SELECT $1::uuid request_id,$2::jsonb p) input LEFT JOIN dojo.xp_play_receipt r USING(request_id)`,
+  },
   "experience.postal.save.v1": {
     save: "SELECT dojo.xp_postal_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
     read: `SELECT r.response AS receipt,r.digest=sha256(convert_to(p::text,'UTF8')) AND EXISTS(

@@ -7,7 +7,7 @@ const metadata = (n: number) =>
   JSON.parse(
     readFileSync("db/operations/" + n + "_record_applied.json", "utf8"),
   );
-test.each([114, 115, 116, 117, 118, 119, 120])(
+test.each([114, 115, 116, 117, 118, 119, 120, 121])(
   "capture migration %i accepts only the reviewed LF and CRLF bodies",
   (n) => {
     const meta = metadata(n);
