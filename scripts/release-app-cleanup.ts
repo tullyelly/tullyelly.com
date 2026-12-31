@@ -145,7 +145,9 @@ async function main() {
         return;
       }
       // Fresh evidence immediately before a leased Git push; server branch rules remain authoritative.
-      const lockPath = git(["rev-parse", "--git-path", "jira-mutation.lock"]);
+      const lockPath =
+        git(["rev-parse", "--path-format=absolute", "--git-common-dir"]) +
+        "/jira-mutation.lock";
       const lock = openSync(lockPath, "wx", 0o600);
       try {
         const fresh = (await inspect()).find((b) => b.branch === name);

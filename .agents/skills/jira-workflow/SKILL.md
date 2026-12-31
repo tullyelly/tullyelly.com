@@ -1,6 +1,6 @@
 ---
 name: jira-workflow
-description: Plan, execute or resume a Jira epic or selected group; support remote read-only plans and attribute checkout work on the shared daily epic branch.
+description: Plan, execute or resume a Jira epic or selected group; support remote read-only plans and attribute checkout work in isolated review worktrees.
 ---
 
 Use ordinary Plan, Execute and Resume requests with a named epic or selected
@@ -17,15 +17,13 @@ prerequisites, local changes and local/remote refs. Explicit instructions take
 precedence over saved context; the epic execution order may supply an unambiguous
 next ready child. Ask only when attribution or epic selection remains ambiguous.
 
-Automatically reuse a fully merged epic branch when live checks establish safe
-reuse from current main. A prior merge or stale day alone is not a reason to ask
-permission. Follow the owning workflow's safe-reuse checks, preserve all local
-and remote work, and refresh verified daily/session context. Resolve routine
-reversible issues autonomously; ask only about a concrete unresolved risk or
-ambiguity. Never reset, force-push or bypass the shared mutation lock.
-
-Use one shared epic branch; never create child, author or publication branches.
-Load the session's own verified context; never borrow another session's active
+Automatically start each independent review in a new linked worktree at
+verified main. Use the owning guide's claim commands before editing. Multiple
+reviews may share an epic. Resume only a verified owned continuation, including
+legacy reviews. Never recycle a merged branch. Preserve drafts and disputed
+work, continue independent scope and coordinate collisions without asking
+James for routine branch choices. Keep the supplied Chronicle key and isolate
+its content. Load the session's own verified context; never borrow another session's active
 item. Review staged scope yourself, then use the guarded commit command. A key
 check does not establish semantic correctness, Jira ingestion or completion.
 Preserve author identity, unrelated changes, manual database ownership and release

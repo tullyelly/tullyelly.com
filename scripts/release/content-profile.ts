@@ -254,18 +254,7 @@ export function classifyContent(
         return result;
       if (!/^100644 blob /.test(git("ls-tree", target, "--", e.path)))
         return result;
-      if (e.path === ".jira/active-epic.json") {
-        const record = JSON.parse(read(target, e.path));
-        if (
-          Object.keys(record).sort().join() !== "branch,day,epic,timezone" ||
-          !/^WU-\d+$/.test(record.epic) ||
-          typeof record.branch !== "string" ||
-          !/^(?:epic|feature)\/[a-zA-Z0-9/._-]+$/.test(record.branch) ||
-          !/^\d{4}-\d{2}-\d{2}$/.test(record.day) ||
-          record.timezone !== "America/Chicago"
-        )
-          return result;
-      } else if (post.test(e.path)) {
+      if (post.test(e.path)) {
         result.reason = `unsupported-mdx:${e.path}`;
         if (
           !supportedMdx(read(target, e.path)) ||

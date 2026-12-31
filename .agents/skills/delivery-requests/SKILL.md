@@ -16,9 +16,9 @@ claim unobserved checks passed, start another execution or bypass release gates.
 Use this for “commit this,” “open/update a PR,” “deploy this,” and combined
 requests. Infer the requested endpoint from the conversation; no special prompt
 or release-lane choice is needed. Follow the [Jira workflow](../../../docs/jira-workflow.md)
-for live scope, the shared epic branch, session context and guarded commits.
-Reuse a previously fully merged branch automatically when that workflow's live
-safety checks pass; a prior merge or stale date alone needs no confirmation.
+for live scope, private ownership and guarded commits. Resume only the matching
+owned review. Start independent work in a fresh linked worktree from verified
+main even within one epic. Never reuse a merged branch.
 
 ## Commit
 
@@ -41,7 +41,7 @@ Git commit author/email, push identity and PR author are independent; changing
 commit attribution or adding a reviewer cannot fix a self-authored PR.
 
 Use the existing [App-owned review procedure](../../../docs/release-app-setup.md#publish-an-ordinary-review-branch)
-and `scripts/release-app-draft.ts` with the explicit shared branch, exact HEAD,
+and `scripts/release-app-draft.ts` with the explicit review branch, exact HEAD,
 reviewed body file and `--ready`. Its creation path verifies repository, remote
 SHA and configured App author. Prefer this helper over a generic connector or
 `gh pr create`; do not assume a tool called by Cipher acts as Cipher. Inspect
@@ -65,7 +65,7 @@ PR without merging or deleting the branch, create the App-owned replacement,
 and verify its author and fresh checks. Report the replacement link. Do not
 close the only review PR while App access remains unavailable.
 
-Carry out any authorized prerequisite commit, reconcile the live shared branch,
+Carry out any authorized prerequisite commit, reconcile the live review branch,
 and push with the existing pre-push hook enabled. Use the existing PR checks and
 review process. Reuse validation already performed for this step; do not manually
 repeat successful hook or CI checks, bypass hooks, or weaken required checks.

@@ -1,7 +1,15 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { readFileSync, openSync, closeSync, unlinkSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
+import {
+  claim,
+  current,
+  reviewBranch,
+  locked,
+  beforeCommit,
+  selection,
+} from "./jira-ownership.mjs";
 const keyPattern = /^WU-\d+$/;
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 export function chicagoDay(now = new Date()) {
@@ -9,43 +17,12 @@ export function chicagoDay(now = new Date()) {
     timeZone: "America/Chicago",
   }).format(now);
 }
-// Candidates come from live Jira status plus local/remote Git discovery.
-// Keep existing names: the epic association is verified, not guessed from spelling.
-export function selectBranch(candidates, { epic, day }) {
-  const eligible = candidates.filter(
-    (c) => c.epic === epic && c.day === day && c.open && !c.merged,
-  );
-  const names = [...new Set(eligible.map((c) => c.branch))];
-  if (names.length > 1)
-    throw new Error(
-      "Multiple eligible epic branches; select the existing shared branch.",
-    );
-  if (names.length === 1) return names[0];
-  if (candidates.some((c) => c.epic === epic))
-    throw new Error(
-      "Only stale, closed or merged epic context exists; reselect before creating a branch.",
-    );
-  return null; // Caller may create from verified main after fresh remote inspection.
-}
-export function validate({ active, context, branch, message, paths, day }) {
-  for (const field of ["epic", "branch", "day", "timezone"]) {
-    if (context[field] !== active[field])
-      throw new Error(
-        `Context ${field} conflicts with shared epic; refresh your own session context.`,
-      );
-  }
-  if (active.timezone !== "America/Chicago" || active.day !== day)
-    throw new Error(
-      "Active day is stale; reselect the epic before committing.",
-    );
-  if (!keyPattern.test(active.epic) || branch !== active.branch)
-    throw new Error("Checkout does not match the selected epic branch.");
-  if (
-    !context.verifiedAt ||
-    !Number.isFinite(Date.parse(context.verifiedAt)) ||
-    !context.items?.length
-  )
-    throw new Error("Live-verified Jira item context is required.");
+export function validate({ context, branch, message, paths, day }) {
+  selection(context.items);
+  if (context.branch !== branch) throw Error("Checkout mismatch");
+  const verified = new Date(context.verifiedAt);
+  if (!Number.isFinite(verified.getTime()) || chicagoDay(verified) !== day)
+    throw Error("Refresh stale review context");
   const keys = [...message.matchAll(/\[(WU-\d+)\]/g)].map((m) => m[1]);
   if (!keys.length || !message.startsWith(`[${keys[0]}]`))
     throw new Error("Start the commit message with the selected [WU-key].");
@@ -60,34 +37,17 @@ export function validate({ active, context, branch, message, paths, day }) {
   for (const item of context.items) {
     if (!keyPattern.test(item.key) || !["work", "content"].includes(item.kind))
       throw new Error("Invalid selected work item.");
-    // This records explicit user authorization; it never changes Jira hierarchy.
-    const exception = item.branchException;
-    const authorizedDate = new Date(exception?.authorizedAt ?? "");
-    const authorizedException =
-      exception?.epic === active.epic &&
-      exception?.branch === active.branch &&
-      Number.isFinite(authorizedDate.getTime()) &&
-      chicagoDay(authorizedDate) === active.day &&
-      typeof exception?.reason === "string" &&
-      exception.reason.trim().length > 0;
-    if (
-      item.kind === "work" &&
-      item.parent !== active.epic &&
-      item.key !== active.epic &&
-      !authorizedException
-    )
-      throw new Error(`${item.key} does not belong to ${active.epic}.`);
     if (
       item.kind === "content" &&
       paths.some(
         (p) =>
-          !/^(content\/chronicles\/.*\.mdx|app\/.*\/page\.mdx|public\/images\/|lib\/images\/optimus-images-manifest\.json$)/.test(
+          !/^(content\/chronicles\/.*\.mdx$|app\/.*\/page\.mdx$|public\/images\/|lib\/images\/optimus-images-manifest\.json$)/.test(
             p,
           ),
       )
     )
       throw new Error(
-        "Content exception contains non-content paths; split the staged changes.",
+        "Content selection contains non-content paths; split the staged changes.",
       );
     if (
       selected.size > 1 &&
@@ -105,12 +65,9 @@ export function validate({ active, context, branch, message, paths, day }) {
 }
 function snapshot() {
   return {
-    active: JSON.parse(readFileSync(".jira/active-epic.json", "utf8")),
-    context: JSON.parse(
-      readFileSync(process.env.JIRA_CONTEXT_FILE || "", "utf8"),
-    ),
-    branch: git("branch", "--show-current"),
-    paths: git("diff", "--cached", "--name-only", "-z")
+    context: current(),
+    branch: reviewBranch(),
+    paths: git("diff", "--cached", "--no-renames", "--name-only", "-z")
       .split("\0")
       .filter(Boolean),
     day: chicagoDay(),
@@ -118,6 +75,12 @@ function snapshot() {
 }
 export function run(args) {
   const [command, ...rest] = args;
+  if (["start", "resume", "adopt", "finish"].includes(command)) {
+    console.log(
+      JSON.stringify(claim(command, JSON.parse(readFileSync(rest[0], "utf8")))),
+    );
+    return;
+  }
   if (command === "prepare") {
     const file = rest[0];
     const message = readFileSync(file, "utf8");
@@ -144,16 +107,8 @@ export function run(args) {
       "Use prepare MESSAGE_FILE, check MESSAGE_FILE, or commit HEAD TREE MESSAGE.",
     );
   const [head, tree, message] = rest;
-  const lock = git("rev-parse", "--git-path", "jira-mutation.lock");
-  let fd;
-  try {
-    fd = openSync(lock, "wx");
-  } catch {
-    throw new Error(
-      "Another shared-branch mutation holds jira-mutation.lock; coordinate before retrying.",
-    );
-  }
-  try {
+  locked(() => {
+    beforeCommit();
     validate({ ...snapshot(), message });
     if (git("rev-parse", "HEAD") !== head || git("write-tree") !== tree)
       throw new Error(
@@ -167,10 +122,7 @@ export function run(args) {
       throw new Error(
         "Git commit failed; inspect hooks and index before retrying.",
       );
-  } finally {
-    closeSync(fd);
-    unlinkSync(lock);
-  }
+  });
 }
 if (
   process.argv[1] &&

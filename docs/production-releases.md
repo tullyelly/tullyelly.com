@@ -92,9 +92,8 @@ credential operations keep their separate concrete authorization.
 
 ### Coordination across coding agents
 
-James and coding agents share the active daily epic branch under the
-[Jira workflow](jira-workflow.md). Serialize index and Git mutations; separate
-checkouts must reconcile remote advancement without creating personal branches.
+Each review uses an isolated branch and worktree under the
+[Jira workflow](jira-workflow.md). Reconcile remote advancement before pushing.
 Existing CI validates their proposed changes. One release coordinator
 initiates production through the existing App dispatcher; the protected GitHub
 workflow owns production credentials, human approval, the native source deployment,
@@ -105,7 +104,7 @@ Keep **main stable for the entire GitHub production run**, from dispatcher selec
 through preparation, the human gate, staging, promotion and final checks. Current
 guards repeatedly compare live main to the dispatched SHA, including after promotion;
 a merge during the run can stop it after production has changed. Agents may keep
-working and committing on the shared epic branch and opening its PR; coordinate merges to
+working and committing in independent worktrees and opening PRs; coordinate merges to
 main until the run finishes. This documents the current guard, not a new approval
 gate or a change to CI.
 

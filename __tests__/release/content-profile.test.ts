@@ -80,7 +80,7 @@ function fixture() {
     dispose: () => rmSync(root, { recursive: true, force: true }),
   };
 }
-test("real component-rich Chronicle and daily metadata use content profile", () => {
+test("real component-rich Chronicle uses content profile until tracked metadata appears", () => {
   const f = fixture();
   try {
     f.put(
@@ -89,6 +89,12 @@ test("real component-rich Chronicle and daily metadata use content profile", () 
         '<ReleaseSection alterEgo="cardattack"><PersonTag tag="fern" /><TcdbSnapshot tag="magic" /><ClanSnapshot tag="noles" /><CategorySnapshot category="football" /></ReleaseSection>',
       ),
     );
+    f.commit();
+    expect(f.classify()).toMatchObject({
+      profile: "content",
+      chronicles: ["first"],
+      policy: "chronicles-v1",
+    });
     f.put(
       ".jira/active-epic.json",
       JSON.stringify({
@@ -99,11 +105,7 @@ test("real component-rich Chronicle and daily metadata use content profile", () 
       }),
     );
     f.commit();
-    expect(f.classify()).toMatchObject({
-      profile: "content",
-      chronicles: ["first"],
-      policy: "chronicles-v1",
-    });
+    expect(f.classify().profile).toBe("application");
   } finally {
     f.dispose();
   }

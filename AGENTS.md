@@ -35,10 +35,10 @@ Follow [.agents/skills/jira-workflow/SKILL.md](.agents/skills/jira-workflow/SKIL
 and [the Jira workflow](docs/jira-workflow.md) for Plan, Execute and Resume.
 Plans stay read-only. For checkout execution, follow branch/session rules on
 start/resume and before commits.
-Use one shared daily epic branch for James and Cipher, including supplied-key
-Chronicles. Attribute each commit to its actual verified child item; preserve
-session-specific context and serialize Git/index mutations. No separate story,
-author or agent branches. Jira attribution does not authorize release or SQL.
+Automatically claim one isolated linked worktree and fresh branch per review,
+including supplied-key Chronicles. Multiple reviews may share an epic. Preserve
+James's drafts, verify ownership before editing and use the guarded commit
+routine with each actual child key. Never recycle merged branches. Jira attribution does not authorize release or SQL.
 
 For ordinary “commit this,” “open/update a PR,” or “deploy this” requests, follow
 [delivery requests](.agents/skills/delivery-requests/SKILL.md). Use the existing
