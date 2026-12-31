@@ -6,7 +6,7 @@ import { readFile, writeFile, mkdir, copyFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { realpathSync } from "node:fs";
-import { relative, isAbsolute } from "node:path";
+import { dirname, relative, isAbsolute } from "node:path";
 const sha = (b: string | Buffer) =>
   createHash("sha256").update(b).digest("hex");
 async function main() {
@@ -78,10 +78,7 @@ async function main() {
       .replaceAll("/etc/tullyelly-automation/bricks.json", profile.config)
       .replaceAll("/etc/tullyelly-automation", `/etc/tullyelly-${domain}`)
       .replaceAll("/var/log/tullyelly-automation/bricks.jsonl", profile.audit)
-      .replaceAll(
-        "/var/log/tullyelly-automation",
-        `/var/log/tullyelly-${domain}`,
-      );
+      .replaceAll("/var/log/tullyelly-automation", dirname(profile.audit));
   await writeFile(`${output}/guard.py`, guard);
   await copyFile("deployment/bricks/install.py", `${output}/install.py`);
   await copyFile("package-lock.json", `${output}/package-lock.json`);

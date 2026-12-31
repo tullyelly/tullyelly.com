@@ -40,11 +40,11 @@ for line in rules.splitlines():
  if json.loads(prior_policy.read_text()).get('manifestSha')!=prior_hash:raise SystemExit('Existing protected operation approval drift')
  if hashlib.sha256((pathlib.Path('/usr/local/sbin')/match.group(1)).read_bytes()).hexdigest()!=json.loads(prior_manifest.read_text()).get('launcherSha'):raise SystemExit('Existing protected launcher drift')
 if stage_lcs:
- for parent in ['/opt','/etc','/var','/var/log','/usr/local/sbin','/etc/sudoers.d']:
+ for parent in ['/opt','/etc','/var','/var/lib','/usr/local/sbin','/etc/sudoers.d']:
   path=pathlib.Path(parent)
   if path.resolve()!=path or path.stat().st_uid!=0 or path.stat().st_mode&0o022:
    raise SystemExit('Unsafe service parent')
- PROFILES['lcs-dev']=('/etc/tullyelly-lcs-dev','/var/log/tullyelly-lcs-dev','policy.json','attempts.jsonl')
+ PROFILES['lcs-dev']=('/etc/tullyelly-lcs-dev','/var/lib/tullyelly-lcs-dev','policy.json','attempts.jsonl')
 base=pathlib.Path('/opt/tullyelly-automation');base.mkdir(mode=0o755,exist_ok=True)
 if base.is_symlink() or base.stat().st_uid!=0 or base.stat().st_mode&0o022:raise SystemExit('Protected parent required')
 stage=pathlib.Path(tempfile.mkdtemp(prefix='.operation-',dir=base))

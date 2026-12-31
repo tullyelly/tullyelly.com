@@ -63,7 +63,7 @@ export const lcsCandidate = {
   runner: "scripts/automation/lcs-runner.ts",
   config: "/etc/tullyelly-lcs-dev/policy.json",
   secret: "/etc/tullyelly-lcs-dev/secret.json",
-  audit: "/var/log/tullyelly-lcs-dev/attempts.jsonl",
+  audit: "/var/lib/tullyelly-lcs-dev/attempts.jsonl",
   api: "xp_lcs_api",
   privateSchema: "xp_lcs_private",
   health: "SELECT xp_lcs_api.health_v1() AS result",

@@ -13,13 +13,16 @@ SCRIPT = Path("deployment/bricks/install.py").read_text()
 
 
 class DisabledInstall(unittest.TestCase):
-    def run_stage(self, change=None, flag=True):
+    def run_stage(self, change=None, flag=True, unsafe=False):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
             source = base / "source"
             source.mkdir()
-            for parent in ("etc/sudoers.d", "opt", "usr/local/sbin", "var/log", "root"):
+            for parent in ("etc/sudoers.d", "opt", "usr/local/sbin", "var/log", "var/lib", "root"):
                 (base / parent).mkdir(parents=True)
+            (base / "var/log").chmod(0o775)
+            if unsafe:
+                (base / "var/lib").chmod(0o775)
             script = base / "root/install.py"
             script.write_text(SCRIPT)
             manifest = dict(domain="lcs-dev", version=1, sourceDirty=False,
@@ -70,12 +73,16 @@ class DisabledInstall(unittest.TestCase):
                 exec(compile(code, str(script), "exec"), {"__file__": str(script)})
             self.assertFalse(list((base / "etc/sudoers.d").iterdir()))
             self.assertFalse(list((base / "usr/local/sbin").iterdir()))
-            if change or not flag:
+            if change or not flag or unsafe:
                 self.assertFalse(created)
                 self.assertNotEqual(result.exception.code, 0)
                 return
             self.assertEqual(result.exception.code, 0)
             self.assertEqual(created, ["tullyelly-lcs-dev"])
+            self.assertFalse(list((base / "var/log").iterdir()))
+            audit = base / "var/lib/tullyelly-lcs-dev/attempts.jsonl"
+            self.assertEqual(audit.read_bytes(), b"")
+            self.assertEqual(audit.stat().st_mode & 0o777, 0o600)
             private = base / "etc/tullyelly-lcs-dev"
             self.assertEqual(list(private.iterdir()), [private / "policy.json"])
             policy = json.loads((private / "policy.json").read_text())
@@ -87,6 +94,7 @@ class DisabledInstall(unittest.TestCase):
         self.run_stage()
 
     def test_denials(self):
+        self.run_stage(unsafe=True)
         self.run_stage(flag=False)
         for change in [{"sourceDirty": True}, {"domain": "bricks"}, {"nodeSha": "bad"},
                        {"hostPins": {"production": ["b" * 64]}}]:
