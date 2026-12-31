@@ -142,3 +142,30 @@ For “show writer health” emit the fixed SELECT with `node --import tsx scrip
 After database verification, build from clean source with `node --import tsx scripts/automation/build.ts --domain experiences-dev`. Verify review.json, source, dependency, guard, launcher and installer hashes. The trusted installer's `--stage-experiences-dev` path stages one isolated service, empty approvals, disabled policy and audit under /var/lib. It adds no launcher in PATH, sudo rule or credential. Stop on any partial installation and inspect before resuming. A later separately reviewed private step can use the [create-only helper](../deployment/experiences/store-development.py) once per group. It cannot replace a credential. Do not distribute a private entry point until the installed manifest is verified.
 
 Offline fixtures cover both envelopes, one enrollment, replay, independent readback, lost reply, stale host approval, disabled sibling and group stop. SQL parsing and mocks cannot demonstrate database enforcement. James must still prove direct denial on the real group connection after disablement, unauthorized sibling and cross-group denial, stale sessions, expiry and rotation, wrong target, extra grants, changed helper, concurrency, rollback, replay and independent domain readback. Verify actual TLS, owner and caller, private policy, host audit and receipt counts. Run LCS first, then approve USPS on the same installation with no new credential, host entry or deadline. Require the earlier matrix, repeated draft generation and publication checks, correction history, recovery window and release compatibility evidence before WU-1663. No agent initiates these writes.
+
+### Reproducible pilot evidence
+
+The build under review is 472e598c623c10367a0978022f8ba1c53d224ce0. The [130 pair metadata](../db/operations/130_record_applied.json) fixes the exact input and output checksums. The following SHA-256 values identify the development candidate only. They confer no installation or activation approval.
+
+| Item                       | SHA-256                                                          |
+| -------------------------- | ---------------------------------------------------------------- |
+| Clean Experiences manifest | 076fc9e3f49608fad94305c78507fd811958d44f570c379e9f66577ad310f88c |
+| Installer                  | 666b7697dd7a6a7fcb07889ccc6f33ff157604185eb069308a251a2196fd270b |
+| Private create-only helper | 9e47ed3e2d6adbdb83b22e63eb1e6396848ca699b81902bd25dae7a7d50e221a |
+
+The grouped manifest names exactly card.lcs.save.v1 and experience.postal.save.v1. Its runner hash covers the [compiled catalog](../scripts/automation/experiences-catalog.ts) and [development pins](../scripts/automation/group-inspect.ts). The table and column inventory contains 145 permissions. The catalog checks 12 function definitions, with exact LF and CRLF body variants. The native and dependency fingerprints are projections pending execution under the real identity.
+
+The canonical, assertions and ledger passed SQL and PL/pgSQL parsing. The offline manual migration check reproduced the ledger. The prior-state checks and both readback projections ran as SELECTs against both branches. Substituting prior roles in a catalog projection rejected the wrong policy. A synthetic SELECT in each environment returned one renewal for two siblings at exactly 720 hours, excluding a disabled entry and a healthy 721-hour entry. The real renewal result remained empty. No SQL effect, login, rollback, sudo installation, private credential or live access proof is implied.
+
+Focused verification passed 59 Node cases, 40 Jest cases, four Python cases and two additional preparation tests. Run these from the repository root with the offline test environment. The stop tests generate SQL only inside a temporary fixture.
+
+```sh
+node scripts/manual-migration.mjs check db/migrations/130_experiences_group.sql db/operations/130_assertions.sql db/operations/130_record_applied.sql
+node --import tsx --test tests/{group-development,protected-126,bricks-logging,cardattack-memberships,experience-operation}.test.ts
+node --test tests/group-preparation.test.mjs
+python3 -I -B tests/group-install.test.py
+python3 -I -B tests/group-credential.test.py
+npm run test:prepared -- --runInBand --runTestsByPath __tests__/{lcs-gate,lcs-disabled,card-capture,shop-capture,postal-capture,card-migration-digests}.test.ts
+```
+
+Repository verification passed with SKIP_DB enabled, including lint, typechecking, Prisma generation, 2,598 Jest tests and the Next production build. Six Jest tests were skipped across two skipped suites. No write-producing integration test was run.
