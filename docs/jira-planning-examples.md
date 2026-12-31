@@ -61,3 +61,9 @@ main and actual fresh responses from all three assistants.
 This is a comparison of evidence views made by Cipher, not a response from
 ChatGPT or Owen. At each later plan, refresh candidate PR/commits/checks: an
 implementation can be ready for review while Jira remains open for acceptance.
+
+## Parallel review acceptance
+
+Use the [owner walkthrough and disposable fixtures](parallel-review-acceptance.md)
+for same-epic reviews, an independent Chronicle, interrupted sessions and
+verified Jira recovery. Use read-only prompts for cross-assistant comparisons.
