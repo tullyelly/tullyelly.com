@@ -43,6 +43,10 @@ including supplied-key Chronicles. Multiple reviews may share an epic. Preserve
 James's drafts, verify ownership before editing and use the guarded commit
 routine with each actual child key. Never recycle merged branches. Jira attribution does not authorize release or SQL.
 
+Follow [review reconciliation](docs/jira-workflow.md#review-completion-and-recovery)
+during authorized Execute, Resume and PR delivery. Verify ready App reviews
+before completing selected children. Preserve James's epic acceptance.
+
 For ordinary “commit this,” “open/update a PR,” or “deploy this” requests, follow
 [delivery requests](.agents/skills/delivery-requests/SKILL.md). Use the existing
 profile tooling automatically; James need not choose a lane or special prompt.

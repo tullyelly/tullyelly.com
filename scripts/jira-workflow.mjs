@@ -1,5 +1,6 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { inspectReview, reviewSection, reviewStep } from "./jira-review.mjs";
 import { statusStep } from "./jira-status.mjs";
 import { pathToFileURL } from "node:url";
 
@@ -76,6 +77,29 @@ function snapshot() {
 }
 export function run(args) {
   const [command, ...rest] = args;
+  if (command === "review-section" || command === "review-step") {
+    const input = JSON.parse(readFileSync(rest[0], "utf8"));
+    if (
+      command === "review-step" &&
+      (input.authorized !== true ||
+        !["execute", "resume", "deliver"].includes(input.mode))
+    ) {
+      console.log("null");
+      return;
+    }
+    const claim = current();
+    const diff = inspectReview(input.plan);
+    if (command === "review-section")
+      console.log(reviewSection(input.plan, claim, diff));
+    else {
+      const slug = process.env.RELEASE_APP_SLUG;
+      if (!slug) throw Error("Configured review App slug required");
+      console.log(
+        JSON.stringify(reviewStep(input, claim, diff, slug + "[bot]")),
+      );
+    }
+    return;
+  }
   if (command === "status-step") {
     const input = JSON.parse(readFileSync(rest[0], "utf8"));
     const active =
