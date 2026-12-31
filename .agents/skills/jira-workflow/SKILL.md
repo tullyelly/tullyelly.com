@@ -17,6 +17,15 @@ prerequisites, local changes and local/remote refs. Explicit instructions take
 precedence over saved context; the epic execution order may supply an unambiguous
 next ready child. Ask only when attribution or epic selection remains ambiguous.
 
+Use the [status procedure](../../../docs/jira-workflow.md#work-status-and-james-handoffs)
+on authorized Execute and Resume. Verify actor, writer, issue, ancestors and
+current activity before each change. Start actual work In Progress. When only
+James can advance an item, maintain one actionable handoff and mark it BLOCKED.
+Verify resolution before resuming. Leave manual decisions, queues, ordinary
+waits and closed parents alone. Read back every write, including uncertain
+results. Keep Plan, preview, investigation, status and read-only Resume free
+of writes. Use the same policy through live connectors or checkout tooling.
+
 Automatically start each independent review in a new linked worktree at
 verified main. Use the owning guide's claim commands before editing. Multiple
 reviews may share an epic. Resume only a verified owned continuation, including

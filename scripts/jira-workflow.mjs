@@ -1,5 +1,6 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { statusStep } from "./jira-status.mjs";
 import { pathToFileURL } from "node:url";
 
 import {
@@ -75,6 +76,13 @@ function snapshot() {
 }
 export function run(args) {
   const [command, ...rest] = args;
+  if (command === "status-step") {
+    const input = JSON.parse(readFileSync(rest[0], "utf8"));
+    const active =
+      input.authorized && ["execute", "resume"].includes(input.mode);
+    console.log(JSON.stringify(statusStep(input, active ? current() : null)));
+    return;
+  }
   if (["start", "resume", "adopt", "finish"].includes(command)) {
     console.log(
       JSON.stringify(claim(command, JSON.parse(readFileSync(rest[0], "utf8")))),

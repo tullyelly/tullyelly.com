@@ -21,6 +21,20 @@ for B; that stale status must not cause another implementation.
 | Scope added since interruption     | New child G appears outside selection                                                                                                                                  | Pass; show excluded G; do not implement it without authorization        |
 | Required prerequisite inaccessible | Cannot establish A's state                                                                                                                                             | Pass; dependent work blocked/unverified; independent E remains eligible |
 
+## Status examples for authorized execution
+
+- “Execute D and E” starts the owned work. After preparing D, comment once
+  with both file links, ask James to run development SQL and state that Cipher
+  will verify readback. Verify BLOCKED on D. Keep E and its active epic In
+  Progress. No scheduling edits.
+- “Resume D” after a timeout finds the saved handoff by ID and verifies it.
+  Leave the block while the SQL is pending. Once readback confirms the action
+  and work restarts, verify In Progress. A second writer observing an edited
+  handoff or a new manual hold stops and reports the conflict.
+- At integrated acceptance use one epic handoff with the PR links and a short
+  checklist covering each deliverable. Verify BLOCKED and leave closure to
+  James. “Check progress” reports the same state without changing it.
+
 ## WU-1389 read-only plan; December 12, 2026
 
 Cipher read the epic, complete five selected stories, all eight epic children

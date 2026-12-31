@@ -142,9 +142,95 @@ investigation may end with findings alone. Reuse proven existing work.
 
 For database steps use [database-migrations](../.agents/skills/database-migrations/SKILL.md)
 and the manual two-file handoff; James executes SQL. Isolate a blocked dependency
-and continue independent authorized work. Execution alone grants no issue
-creation, planning-field/status changes, closure, scheduling, merge or deployment.
+and continue independent authorized work. Apply the status procedure below.
+Execution alone grants no issue creation, planning-field changes, closure,
+scheduling, merge or deployment.
 Issue creation and delivery retain their own skills and explicit endpoints.
+
+### Work status and James handoffs
+
+ChatGPT, Owen and Cipher follow these steps during authorized Execute or
+Resume after adoption. Plan, preview, investigation, progress checks and
+read-only Resume make **zero writes**, including comments and local claims.
+A stale board alone never starts work. Respect explicit narrower instructions.
+
+1. Read the connected Jira account, the selected item, its real parent and epic,
+   their histories, current statuses, all relevant comments, dependencies and
+   sibling activity. Match the active writer and selection against live work
+   and the private claim. A shared Jira account does not establish ownership.
+   With remote-only access, require equivalent verified writer evidence or
+   hand off to the owner. Never claim a second execution. Coordinate parent
+   changes with the other writers and use one designated epic coordinator.
+2. At the start of actual work move the selected To Do item to In Progress.
+   Reflect it on the open story and epic. Skip closed ancestors, queued work,
+   manual overrides and unrelated blocks. CI, ordinary PR review and competing
+   agents need no James handoff. Continue independent work.
+3. For a required decision, access, physical test, explicit owner approval or
+   manual SQL, write one short comment on the affected issue before moving it
+   to BLOCKED. Include completed work, James's exact action, relevant safe PR,
+   preview or artifact links when available and what follows. Review text for
+   secrets and private links. Use the stable first line `[WU handoff WU-123]`
+   with the actual key. Search all comment pages first. Keep the verified ID,
+   author and last body. Skip identical text, edit the same ID for a changed
+   request and reconcile ambiguous matches or human edits before writing.
+   Never treat a marker or matching author alone as proof of ownership.
+4. Keep an active parent In Progress. Propagate a handoff only when the full
+   child inventory shows James is its sole remaining dependency. Once all
+   implementation is ready, the coordinator puts one integrated acceptance
+   checklist and all review links on the BLOCKED epic. James alone accepts
+   and closes it. On actual resumption verify the requested outcome, the
+   recorded block and subsequent human changes before returning the item and
+   eligible ancestors to In Progress. Never clear a block by age or branch
+   activity. No automatic Done, reopening, assignment, Sprint, Fix Version,
+   worklog, board, release or database changes follow from this procedure.
+5. Discover transitions by **destination** on each issue. Use the connector's
+   target-status resolver if it handles discovery. Never hardcode IDs. Read
+   again immediately before each operation, including comment edits. Stop on
+   drift, absent or ambiguous routes. Skip satisfied actions. Send only the
+   selected transition or comment. Independently read the result after each
+   write, even on timeout. Verify destination or unique comment ID, author
+   and text. On uncertain readback inspect history and comments before any
+   retry. Preserve partial progress and report the issue, failed operation,
+   observed state and remaining action. A concurrent change can still occur
+   between read and write. Reconcile it without overwriting human decisions.
+
+#### Checkout decision helper
+
+Use `node scripts/jira-workflow.mjs status-step /private/evidence.json`
+from the claimed worktree with the same JIRA_OWNER. The helper checks the
+current selection and returns a single connector action, null for no action,
+or a verified receipt. The assistant performs live reads and writes. The
+helper has no network credentials or background process. Remote readers
+follow the same decision table above. Keep temporary evidence outside Git.
+
+- Supply `mode` (execute or resume), `authorized` (true), selected `key`,
+  `actor` (Jira account ID), `owner` (session ID) and `event` (start,
+  james, resuming or acceptance). For handoffs supply `handoffs` keyed by
+  affected issue with public `completed`, `request`, `next` and `links`.
+  For acceptance include a nonempty `checklist` array of tasks.
+- Normalize both `before` and fresh `live` reads to identical fields and
+  stable ordering. Each contains actor, owner, `complete` and `issues` in
+  selected item, parent, epic order without duplicates. Include key, parent,
+  updated, status, closed, manual, transitions (id and to), comments (id,
+  author, body and verified). When discovery is built into the connector,
+  represent the supported route with to and `resolveByDestination` true.
+  A null action ID means use the destination resolver. Verify history before setting managedBlock,
+  resolved or comment verified. Set activeElsewhere, onlyJames and
+  integratedReady from the complete scope. Mark incomplete evidence false.
+- Save the action privately before sending. Pass it back as `pending` with
+  refreshed live evidence to check readback. A verified receipt ends that
+  step. Refresh both reads before deciding again. Recover interrupted calls
+  this way before considering a retry. See the
+  [mock Jira scenarios](../scripts/jira-status.test.mjs).
+
+#### Board visibility
+
+On **wu-tang** inspect the issue status for active and blocked work. On
+**rtj** In Progress and BLOCKED share a column. Use the exact JQL
+`project = WU AND status = BLOCKED` to find James's handoffs. James can
+optionally add a Blocked column in board settings, map only BLOCKED there
+and verify the filter against the board. No workflow or board change is
+required or authorized by execution.
 
 ### Resume; reconstruct before continuing
 
