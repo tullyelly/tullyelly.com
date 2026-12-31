@@ -260,3 +260,11 @@ Offline parsing and image checks remain available. No new publication gate,
 production write or dependency on the logging write path is introduced.
 
 For optional per-photo alt text and captions, see the [carousel example](images.md#optional-carousel-descriptions). Folder-only galleries still work.
+
+## Later experience sections
+
+Use [experience capture](experience-capture.md) for a verified private selection. Generate with [the authoring helper](../scripts/experience-authoring.mjs) under Node with tsx. Pass independently read records through chooseSaved, using pending for no verified published story. Never accept visibility from dictation. A held or draft link is prepared. A fully published link requires verified source evidence. Keep stable UUIDs, authored dates and occurrence dates separate.
+
+Pass the selected original records and the complete candidate list to draftPlan. Supply each target's source, parsed date and draft flag. Default output is copy-ready MDX and the source SHA-256. No draft gives a snippet only. For explicit insertion, repeat against freshly read sources with edit true and expectedHash from the preview. Apply only the returned append to the unchanged file under the checkout lock. Verify bytes and run chronicle:check. There is no automatic file write, commit or published status. Inspect any legacy match or edited marker manually. Do not rerun a save.
+
+A literal experienceId on ReleaseSection identifies a saved occurrence. Preserve the usual persona, review object, LCS or Bricks identifiers and backdates. A SetCollector snapshot uses its measurement date. Keep prose and images authored separately. Use an explicit public projection without private notes. Validate marker, selected ID, rendered ordinal, exact anchor and published revision before registering a new association. Reverify after reordering. Unavailable evidence stays unverified. A failed edit leaves the saved fact untouched.

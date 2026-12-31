@@ -95,3 +95,20 @@ source changes. A new service cannot traverse Bricks' existing 0750 directory;
 use a separate private directory instead of broadening its group or mode. The
 single owner installer recognizes only the two exact protected sudo commands
 and preserves the other operation. No new service or skill is needed.
+
+## Experience conformance (WU-1648)
+
+The compiled [allowlist](../../scripts/automation/profiles.ts) supplies host paths, fixed entry points, namespace and byte limits. The independent installer allowlist and argument-free sudo rule must agree. A collection name, artifact field or runtime option cannot add a service. The development-only [fixture adapter](../../scripts/automation/experience-fixture.ts) is deliberately absent from both lists. Its three static query names are modeled only in memory. There is no installed fixture endpoint, SQL change, credential or database test operation.
+
+Run this offline proof from the repository root.
+
+```sh
+node --import tsx --test tests/bricks-logging.test.ts tests/cardattack-memberships.test.ts tests/experience-operation.test.ts
+```
+
+Before adding a collection in 04 through 06, record these results per environment.
+
+- Verify the skill, strict input and output, fixed parameterized statement, stable UUID and normalized payload digest. Serialize the request and affected subjects in stable order. Compare expected revision under lock before append or correction. Require one transaction for fact, immutable receipt, minimal audit and final policy check. No update on conflict. A changed payload must fail.
+- Review the static runner, installed profile, transport schema, entry point, installer paths, service account, caller binding, distinct environment login and host, TLS chain, branch ID and app/native/definer pins. Existing enrollments, receipts, replay and artifact hashes must survive. No shared login or cross-operation file access. Do not repin from an observed failure.
+- Owner installs disabled after SQL pairs and disabled-policy proof. Record enrollment, expiry within 90 days, owner approval and activation independently. Rotation fences writes, drains clients, revokes the old login and replaces private credentials outside the checkout. Test old login denial and fresh health before reopening. Emergency stop disables host and database policy independently. Test stopped and stale sessions including revocation before commit.
+- Test drift, wrong target, wrong caller, extra rights, duplicate races, stale revisions, audit failure, lost response and unavailable independent read. Require only one replay after proven absence. Compare saved facts as well as receipt, then test later MDX generation. Capture sanitized results and owner sign-off. The offline proof cannot establish installed behavior.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo } from "react";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils";
 import { PAGE_SIZE_OPTIONS } from "@/lib/pagination";
 
 type TablePagerProps = {

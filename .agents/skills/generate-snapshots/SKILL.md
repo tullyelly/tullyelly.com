@@ -54,3 +54,5 @@ James reviews the saved MDX visually. Do not install dependencies, research the
 repository, format other files, generate Contentlayer, run lint/typechecks/tests/
 builds, start servers, preview in a browser, or invoke CI/CD during this daily
 command. Normal delivery validation runs later.
+
+For explicitly linked sources after migration 117 is verified on production, replace `--request` with `--linked`. Require authorized private read access. Keep the same target, hash and application sequence. Never infer sources or publish private lots. Report missing or conflicting evidence. Requests to associate a measurement use [link-card-snapshot](../link-card-snapshot/SKILL.md) separately and never run as part of generation.
