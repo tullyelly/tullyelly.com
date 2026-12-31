@@ -8,6 +8,21 @@ export const lot = z.strictObject({ key: note, quantity: count.optional() });
 export const dated = { on: z.iso.date(), subject: z.uuid(), stop: count };
 
 const statements = {
+  "experience.postal.save.v1": {
+    save: "SELECT dojo.xp_postal_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
+    read: `SELECT r.response AS receipt,r.digest=sha256(convert_to(p::text,'UTF8')) AND EXISTS(
+ SELECT FROM dojo.xp_postal v JOIN dojo.xp_event e ON e.id=v.event
+ JOIN dojo.xp_office o ON o.subject=v.subject JOIN dojo.xp_subject s ON s.id=v.subject
+ WHERE v.event=(r.response->>'id')::uuid AND v.subject=(p->>'subject')::uuid
+ AND v.day=(p->>'on')::date AND e.stop=(p->>'stop')::integer AND e.withdrawn_at IS NULL
+ AND s.canonical=p->>'citySlug' AND o.state=p->>'state'
+ AND (SELECT count(*) FROM dojo.xp_postal_trade WHERE visit=v.event)=jsonb_array_length(p->'trades')
+ AND NOT EXISTS(SELECT FROM jsonb_array_elements(p->'trades') ref WHERE NOT EXISTS(
+ SELECT FROM dojo.xp_postal_trade a JOIN dojo.xp_trade x ON x.subject=a.trade
+ JOIN dojo.tcdb_trade t ON t.id=x.trade_pk
+ WHERE a.visit=v.event AND a.trade=(ref->>'subject')::uuid AND t.trade_id=ref->>'tradeId'))
+ ) AS verified FROM (SELECT $1::uuid request_id,$2::jsonb p) input LEFT JOIN dojo.xp_postal_receipt r USING(request_id)`,
+  },
   "experience.antique.save.v1": {
     save: "SELECT dojo.xp_antique_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
     read: `SELECT r.response AS receipt,r.digest=sha256(convert_to(p::text,'UTF8')) AND EXISTS(

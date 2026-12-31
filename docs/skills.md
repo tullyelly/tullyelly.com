@@ -6,6 +6,8 @@ Use [log-table-schema](../.agents/skills/log-table-schema/SKILL.md) for restaura
 
 Use [log-golden-age](../.agents/skills/log-golden-age/SKILL.md) for antique shop visits, booth finds and follow-up links.
 
+Use [log-usps](../.agents/skills/log-usps/SKILL.md) for postal stops, service observations and explicitly confirmed trade associations.
+
 ### CardAttack capture preparation
 
 Use the [owner handoff](card-experience-operations.md) for disabled operations and proof boundaries.

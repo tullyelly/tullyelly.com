@@ -129,3 +129,17 @@ test("absent evidence is unverified and does not suppress later findings", () =>
     [],
   );
 });
+
+test("postal drafts use the original visit date and omit correspondence", () => {
+  const office = {
+    ...row,
+    collection: "usps",
+    key: "appleton-sdc",
+    name: "private",
+  };
+  const mdx = sectionFor(office, date);
+  assert.match(mdx, /usps="appleton-sdc" uspsDate="2026-12-29"/);
+  assert.doesNotMatch(mdx, /private|tcdbTradeId/);
+  assert.throws(() => sectionFor({ ...office, tracking: "private" }, date));
+  assert.doesNotMatch(sectionFor(office, row.on), /uspsDate/);
+});

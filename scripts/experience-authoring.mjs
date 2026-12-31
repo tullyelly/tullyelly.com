@@ -80,7 +80,7 @@ function props(row, date) {
   if (kind === "lcs" || kind === "bricks")
     return `${kind}="${key}"${backdated}`;
   if (kind === "trade") return `tcdbTradeId="${key}"`;
-  if (kind === "usps") return `usps="${key}"`;
+  if (kind === "usps") return `usps="${key}"${backdated}`;
   if (["table-schema", "save-point", "golden-age"].includes(kind))
     return `review={{ type: "${kind}", id: "${key}" }}`;
   return "";
@@ -147,6 +147,7 @@ function matchesSelection(section, row, source) {
           "bricks",
           "bricksDate",
           "usps",
+          "uspsDate",
           "releaseId",
         ].includes(a.name),
       )

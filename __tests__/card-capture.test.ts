@@ -1,3 +1,4 @@
+import { postalCapture } from "../scripts/automation/postal";
 import { antiqueCapture } from "../scripts/automation/antique";
 import { mealCapture } from "../scripts/automation/meal";
 import { randomUUID } from "node:crypto";
@@ -9,6 +10,11 @@ import type { ProtectedContext } from "../scripts/automation/engine";
 const on = "2026-05-14",
   subject = randomUUID();
 const examples = [
+  [
+    postalCapture,
+    "postal",
+    { subject, on, stop: 1, citySlug: "menasha", state: "WI" },
+  ],
   [
     antiqueCapture,
     "antique",
@@ -76,7 +82,9 @@ for (const [adapter, key, input] of examples) {
         raw = {
           requestId,
           operation:
-            (key === "meal" || key === "antique" ? "experience." : "card.") +
+            (key === "meal" || key === "antique" || key === "postal"
+              ? "experience."
+              : "card.") +
             key +
             ".save.v1",
           input,

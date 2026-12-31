@@ -1,5 +1,18 @@
+import { uspsVisitDate } from "../usps-date";
 type Attribute = { type?: string; name?: string; value?: unknown };
 export function experienceIdFromAttributes(attrs: Attribute[]) {
+  const postalDates = attrs.filter((a) => a.name === "uspsDate");
+  if (postalDates.length) {
+    const offices = attrs.filter((a) => a.name === "usps");
+    if (
+      postalDates.length !== 1 ||
+      offices.length !== 1 ||
+      typeof postalDates[0].value !== "string" ||
+      attrs.some((a) => a.type === "mdxJsxExpressionAttribute")
+    )
+      throw Error("uspsDate requires one literal office and date");
+    uspsVisitDate(postalDates[0].value, offices[0].value);
+  }
   const ids = attrs.filter((a) => a.name === "experienceId");
   if (!ids.length) return undefined;
   const value = ids[0].value;
