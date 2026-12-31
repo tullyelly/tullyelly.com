@@ -436,3 +436,36 @@ test("historical query selects dated measurements rather than latest rankings", 
   assert.match(SNAPSHOT_SQL, /WHERE r\.ranking_at = \$1::date/);
   assert.doesNotMatch(SNAPSHOT_SQL, /homie_tcdb_ranking_rt/);
 });
+
+test("mixed acquisitions reference one daily Giannis measurement without moving trade traffic", () => {
+  const item = row("homie", "giannis", {
+    card_count: 108,
+    sources: [
+      {
+        family: "homie",
+        slug: "giannis",
+        kind: "lcs",
+        key: "great-lakes",
+        quantity: 5,
+      },
+      {
+        family: "homie",
+        slug: "giannis",
+        kind: "trade",
+        key: "899599",
+        quantity: 3,
+      },
+    ],
+  });
+  const result = generateMdx(header, [item], "7");
+  assert.equal(result.match(/<TcdbSnapshot/g)?.length, 1);
+  assert.match(result, /great-lakes\) \(5\)/);
+  assert.match(result, /899599\) \(3\)/);
+  assert.doesNotMatch(result, /tcdbTradeId=| lcs=/);
+  assert.equal(generateMdx(result, [item], "7"), result);
+  assert.throws(
+    () =>
+      generateMdx(result, [{ ...item, sources: item.sources.slice(1) }], "7"),
+    /Conflicting source/,
+  );
+});

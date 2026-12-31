@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/120_xp_postal_save_v1.sql",
+  "canonicalSha256": "4fe8fc4c1e2e8c75b7b23bf956d7093ad0bfe2cf5d23d3416649029b32839881",
+  "assertionsPath": "db/operations/120_assertions.sql",
+  "assertionsSha256": "a6c38f9232028832a40bdbd8a2c31b00b08fdb3644fc0420ce8561264fa9d28f",
+  "ledgerPath": "db/operations/120_record_applied.sql",
+  "ledgerSha256": "e638f23c21303dbf6c59f6838c1fcd9022c9a099de2645531259f5e279761fd9",
+  "mode": "record-after-success"
+}

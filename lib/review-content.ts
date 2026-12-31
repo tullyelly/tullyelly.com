@@ -11,6 +11,7 @@ import {
   type ReviewDbSummary,
 } from "@/lib/review-db";
 import {
+  reviewIdentity,
   getReviewFallbackName,
   isReviewType,
   normalizeReviewExternalId,
@@ -236,7 +237,11 @@ function getReviewName(
   externalId: string,
   name?: string,
 ): string {
-  return name?.trim() || getReviewFallbackName(reviewType, externalId);
+  return (
+    name?.trim() ||
+    reviewIdentity(reviewType, externalId).name ||
+    getReviewFallbackName(reviewType, externalId)
+  );
 }
 
 function mergeReviewSummary(
@@ -332,7 +337,8 @@ export function extractReviewSectionsWithOffsets(
       review.reviewType === options.reviewType;
     const matchesExternalId =
       options.externalId === undefined ||
-      review.externalId === options.externalId;
+      reviewIdentity(review.reviewType, review.externalId).token ===
+        reviewIdentity(review.reviewType, options.externalId).token;
 
     if (!matchesType || !matchesExternalId) {
       if (isSelfClosing) {
@@ -386,7 +392,7 @@ export function getReviewSections(
   externalId: string | number,
   posts: PostSource[] = allPosts,
 ): ReviewSection[] {
-  const normalizedExternalId = normalizeReviewExternalId(externalId);
+  const normalizedExternalId = reviewIdentity(reviewType, externalId).token;
   if (!normalizedExternalId) {
     return [];
   }
@@ -469,9 +475,15 @@ export function listReviewSummariesFromContent(
     const sections = extractReviewSectionsWithOffsets(raw, { reviewType });
 
     for (const section of sections) {
-      const reviewSections = byExternalId.get(section.externalId) ?? [];
+      const reviewSections =
+        byExternalId.get(
+          reviewIdentity(reviewType, section.externalId).token,
+        ) ?? [];
       reviewSections.push(toReviewSection(post, section));
-      byExternalId.set(section.externalId, reviewSections);
+      byExternalId.set(
+        reviewIdentity(reviewType, section.externalId).token,
+        reviewSections,
+      );
     }
   }
 
@@ -508,7 +520,10 @@ export async function listReviewSummaries(
 
   const dbSummaries = await listReviewSummariesFromDb(reviewType);
   const dbSummariesByExternalId = new Map(
-    dbSummaries.map((summary) => [summary.externalId, summary]),
+    dbSummaries.map((summary) => [
+      reviewIdentity(reviewType, summary.externalId).token,
+      summary,
+    ]),
   );
 
   return contentSummaries
@@ -527,7 +542,7 @@ export function findReviewSectionsByReferences(
   references: ReviewDbReference[],
   posts: PostSource[] = allPosts,
 ): ReviewSection[] {
-  const normalizedExternalId = normalizeReviewExternalId(externalId);
+  const normalizedExternalId = reviewIdentity(reviewType, externalId).token;
   if (!normalizedExternalId || references.length === 0) {
     return [];
   }
@@ -551,7 +566,8 @@ export function findReviewSectionsByReferences(
       (section) =>
         section.sectionOrdinal === reference.sectionOrdinal &&
         section.reviewType === reviewType &&
-        section.externalId === normalizedExternalId,
+        reviewIdentity(reviewType, section.externalId).token ===
+          normalizedExternalId,
     );
 
     if (!matchedSection) {
@@ -574,7 +590,7 @@ export async function getReviewPageData(
   externalId: string | number,
   posts: PostSource[] = allPosts,
 ): Promise<ReviewPageData | null> {
-  const normalizedExternalId = normalizeReviewExternalId(externalId);
+  const normalizedExternalId = reviewIdentity(reviewType, externalId).token;
   if (!normalizedExternalId) {
     return null;
   }

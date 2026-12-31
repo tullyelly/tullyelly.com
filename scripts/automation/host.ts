@@ -1,3 +1,9 @@
+import {
+  installedDomain,
+  installedProfile,
+  checkEnrollment,
+  type InstalledDomain,
+} from "./profiles";
 /** Bundled and installed under a separate locked OS identity; never run from checkout. */
 import {
   constants,
@@ -34,7 +40,7 @@ export interface HostOperation {
   requestId?: string;
 }
 export interface HostProfile<T extends HostOperation> {
-  domain: "bricks" | "cardattack";
+  domain: InstalledDomain;
   schema: Zod.ZodType<T>;
   execute(
     context: ProtectedContext,
@@ -59,7 +65,7 @@ const policySchema = z
 const manifestSchema = z
   .object({
     version: z.literal(1),
-    domain: z.enum(["bricks", "cardattack"]).optional(),
+    domain: installedDomain.optional(),
     sourceCommit: z.string(),
     sourceDirty: z.boolean(),
     nodeSha: z.string(),
@@ -123,22 +129,16 @@ export async function runProtected<T extends HostOperation>(
 ) {
   const domain = profile.domain;
   const ROOT = `/opt/tullyelly-automation/${domain}`;
-  const CONFIG =
-    domain === "bricks"
-      ? "/etc/tullyelly-automation/bricks.json"
-      : "/etc/tullyelly-cardattack/policy.json";
-  const SECRET =
-    domain === "bricks"
-      ? "/etc/tullyelly-automation/bricks-secret.json"
-      : "/etc/tullyelly-cardattack/secret.json";
-  const AUDIT =
-    domain === "bricks"
-      ? "/var/log/tullyelly-automation/bricks.jsonl"
-      : "/var/log/tullyelly-cardattack/attempts.jsonl";
-  const api = domain === "bricks" ? "automation_api" : "cardattack_api";
-  const privateSchema =
-    domain === "bricks" ? "automation_private" : "cardattack_private";
-  const service = `tullyelly-${domain}`;
+  const {
+    config: CONFIG,
+    secret: SECRET,
+    audit: AUDIT,
+    api,
+    privateSchema,
+    service,
+    health: healthSql,
+    inputBytes,
+  } = installedProfile(domain);
   if (process.argv.length !== 2)
     throw new BricksLogError("ARGUMENTS_FORBIDDEN");
   if (
@@ -324,13 +324,11 @@ export async function runProtected<T extends HostOperation>(
           dependencies: manifest.definerPins[original.environment],
         },
       );
-      const health = (
-        await db.query(
-          domain === "bricks"
-            ? "SELECT automation_api.health_v1() AS result"
-            : "SELECT cardattack_api.health_v1() AS result",
-        )
-      ).rows[0]?.result as Record<string, unknown>;
+      const health = (await db.query(healthSql)).rows[0]?.result as Record<
+        string,
+        unknown
+      >;
+      checkEnrollment(health?.expiresAt);
       const branch =
         original.environment === "production"
           ? "br-withered-snow-aea0yck6"
@@ -346,8 +344,6 @@ export async function runProtected<T extends HostOperation>(
         health.actor !== original.actorId ||
         health.clientEnabled !== true ||
         health.readEnabled !== true ||
-        typeof health.expiresAt !== "string" ||
-        new Date(health.expiresAt).getTime() <= Date.now() ||
         !Array.isArray(health.issues) ||
         health.issues.length
       )
@@ -356,10 +352,7 @@ export async function runProtected<T extends HostOperation>(
     },
   };
   try {
-    const value = await readOperationInput(
-      "envelope",
-      domain === "bricks" ? 16384 : 131072,
-    );
+    const value = await readOperationInput("envelope", inputBytes);
     const request = profile.schema.parse(value);
     requestedOperation = request.operation;
     const result = await profile.execute(context, request);

@@ -197,3 +197,30 @@ test("comparison respects exact families and routes, ignoring examples and other
     /literal/,
   );
 });
+
+test("source references must belong to the same section and cannot hide in fenced examples", () => {
+  const row = {
+    family: "homie",
+    slug: "giannis",
+    sources: [
+      {
+        family: "homie",
+        slug: "giannis",
+        kind: "trade",
+        key: "899599",
+        quantity: 3,
+      },
+    ],
+  };
+  const line =
+    "Sources for homie giannis include [Trade 899599](/cardattack/tcdb-trades/899599) (3).";
+  const post = (body) =>
+    '<ReleaseSection alterEgo="cardattack" releaseId="196">\n\n- <TcdbSnapshot tag="giannis" />\n\n' +
+    body +
+    "\n\n</ReleaseSection>";
+  assert.deepEqual(missingSnapshots(post(line), [row], "196"), []);
+  assert.deepEqual(
+    missingSnapshots(post("~~~\n" + line + "\n~~~"), [row], "196"),
+    ["sources:homie:giannis"],
+  );
+});
