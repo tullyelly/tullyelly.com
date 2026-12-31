@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   disabledProof,
+  siblingProof,
   directDenialProof,
 } from "../scripts/automation/disabled-proof";
 import { groupInspection } from "../scripts/automation/group-inspect";
@@ -96,5 +97,71 @@ test("direct saves require exact denials and always roll back", async () => {
     if (outcome === "drift") assert.equal(calls.length, 0);
     assert.equal(queries.at(-1), "ROLLBACK");
     assert.ok(!queries.includes("COMMIT"));
+  }
+});
+test("LCS stop preserves only verified USPS replay on the same connection", async () => {
+  for (const mode of [
+    "ok",
+    "enabled",
+    "code",
+    "approval",
+    "missing",
+    "changed",
+    "after",
+  ]) {
+    const calls: string[] = [];
+    const receipt = {
+      id: "event",
+      fingerprint:
+        "071275ad6b584ef6f0e2a19f3dded56522f91e5197b2fdb4393909432b333ec3",
+    };
+    const postal = pilotSql["experience.postal.save.v1"];
+    const run = siblingProof({
+      async end() {},
+      async query(sql) {
+        calls.push(sql);
+        if (sql === groupInspection) return { rows: [{ trusted: true }] };
+        if (sql.includes("experiences_api.lcs_") && mode !== "enabled")
+          throw Object.assign(Error("OPERATION_DISABLED"), {
+            code: mode === "code" ? "22000" : "42501",
+          });
+        if (sql === postal.ready)
+          return {
+            rows: [
+              {
+                approval:
+                  mode === "approval"
+                    ? null
+                    : "35b801ee-58a9-4ff0-9097-2660dd25d342",
+              },
+            ],
+          };
+        if (sql === postal.read)
+          return {
+            rows:
+              mode === "missing"
+                ? []
+                : [
+                    {
+                      receipt,
+                      verified:
+                        mode !== "after" || !calls.includes(postal.save),
+                    },
+                  ],
+          };
+        if (sql === postal.save)
+          return { rows: [{ result: mode === "changed" ? {} : receipt }] };
+        return { rows: [] };
+      },
+    });
+    if (mode === "ok") await run;
+    else await assert.rejects(run);
+    assert.equal(calls.at(-1), "ROLLBACK");
+    assert.equal(
+      calls.includes(postal.save),
+      ["ok", "changed", "after"].includes(mode),
+    );
+    if (mode === "ok")
+      assert.ok(calls.includes(pilotSql["card.lcs.save.v1"].save));
   }
 });
