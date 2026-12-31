@@ -52,7 +52,8 @@ other children of the same epic can each have their own PR.
    the deletion of tracked session metadata when integrating main.
 5. After confirmed merge run `finish` in the owned checkout with refreshed
    evidence and `mergedHead` from the merged PR. Only a clean, fully integrated
-   checkout releases its claim. Preserve the branch and worktree. Investigate
+   checkout releases its claim. Successful `finish` returns JSON `null`.
+   Preserve the branch and worktree. Investigate
    squash merges, missing owners, stale locks and unpublished tails manually.
    Recover an interrupted session only after confirming exclusive handoff with
    its owner and rechecking all evidence. Always start new work from fresh main.
@@ -103,6 +104,9 @@ Commit attribution alone never triggers Done, Smart Commits, worklogs or deploym
 Keep main stable throughout an active production run.
 
 ## Plan, Execute and Resume
+
+See the [parallel review walkthrough](parallel-review-acceptance.md) for
+owner checks, recovery examples and the disposable integration suite.
 
 Ordinary “Plan WU-KEY”, “Execute WU-KEY” and “Resume WU-KEY” requests use this
 procedure. Accept an explicit list or named group within a mixed epic. Read the
