@@ -8,7 +8,7 @@ import {
 } from "./code-publication-health";
 
 import { verifyAnalyticsRuntime } from "./analytics-intent";
-import { verificationReads } from "./probe-reads";
+import { verificationDeadlineMs, verificationReads } from "./probe-reads";
 
 export async function checkApplicationHealth(options: {
   deployment: CodeDeployment;
@@ -20,7 +20,11 @@ export async function checkApplicationHealth(options: {
   fetcher?: typeof fetch;
   analytics?: { collectionEnabled: boolean; targetSha256?: string };
 }) {
-  const pass = verificationReads(options.fetcher);
+  const { chronicles, assets } = options.publication;
+  const pass = verificationReads(
+    options.fetcher,
+    verificationDeadlineMs(chronicles.length, assets.length),
+  );
   options = { ...options, fetcher: pass.fetcher };
   try {
     await checkCodeHealth({ ...options, operation: "deploy" });
