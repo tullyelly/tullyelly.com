@@ -124,3 +124,15 @@ test("the Colossal Cafe alias and canonical ID share the second full-post passag
   }
   expect(getReviewSections("table-schema", "4", [post])).toEqual([]);
 });
+
+test("ORIGINALS keeps the historical rating and its own self-care passage", () => {
+  const sections = getReviewSections("golden-age", "originals", [
+    fixture("self-care"),
+  ]);
+  expect(sections[0]).toMatchObject({
+    name: "ORIGINALS Mall of Antiques",
+    ratingRaw: "7.2",
+    postUrl: "/shaolin/self-care",
+    sourceOrdinal: 2,
+  });
+});

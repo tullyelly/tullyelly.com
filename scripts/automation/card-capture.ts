@@ -8,6 +8,26 @@ export const lot = z.strictObject({ key: note, quantity: count.optional() });
 export const dated = { on: z.iso.date(), subject: z.uuid(), stop: count };
 
 const statements = {
+  "experience.antique.save.v1": {
+    save: "SELECT dojo.xp_antique_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
+    read: `SELECT r.response AS receipt,r.digest=sha256(convert_to(p::text,'UTF8')) AND EXISTS(
+ SELECT FROM dojo.xp_shopping v JOIN dojo.xp_event e ON e.id=v.event
+ WHERE v.event=(r.response->>'id')::uuid AND v.subject=(p->>'subject')::uuid AND e.withdrawn_at IS NULL
+ AND CASE WHEN p->>'action'='visit' THEN
+ v.day=(p->>'on')::date AND e.stop=(p->>'stop')::integer AND v.purchased IS NOT DISTINCT FROM (p->>'purchased')::boolean
+ AND v.specialty IS NOT DISTINCT FROM p->>'specialty'
+ AND (SELECT count(*) FROM dojo.xp_find WHERE visit=v.event)=jsonb_array_length(p->'finds')
+ AND NOT EXISTS(SELECT FROM jsonb_array_elements(p->'finds') WITH ORDINALITY AS items(item,n)
+ LEFT JOIN dojo.xp_find f ON f.visit=v.event AND f.line=n
+ WHERE f.title IS DISTINCT FROM item->>'title' OR f.booth IS DISTINCT FROM item->>'booth'
+ OR f.acquired IS DISTINCT FROM (item->>'acquired')::boolean OR f.price IS DISTINCT FROM (item->>'price')::numeric
+ OR f.currency IS DISTINCT FROM item->>'currency')
+ ELSE v.event=(p->>'visit')::uuid AND EXISTS(SELECT FROM dojo.xp_find_link l
+ WHERE l.visit=v.event AND l.line=(p->>'line')::integer AND l.linked_on=(p->>'on')::date
+ AND l.related IS NOT DISTINCT FROM (p->>'related')::uuid AND l.gallery IS NOT DISTINCT FROM p->>'gallery') END
+ ) AS verified FROM (SELECT $1::uuid request_id,$2::jsonb p) input LEFT JOIN dojo.xp_antique_receipt r USING(request_id)`,
+  },
+
   "experience.meal.save.v1": {
     save: "SELECT dojo.xp_meal_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
     read: `SELECT r.response AS receipt,r.digest=sha256(convert_to(($2::jsonb)::text,'UTF8')) AND EXISTS(

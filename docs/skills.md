@@ -4,6 +4,8 @@ For “log two stops yesterday” or “show what I still need to write up”, u
 
 Use [log-table-schema](../.agents/skills/log-table-schema/SKILL.md) for restaurant meals, diner assessments and later Table Schema drafts.
 
+Use [log-golden-age](../.agents/skills/log-golden-age/SKILL.md) for antique shop visits, booth finds and follow-up links.
+
 ### CardAttack capture preparation
 
 Use the [owner handoff](card-experience-operations.md) for disabled operations and proof boundaries.
