@@ -1,0 +1,91 @@
+/** Owner-only private diagnostic. Never invoke through the application or a writer. */
+import { Client } from "pg";
+import { createHash } from "node:crypto";
+import { lstatSync, readFileSync, realpathSync } from "node:fs";
+import { userInfo } from "node:os";
+import { experiencesDevelopmentConnection, requireGroupTls } from "./security";
+import { disabledProof } from "./disabled-proof";
+import type { DatabaseSession } from "./engine";
+const root = "/opt/tullyelly-automation/experiences-dev";
+const dir = "/etc/tullyelly-experiences-dev";
+const pin = "076fc9e3f49608fad94305c78507fd811958d44f570c379e9f66577ad310f88c";
+let stage = "host";
+function check(ok: boolean) {
+  if (!ok) throw Error("STOP");
+}
+function file(path: string, mode: number, gid: number) {
+  const s = lstatSync(path);
+  check(
+    realpathSync(path) === path &&
+      s.isFile() &&
+      s.nlink === 1 &&
+      s.uid === 0 &&
+      s.gid === gid &&
+      (s.mode & 0o7777) === mode,
+  );
+  return readFileSync(path);
+}
+async function main() {
+  const { username, gid } = userInfo();
+  check(
+    username === "tullyelly-experiences-dev" &&
+      gid !== 0 &&
+      process.argv.length === 2,
+  );
+  const parent = lstatSync(dir);
+  check(
+    parent.uid === 0 &&
+      parent.gid === gid &&
+      parent.isDirectory() &&
+      (parent.mode & 0o7777) === 0o750,
+  );
+  const raw = file(root + "/manifest.json", 0o444, 0);
+  const hash = (b: Buffer) => createHash("sha256").update(b).digest("hex");
+  check(hash(raw) === pin);
+  const m = JSON.parse(raw.toString());
+  for (const [name, key, mode] of [
+    ["runner.cjs", "runnerSha", 0o444],
+    ["launcher.sh", "launcherSha", 0o555],
+    ["guard.py", "guardSha", 0o444],
+    ["package-lock.json", "lockSha", 0o444],
+    ["node", "nodeSha", 0o555],
+  ] as const)
+    check(hash(file(root + "/" + name, mode, 0)) === m[key]);
+  const p = JSON.parse(file(dir + "/policy.json", 0o640, gid).toString());
+  check(
+    p.manifestSha === pin &&
+      p.environment === "development" &&
+      p.actorId === "3139edc3-2957-4804-aabc-814070eab5d2" &&
+      p.writeEnabled === false &&
+      p.readEnabled === false &&
+      p.developmentProofEnabled === false &&
+      Object.keys(p.approvals).length === 0 &&
+      Date.parse(p.expiresAt) > Date.now(),
+  );
+  stage = "credential format and host pin";
+  const config = experiencesDevelopmentConnection(
+    JSON.parse(file(dir + "/secret.json", 0o640, gid).toString()),
+    m.hostPins.development,
+  );
+  const db = new Client(config);
+  db.on("error", () => {
+    process.exitCode = 1;
+  });
+  try {
+    stage = "login and TLS";
+    await db.connect();
+    requireGroupTls(db.connection.stream);
+    stage = "target, permissions and disabled gates";
+    await disabledProof(db as unknown as DatabaseSession);
+  } finally {
+    await db.end();
+  }
+  check(!process.exitCode);
+  console.log(
+    "Development login, TLS and catalog verified. LCS and USPS both denied. No writes.",
+  );
+}
+main().catch(() => {
+  console.error("Stopped during " + stage + ". Leave access disabled.");
+  process.exitCode = 1;
+});
