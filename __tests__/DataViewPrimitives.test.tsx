@@ -164,6 +164,7 @@ describe("data-view primitives", () => {
         eyebrow="Set"
         title="First set"
         shareTitle="First set"
+        sharePath="/unclejimmy/bricks/1"
         stats={[{ label: "Cards", value: 10 }]}
         sectionId="history"
         sectionTitle="History"

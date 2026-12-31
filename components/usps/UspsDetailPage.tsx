@@ -58,6 +58,7 @@ export default async function UspsDetailPage({
       backLabel={config.detailBackLabel}
       eyebrow={config.detailHeroEyebrow}
       title={`${usps.cityName}, ${usps.state}`}
+      sharePath={`${config.collectionPath}/${encodeURIComponent(usps.citySlug)}`}
       shareTitle={`${usps.cityName}, ${usps.state}`}
       stats={summaryStats}
       statColumns={3}

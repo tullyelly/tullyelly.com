@@ -1,3 +1,4 @@
+import ShareButton from "@/components/share/ShareButton";
 import { EmbeddedChronicles } from "@/app/shaolin/_components/ChronicleListClient";
 import { DEFAULT_ALTER_EGO } from "@/lib/alterEgo";
 import DirectoryReturnLink from "@/components/directory/DirectoryReturnLink";
@@ -70,12 +71,18 @@ export default async function Page({ params }: Props) {
     <FullBleedPage width="wide">
       <div className="space-y-6 py-6">
         <Card as="section">
-          <DirectoryReturnLink
-            directory="/cardattack/tcdb-trade-partners"
-            className="link-blue text-sm"
-          >
-            ← Back to trade partners
-          </DirectoryReturnLink>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <DirectoryReturnLink
+              directory="/cardattack/tcdb-trade-partners"
+              className="link-blue text-sm"
+            >
+              ← Back to trade partners
+            </DirectoryReturnLink>
+            <ShareButton
+              title={`${partner.tcdbUsername} | TCDb Trade Partner`}
+              path={`/cardattack/tcdb-trade-partners/${partner.id}`}
+            />
+          </div>
           <div className="mt-3 flex flex-wrap gap-3">
             <ContextDirectoryReturn
               directory="/cardattack/tcdb-trades"

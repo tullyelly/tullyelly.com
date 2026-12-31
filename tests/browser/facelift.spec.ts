@@ -181,14 +181,14 @@ test.beforeAll(async () => {
     )
     .join("\n");
 });
-async function mount(page: Page, query = "") {
-  await page.route("http://directory.test/**", (route) =>
+async function mount(page: Page, query = "", origin = "http://directory.test") {
+  await page.route(origin + "/**", (route) =>
     route.fulfill({
       contentType: "text/html",
       body: `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Directory</title><style>${css}</style><div id="root"></div><script>${script}</script></html>`,
     }),
   );
-  await page.goto(`http://directory.test/${query}`);
+  await page.goto(`${origin}/${query}`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 }
 test("reload, search, sort, page size and browser history preserve public state", async ({
@@ -991,7 +991,10 @@ for (const width of [390, 1440]) {
         const url = new URL(
           (await page.locator("body").getAttribute("data-shared"))!,
         );
-        expect(url.origin).toBe("http://directory.test");
+        expect(url.origin + url.pathname).toBe(
+          "https://www.tullyelly.com/" + path.split("?")[0],
+        );
+        const replay = "http://directory.test" + url.pathname + url.search;
         expect(url.hash).toBe("");
         expect(Object.fromEntries(url.searchParams)).toEqual(
           Object.fromEntries(new URLSearchParams(path.split("?")[1])),
@@ -1016,11 +1019,11 @@ for (const width of [390, 1440]) {
           fresh.getByRole("button", { name: "Clear filters" }),
         ).toBeVisible();
         await fresh.getByRole("button", { name: "Clear filters" }).click();
-        await expect(fresh).not.toHaveURL(url.href);
+        await expect(fresh).not.toHaveURL(replay);
         await fresh.goBack();
-        await expect(fresh).toHaveURL(url.href);
+        await expect(fresh).toHaveURL(replay);
         await fresh.goForward();
-        await expect(fresh).not.toHaveURL(url.href);
+        await expect(fresh).not.toHaveURL(replay);
         await page.screenshot({
           path: info.outputPath(
             path.split("?")[0].replaceAll("/", "-") + "-" + width + ".png",
@@ -1907,6 +1910,7 @@ for (const width of [390, 1366])
       const shared = new URL(
         (await page.locator("body").getAttribute("data-shared"))!,
       );
+      expect(shared.origin).toBe("https://www.tullyelly.com");
       expect(shared.searchParams.get("missing")).toBe("1");
       const fresh = await browser.newPage({ viewport });
       try {
@@ -1926,7 +1930,9 @@ for (const width of [390, 1366])
         await expect(first).toBeFocused();
         await fresh.getByRole("button", { name: "Clear filters" }).click();
         await fresh.goBack();
-        await expect(fresh).toHaveURL(shared.href);
+        await expect(fresh).toHaveURL(
+          "http://directory.test" + shared.pathname + shared.search,
+        );
         await expect(page).toHaveURL(/page=2/);
       } finally {
         await fresh.close();
@@ -2237,5 +2243,157 @@ for (const width of [320, 390, 1440]) {
         await expect(page).toHaveURL(destination);
       }
     });
+  });
+}
+
+for (const origin of [
+  "http://localhost:3000",
+  "https://fixture.vercel.app",
+  "https://www.tullyelly.com",
+]) {
+  for (const native of [true, false]) {
+    test(`clean trade share from ${origin} native=${native}`, async ({
+      page,
+      browser,
+    }) => {
+      await page.setViewportSize({ width: native ? 390 : 1440, height: 650 });
+      await page.addInitScript((useNative) => {
+        const capture = async (url: string) => {
+          document.body.dataset.shared = url;
+        };
+        Object.defineProperty(navigator, "share", {
+          value: useNative
+            ? ({ url }: { url: string }) => capture(url)
+            : undefined,
+        });
+        Object.defineProperty(navigator, "clipboard", {
+          value: { writeText: capture },
+        });
+      }, native);
+      const ledger =
+        "cardattack/tcdb-trades?q=Partner&status=Completed&sort=oldest&page=2";
+      await mount(page, ledger, origin);
+      const trade = page
+        .getByRole("link", { name: "880998", exact: true })
+        .filter({ visible: true });
+      await trade.focus();
+      const position = await page.evaluate(() => scrollY);
+      await trade.press("Enter");
+      await expect(page).toHaveURL(/880998\?returnTo=/);
+      const sender = page.url();
+      const button = page.getByRole("button", { name: "Share this page" });
+      await button.press("Enter");
+      const expected =
+        "https://www.tullyelly.com/cardattack/tcdb-trades/880998";
+      await expect(page.locator("body")).toHaveAttribute(
+        "data-shared",
+        expected,
+      );
+      await expect(page).toHaveURL(sender);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+      const fresh = await browser.newPage();
+      try {
+        await mount(fresh, new URL(expected).pathname.slice(1));
+        await expect(
+          fresh.getByRole("heading", { name: "TCDb Trade 880998" }),
+        ).toBeVisible();
+      } finally {
+        await fresh.close();
+      }
+      await page.goBack();
+      await expect(page).toHaveURL(origin + "/" + ledger);
+      await expect(page.getByRole("searchbox")).toHaveValue("Partner");
+      await expect(page.getByLabel("Filter TCDb trades by status")).toHaveValue(
+        "Completed",
+      );
+      await expect(trade).toBeFocused();
+      // ReadingReturn leaves native restoration within two pixels alone.
+      await expect
+        .poll(async () =>
+          Math.abs((await page.evaluate(() => scrollY)) - position),
+        )
+        .toBeLessThanOrEqual(2);
+    });
+  }
+}
+
+for (const origin of [
+  "http://localhost:3000",
+  "https://fixture.vercel.app",
+  "https://www.tullyelly.com",
+]) {
+  test(`copy exact Chronicle passages from ${origin}`, async ({ browser }) => {
+    const sender = await browser.newPage({
+      viewport: { width: 390, height: 760 },
+      hasTouch: true,
+    });
+    const reader = await browser.newPage();
+    try {
+      await sender.addInitScript(() => {
+        Object.defineProperty(navigator, "share", {
+          value: () => {
+            document.body.dataset.native = "unexpected";
+          },
+        });
+        Object.defineProperty(navigator, "clipboard", {
+          value: {
+            writeText: async (url: string) => {
+              document.body.dataset.link = url;
+              document.body.dataset.copies = String(
+                Number(document.body.dataset.copies ?? 0) + 1,
+              );
+            },
+          },
+        });
+      });
+      for (const [slug, ordinal, trade] of [
+        ["lost", 4, "880998"],
+        ["madvillainy", 2, "859536"],
+      ] as const) {
+        const path = "shaolin/" + slug;
+        const id = "#release-section-" + ordinal;
+        await mount(
+          sender,
+          path + "?returnTo=/private#release-section-1",
+          origin,
+        );
+        const section = sender.locator(id);
+        const button = section.getByRole("button", {
+          name: "Copy section link",
+        });
+        await button.focus();
+        await expect(button).toBeFocused();
+        const before = await sender.evaluate(() => [location.href, scrollY]);
+        await button.press("Enter");
+        const expected = "https://www.tullyelly.com/" + path + id;
+        await expect(sender.locator("body")).toHaveAttribute(
+          "data-link",
+          expected,
+        );
+        await section.getByRole("button", { name: "Link copied" }).tap();
+        await expect(sender.locator("body")).toHaveAttribute(
+          "data-copies",
+          "2",
+        );
+        await expect(sender.locator("body")).not.toHaveAttribute(
+          "data-native",
+          "unexpected",
+        );
+        expect(await sender.evaluate(() => [location.href, scrollY])).toEqual(
+          before,
+        );
+        const url = new URL(expected);
+        await mount(reader, url.pathname.slice(1) + url.hash);
+        await expect(reader.locator(id + " h2")).toContainText(trade);
+        await expect(reader.locator(id + " h2")).toBeInViewport();
+      }
+    } finally {
+      await reader.close();
+      await sender.close();
+    }
   });
 }

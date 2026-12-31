@@ -1,3 +1,4 @@
+import ShareButton from "@/components/share/ShareButton";
 import { SectionLinks } from "@/components/layout/PageSections";
 import { EmbeddedChronicles } from "@/app/shaolin/_components/ChronicleListClient";
 import { allPosts } from "contentlayer/generated";
@@ -17,7 +18,10 @@ import {
   TBody,
   THead,
 } from "@/components/ui/Table";
-import type { SetCollectorPageData } from "@/lib/set-collector-content";
+import {
+  getSetCollectorDetailHref,
+  type SetCollectorPageData,
+} from "@/lib/set-collector-content";
 import { fmtDate } from "@/lib/datetime";
 import {
   setCollectorPageThemeVars,
@@ -186,7 +190,7 @@ export default function SetCollectorDetailPage({
       >
         <section className="overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,var(--collector-accent)_0%,var(--collector-accent-deep)_100%)] text-[color:var(--collector-pill-fg)] shadow-sm">
           <div className="space-y-4 px-4 py-4 md:space-y-6 md:px-6 md:py-6">
-            <div className="space-y-2 md:grid md:grid-cols-[max-content_minmax(0,1fr)] md:items-center md:gap-x-4 md:space-y-0">
+            <div className="space-y-2 md:grid md:grid-cols-[max-content_minmax(0,1fr)_max-content] md:items-center md:gap-x-4 md:space-y-0">
               <DirectoryReturnLink
                 directory="/cardattack/set-collector"
                 className={`${topLinkClassName} whitespace-nowrap`}
@@ -201,6 +205,11 @@ export default function SetCollectorDetailPage({
                   {setCollector.setName}
                 </h1>
               </div>
+              <ShareButton
+                title={setCollector.setName}
+                path={getSetCollectorDetailHref(setCollector.setSlug)}
+                className={topLinkClassName}
+              />
             </div>
 
             <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/15 bg-white/15 xl:grid-cols-5">

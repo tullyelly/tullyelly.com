@@ -1,3 +1,4 @@
+import ShareButton from "@/components/share/ShareButton";
 import TagLink from "@/components/tags/TagLink";
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
@@ -75,6 +76,7 @@ type ReleaseSectionBaseProps = {
   guestMage?: string;
   /** Assigned by the full chronicle renderer from source order. */
   sectionOrdinal?: number;
+  publicChroniclePath?: string;
 };
 
 type ReleaseSectionWithReleaseId = ReleaseSectionBaseProps & {
@@ -1075,13 +1077,22 @@ export default async function ReleaseSection(props: ReleaseSectionProps) {
         <div className="shrink-0 self-end sm:ml-auto sm:self-auto">
           {alterEgoTag}
           {sectionOrdinal ? (
-            <a
-              href={`#${getReleaseSectionAnchorId(sectionOrdinal)}`}
-              aria-label="Link to this section"
-              className="ml-2 text-sm underline underline-offset-2"
-            >
-              #
-            </a>
+            <>
+              <a
+                href={`#${getReleaseSectionAnchorId(sectionOrdinal)}`}
+                aria-label="Link to this section"
+                className="ml-2 text-sm underline underline-offset-2"
+              >
+                #
+              </a>
+              {props.publicChroniclePath ? (
+                <ShareButton
+                  title="Copy section link"
+                  path={props.publicChroniclePath}
+                  sectionOrdinal={sectionOrdinal}
+                />
+              ) : null}
+            </>
           ) : null}
         </div>
       </footer>

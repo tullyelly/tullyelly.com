@@ -1,3 +1,4 @@
+import { expectPageShare } from "../tests/utils/expectPageShare";
 import { listChroniclePersonTagCounts } from "@/lib/chronicle-person-tags";
 jest.mock("@/components/identity/CollectionRelationships", () => ({
   __esModule: true,
@@ -329,6 +330,7 @@ describe("TCDB rankings pages", () => {
       }),
     );
 
+    expectPageShare("/cardattack/homies/freak");
     expect(
       screen.getByRole("heading", { name: "Giannis Antetokounmpo" }),
     ).toBeInTheDocument();
@@ -608,6 +610,7 @@ describe("TCDB rankings pages", () => {
       }),
     );
 
+    expectPageShare("/cardattack/clans/milwaukee-bucks");
     expect(
       screen.getByRole("heading", { name: "Milwaukee Bucks" }),
     ).toBeInTheDocument();

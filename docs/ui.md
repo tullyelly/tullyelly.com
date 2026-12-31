@@ -267,8 +267,15 @@ The recipient sees current public data, which can change after sharing.
 
 Exclude internal, admin, draft, detail and site search pages. Return links,
 tracking, edit state, unsubmitted Clans text and fragments stay out of the link.
-Ordinary Share still prefers the canonical URL. Native cancellation stops sharing.
-When native sharing is unavailable or fails, the button tries the clipboard.
+All three actions use https://www.tullyelly.com even on localhost and previews.
+Ordinary Share uses the resolved public path or an authored first-party canonical
+without query or fragment. Pass only records available to signed-out readers.
+Share this view alone includes the validated directory state described above.
+Copy section link uses the original published Chronicle and its source anchor.
+It writes directly without navigating. Native cancellation stops sharing.
+If native sharing fails or is unavailable, Share tries the clipboard. Failed
+copies offer a selectable production URL. No action checks publication on click,
+so local-only content may still be unavailable to recipients.
 
 [Phone and desktop screenshots](evidence/wu-1494/) use the database-free
 Playwright fixtures. The Clans fixture simulates server responses. The sharing

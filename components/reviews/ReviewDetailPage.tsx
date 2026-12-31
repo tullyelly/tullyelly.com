@@ -71,6 +71,7 @@ export default async function ReviewDetailPage({
       backLabel={config.detailBackLabel}
       eyebrow={config.detailHeroEyebrow}
       title={review.name}
+      sharePath={`${config.collectionPath}/${encodeURIComponent(review.externalId)}`}
       shareTitle={review.name}
       stats={summaryStats}
       statColumns={5}

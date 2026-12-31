@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
-import { canonicalUrl } from "@/lib/share/canonicalUrl";
+import { productionShareUrl } from "@/lib/share/production";
 import { oneLiners } from "@/lib/share/oneLiners";
 
 function slugFromUrl(url: string): string {
@@ -30,10 +30,11 @@ function generateShareDocs(): void {
   );
 
   entries.forEach(([slug, oneLiner]) => {
-    const canonical = canonicalUrl(slug);
+    const canonical = productionShareUrl("/" + slug);
+    if (!canonical) throw new Error("Invalid share kit path");
     const normalizedSlug = slugFromUrl(canonical);
-    const title = toTitle(normalizedSlug || slug);
-    const content = `### ${title}\nURL: ${canonical}\nOne-liner: ${oneLiner}\n`;
+    const title = toTitle(normalizedSlug.split("/").at(-1) || slug);
+    const content = `### ${title}\n\nURL: ${canonical}\nOne-liner: ${oneLiner}\n`;
     const fileName = `${normalizedSlug || "index"}.md`;
     const filePath = join(outputDir, fileName);
     mkdirSync(dirname(filePath), { recursive: true });

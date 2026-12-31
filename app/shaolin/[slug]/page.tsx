@@ -81,13 +81,19 @@ async function PostContent({ slug }: { slug: string }) {
             title={`${fmtDate(post.date)}: ${post.title}`}
             showProductionLink={false}
             actions={
-              <ShareButton title={post.title} description={post.summary} />
+              <ShareButton
+                path={`/shaolin/${post.slug}`}
+                canonical={post.canonical}
+                title={post.title}
+                description={post.summary}
+              />
             }
           >
             <ChronicleContents
               sections={(post.passages as Passages | undefined)?.sections}
             />
             <ChronicleMdxRenderer
+              publicChroniclePath={post.url}
               code={post.body.code}
               slug={post.slug}
               postDate={post.date}

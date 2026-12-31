@@ -1,3 +1,4 @@
+import { SHARE_ORIGIN } from "@/lib/share/production";
 import {
   setShortfalls,
   clampDirectoryPage,
@@ -102,7 +103,7 @@ export function publicDirectoryUrl(
   if (rule === visits) fields.state = ["", ...options];
   if (path === "/cardattack/set-collector") fields.category = ["", ...options];
   const input = new URLSearchParams(location.search);
-  const url = new URL(path, location.origin);
+  const url = new URL(path, SHARE_ORIGIN);
   const q = input.get("q");
   if (q && !/[\u0000-\u001f\u007f\ufffd]/.test(q)) url.searchParams.set("q", q);
   for (const [key, allowed] of Object.entries(fields)) {

@@ -10,6 +10,7 @@ import { normalizeTagSlug } from "@/lib/tags";
 import { type IdentityContext } from "@/lib/identity";
 
 type ChronicleMdxRendererProps = {
+  publicChroniclePath?: string;
   code: string;
   slug: string;
   postDate: string;
@@ -30,6 +31,7 @@ type YouTubeVideoProps = ComponentProps<typeof YouTubeVideo>;
  * component behavior.
  */
 export function ChronicleMdxRenderer({
+  publicChroniclePath,
   code,
   slug,
   postDate,
@@ -49,6 +51,7 @@ export function ChronicleMdxRenderer({
         {...props}
         rainbowColour={rainbowColour}
         sectionOrdinal={sectionOrdinal}
+        publicChroniclePath={publicChroniclePath}
       />
     );
   }
