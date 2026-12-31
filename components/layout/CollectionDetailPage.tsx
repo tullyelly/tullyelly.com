@@ -20,6 +20,7 @@ type CollectionDetailPageProps = {
   title: ReactNode;
   subtitle?: ReactNode;
   shareTitle?: string;
+  sharePath?: string;
   shareDescription?: string;
   stats: CollectionDetailStat[];
   statColumns?: 3 | 4 | 5;
@@ -46,6 +47,7 @@ export default function CollectionDetailPage({
   title,
   subtitle,
   shareTitle,
+  sharePath,
   shareDescription,
   stats,
   statColumns = 3,
@@ -101,6 +103,7 @@ export default function CollectionDetailPage({
               {shareTitle ? (
                 <ShareButton
                   title={shareTitle}
+                  path={sharePath}
                   description={shareDescription}
                   className="border-white bg-white text-[color:var(--collection-detail-link)] hover:bg-[color:var(--collection-detail-accent-soft)] hover:text-[color:var(--collection-detail-link-hover)]"
                 />

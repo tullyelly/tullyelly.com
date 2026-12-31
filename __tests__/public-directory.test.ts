@@ -1,10 +1,10 @@
 import { safeDirectoryReturn } from "@/lib/directory-state";
 import { publicDirectoryUrl } from "@/lib/public-directory";
-const origin = "https://example.org";
+const origin = "https://www.tullyelly.com";
 function share(path: string, search: string, pathname = path) {
   return publicDirectoryUrl(
     { path, total: 55, options: ["basketball"] },
-    { origin, pathname, search },
+    { origin: "https://example.org", pathname, search },
   );
 }
 test("only supported public values survive, with encoded text and a reachable page", () => {
@@ -53,6 +53,24 @@ test.each(["1", "10", "01", "0", "-1", "11", "1.5", "x"])(
       expect(safeDirectoryReturn(path + "?missing=" + missing, path)).toBe(
         path + expected,
       );
+    }
+  },
+);
+
+test.each(["http://localhost:3000", "https://preview.vercel.app", origin])(
+  "uses production for applied Homies and canonical tags from %s",
+  (host) => {
+    for (const path of ["/cardattack/homies", "/shaolin/tags/Mixed%20Case"]) {
+      expect(
+        publicDirectoryUrl(
+          { path, total: 55 },
+          {
+            origin: host,
+            pathname: path,
+            search: "?q=A%2BB&q=ignored&session=x&returnTo=/private",
+          },
+        ),
+      ).toBe(origin + path + "?q=A%2BB");
     }
   },
 );

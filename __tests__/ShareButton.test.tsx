@@ -5,10 +5,15 @@ import { Toaster } from "@/components/ui/toaster";
 import { ToastProvider } from "@/components/ui/use-toast";
 import { setAnalyticsRecorder } from "@/lib/analytics";
 
-function renderShareButton() {
+function renderShareButton(canonical?: string) {
   return render(
     <ToastProvider>
-      <ShareButton title="A Chronicle" description="A useful summary" />
+      <ShareButton
+        path="/shaolin/Mixed%20Case"
+        canonical={canonical}
+        title="A Chronicle"
+        description="A useful summary"
+      />
       <Toaster />
     </ToastProvider>,
   );
@@ -41,10 +46,9 @@ describe("ShareButton", () => {
     const record = jest.fn();
     setNavigatorProperty("share", share);
     setAnalyticsRecorder(record);
-    document.head.innerHTML =
-      '<link rel="canonical" href="https://tullyelly.com/shaolin/example">';
-
-    renderShareButton();
+    renderShareButton(
+      "https://tullyelly.com/shaolin/example?returnTo=x#private",
+    );
     const button = screen.getByRole("button", { name: "Share this page" });
     expect(button).toHaveClass("bg-[var(--blue)]", "text-white");
     fireEvent.click(button);
@@ -53,7 +57,7 @@ describe("ShareButton", () => {
       expect(share).toHaveBeenCalledWith({
         title: "A Chronicle",
         text: "A useful summary",
-        url: "https://tullyelly.com/shaolin/example",
+        url: "https://www.tullyelly.com/shaolin/example",
       }),
     );
     expect(record).toHaveBeenCalledWith({ name: "share.native", props: {} });
@@ -67,7 +71,11 @@ describe("ShareButton", () => {
     renderShareButton();
     fireEvent.click(screen.getByRole("button", { name: "Share this page" }));
 
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith(location.href));
+    await waitFor(() =>
+      expect(writeText).toHaveBeenCalledWith(
+        "https://www.tullyelly.com/shaolin/Mixed%20Case",
+      ),
+    );
     expect(
       await screen.findByRole("button", { name: "Link copied" }),
     ).toHaveTextContent("Copied");
@@ -103,7 +111,11 @@ describe("ShareButton", () => {
     renderShareButton();
     fireEvent.click(screen.getByRole("button", { name: "Share this page" }));
 
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith(location.href));
+    await waitFor(() =>
+      expect(writeText).toHaveBeenCalledWith(
+        "https://www.tullyelly.com/shaolin/Mixed%20Case",
+      ),
+    );
     expect(screen.getByRole("button", { name: "Link copied" })).toBeVisible();
   });
 
@@ -117,9 +129,9 @@ describe("ShareButton", () => {
     fireEvent.click(screen.getByRole("button", { name: "Share this page" }));
 
     expect(await screen.findByText("Could not share this page")).toBeVisible();
-    expect(
-      screen.getByText("Copy the address from your browser and try again."),
-    ).toBeVisible();
+    expect(screen.getByLabelText("Production link")).toHaveValue(
+      "https://www.tullyelly.com/shaolin/Mixed%20Case",
+    );
   });
 
   it("copies only the applied view at activation without logging the search", async () => {
@@ -148,7 +160,7 @@ describe("ShareButton", () => {
       fireEvent.click(screen.getByRole("button", { name: "Share this view" }));
       await screen.findByRole("button", { name: "Link copied" });
       expect(writeText).toHaveBeenCalledWith(
-        location.origin + "/shaolin?q=later&sort=oldest",
+        "https://www.tullyelly.com" + "/shaolin?q=later&sort=oldest",
       );
       expect(record.mock.calls).toEqual([
         [{ name: "share.copy_link", props: {} }],
@@ -157,4 +169,17 @@ describe("ShareButton", () => {
       history.replaceState(null, "", original);
     }
   });
+});
+
+it.each([
+  "//evil.test",
+  "https://evil.test/shaolin/x",
+  "/mark2/admin",
+  "/%2e%2e/secret",
+  "/shaolin/%2f",
+  "/shaolin/%zz",
+  "javascript:alert(1)",
+])("does not offer an unsafe canonical %s", (canonical) => {
+  renderShareButton(canonical);
+  expect(screen.queryByRole("button", { name: "Share this page" })).toBeNull();
 });

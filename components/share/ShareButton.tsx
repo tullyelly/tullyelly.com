@@ -5,6 +5,7 @@ import { Check, Share2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
+import { productionShareUrl } from "@/lib/share/production";
 import { analytics } from "@/lib/analytics";
 import {
   publicDirectoryUrl,
@@ -14,18 +15,12 @@ import { cn } from "@/lib/utils";
 
 type ShareButtonProps = {
   title: string;
+  path?: string;
+  canonical?: string | null;
   view?: PublicDirectory;
   description?: string;
   className?: string;
 };
-
-function currentShareUrl(): string {
-  const canonical = document.querySelector<HTMLLinkElement>(
-    'link[rel="canonical"]',
-  )?.href;
-
-  return canonical || window.location.href;
-}
 
 function isShareCancellation(error: unknown): boolean {
   return error instanceof DOMException && error.name === "AbortError";
@@ -33,6 +28,8 @@ function isShareCancellation(error: unknown): boolean {
 
 export default function ShareButton({
   title,
+  path,
+  canonical,
   description,
   className,
   view,
@@ -47,6 +44,9 @@ export default function ShareButton({
     },
     [],
   );
+
+  const pageUrl = path ? productionShareUrl(path, canonical) : null;
+  if (!view && !pageUrl) return null;
 
   function showCopied() {
     setCopied(true);
@@ -66,9 +66,7 @@ export default function ShareButton({
   }
 
   async function handleShare() {
-    const url = view
-      ? publicDirectoryUrl(view, window.location)
-      : currentShareUrl();
+    const url = view ? publicDirectoryUrl(view, window.location) : pageUrl;
     if (!url) {
       toast({ title: "This view cannot be shared", variant: "destructive" });
       return;
@@ -94,9 +92,15 @@ export default function ShareButton({
     } catch {
       toast({
         title: "Could not share this page",
-        description: view
-          ? "Please try again."
-          : "Copy the address from your browser and try again.",
+        description: (
+          <input
+            readOnly
+            aria-label="Production link"
+            value={url}
+            className="w-full min-w-0 select-all"
+            onFocus={(event) => event.currentTarget.select()}
+          />
+        ),
         variant: "destructive",
       });
     }

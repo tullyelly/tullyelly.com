@@ -66,6 +66,7 @@ export default async function BricksDetailPage({
       backLabel={config.detailBackLabel}
       eyebrow={config.detailHeroEyebrow}
       title={bricks.setName}
+      sharePath={`${config.collectionPath}/${encodeURIComponent(bricks.publicId)}`}
       shareTitle={bricks.setName}
       stats={summaryStats}
       statColumns={4}

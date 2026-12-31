@@ -991,7 +991,10 @@ for (const width of [390, 1440]) {
         const url = new URL(
           (await page.locator("body").getAttribute("data-shared"))!,
         );
-        expect(url.origin).toBe("http://directory.test");
+        expect(url.origin + url.pathname).toBe(
+          "https://www.tullyelly.com/" + path.split("?")[0],
+        );
+        const replay = "http://directory.test" + url.pathname + url.search;
         expect(url.hash).toBe("");
         expect(Object.fromEntries(url.searchParams)).toEqual(
           Object.fromEntries(new URLSearchParams(path.split("?")[1])),
@@ -1016,11 +1019,11 @@ for (const width of [390, 1440]) {
           fresh.getByRole("button", { name: "Clear filters" }),
         ).toBeVisible();
         await fresh.getByRole("button", { name: "Clear filters" }).click();
-        await expect(fresh).not.toHaveURL(url.href);
+        await expect(fresh).not.toHaveURL(replay);
         await fresh.goBack();
-        await expect(fresh).toHaveURL(url.href);
+        await expect(fresh).toHaveURL(replay);
         await fresh.goForward();
-        await expect(fresh).not.toHaveURL(url.href);
+        await expect(fresh).not.toHaveURL(replay);
         await page.screenshot({
           path: info.outputPath(
             path.split("?")[0].replaceAll("/", "-") + "-" + width + ".png",
@@ -1907,6 +1910,7 @@ for (const width of [390, 1366])
       const shared = new URL(
         (await page.locator("body").getAttribute("data-shared"))!,
       );
+      expect(shared.origin).toBe("https://www.tullyelly.com");
       expect(shared.searchParams.get("missing")).toBe("1");
       const fresh = await browser.newPage({ viewport });
       try {
@@ -1926,7 +1930,9 @@ for (const width of [390, 1366])
         await expect(first).toBeFocused();
         await fresh.getByRole("button", { name: "Clear filters" }).click();
         await fresh.goBack();
-        await expect(fresh).toHaveURL(shared.href);
+        await expect(fresh).toHaveURL(
+          "http://directory.test" + shared.pathname + shared.search,
+        );
         await expect(page).toHaveURL(/page=2/);
       } finally {
         await fresh.close();
