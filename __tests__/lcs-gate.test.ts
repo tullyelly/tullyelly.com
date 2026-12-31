@@ -217,3 +217,38 @@ test("128 limits LOGIN to development and never enables capture or supplies cred
   expect(effects).toContain("pg_shdepend");
   expect(effects).toContain("pg_db_role_setting");
 });
+test("129 has one initial development-only bootstrap and a non-replaying ledger", () => {
+  const m = JSON.parse(read("db/operations/129_record_applied.json"));
+  const change = read(m.canonicalPath),
+    effects = read(m.assertionsPath),
+    record = read(m.ledgerPath);
+  expect(hash(change)).toBe(m.canonicalSha256);
+  expect(hash(effects)).toBe(m.assertionsSha256);
+  expect(hash(record)).toBe(m.ledgerSha256);
+  for (const file of [change, record]) {
+    expect(file).toContain(effects.trim());
+    expect(file).toContain(hash(read("db/migrations/128_lcs_dev_login.sql")));
+    expect(file).toContain(
+      "NOT c.enabled AND c.enrolled_at IS NULL AND c.expires_at IS NULL",
+    );
+    expect(file).toContain("CASE WHEN dev THEN 1 ELSE 0 END");
+    expect(file).not.toMatch(
+      /rolpassword|UPDATE xp_lcs_private|ALTER ROLE xp_lcs_runtime_prod|RAISE NOTICE/i,
+    );
+  }
+  expect(record).not.toMatch(
+    /ALTER ROLE|INSERT INTO dojo.audit_log|gen_random_uuid/i,
+  );
+  expect(change.match(/ALTER ROLE/gi)).toHaveLength(1);
+  expect(change.indexOf("129 occupied")).toBeLessThan(
+    change.indexOf("ALTER ROLE"),
+  );
+  const block = change.split("DO $bootstrap$")[1].split("END $bootstrap$")[0];
+  expect(block).toContain(
+    "IF current_setting('neon.branch_id')='br-crimson-fog-ae22ws22' THEN",
+  );
+  expect(block).toContain("ALTER ROLE xp_lcs_runtime_dev PASSWORD %L");
+  expect(block).toContain("disposable:=NULL");
+  expect(block).toContain("INSERT INTO dojo.audit_log");
+  expect(block).not.toMatch(/VALID UNTIL|GRANT |RETURNING|ELSE/);
+});
