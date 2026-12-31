@@ -29,7 +29,7 @@ export type TcdbTradeSourcePost = {
 
 export type TcdbTradeNarrativeDay = {
   tradeDate: string;
-  side: TcdbTradeDaySide;
+  side: TcdbTradeDaySide | "story" | "measurement" | "processing";
   sections: TradeSection[];
   sourcePosts: TcdbTradeSourcePost[];
 };
@@ -192,24 +192,10 @@ function getResolvedTradeSectionKind(
   return fallbackKind;
 }
 
-function getResolvedTradeSectionSide(
-  fallbackKind: TradeSectionKind,
-  sideByDate: Map<string, TcdbTradeDaySide>,
-  tradeDate: string,
-): TcdbTradeDaySide {
-  const side = sideByDate.get(tradeDate);
-
-  if (side) {
-    return side;
-  }
-
-  return fallbackKind === "completed" ? "received" : "sent";
-}
-
 function getTradeDayKey(
   tradeDate: string,
-  side: TcdbTradeDaySide,
-): `${TcdbTradeDaySide}:${string}` {
+  side: TcdbTradeNarrativeDay["side"],
+): string {
   return `${side}:${tradeDate}`;
 }
 
@@ -277,15 +263,24 @@ export const getTcdbTradeSections = async (
 export async function getTcdbTradeNarrativeDays(
   tradeId: string,
   posts: PostSource[] = allPosts,
+  activity: { tradeDate: string; side: "processing" | "measurement" }[] = [],
 ): Promise<TcdbTradeNarrativeDay[]> {
   if (!tradeId) return [];
 
   const tradeDays = await listTcdbTradeDaysFromDb(tradeId);
-  if (tradeDays.length === 0) return [];
-  const sideByDate = new Map(
-    tradeDays.map((tradeDay) => [tradeDay.tradeDate, tradeDay.side]),
-  );
 
+  const days: Pick<TcdbTradeNarrativeDay, "tradeDate" | "side">[] = [
+    ...tradeDays,
+  ];
+  const sideByDate = new Map<string, TcdbTradeNarrativeDay["side"]>(
+    tradeDays.map((d) => [d.tradeDate, d.side]),
+  );
+  for (const day of activity) {
+    if (!sideByDate.has(day.tradeDate)) {
+      days.push(day);
+      sideByDate.set(day.tradeDate, day.side);
+    }
+  }
   const extracted = collectTcdbTradeSections(tradeId, tradeDays, posts).sort(
     compareByDateAsc,
   );
@@ -293,11 +288,12 @@ export async function getTcdbTradeNarrativeDays(
   const sourcePostsByDay = new Map<string, TcdbTradeSourcePost[]>();
 
   for (const { offset: _offset, ...section } of extracted) {
-    const key = getTradeDayKey(
-      section.postDate,
-      getResolvedTradeSectionSide(section.kind, sideByDate, section.postDate),
-    );
-
+    const day = section.postDate;
+    if (!sideByDate.has(day)) {
+      days.push({ tradeDate: day, side: "story" });
+      sideByDate.set(day, "story");
+    }
+    const key = getTradeDayKey(day, sideByDate.get(day) ?? "story");
     const sections = sectionsByDay.get(key);
     if (sections) {
       sections.push(section);
@@ -317,15 +313,17 @@ export async function getTcdbTradeNarrativeDays(
     }
   }
 
-  return tradeDays.map((tradeDay) => {
-    const key = getTradeDayKey(tradeDay.tradeDate, tradeDay.side);
-    return {
-      tradeDate: tradeDay.tradeDate,
-      side: tradeDay.side,
-      sections: sectionsByDay.get(key) ?? [],
-      sourcePosts: sourcePostsByDay.get(key) ?? [],
-    };
-  });
+  return days
+    .sort((a, b) => a.tradeDate.localeCompare(b.tradeDate))
+    .map((tradeDay) => {
+      const key = getTradeDayKey(tradeDay.tradeDate, tradeDay.side);
+      return {
+        tradeDate: tradeDay.tradeDate,
+        side: tradeDay.side,
+        sections: sectionsByDay.get(key) ?? [],
+        sourcePosts: sourcePostsByDay.get(key) ?? [],
+      };
+    });
 }
 
 export function getTcdbProfileUrl(partner: string): string {

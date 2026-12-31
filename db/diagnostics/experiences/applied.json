@@ -1,0 +1,372 @@
+[
+  {
+    "target": "development",
+    "now": "2026-12-30T22:55:59.876Z",
+    "branch": "br-crimson-fog-ae22ws22",
+    "tz": "GMT",
+    "ledger": [
+      [
+        "113_experience_history.sql",
+        "applied",
+        "6b124578ed11fede1910fbd1081d22265068a9c2576df523cc1dd81ae0d7ee19",
+        "2026-12-30 22:54:29.604722+00",
+        "sha256",
+        "true"
+      ]
+    ],
+    "tables": "55",
+    "issues": "0",
+    "checks": "27",
+    "differences": "0",
+    "failed": null,
+    "daily_differences": "0",
+    "subjects": "1320",
+    "events": "348",
+    "scores": [
+      {
+        "source_table": "bricks_header",
+        "n": 9,
+        "numeric_n": 9,
+        "raw_n": 0,
+        "total": 69.94,
+        "undated": 9
+      },
+      {
+        "source_table": "lcs_header",
+        "n": 20,
+        "numeric_n": 20,
+        "raw_n": 0,
+        "total": 141.69,
+        "undated": 20
+      },
+      {
+        "source_table": "review_reference",
+        "n": 7,
+        "numeric_n": 7,
+        "raw_n": 7,
+        "total": 57.62,
+        "undated": 7
+      },
+      {
+        "source_table": "set_collector_header",
+        "n": 2,
+        "numeric_n": 2,
+        "raw_n": 0,
+        "total": 12.2,
+        "undated": 2
+      },
+      {
+        "source_table": "usps_header",
+        "n": 3,
+        "numeric_n": 3,
+        "raw_n": 0,
+        "total": 24.7,
+        "undated": 3
+      }
+    ],
+    "related": "487",
+    "citations": "15",
+    "opinions": "0",
+    "public_subjects": "0",
+    "bytes": "4448256",
+    "idx": "2605056",
+    "snapshots": "1247",
+    "no_trade": "760",
+    "unallocated": "1247",
+    "held": "15",
+    "ordinal_diff": "11",
+    "unverified": "16",
+    "unresolved": "0",
+    "domains": [
+      {
+        "kind": "bricks",
+        "subjects": 9,
+        "visible": 0
+      },
+      {
+        "kind": "golden-age",
+        "subjects": 3,
+        "visible": 0
+      },
+      {
+        "kind": "lcs",
+        "subjects": 20,
+        "visible": 0
+      },
+      {
+        "kind": "save-point",
+        "subjects": 3,
+        "visible": 0
+      },
+      {
+        "kind": "sets",
+        "subjects": 1071,
+        "visible": 0
+      },
+      {
+        "kind": "table-schema",
+        "subjects": 3,
+        "visible": 0
+      },
+      {
+        "kind": "trade",
+        "subjects": 208,
+        "visible": 0
+      },
+      {
+        "kind": "usps",
+        "subjects": 3,
+        "visible": 0
+      }
+    ],
+    "sequences": "15",
+    "public_events": "0",
+    "lots": "0",
+    "checked": "15",
+    "behind": "0",
+    "unknown_nonempty": "0",
+    "plans": {
+      "shopVisits": [
+        "Limit  (cost=63.24..63.31 rows=25 width=39) (actual time=0.259..0.263 rows=25 loops=1)",
+        "  Buffers: shared hit=33",
+        "  ->  Sort  (cost=63.24..63.31 rows=25 width=39) (actual time=0.258..0.260 rows=25 loops=1)",
+        "        Sort Key: e.occurred_on DESC, e.id",
+        "        Sort Method: quicksort  Memory: 26kB",
+        "        Buffers: shared hit=33",
+        "        ->  Hash Join  (cost=10.66..62.66 rows=25 width=39) (actual time=0.042..0.249 rows=25 loops=1)",
+        "              Hash Cond: (s.id = e.subject)",
+        "              Buffers: shared hit=33",
+        "              ->  Seq Scan on xp_subject s  (cost=0.00..40.20 rows=1320 width=35) (actual time=0.005..0.087 rows=1320 loops=1)",
+        "                    Buffers: shared hit=27",
+        "              ->  Hash  (cost=10.35..10.35 rows=25 width=36) (actual time=0.030..0.031 rows=25 loops=1)",
+        "                    Buckets: 1024  Batches: 1  Memory Usage: 10kB",
+        "                    Buffers: shared hit=6",
+        "                    ->  Seq Scan on xp_event e  (cost=0.00..10.35 rows=25 width=36) (actual time=0.005..0.027 rows=25 loops=1)",
+        "                          Filter: (kind = 'lcs'::text)",
+        "                          Rows Removed by Filter: 323",
+        "                          Buffers: shared hit=6",
+        "Planning:",
+        "  Buffers: shared hit=21",
+        "Planning Time: 0.213 ms",
+        "Execution Time: 0.287 ms"
+      ],
+      "historicalScores": [
+        "HashAggregate  (cost=17.70..20.20 rows=200 width=56) (actual time=0.031..0.042 rows=41 loops=1)",
+        "  Group Key: subject",
+        "  Batches: 1  Memory Usage: 48kB",
+        "  Buffers: shared hit=1",
+        "  ->  Seq Scan on xp_historical_score  (cost=0.00..14.40 rows=440 width=48) (actual time=0.007..0.010 rows=41 loops=1)",
+        "        Buffers: shared hit=1",
+        "Planning:",
+        "  Buffers: shared hit=5 read=1 dirtied=1",
+        "Planning Time: 1.132 ms",
+        "Execution Time: 0.084 ms"
+      ],
+      "setProgress": [
+        "HashAggregate  (cost=69.08..79.79 rows=1071 width=16) (actual time=0.704..0.823 rows=1071 loops=1)",
+        "  Group Key: h.header",
+        "  Batches: 1  Memory Usage: 193kB",
+        "  Buffers: shared hit=21",
+        "  ->  Hash Right Join  (cost=32.10..60.15 rows=1191 width=12) (actual time=0.194..0.519 rows=1250 loops=1)",
+        "        Hash Cond: (s.set_collector_header_id = h.header)",
+        "        Buffers: shared hit=21",
+        "        ->  Seq Scan on set_collector_snapshot s  (cost=0.00..24.91 rows=1191 width=12) (actual time=0.005..0.093 rows=1247 loops=1)",
+        "              Buffers: shared hit=13",
+        "        ->  Hash  (cost=18.71..18.71 rows=1071 width=4) (actual time=0.183..0.184 rows=1071 loops=1)",
+        "              Buckets: 2048  Batches: 1  Memory Usage: 54kB",
+        "              Buffers: shared hit=8",
+        "              ->  Seq Scan on xp_card_set h  (cost=0.00..18.71 rows=1071 width=4) (actual time=0.010..0.092 rows=1071 loops=1)",
+        "                    Buffers: shared hit=8",
+        "Planning:",
+        "  Buffers: shared hit=25 read=4 dirtied=1",
+        "Planning Time: 4.066 ms",
+        "Execution Time: 0.929 ms"
+      ]
+    }
+  },
+  {
+    "target": "production",
+    "now": "2026-12-30T22:56:01.266Z",
+    "branch": "br-withered-snow-aea0yck6",
+    "tz": "GMT",
+    "ledger": [
+      [
+        "113_experience_history.sql",
+        "applied",
+        "6b124578ed11fede1910fbd1081d22265068a9c2576df523cc1dd81ae0d7ee19",
+        "2026-12-30 22:55:18.224885+00",
+        "sha256",
+        "true"
+      ]
+    ],
+    "tables": "55",
+    "issues": "0",
+    "checks": "27",
+    "differences": "0",
+    "failed": null,
+    "daily_differences": "0",
+    "subjects": "1320",
+    "events": "348",
+    "scores": [
+      {
+        "source_table": "bricks_header",
+        "n": 9,
+        "numeric_n": 9,
+        "raw_n": 0,
+        "total": 69.94,
+        "undated": 9
+      },
+      {
+        "source_table": "lcs_header",
+        "n": 20,
+        "numeric_n": 20,
+        "raw_n": 0,
+        "total": 141.69,
+        "undated": 20
+      },
+      {
+        "source_table": "review_reference",
+        "n": 7,
+        "numeric_n": 7,
+        "raw_n": 7,
+        "total": 57.62,
+        "undated": 7
+      },
+      {
+        "source_table": "set_collector_header",
+        "n": 2,
+        "numeric_n": 2,
+        "raw_n": 0,
+        "total": 12.2,
+        "undated": 2
+      },
+      {
+        "source_table": "usps_header",
+        "n": 3,
+        "numeric_n": 3,
+        "raw_n": 0,
+        "total": 24.7,
+        "undated": 3
+      }
+    ],
+    "related": "487",
+    "citations": "15",
+    "opinions": "0",
+    "public_subjects": "0",
+    "bytes": "4464640",
+    "idx": "2621440",
+    "snapshots": "1247",
+    "no_trade": "760",
+    "unallocated": "1247",
+    "held": "15",
+    "ordinal_diff": "11",
+    "unverified": "16",
+    "unresolved": "0",
+    "domains": [
+      {
+        "kind": "bricks",
+        "subjects": 9,
+        "visible": 0
+      },
+      {
+        "kind": "golden-age",
+        "subjects": 3,
+        "visible": 0
+      },
+      {
+        "kind": "lcs",
+        "subjects": 20,
+        "visible": 0
+      },
+      {
+        "kind": "save-point",
+        "subjects": 3,
+        "visible": 0
+      },
+      {
+        "kind": "sets",
+        "subjects": 1071,
+        "visible": 0
+      },
+      {
+        "kind": "table-schema",
+        "subjects": 3,
+        "visible": 0
+      },
+      {
+        "kind": "trade",
+        "subjects": 208,
+        "visible": 0
+      },
+      {
+        "kind": "usps",
+        "subjects": 3,
+        "visible": 0
+      }
+    ],
+    "sequences": "15",
+    "public_events": "0",
+    "lots": "0",
+    "checked": "15",
+    "behind": "0",
+    "unknown_nonempty": "0",
+    "plans": {
+      "shopVisits": [
+        "Limit  (cost=63.24..63.31 rows=25 width=39) (actual time=0.275..0.279 rows=25 loops=1)",
+        "  Buffers: shared hit=33",
+        "  ->  Sort  (cost=63.24..63.31 rows=25 width=39) (actual time=0.274..0.276 rows=25 loops=1)",
+        "        Sort Key: e.occurred_on DESC, e.id",
+        "        Sort Method: quicksort  Memory: 26kB",
+        "        Buffers: shared hit=33",
+        "        ->  Hash Join  (cost=10.66..62.66 rows=25 width=39) (actual time=0.049..0.263 rows=25 loops=1)",
+        "              Hash Cond: (s.id = e.subject)",
+        "              Buffers: shared hit=33",
+        "              ->  Seq Scan on xp_subject s  (cost=0.00..40.20 rows=1320 width=35) (actual time=0.006..0.090 rows=1320 loops=1)",
+        "                    Buffers: shared hit=27",
+        "              ->  Hash  (cost=10.35..10.35 rows=25 width=36) (actual time=0.035..0.035 rows=25 loops=1)",
+        "                    Buckets: 1024  Batches: 1  Memory Usage: 10kB",
+        "                    Buffers: shared hit=6",
+        "                    ->  Seq Scan on xp_event e  (cost=0.00..10.35 rows=25 width=36) (actual time=0.006..0.031 rows=25 loops=1)",
+        "                          Filter: (kind = 'lcs'::text)",
+        "                          Rows Removed by Filter: 323",
+        "                          Buffers: shared hit=6",
+        "Planning:",
+        "  Buffers: shared hit=21",
+        "Planning Time: 0.234 ms",
+        "Execution Time: 0.309 ms"
+      ],
+      "historicalScores": [
+        "HashAggregate  (cost=17.70..20.20 rows=200 width=56) (actual time=0.030..0.040 rows=41 loops=1)",
+        "  Group Key: subject",
+        "  Batches: 1  Memory Usage: 48kB",
+        "  Buffers: shared hit=1",
+        "  ->  Seq Scan on xp_historical_score  (cost=0.00..14.40 rows=440 width=48) (actual time=0.006..0.009 rows=41 loops=1)",
+        "        Buffers: shared hit=1",
+        "Planning:",
+        "  Buffers: shared hit=6",
+        "Planning Time: 0.068 ms",
+        "Execution Time: 0.076 ms"
+      ],
+      "setProgress": [
+        "HashAggregate  (cost=69.08..79.79 rows=1071 width=16) (actual time=0.670..0.826 rows=1071 loops=1)",
+        "  Group Key: h.header",
+        "  Batches: 1  Memory Usage: 193kB",
+        "  Buffers: shared hit=21",
+        "  ->  Hash Right Join  (cost=32.10..60.15 rows=1191 width=12) (actual time=0.187..0.489 rows=1250 loops=1)",
+        "        Hash Cond: (s.set_collector_header_id = h.header)",
+        "        Buffers: shared hit=21",
+        "        ->  Seq Scan on set_collector_snapshot s  (cost=0.00..24.91 rows=1191 width=12) (actual time=0.005..0.093 rows=1247 loops=1)",
+        "              Buffers: shared hit=13",
+        "        ->  Hash  (cost=18.71..18.71 rows=1071 width=4) (actual time=0.176..0.176 rows=1071 loops=1)",
+        "              Buckets: 2048  Batches: 1  Memory Usage: 54kB",
+        "              Buffers: shared hit=8",
+        "              ->  Seq Scan on xp_card_set h  (cost=0.00..18.71 rows=1071 width=4) (actual time=0.007..0.086 rows=1071 loops=1)",
+        "                    Buffers: shared hit=8",
+        "Planning:",
+        "  Buffers: shared hit=26",
+        "Planning Time: 0.182 ms",
+        "Execution Time: 0.910 ms"
+      ]
+    }
+  }
+]

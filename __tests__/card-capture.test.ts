@@ -1,0 +1,169 @@
+import { postalCapture } from "../scripts/automation/postal";
+import { antiqueCapture } from "../scripts/automation/antique";
+import { mealCapture } from "../scripts/automation/meal";
+import { randomUUID } from "node:crypto";
+import { shopCapture } from "../scripts/automation/shop";
+import { tradeCapture } from "../scripts/automation/trade";
+import { linkCapture } from "../scripts/automation/snapshot-link";
+import { setCapture } from "../scripts/automation/set-progress";
+import type { ProtectedContext } from "../scripts/automation/engine";
+const on = "2026-05-14",
+  subject = randomUUID();
+const examples = [
+  [
+    postalCapture,
+    "postal",
+    { subject, on, stop: 1, citySlug: "menasha", state: "WI" },
+  ],
+  [
+    antiqueCapture,
+    "antique",
+    { subject, on, stop: 1, action: "visit", purchased: false },
+  ],
+  [
+    mealCapture,
+    "meal",
+    { subject, on, stop: 1, diners: [{ who: "owner", score: 7 }] },
+  ],
+  [
+    shopCapture,
+    "lcs",
+    { subject, on, stop: 1, venue: "hobby", notes: "owner's visit" },
+  ],
+  [
+    tradeCapture,
+    "trade",
+    {
+      subject,
+      on,
+      stop: 2,
+      tradeId: "899599",
+      partner: "3",
+      action: "finished",
+    },
+  ],
+  [
+    setCapture,
+    "sets",
+    {
+      subject,
+      on,
+      stop: 1,
+      slug: "edition-a",
+      capacity: 10,
+      expected: 8,
+      baseId: 9,
+      mode: "add",
+      value: 2,
+    },
+  ],
+  [
+    linkCapture,
+    "link",
+    {
+      on,
+      snapshot: "8",
+      owner: "7",
+      family: "homie",
+      lot: "1",
+      key: "box",
+      quantity: 5,
+      balance: 108,
+      expectedLinks: 0,
+    },
+  ],
+] as const;
+for (const [adapter, key, input] of examples) {
+  test(
+    key + " verifies a lost reply without repeating the write or creating MDX",
+    async () => {
+      const requestId = randomUUID(),
+        id = randomUUID(),
+        raw = {
+          requestId,
+          operation:
+            (key === "meal" || key === "antique" || key === "postal"
+              ? "experience."
+              : "card.") +
+            key +
+            ".save.v1",
+          input,
+        };
+      let saves = 0,
+        receipt: Record<string, unknown> | null = null,
+        verified = true;
+      const context: ProtectedContext = {
+        development: true,
+        authorize: jest.fn(),
+        audit: jest.fn(),
+        checkArtifact: jest.fn(),
+        inspect: async () => ({}),
+        open: async () => ({
+          end: async () => {},
+          async query(sql, args) {
+            if (sql.startsWith("SELECT dojo.")) {
+              expect(sql).toBe(
+                "SELECT dojo.xp_" +
+                  key +
+                  "_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
+              );
+              saves++;
+              receipt = {
+                ok: true,
+                outcome: "saved",
+                requestId,
+                id,
+                on,
+                lot: null,
+                fingerprint: args?.[2],
+              };
+              return { rows: [{ result: receipt }] };
+            }
+            if (sql === "COMMIT" && saves === 1 && verified) {
+              verified = false;
+              throw Error("lost reply");
+            }
+            if (sql.startsWith("SELECT r.response"))
+              return { rows: [{ receipt, verified: true }] };
+            return { rows: [] };
+          },
+        }),
+      };
+      expect(
+        adapter.envelope.safeParse({
+          ...raw,
+          input: { ...input, sql: "unexpected" },
+        }).success,
+      ).toBe(false);
+      await expect(
+        adapter.execute({ ...context, development: false }, raw),
+      ).rejects.toThrow("DEVELOPMENT_ONLY");
+      await expect(adapter.execute(context, raw)).resolves.toMatchObject({
+        persisted: true,
+        receipt: { id },
+      });
+      expect(saves).toBe(1);
+    },
+  );
+}
+
+test("keep pay-it-forward trade IDs as text and separate sorting from a receipt", () => {
+  const input = {
+    subject,
+    on,
+    stop: 1,
+    partner: "4",
+    action: "finished",
+    tradeId: "pif4",
+  };
+  const valid = (change: object) =>
+    tradeCapture.envelope.safeParse({
+      operation: "card.trade.save.v1",
+      requestId: randomUUID(),
+      input: { ...input, ...change },
+    }).success;
+  expect(valid({})).toBe(true);
+  expect(valid({ tradeId: 4 })).toBe(false);
+  expect(valid({ acquisition: { key: "second" } })).toBe(false);
+  expect(valid({ action: "received", acquisition: { key: "box" } })).toBe(true);
+});

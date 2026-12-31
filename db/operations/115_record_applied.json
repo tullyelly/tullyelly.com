@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/115_xp_trade_save_v1.sql",
+  "canonicalSha256": "bb1c1951603a774cc8f5aacb57bd58cbf707d82aaf1f5f85a86a285e20e90004",
+  "assertionsPath": "db/operations/115_assertions.sql",
+  "assertionsSha256": "9c5bf1307c5c87319eaa1de41bca4f9c786c2ede89df5a53ab57193f1cb75df2",
+  "ledgerPath": "db/operations/115_record_applied.sql",
+  "ledgerSha256": "3a816586a7675ac84528d72da48f4450062174486ba0010fbe76266dcf43589a",
+  "mode": "record-after-success"
+}

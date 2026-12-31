@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/118_xp_meal_save_v1.sql",
+  "canonicalSha256": "8e804390bcb1f4f1dedf06235f721407ed9ca8115637a16094aedbdde636a2f1",
+  "assertionsPath": "db/operations/118_assertions.sql",
+  "assertionsSha256": "f0267ae3b711b8a8d0ed8a464363affe057eaa2032a3a92667cfe28082d225db",
+  "ledgerPath": "db/operations/118_record_applied.sql",
+  "ledgerSha256": "098adcbf2de84dc00e77718a0a639a2d043cbe769cffbcc6c2fb8365e2ee437d",
+  "mode": "record-after-success"
+}

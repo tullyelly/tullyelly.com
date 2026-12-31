@@ -1,0 +1,2 @@
+-- Measurements without a matching traffic day, including dates without posts.
+with pairs as(select distinct tcdb_trade_id id,snapshot_date d from dojo.set_collector_snapshot where tcdb_trade_id is not null except select t.trade_id,m.day from dojo.xp_milestone m join dojo.xp_trade x using(subject) join dojo.tcdb_trade t on t.id=x.trade_pk) select count(*) pairs,count(distinct id) trades,string_agg(id||'@'||d,',' order by d,id) refs from pairs;
