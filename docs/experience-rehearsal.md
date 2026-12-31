@@ -265,3 +265,9 @@ James reported successful USPS rehearsal. Independent readback found one Menasha
 James runs [134](../db/migrations/134_disable_lcs.sql) then only on success [its ledger](../db/operations/134_record_applied.sql) in DataGrip, development first. Stop on error and reconcile before any retry. Repeat after development validation and production approval. Only the pinned development LCS approval is cleared. USPS keeps its approval and production stays disabled.
 
 After independent ledger and effect verification, James alone runs `bash deployment/experiences/verify-sibling.sh` from this checkout. With the host policy disabled, the development diagnostic requires exact LCS denial for readiness and direct save, checks the original USPS approval and verified receipt, replays that same request and compares readback in one session. It rolls back on success or failure. Stop on any error. Recheck both fixtures, audit counts and drained sessions before any later enrollment change. No production probe or writer activation.
+
+### December 31 | 134 verified, independent denial test pending
+
+Both ledger rows matched the [canonical checksum](../db/operations/134_record_applied.json) with applied status and no error. Development recorded 134 at 20:36:48 UTC and production at 20:37:24 UTC. All 26 [effect checks](../db/operations/134_assertions.sql) passed on both branches in read-only projections for the expected DataGrip operator. Development retained both receipts and audits with LCS disabled and USPS enabled. Production retained neither pilot data nor enabled operations. Both groups had zero sessions.
+
+The development diagnostic bundle, installed Node executable, manifest and guard passed checksum verification. James still needs to run the owner diagnostic above to demonstrate denial and replay through the same login. No SQL rerun is needed.
