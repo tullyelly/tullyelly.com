@@ -1,3 +1,4 @@
+import { mealCapture } from "../scripts/automation/meal";
 import { randomUUID } from "node:crypto";
 import { shopCapture } from "../scripts/automation/shop";
 import { tradeCapture } from "../scripts/automation/trade";
@@ -7,6 +8,11 @@ import type { ProtectedContext } from "../scripts/automation/engine";
 const on = "2026-05-14",
   subject = randomUUID();
 const examples = [
+  [
+    mealCapture,
+    "meal",
+    { subject, on, stop: 1, diners: [{ who: "owner", score: 7 }] },
+  ],
   [
     shopCapture,
     "lcs",
@@ -61,7 +67,12 @@ for (const [adapter, key, input] of examples) {
     async () => {
       const requestId = randomUUID(),
         id = randomUUID(),
-        raw = { requestId, operation: "card." + key + ".save.v1", input };
+        raw = {
+          requestId,
+          operation:
+            (key === "meal" ? "experience." : "card.") + key + ".save.v1",
+          input,
+        };
       let saves = 0,
         receipt: Record<string, unknown> | null = null,
         verified = true;

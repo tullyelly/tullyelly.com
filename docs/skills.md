@@ -2,6 +2,8 @@
 
 For “log two stops yesterday” or “show what I still need to write up”, use [experience capture](../.agents/skills/experience-capture/SKILL.md). New collection operations are not active.
 
+Use [log-table-schema](../.agents/skills/log-table-schema/SKILL.md) for restaurant meals, diner assessments and later Table Schema drafts.
+
 ### CardAttack capture preparation
 
 Use the [owner handoff](card-experience-operations.md) for disabled operations and proof boundaries.

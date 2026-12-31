@@ -8,6 +8,16 @@ export const lot = z.strictObject({ key: note, quantity: count.optional() });
 export const dated = { on: z.iso.date(), subject: z.uuid(), stop: count };
 
 const statements = {
+  "experience.meal.save.v1": {
+    save: "SELECT dojo.xp_meal_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
+    read: `SELECT r.response AS receipt,r.digest=sha256(convert_to(($2::jsonb)::text,'UTF8')) AND EXISTS(
+ SELECT FROM dojo.xp_meal m JOIN dojo.xp_event e ON e.id=m.event WHERE m.event=(r.response->>'id')::uuid
+ AND m.subject=($2::jsonb->>'subject')::uuid AND m.day=($2::jsonb->>'on')::date AND e.stop=($2::jsonb->>'stop')::integer
+ AND (SELECT count(*) FROM dojo.xp_diner WHERE meal=m.event)=jsonb_array_length($2::jsonb->'diners')
+ AND (SELECT count(*) FROM dojo.xp_dish WHERE meal=m.event)=jsonb_array_length($2::jsonb->'dishes')
+ AND (SELECT count(*) FROM dojo.xp_meal_photo WHERE meal=m.event)=jsonb_array_length($2::jsonb->'photos')
+ ) AS verified FROM (SELECT $1::uuid AS request_id) q LEFT JOIN dojo.xp_meal_receipt r USING(request_id)`,
+  },
   "card.lcs.save.v1": {
     save: "SELECT dojo.xp_lcs_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
     read: `SELECT r.response AS receipt, r.digest=sha256(convert_to(($2::jsonb)::text,'UTF8')) AND EXISTS(
