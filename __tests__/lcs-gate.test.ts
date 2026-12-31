@@ -184,3 +184,36 @@ test("development checks native privileges and the complete owner dependency set
   expect(lcsCatalog).toContain("a.provolatile='v'");
   expect(lcsCatalog).toContain("NOT a.proleakproof");
 });
+
+test("128 limits LOGIN to development and never enables capture or supplies credentials", () => {
+  const m = JSON.parse(read("db/operations/128_record_applied.json"));
+  const change = read(m.canonicalPath),
+    effects = read(m.assertionsPath),
+    record = read(m.ledgerPath);
+  expect(hash(change)).toBe(m.canonicalSha256);
+  expect(hash(effects)).toBe(m.assertionsSha256);
+  expect(hash(record)).toBe(m.ledgerSha256);
+  for (const file of [change, record]) {
+    expect(file).toContain(
+      hash(read("db/migrations/127_lcs_enrollment_window.sql")),
+    );
+    expect(file).toContain(effects.trim());
+    expect(file).not.toMatch(
+      /\b(?:UPDATE\s+xp_lcs_private|GRANT\s+\w+\s+ON|ALTER ROLE xp_lcs_runtime_prod|PASSWORD\s+['$])/i,
+    );
+    expect(file).toContain(
+      "NOT c.enabled AND c.enrolled_at IS NULL AND c.expires_at IS NULL",
+    );
+    expect(file).toContain(
+      "r.rolname='xp_lcs_runtime_prod' AND NOT r.rolcanlogin AND r.rolvaliduntil IS NULL",
+    );
+  }
+  expect(record).not.toMatch(/ALTER ROLE/i);
+  expect(change.match(/ALTER ROLE/gi)).toHaveLength(1);
+  expect(change).toContain(
+    "IF current_setting('neon.branch_id')='br-crimson-fog-ae22ws22' THEN\n  EXECUTE format('ALTER ROLE xp_lcs_runtime_dev LOGIN VALID UNTIL %L',clock_timestamp()+interval '2160 hours');\n END IF;",
+  );
+  expect(effects).toContain("isfinite(r.rolvaliduntil)");
+  expect(effects).toContain("pg_shdepend");
+  expect(effects).toContain("pg_db_role_setting");
+});
