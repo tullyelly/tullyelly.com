@@ -1,3 +1,4 @@
+import { TLSSocket } from "node:tls";
 import { createHash } from "node:crypto";
 import type { ClientConfig } from "pg";
 import { z } from "zod";
@@ -33,6 +34,20 @@ export function strictConnection(
     !c.host.endsWith(".neon.tech")
   )
     throw new BricksLogError("WRONG_TARGET");
+  return verifiedConnection(c, "tullyelly:bricks:v1");
+}
+export function lcsDevelopmentConnection(secret: unknown, pins: string[]) {
+  const c = credentialSchema
+    .extend({ user: z.literal("xp_lcs_runtime_dev") })
+    .parse(secret);
+  if (!pins.includes(sha(c.host)) || !c.host.endsWith(".neon.tech"))
+    throw new BricksLogError("WRONG_TARGET");
+  return verifiedConnection(c, "tullyelly:lcs-dev:v1");
+}
+function verifiedConnection(
+  c: Omit<z.infer<typeof credentialSchema>, "user"> & { user: string },
+  application_name: string,
+): ClientConfig & { enableChannelBinding: true } {
   // Never pass a URL or environment options into pg: SSL URL keys can replace ssl.
   return {
     host: c.host,
@@ -48,7 +63,7 @@ export function strictConnection(
     connectionTimeoutMillis: 5000,
     statement_timeout: 10000,
     query_timeout: 12000,
-    application_name: "tullyelly:bricks:v1",
+    application_name,
     enableChannelBinding: true,
   };
 }
@@ -82,4 +97,13 @@ export function assertRoutineExecutionPolicy(actual: Record<string, unknown>) {
     actual.kind !== "f"
   )
     throw new BricksLogError("DATABASE_CODE_DRIFT");
+}
+
+export function requireLcsTls(socket: unknown) {
+  if (
+    !(socket instanceof TLSSocket) ||
+    socket.encrypted !== true ||
+    socket.authorized !== true
+  )
+    throw new BricksLogError("WRONG_TARGET");
 }

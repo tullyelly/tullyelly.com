@@ -1,4 +1,4 @@
-import { installedProfile } from "./profiles";
+import { installedProfile, lcsCandidate } from "./profiles";
 /** Offline bundle preparation only. No secret, database connection or installation. */
 import { routinePolicies } from "./sql-source";
 import { build } from "esbuild";
@@ -11,18 +11,19 @@ const sha = (b: string | Buffer) =>
   createHash("sha256").update(b).digest("hex");
 async function main() {
   const args = process.argv.slice(2);
-  const {
-    domain,
-    runner,
-    migrations: sqlPaths,
-    routines,
-  } = installedProfile(
-    args.length === 0
-      ? "bricks"
-      : args.length === 2 && args[0] === "--domain"
-        ? args[1]
-        : null,
-  );
+  const profile =
+    args.length === 2 && args[0] === "--domain" && args[1] === "lcs-dev"
+      ? lcsCandidate
+      : installedProfile(
+          args.length === 0
+            ? "bricks"
+            : args.length === 2 && args[0] === "--domain"
+              ? args[1]
+              : null,
+        );
+  const { domain, runner } = profile;
+  const candidate = domain === "lcs-dev";
+  const sqlPaths = profile.domain === "lcs-dev" ? [] : profile.migrations;
   const modulesRoot = realpathSync("node_modules");
   const dependency = (path: string) => {
     try {
@@ -52,8 +53,8 @@ async function main() {
   const sql = (
     await Promise.all(sqlPaths.map((path) => readFile(path, "utf8")))
   ).join("\n");
-  const functions = routinePolicies(sql, domain);
-  if (functions.length !== routines)
+  const functions = domain === "lcs-dev" ? [] : routinePolicies(sql, domain);
+  if (profile.domain !== "lcs-dev" && functions.length !== profile.routines)
     throw new Error("Unexpected reviewed function surface");
   const pins = JSON.parse(
     await readFile("deployment/bricks/host-pins.json", "utf8"),
@@ -61,34 +62,29 @@ async function main() {
   const trigger = JSON.parse(
     await readFile("deployment/bricks/trigger-policy.json", "utf8"),
   );
-  functions.push(trigger);
+  if (!candidate) functions.push(trigger);
   await copyFile(process.execPath, `${output}/node`);
   const launcher = (
     await readFile("deployment/bricks/launcher.sh", "utf8")
   ).replaceAll("bricks", domain);
   await writeFile(`${output}/launcher.sh`, launcher);
   let guard = await readFile("deployment/bricks/guard.py", "utf8");
-  if (domain === "cardattack")
+  if (domain !== "bricks")
     guard = guard
       .replaceAll(
         "/etc/tullyelly-automation/bricks-secret.json",
-        "/etc/tullyelly-cardattack/secret.json",
+        profile.secret,
       )
-      .replaceAll(
-        "/etc/tullyelly-automation/bricks.json",
-        "/etc/tullyelly-cardattack/policy.json",
-      )
-      .replaceAll("/etc/tullyelly-automation", "/etc/tullyelly-cardattack")
-      .replaceAll(
-        "/var/log/tullyelly-automation/bricks.jsonl",
-        "/var/log/tullyelly-cardattack/attempts.jsonl",
-      )
+      .replaceAll("/etc/tullyelly-automation/bricks.json", profile.config)
+      .replaceAll("/etc/tullyelly-automation", `/etc/tullyelly-${domain}`)
+      .replaceAll("/var/log/tullyelly-automation/bricks.jsonl", profile.audit)
       .replaceAll(
         "/var/log/tullyelly-automation",
-        "/var/log/tullyelly-cardattack",
+        `/var/log/tullyelly-${domain}`,
       );
   await writeFile(`${output}/guard.py`, guard);
-  await copyFile("deployment/bricks/install.py", `${output}/install.py`);
+  if (!candidate)
+    await copyFile("deployment/bricks/install.py", `${output}/install.py`);
   await copyFile("package-lock.json", `${output}/package-lock.json`);
   const manifest = {
     version: 1,
@@ -134,13 +130,18 @@ async function main() {
     lockSha: sha(await readFile("package-lock.json")),
     functions,
     guardSha: sha(await readFile(`${output}/guard.py`)),
-    hostPins: pins,
-    definerPins: JSON.parse(
-      await readFile("deployment/bricks/definer-pins-126.json", "utf8"),
-    ),
-    nativePins: JSON.parse(
-      await readFile("deployment/bricks/native-pins.json", "utf8"),
-    ),
+    // LCS catalog checks are compiled into the hashed runner.
+    hostPins: candidate ? { development: pins.development } : pins,
+    definerPins: candidate
+      ? {}
+      : JSON.parse(
+          await readFile("deployment/bricks/definer-pins-126.json", "utf8"),
+        ),
+    nativePins: candidate
+      ? {}
+      : JSON.parse(
+          await readFile("deployment/bricks/native-pins.json", "utf8"),
+        ),
   };
   await writeFile(
     `${output}/manifest.json`,
@@ -152,7 +153,9 @@ async function main() {
     JSON.stringify(
       {
         manifestSha,
-        installerSha: sha(await readFile(`${output}/install.py`)),
+        installerSha: candidate
+          ? null
+          : sha(await readFile(`${output}/install.py`)),
         files: manifest,
       },
       null,

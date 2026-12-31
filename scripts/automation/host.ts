@@ -1,5 +1,7 @@
 import {
   installedDomain,
+  lcsCandidate,
+  requireDevelopmentPolicy,
   installedProfile,
   checkEnrollment,
   type InstalledDomain,
@@ -23,6 +25,8 @@ import { readOperationInput } from "./cli-input";
 import { execFileSync } from "node:child_process";
 import {
   strictConnection,
+  lcsDevelopmentConnection,
+  requireLcsTls,
   assertReviewedPolicies,
   assertRoutineExecutionPolicy,
 } from "./security";
@@ -40,7 +44,7 @@ export interface HostOperation {
   requestId?: string;
 }
 export interface HostProfile<T extends HostOperation> {
-  domain: InstalledDomain;
+  domain: InstalledDomain | "lcs-dev";
   schema: Zod.ZodType<T>;
   execute(
     context: ProtectedContext,
@@ -65,7 +69,7 @@ const policySchema = z
 const manifestSchema = z
   .object({
     version: z.literal(1),
-    domain: installedDomain.optional(),
+    domain: installedDomain.or(z.literal("lcs-dev")).optional(),
     sourceCommit: z.string(),
     sourceDirty: z.boolean(),
     nodeSha: z.string(),
@@ -138,7 +142,7 @@ export async function runProtected<T extends HostOperation>(
     service,
     health: healthSql,
     inputBytes,
-  } = installedProfile(domain);
+  } = domain === "lcs-dev" ? lcsCandidate : installedProfile(domain);
   if (process.argv.length !== 2)
     throw new BricksLogError("ARGUMENTS_FORBIDDEN");
   if (
@@ -150,6 +154,7 @@ export async function runProtected<T extends HostOperation>(
   const policy = () =>
     policySchema.parse(JSON.parse(protectedBytes(CONFIG, "config").toString()));
   const original = policy();
+  if (domain === "lcs-dev") requireDevelopmentPolicy(original);
   const passwd = readFileSync("/etc/passwd", "utf8")
     .split("\n")
     .map((line) => line.split(":"));
@@ -211,6 +216,15 @@ export async function runProtected<T extends HostOperation>(
   let requestedOperation: string | undefined;
   const authorize = async (write: boolean) => {
     const p = policy();
+    if (domain === "lcs-dev") {
+      requireDevelopmentPolicy(p);
+      if (
+        p.developmentProofEnabled !== original.developmentProofEnabled ||
+        p.allowedUid !== original.allowedUid ||
+        p.expiresAt !== original.expiresAt
+      )
+        throw new BricksLogError("OWNER_DISABLED_OR_REVOKED");
+    }
     if (
       p.manifestSha !== original.manifestSha ||
       p.environment !== original.environment ||
@@ -268,15 +282,18 @@ export async function runProtected<T extends HostOperation>(
     async open() {
       const secret = JSON.parse(protectedBytes(SECRET, "config").toString());
       const db = new Client(
-        strictConnection(
-          secret,
-          original.environment,
-          manifest.hostPins[original.environment],
-          domain,
-        ),
+        domain === "lcs-dev"
+          ? lcsDevelopmentConnection(secret, manifest.hostPins.development)
+          : strictConnection(
+              secret,
+              original.environment,
+              manifest.hostPins[original.environment],
+              domain,
+            ),
       );
       try {
         await db.connect();
+        if (domain === "lcs-dev") requireLcsTls(db.connection.stream);
         await db.query("SET search_path=pg_catalog,pg_temp");
         if (domain === "cardattack")
           await db.query("SET default_transaction_isolation='read committed'");
@@ -287,6 +304,18 @@ export async function runProtected<T extends HostOperation>(
       }
     },
     async inspect(db) {
+      if (domain === "lcs-dev") {
+        // The adapter additionally checks its compiled routine and privilege pins
+        // immediately before each health, save, commit proof and readback.
+        const session = (
+          await db.query(`SELECT session_user='xp_lcs_runtime_dev' AND current_user=session_user
+        AND current_database()='tullyelly_db' AND current_setting('neon.branch_id',true)='br-crimson-fog-ae22ws22'
+        AND current_setting('transaction_isolation')='read committed'
+        AS trusted`)
+        ).rows[0];
+        if (session?.trusted !== true) throw new BricksLogError("WRONG_TARGET");
+        return session;
+      }
       // Compare code before calling a SECURITY DEFINER routine. No trust in a
       // potentially replaced health function to attest to its own code.
       const actual = (await db.query(catalogSql, [[api, privateSchema]])).rows;

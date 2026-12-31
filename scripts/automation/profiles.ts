@@ -55,3 +55,35 @@ export function checkEnrollment(value: unknown, now = Date.now()) {
   )
     throw new Error("DATABASE_SECURITY_NOT_READY");
 }
+
+// Deliberately absent from installedDomain and the production installer.
+export const lcsCandidate = {
+  domain: "lcs-dev",
+  service: "tullyelly-lcs-dev",
+  runner: "scripts/automation/lcs-runner.ts",
+  config: "/etc/tullyelly-lcs-dev/policy.json",
+  secret: "/etc/tullyelly-lcs-dev/secret.json",
+  audit: "/var/log/tullyelly-lcs-dev/attempts.jsonl",
+  api: "xp_lcs_api",
+  privateSchema: "xp_lcs_private",
+  health: "SELECT xp_lcs_api.health_v1() AS result",
+  inputBytes: 16384,
+} as const;
+export function requireDevelopmentPolicy(
+  policy: {
+    environment: string;
+    developmentProofEnabled: boolean;
+    actorId: string;
+    expiresAt: string;
+  },
+  now = Date.now(),
+) {
+  const remaining = Date.parse(policy.expiresAt) - now;
+  if (
+    policy.environment !== "development" ||
+    policy.developmentProofEnabled !== true ||
+    policy.actorId !== "3139edc3-2957-4804-aabc-814070eab5d2" ||
+    !(remaining > 0 && remaining <= 90 * 86400000)
+  )
+    throw Error("LCS_DEVELOPMENT_POLICY");
+}
