@@ -10,6 +10,8 @@ Use [log-usps](../.agents/skills/log-usps/SKILL.md) for postal stops, service ob
 
 Use [log-save-point](../.agents/skills/log-save-point/SKILL.md) for play sessions and independent game reviews.
 
+Use [log-crates](../.agents/skills/log-crates/SKILL.md) for listening sessions or recording reviews, independent of physical ownership.
+
 ### CardAttack capture preparation
 
 Use the [owner handoff](card-experience-operations.md) for disabled operations and proof boundaries.

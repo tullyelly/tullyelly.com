@@ -1,3 +1,4 @@
+import { listenCapture } from "../scripts/automation/listen";
 import { buildCapture } from "../scripts/automation/build-capture";
 import { playCapture } from "../scripts/automation/play";
 import { postalCapture } from "../scripts/automation/postal";
@@ -12,6 +13,11 @@ import type { ProtectedContext } from "../scripts/automation/engine";
 const on = "2026-05-14",
   subject = randomUUID();
 const examples = [
+  [
+    listenCapture,
+    "listen",
+    { subject, on, key: "album", action: "listen", stop: 1 },
+  ],
   [
     buildCapture,
     "build",
@@ -93,6 +99,7 @@ for (const [adapter, key, input] of examples) {
             (key === "meal" ||
             key === "antique" ||
             key === "postal" ||
+            key === "listen" ||
             key === "build" ||
             key === "play"
               ? "experience."

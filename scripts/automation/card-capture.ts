@@ -8,6 +8,29 @@ export const lot = z.strictObject({ key: note, quantity: count.optional() });
 export const dated = { on: z.iso.date(), subject: z.uuid(), stop: count };
 
 const statements = {
+  "experience.listen.save.v1": {
+    save: "SELECT dojo.xp_listen_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
+    read: `SELECT r.response AS receipt,r.digest=sha256(convert_to(p::text,'UTF8')) AND EXISTS (
+ SELECT FROM dojo.xp_recording x JOIN dojo.xp_subject s ON s.id=x.subject
+ WHERE s.id=(p->>'subject')::uuid AND s.canonical=p->>'key'
+ AND (NOT (p ? 'newRecording') OR (s.display_name=p#>>'{newRecording,title}' AND x.artist=p#>>'{newRecording,artist}'
+ AND x.edition IS NOT DISTINCT FROM (p#>>'{newRecording,edition}')
+ AND x.release_key IS NOT DISTINCT FROM ('discogs:'||(p#>>'{newRecording,discogsRelease}'))
+ AND NOT EXISTS(SELECT value::integer FROM jsonb_array_elements_text(p#>'{newRecording,credits}') EXCEPT SELECT tag_id FROM dojo.xp_subject_tag WHERE subject=s.id)))
+ AND (p->>'action'='review' OR EXISTS (
+ SELECT FROM dojo.xp_listen l JOIN dojo.xp_event e ON e.id=l.event
+ WHERE l.event=(r.response->>'id')::uuid AND l.subject=s.id AND l.day=(p->>'on')::date AND e.stop=(p->>'stop')::integer
+ AND l.medium IS NOT DISTINCT FROM (p->>'medium')))
+ AND (NOT (p ? 'review') OR EXISTS (
+ SELECT FROM dojo.xp_opinion o JOIN dojo.xp_revision v ON v.opinion=o.id JOIN dojo.xp_reviewer g ON g.id=o.reviewer
+ WHERE o.subject=s.id AND o.kind='crates' AND v.revision=1 AND v.effective_on=(p->>'on')::date
+ AND CASE WHEN p->>'action'='review' THEN o.event IS NULL AND o.id=(r.response->>'id')::uuid ELSE o.event=(r.response->>'id')::uuid END
+ AND CASE WHEN p->'review' ? 'guest' THEN g.identity_kind='guest' AND g.id=(p#>>'{review,guest}')::uuid ELSE g.identity_kind='owner' END
+ AND v.score IS NOT DISTINCT FROM (p#>>'{review,score}')::numeric AND v.verdict IS NOT DISTINCT FROM (p#>>'{review,replay}')
+ AND v.assessment IS NOT DISTINCT FROM (p#>>'{review,words}')
+ AND (SELECT value FROM dojo.xp_answer WHERE opinion=o.id AND revision=1 AND code='production') IS NOT DISTINCT FROM (p#>>'{review,production}')))
+ ) AS verified FROM (SELECT $1::uuid request_id,$2::jsonb p) input LEFT JOIN dojo.xp_listen_receipt r USING(request_id)`,
+  },
   "experience.build.save.v1": {
     save: "SELECT dojo.xp_build_save_v1($1::uuid,$2::jsonb,$3::text) AS result",
     read: `SELECT r.response AS receipt,r.digest=sha256(convert_to(p::text,'UTF8')) AND EXISTS (

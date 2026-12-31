@@ -150,3 +150,11 @@ test("same-day Bricks uses the public number without a date override", () => {
   assert.doesNotMatch(mdx, /bricksDate/);
   assert.deepEqual(experienceFindings(source + mdx, [item]), []);
 });
+test("a later Crates story retains the saved identity without adding a music appearance", () => {
+  const item = { ...row, collection: "crates", key: "artist-album" };
+  const mdx = sectionFor(item, date);
+  assert.match(mdx, /alterEgo="theabbott"/);
+  assert.ok(mdx.includes(item.id));
+  assert.doesNotMatch(mdx, /MusicEmbed|playlist|youtube/i);
+  assert.deepEqual(experienceFindings(source + mdx, [item]), []);
+});
