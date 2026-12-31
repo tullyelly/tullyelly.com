@@ -33,7 +33,10 @@ Previews and plans stay read-only; this procedure is usable through GitHub.
 
 Follow [.agents/skills/jira-workflow/SKILL.md](.agents/skills/jira-workflow/SKILL.md)
 and [the Jira workflow](docs/jira-workflow.md) for Plan, Execute and Resume.
-Plans stay read-only. For checkout execution, follow branch/session rules on
+Plans and read-only Resume stay read-only. During authorized Execute and Resume,
+follow the [Jira status procedure](docs/jira-workflow.md#work-status-and-james-handoffs)
+for active work and verified James dependencies. Only James accepts and closes
+an epic. For checkout execution, follow branch/session rules on
 start/resume and before commits.
 Automatically claim one isolated linked worktree and fresh branch per review,
 including supplied-key Chronicles. Multiple reviews may share an epic. Preserve
