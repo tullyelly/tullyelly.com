@@ -1,0 +1,72 @@
+"""James only. One development fixture, two verified calls, no standing host access."""
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import uuid
+
+PIN = "5ee0076fdbe7c7e3fc5d456ee399ca99e2e839df862d67717a4710672edabd8d"
+LOADER = """import sys,base64,hashlib
+source=base64.b64decode(sys.stdin.buffer.readline(32768).strip(),validate=True)
+if hashlib.sha256(source).hexdigest()!='""" + PIN + """':sys.exit(1)
+exec(compile(source,'lcs-window.py','exec'))
+"""
+SERVICE = "tullyelly-experiences-dev"
+REQUEST = {"operation": "card.lcs.save.v1", "requestId": "7c51af02-c41d-4a91-92ac-df7a94684ad8",
+           "input": {"on": "2026-12-31", "subject": "7126c17e-2783-40aa-ad15-1a1c3680b4e5",
+                     "stop": 1, "venue": "hobby", "reference": "WU-1662 development fixture only"}}
+PAYLOAD = json.dumps(REQUEST, separators=(",", ":")).encode()
+
+
+def invoke():
+    result = subprocess.run(["/usr/bin/sudo", "-u", SERVICE, "--", "/usr/local/sbin/" + SERVICE],
+                            input=PAYLOAD + b"\n", stdout=subprocess.PIPE, timeout=100, check=True)
+    out = json.loads(result.stdout)
+    r = out["receipt"]
+    if not (out["database"] == "saved" and out["persisted"] is True and r["ok"] is True
+            and r["outcome"] == "saved" and r["lot"] is None and r["on"] == REQUEST["input"]["on"]
+            and r["requestId"] == REQUEST["requestId"] and str(uuid.UUID(r["id"])) == r["id"]
+            and r["fingerprint"] == hashlib.sha256(PAYLOAD).hexdigest()):
+        raise ValueError()
+    return r
+
+
+def rehearse(source):
+    gate = subprocess.Popen(["/usr/bin/sudo", "/usr/bin/python3", "-I", "-c", LOADER],
+                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, cwd="/")
+    try:
+        gate.stdin.write(base64.b64encode(source) + b"\n")
+        gate.stdin.flush()
+        if gate.stdout.readline() != b"READY\n":
+            raise RuntimeError()
+        first = invoke()
+        if first != invoke():
+            raise ValueError()
+    finally:
+        gate.stdin.close()
+        if gate.wait(timeout=15) != 0 or gate.stdout.readline() != b"CLOSED\n":
+            sys.exit("Host closure unconfirmed. Stop and reconcile.")
+        print("Disabled host policy restored.")
+    print("LCS save, readback and identical replay verified.")
+
+
+def main():
+    source = Path(__file__).with_name("lcs-window.py").read_bytes()
+    if hashlib.sha256(source).hexdigest() != PIN:
+        sys.exit("Unexpected helper. Stop.")
+    if sys.argv[1:] == ["--check"]:
+        print("Owner helper digest matches.")
+        return
+    if len(sys.argv) != 1 or not sys.flags.isolated or not sys.stdin.isatty() or os.getuid() == 0:
+        sys.exit("Run as James with isolated Python from a terminal.")
+    rehearse(source)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (Exception, KeyboardInterrupt):
+        sys.exit("Stop. Verify the host policy and receipt before any retry.")
