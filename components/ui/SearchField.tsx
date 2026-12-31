@@ -47,7 +47,7 @@ export function SiteSearchInput({ query }: { query: string }) {
         maxLength={120}
         enterKeyHint="search"
         aria-label="Search tullyelly"
-        placeholder="Search tullyelly"
+        placeholder="Search…"
         value={value}
         onChange={(event) => setValue(event.target.value)}
       />

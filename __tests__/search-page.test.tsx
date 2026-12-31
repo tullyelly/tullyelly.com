@@ -58,6 +58,7 @@ describe("Search page", () => {
     expect(screen.getByLabelText("Infinity Stone")).toBeVisible();
     expect(screen.getByText("Chronicle")).toBeInTheDocument();
     const input = screen.getByRole("searchbox");
+    expect(input).toHaveAttribute("placeholder", "Search…");
     fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
     expect(input).toHaveFocus();
     expect(input).toHaveValue("");
