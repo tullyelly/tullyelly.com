@@ -56,3 +56,21 @@ test("the ledger pins exactly the table and column grants emitted by the migrati
   expect(grants.length).toBeGreaterThan(30);
   expect(grants.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))).toEqual(expected);
 });
+test("124 checks the exact 114 source digests before and after setup and in the ledger", () => {
+  const source = file("db/migrations/114_xp_lcs_save_v1.sql");
+  const body = source.split("$save$")[1];
+  const expected = [hash(body), hash(body.replaceAll("\n", "\r\n"))];
+  for (const sql of [canonical, assertions, ledger]) {
+    const matches = [
+      ...sql.matchAll(
+        /oid='dojo\.xp_lcs_save_v1\(uuid,jsonb,text\)'::regprocedure\s+AND proowner=[^;]+?encode\(sha256\(convert_to\(prosrc,'UTF8'\)\),'hex'\) IN \(([^)]+)\)/g,
+      ),
+    ];
+    expect(matches).toHaveLength(sql === canonical ? 2 : 1);
+    for (const match of matches)
+      expect(match[1].match(/[a-f0-9]+/g)).toEqual(expected);
+    expect(sql).toContain(hash(source));
+    for (const [, digest] of sql.matchAll(/'([a-f0-9]{40,})'/g))
+      expect(digest).toHaveLength(64);
+  }
+});

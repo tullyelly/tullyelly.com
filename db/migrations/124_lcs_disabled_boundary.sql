@@ -20,7 +20,9 @@ BEGIN
  AND checksum='43685d9c8cbcc3661b6ad93d9f764b7a7099ec2cf240ffd95a6be6e14e31faf2' AND status='applied' AND error_message IS NULL)
  OR NOT EXISTS(SELECT FROM pg_proc WHERE oid='dojo.xp_lcs_save_v1(uuid,jsonb,text)'::regprocedure
  AND proowner=current_user::regrole AND NOT prosecdef AND proconfig=ARRAY['search_path=pg_catalog, pg_temp']
- AND encode(sha256(convert_to(prosrc,'UTF8')),'hex')='f80caccc44a5b94ec42256c756b185ae23652af81141ce1628933ab7fa225c9')
+ AND encode(sha256(convert_to(prosrc,'UTF8')),'hex') IN (
+   '2c12824c57f6c048398f8bd67f8d12b3bdc2928a6935f2849c6c019423ddbd75',
+   'f80caccc44a5b94ec42256c756b185ae23652af81141ce1628933ab7fa225c9a'))
  OR EXISTS(SELECT FROM dojo.xp_lcs_receipt)
  OR (SELECT count(*) FROM dojo.xp_reviewer WHERE identity_kind='owner')<>1
  OR EXISTS(SELECT FROM pg_class c WHERE relnamespace='dojo'::regnamespace AND left(relname,3)='xp_' AND
@@ -178,7 +180,9 @@ BEGIN
  AND checksum='43685d9c8cbcc3661b6ad93d9f764b7a7099ec2cf240ffd95a6be6e14e31faf2' AND status='applied' AND error_message IS NULL)
  OR NOT EXISTS(SELECT FROM pg_proc WHERE oid='dojo.xp_lcs_save_v1(uuid,jsonb,text)'::regprocedure
  AND proowner=current_user::regrole AND NOT prosecdef AND proconfig=ARRAY['search_path=pg_catalog, pg_temp']
- AND encode(sha256(convert_to(prosrc,'UTF8')),'hex')='f80caccc44a5b94ec42256c756b185ae23652af81141ce1628933ab7fa225c9')
+ AND encode(sha256(convert_to(prosrc,'UTF8')),'hex') IN (
+   '2c12824c57f6c048398f8bd67f8d12b3bdc2928a6935f2849c6c019423ddbd75',
+   'f80caccc44a5b94ec42256c756b185ae23652af81141ce1628933ab7fa225c9a'))
  OR EXISTS(SELECT FROM dojo.xp_lcs_receipt)
  OR (SELECT count(*) FROM dojo.xp_reviewer WHERE identity_kind='owner')<>1
  OR EXISTS(SELECT FROM pg_class c WHERE relnamespace='dojo'::regnamespace AND left(relname,3)='xp_' AND
