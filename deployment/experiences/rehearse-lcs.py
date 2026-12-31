@@ -8,7 +8,7 @@ import subprocess
 import sys
 import uuid
 
-PIN = "5ee0076fdbe7c7e3fc5d456ee399ca99e2e839df862d67717a4710672edabd8d"
+PIN = "0089871ecbb55bc3f6a28ddf528c5c4a6c8042a75a9d084693f9694329983432"
 LOADER = """import sys,base64,hashlib
 source=base64.b64decode(sys.stdin.buffer.readline(32768).strip(),validate=True)
 if hashlib.sha256(source).hexdigest()!='""" + PIN + """':sys.exit(1)
@@ -77,8 +77,14 @@ def main():
     if sys.argv[1:] == ["--check"]:
         print("Owner helper digest matches.")
         return
-    if len(sys.argv) != 1 or not sys.flags.isolated or not sys.stdin.isatty() or os.getuid() == 0:
+    if sys.argv[1:] not in ([], ["--upgrade"]) or not sys.flags.isolated or not sys.stdin.isatty() or os.getuid() == 0:
         sys.exit("Run as James with isolated Python from a terminal.")
+    if sys.argv[1:] == ["--upgrade"]:
+        directory = Path(__file__).resolve().parents[2] / ".cache/experiences-dev-artifact"
+        parts = [source, (directory / "manifest.json").read_bytes(), (directory / "runner.cjs").read_bytes()]
+        subprocess.run(["/usr/bin/sudo", "/usr/bin/python3", "-I", "-c", LOADER, "--upgrade"],
+                       cwd="/", input=b"".join(base64.b64encode(x) + b"\n" for x in parts), check=True)
+        return
     rehearse(source)
 
 

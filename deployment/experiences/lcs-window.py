@@ -18,7 +18,9 @@ ROOT = Path("/opt/tullyelly-automation/experiences-dev")
 PRIVATE = Path("/etc") / SERVICE
 POLICY = PRIVATE / "policy.json"
 LAUNCH = Path("/usr/local/sbin") / SERVICE
-MANIFEST = "076fc9e3f49608fad94305c78507fd811958d44f570c379e9f66577ad310f88c"
+MANIFEST = "7e89ad116dc339fbe0d18aa347c0fb41051f7dbc9176d233ee6a5a11b1f0f58f"
+OLD = "076fc9e3f49608fad94305c78507fd811958d44f570c379e9f66577ad310f88c"
+OLD_RUNNER = "626099516ce2549cf640390433764c463ade17f2f39fc3c05b42240e1a11c350"
 APPROVAL = {"card.lcs.save.v1": "226fbc14-8314-47ab-8acb-8a55f07d1470"}
 SWITCHES = ("developmentProofEnabled", "readEnabled", "writeEnabled")
 
@@ -80,6 +82,41 @@ def window(original, active, launcher, gid):
             LAUNCH.unlink()
 
 
+def upgrade(raw, data, bundle, uid, gid):
+    # Fixed forward-only replacement. Interrupted copies can resume only
+    # from one of the two reviewed hashes, always with host switches off.
+    require(not os.path.lexists(LAUNCH))
+    sha = lambda value: hashlib.sha256(value).hexdigest()
+    require(sha(raw) in (OLD, MANIFEST) and sha(data) == MANIFEST)
+    current, approved = json.loads(raw), json.loads(data)
+    require(sha(bundle) == approved["runnerSha"])
+    config = json.loads(POLICY.read_bytes())
+    require(config["manifestSha"] in (OLD, MANIFEST))
+    config["manifestSha"] = MANIFEST
+    disabled = json.dumps(config).encode()
+    activate(disabled, uid, dt.datetime.now(dt.timezone.utc))  # validation only
+    for name, key, mode in [("node","nodeSha",0o555),("launcher.sh","launcherSha",0o555),
+                            ("guard.py","guardSha",0o444),("package-lock.json","lockSha",0o444)]:
+        protected(ROOT / name, mode)
+        require(sha((ROOT / name).read_bytes()) == current[key] == approved[key])
+    protected(ROOT / "runner.cjs", 0o444)
+    require(sha((ROOT / "runner.cjs").read_bytes()) in (OLD_RUNNER, approved["runnerSha"]))
+    for name, payload in [("runner.cjs", bundle), ("manifest.json", data)]:
+        if (ROOT / name).read_bytes() == payload:
+            continue
+        with tempfile.NamedTemporaryFile(dir=ROOT, delete=False) as f:
+            f.write(payload)
+            f.flush()
+            os.fchmod(f.fileno(), 0o444)
+            os.fsync(f.fileno())
+        protected(Path(f.name), 0o444)
+        require(Path(f.name).read_bytes() == payload)
+        os.replace(f.name, ROOT / name)
+    if POLICY.read_bytes() != disabled:
+        replace(disabled, gid)
+    require(POLICY.read_bytes() == disabled)
+
+
 def main():
     os.umask(0o077)
     uid = pwd.getpwnam("giannis").pw_uid
@@ -97,6 +134,14 @@ def main():
     protected(POLICY, 0o640, gid)
     protected(ROOT / "manifest.json", 0o444)
     raw = (ROOT / "manifest.json").read_bytes()
+    if sys.argv[1:] == ["--upgrade"]:
+        import base64
+        data, bundle = [base64.b64decode(sys.stdin.buffer.readline(limit).strip(), validate=True)
+                        for limit in (8192, 2000000)]
+        upgrade(raw, data, bundle, uid, gid)
+        print("132 runner verified. Host remains disabled.")
+        return
+    require(len(sys.argv) == 1)
     require(hashlib.sha256(raw).hexdigest() == MANIFEST)
     manifest = json.loads(raw)
     for f, key, mode in [("node","nodeSha",0o555),("runner.cjs","runnerSha",0o444),

@@ -32,6 +32,42 @@ class Proof(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 activate(**change)
 
+    def test_upgrade(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            sha = lambda value: hashlib.sha256(value).hexdigest()
+            old, new = b"before", b"after"
+            files = {"node":"nodeSha", "guard.py":"guardSha", "launcher.sh":"launcherSha",
+                     "package-lock.json":"lockSha"}
+            for f in files:
+                (root / f).write_bytes(b"same")
+            meta = {k:sha(b"same") for k in files.values()}
+            raw = json.dumps(dict(meta, runnerSha=sha(old))).encode()
+            data = json.dumps(dict(meta, runnerSha=sha(new))).encode()
+            (root / "manifest.json").write_bytes(raw)
+            (root / "runner.cjs").write_bytes(old)
+            policy = root / "policy.json"
+            policy.write_text(json.dumps(dict(version=1, allowedUid=101, environment="development",
+                approvals={}, actorId="3139edc3-2957-4804-aabc-814070eab5d2", manifestSha=sha(raw),
+                expiresAt="2027-03-01T00:00:00Z", **dict.fromkeys(helper["SWITCHES"],False))))
+            real = dt.datetime
+            update = helper["upgrade"]
+            with patch.dict(update.__globals__, ROOT=root, PRIVATE=root, POLICY=policy, OLD=sha(raw), OLD_RUNNER=sha(old),
+                            MANIFEST=sha(data), LAUNCH=root/"launch", protected=lambda *args:None), patch("os.fchown"), patch("datetime.datetime") as clock:
+                clock.now.return_value=real.fromisoformat("2026-12-31T00:00:00+00:00")
+                clock.fromisoformat.side_effect=real.fromisoformat
+                clock.return_value=type(clock.now.return_value).fromisoformat("2027-03-31T06:00:19+00:00")
+                with self.assertRaises(RuntimeError):
+                    update(raw,data,b"bad",101,900)
+                self.assertEqual((root/"runner.cjs").read_bytes(),old)
+                update(raw,data,new,101,900)
+                self.assertEqual((root/"runner.cjs").read_bytes(),new)
+                update(data,data,new,101,900)
+                result=json.loads(policy.read_text())
+                self.assertEqual(result["manifestSha"],sha(data))
+                self.assertFalse(result["writeEnabled"])
+                self.assertEqual(result["approvals"],{})
+
     def test_restore(self):
         with tempfile.TemporaryDirectory() as d:
             policy, launch = Path(d)/"policy", Path(d)/"launcher"
