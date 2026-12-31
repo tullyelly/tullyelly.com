@@ -1,0 +1,31 @@
+.chrome,
+.drop {
+  color: var(--ink);
+  background:
+    linear-gradient(
+      115deg,
+      transparent 20%,
+      var(--tc-chrome-hi) 40%,
+      transparent 65%
+    ),
+    linear-gradient(
+      var(--tc-chrome-hi),
+      var(--tc-chrome-mid) 48%,
+      var(--tc-chrome-lo) 55%,
+      var(--tc-chrome-hi)
+    );
+  --tw-ring-color: var(--tc-chrome-shadow);
+}
+.drop {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 20px;
+  height: 20px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at 69% 24%, var(--white), transparent 33%),
+    var(--tc-chrome-foil);
+  box-shadow: inset 0 -2px 3px var(--tc-chrome-shadow);
+}

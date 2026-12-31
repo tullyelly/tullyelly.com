@@ -29,6 +29,9 @@ stories. Passage links never increase a story count.
 
 [ChronicleRows and EmbeddedChronicles](../app/shaolin/_components/ChronicleListClient.tsx)
 use one DOM row across widths. Supply a unique stable id per embedded list.
+Both archives and embedded rows share TagPills. The caller puts the matching
+tag first and supplies labels and directory return state. Expanding a row
+changes only its visible tags.
 The default fields are `chronicles.q`, `chronicles.sort`, `chronicles.scope`,
 `chronicles.page` and `chronicles.size`. Typing replaces history. Other actions
 push one entry. Reset preserves page size, host filters, directory context and

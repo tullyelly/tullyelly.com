@@ -1,10 +1,9 @@
 "use client";
 
-import TagLink from "@/components/tags/TagLink";
-
+import TagPills from "@/components/tags/TagPills";
 import type { Route } from "next";
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import {
   clearDirectoryFields,
   navigateDirectory,
@@ -17,9 +16,6 @@ import {
   safeDirectoryReturn,
   withDirectoryReturn,
 } from "@/lib/directory-state";
-
-import { Badge } from "@/app/ui/Badge";
-import { getBadgeClass } from "@/app/ui/badge-maps";
 
 import DataToolbar, { DataResultCount } from "@/components/ui/DataToolbar";
 import {
@@ -35,7 +31,6 @@ import TableSearch, { useTableSearch } from "@/components/ui/TableSearch";
 import { getReleaseSectionHref } from "@/lib/release-section-anchor";
 import type { AlterEgo } from "@/lib/alterEgo";
 import { fmtDate } from "@/lib/datetime";
-import { getHashtagDisplayName } from "@/lib/tags";
 
 export type ChronicleListRow = {
   slug: string;
@@ -57,7 +52,7 @@ export type ChronicleListRow = {
 type SortOrder = "newest" | "oldest";
 
 const PAGE_SIZES = [10, 25, 50];
-const VISIBLE_TAGS = 3;
+
 const getChronicleSearchValues = (row: ChronicleListRow) => [
   row.title,
   row.summary,
@@ -70,52 +65,6 @@ const getChronicleSearchValues = (row: ChronicleListRow) => [
   ...(row.searchTerms ?? []),
 ];
 
-function TagLinks({
-  tags,
-  tagDisplayNames,
-  directoryReturn,
-}: {
-  tags: string[];
-  tagDisplayNames: Record<string, string>;
-  directoryReturn?: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const visibleTags = tags.slice(0, VISIBLE_TAGS);
-  const hiddenTagCount = tags.length - visibleTags.length;
-
-  const badge = (tag: string) => (
-    <TagLink
-      key={tag}
-      tag={tag}
-      directoryReturn={directoryReturn}
-      className="inline-flex max-w-full whitespace-normal [overflow-wrap:anywhere]"
-      prefetch={false}
-    >
-      <Badge className={getBadgeClass("planned")}>
-        #{tagDisplayNames[tag] ?? getHashtagDisplayName(tag).slice(1)}
-      </Badge>
-    </TagLink>
-  );
-  return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      {visibleTags.map(badge)}
-      {hiddenTagCount > 0 && (
-        <button
-          type="button"
-          className="btn min-h-8 text-xs"
-          aria-expanded={open}
-          aria-label={
-            open ? "Show fewer tags" : "Show " + hiddenTagCount + " more tags"
-          }
-          onClick={() => setOpen(!open)}
-        >
-          {open ? "Show fewer" : "+" + hiddenTagCount}
-        </button>
-      )}
-      {open && tags.slice(VISIBLE_TAGS).map(badge)}
-    </div>
-  );
-}
 export function ChroniclePreview({
   row,
   href = row.url,
@@ -214,7 +163,7 @@ export function ChronicleRows({
               </TableCell>
               <TableCell className="align-top max-md:col-span-2 md:min-w-64">
                 {row.tags.length ? (
-                  <TagLinks
+                  <TagPills
                     tags={row.tags}
                     tagDisplayNames={tagDisplayNames}
                     directoryReturn={directoryReturn}
