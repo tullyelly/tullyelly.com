@@ -1,3 +1,4 @@
+import { requireLcsReady, requireLcsCommit } from "./lcs-gate";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { executeVerifiedWrite, type ProtectedContext } from "./engine";
@@ -182,12 +183,15 @@ export function defineCapture<T>(
       operation,
       requestId,
       async save(db) {
+        if (operation === "card.lcs.save.v1") await requireLcsReady(db);
         return receipt.parse(
           (await db.query(save, [requestId, payload, fingerprint])).rows[0]
             ?.result,
         );
       },
       async commitCheck(db) {
+        if (operation === "card.lcs.save.v1")
+          return requireLcsCommit(db, requestId, fingerprint);
         await context.inspect(db);
       },
       async read() {
@@ -197,6 +201,7 @@ export function defineCapture<T>(
         try {
           await db.query("BEGIN READ ONLY");
           await context.inspect(db);
+          if (operation === "card.lcs.save.v1") await requireLcsReady(db);
           const row = (await db.query(read, [requestId, payload])).rows[0];
           if (
             !row ||

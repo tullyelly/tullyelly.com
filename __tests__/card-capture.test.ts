@@ -1,3 +1,4 @@
+import { lcsCatalog } from "../scripts/automation/lcs-gate";
 import { listenCapture } from "../scripts/automation/listen";
 import { buildCapture } from "../scripts/automation/build-capture";
 import { playCapture } from "../scripts/automation/play";
@@ -108,6 +109,8 @@ for (const [adapter, key, input] of examples) {
             ".save.v1",
           input,
         };
+      let checks = 0,
+        commits = 0;
       let saves = 0,
         receipt: Record<string, unknown> | null = null,
         verified = true;
@@ -120,6 +123,34 @@ for (const [adapter, key, input] of examples) {
         open: async () => ({
           end: async () => {},
           async query(sql, args) {
+            if (sql === lcsCatalog) {
+              checks++;
+              return { rows: [{ verified: true }] };
+            }
+            if (sql === "SELECT xp_lcs_api.health_v1() AS result")
+              return {
+                rows: [
+                  {
+                    result: {
+                      operation: "card.lcs.save.v1",
+                      database: "tullyelly_db",
+                      branch: "br-crimson-fog-ae22ws22",
+                      login: "xp_lcs_runtime_dev",
+                      enabled: true,
+                      expiresAt: new Date(Date.now() + 60000).toISOString(),
+                    },
+                  },
+                ],
+              };
+            if (
+              sql ===
+              "SELECT xp_lcs_api.commit_check_v1($1::uuid,$2::text) AS allowed"
+            ) {
+              expect(args).toEqual([requestId, receipt?.fingerprint]);
+              commits++;
+              return { rows: [{ allowed: true }] };
+            }
+
             if (
               sql.startsWith("SELECT dojo.") ||
               sql.startsWith("SELECT xp_lcs_api.")
@@ -172,6 +203,10 @@ for (const [adapter, key, input] of examples) {
         receipt: { id },
       });
       expect(saves).toBe(1);
+      if (key === "lcs") {
+        expect(checks).toBeGreaterThanOrEqual(3);
+        expect(commits).toBe(1);
+      } else expect(checks).toBe(0);
     },
   );
 }
