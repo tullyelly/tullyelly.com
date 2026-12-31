@@ -22,6 +22,7 @@ MANIFEST = "7e89ad116dc339fbe0d18aa347c0fb41051f7dbc9176d233ee6a5a11b1f0f58f"
 OLD = "076fc9e3f49608fad94305c78507fd811958d44f570c379e9f66577ad310f88c"
 OLD_RUNNER = "626099516ce2549cf640390433764c463ade17f2f39fc3c05b42240e1a11c350"
 APPROVAL = {"card.lcs.save.v1": "226fbc14-8314-47ab-8acb-8a55f07d1470"}
+POSTAL = {"experience.postal.save.v1": "35b801ee-58a9-4ff0-9097-2660dd25d342"}
 SWITCHES = ("developmentProofEnabled", "readEnabled", "writeEnabled")
 
 
@@ -37,7 +38,7 @@ def protected(path, mode, gid=0):
             and not os.listxattr(path))
 
 
-def activate(original, uid, now):
+def activate(original, uid, now, postal=False):
     p = json.loads(original)
     require(p["version"] == 1 and p["allowedUid"] == uid and p["environment"] == "development")
     require(p["actorId"] == "3139edc3-2957-4804-aabc-814070eab5d2" and p["manifestSha"] == MANIFEST)
@@ -46,7 +47,7 @@ def activate(original, uid, now):
                    dt.datetime(2027, 3, 31, 6, 0, 19, tzinfo=dt.timezone.utc))
     end = now + dt.timedelta(minutes=5)
     require(end < deadline)
-    p.update(dict.fromkeys(SWITCHES, True), approvals=APPROVAL,
+    p.update(dict.fromkeys(SWITCHES, True), approvals=POSTAL if postal else APPROVAL,
              expiresAt=end.isoformat(timespec="milliseconds").replace("+00:00", "Z"))
     return json.dumps(p).encode()
 
@@ -141,7 +142,7 @@ def main():
         upgrade(raw, data, bundle, uid, gid)
         print("132 runner verified. Host remains disabled.")
         return
-    require(len(sys.argv) == 1)
+    require(sys.argv[1:] in ([], ["--postal"]))
     require(hashlib.sha256(raw).hexdigest() == MANIFEST)
     manifest = json.loads(raw)
     for f, key, mode in [("node","nodeSha",0o555),("runner.cjs","runnerSha",0o444),
@@ -150,7 +151,7 @@ def main():
         protected(ROOT / f, mode)
         require(hashlib.sha256((ROOT / f).read_bytes()).hexdigest() == manifest[key])
     original = POLICY.read_bytes()
-    active = activate(original, uid, dt.datetime.now(dt.timezone.utc))
+    active = activate(original, uid, dt.datetime.now(dt.timezone.utc), postal=sys.argv[1:] == ["--postal"])
     for sig in (signal.SIGHUP, signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, signal.SIG_IGN)
     with window(original, active, (ROOT / "launcher.sh").read_bytes(), gid):

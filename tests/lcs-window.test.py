@@ -26,6 +26,11 @@ class Proof(unittest.TestCase):
         active = activate()
         self.assertEqual(active["expiresAt"], "2026-12-31T00:05:00.000Z")
         self.assertEqual(list(active["approvals"]), ["card.lcs.save.v1"])
+        sibling = json.loads(helper["activate"](json.dumps(policy), 101, now, postal=True))
+        self.assertEqual(list(sibling["approvals"]), ["experience.postal.save.v1"])
+        self.assertEqual(sibling["expiresAt"], active["expiresAt"])
+        self.assertIn(sibling["approvals"]["experience.postal.save.v1"], Path("db/migrations/133_experiences_postal_dev.sql").read_text())
+        self.assertNotEqual(owner["POSTAL"]["requestId"], owner["REQUEST"]["requestId"])
         self.assertIn(active["approvals"]["card.lcs.save.v1"], Path("db/migrations/131_experiences_lcs_dev.sql").read_text())
         for change in [dict(environment="production"), dict(writeEnabled=True), dict(approvals={"x":1}),
                        dict(allowedUid=0), dict(manifestSha="bad"), dict(expiresAt=now.isoformat())]:
@@ -102,6 +107,19 @@ class Proof(unittest.TestCase):
                         owner["rehearse"](source)
                 self.assertTrue(gate.stdin.closed)
                 self.assertEqual(call.call_count, len(results))
+
+    def test_postal_replay(self):
+        gate = Mock(stdin=io.BytesIO(), stdout=io.BytesIO(b"READY\nCLOSED\n"))
+        gate.wait.return_value = 0
+        req = owner["POSTAL"]
+        payload = json.dumps(req, separators=(",", ":")).encode()
+        receipt = dict(ok=True, outcome="saved", lot=None, on=req["input"]["on"], requestId=req["requestId"],
+                       id=req["input"]["subject"], fingerprint=hashlib.sha256(payload).hexdigest())
+        result = Mock(returncode=0,stdout=json.dumps(dict(receipt=receipt,database="saved",persisted=True)))
+        with patch("subprocess.Popen",return_value=gate) as launch, patch("subprocess.run",return_value=result) as call:
+            owner["rehearse"](source,postal=True)
+            self.assertEqual(launch.call_args.args[0][-1],"--postal")
+            self.assertEqual([c.kwargs["input"] for c in call.call_args_list],[payload+b"\n"]*2)
 
     def test_safe_failure(self):
         for code, expected in [("OPERATION_DISABLED","OPERATION_DISABLED"), ("private detail","UNCLASSIFIED")]:
