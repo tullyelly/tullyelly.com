@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { lstatSync, readFileSync, realpathSync } from "node:fs";
 import { userInfo } from "node:os";
 import { experiencesDevelopmentConnection, requireGroupTls } from "./security";
-import { disabledProof } from "./disabled-proof";
+import { disabledProof, directDenialProof } from "./disabled-proof";
 import type { DatabaseSession } from "./engine";
 const root = "/opt/tullyelly-automation/experiences-dev";
 const dir = "/etc/tullyelly-experiences-dev";
@@ -77,13 +77,13 @@ async function main() {
     requireGroupTls(db.connection.stream);
     stage = "target, permissions and disabled gates";
     await disabledProof(db as unknown as DatabaseSession);
+    stage = "direct save denial";
+    await directDenialProof(db as unknown as DatabaseSession);
   } finally {
     await db.end();
   }
   check(!process.exitCode);
-  console.log(
-    "Development login, TLS and catalog verified. LCS and USPS both denied. No writes.",
-  );
+  console.log("LCS and USPS readiness and direct saves denied. Rolled back.");
 }
 main().catch(() => {
   console.error("Stopped during " + stage + ". Leave access disabled.");
