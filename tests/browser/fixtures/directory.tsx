@@ -30,6 +30,7 @@ import TagDirectoryClient from "@/app/shaolin/tags/_components/TagDirectoryClien
 import ArchiveReturnLink from "@/components/directory/ArchiveReturnLink";
 import ScrollsPageClient from "@/app/mark2/shaolin-scrolls/_components/ScrollsPageClient";
 import ScrollActionBar from "@/app/mark2/shaolin-scrolls/_components/ActionBar";
+import TradeHeader from "@/components/tcdb/TradeHeader";
 import TcdbTradeListClient from "@/app/cardattack/tcdb-trades/_components/TcdbTradeListClient";
 import TcdbTradePartnerListClient from "@/app/cardattack/tcdb-trade-partners/_components/TcdbTradePartnerListClient";
 import HallOfFameDirectory from "@/app/cardattack/hof/HallOfFameDirectory";
@@ -652,7 +653,7 @@ function TradingFixture() {
     hallOfFameCount: 1,
   }));
   const trades = partners.map((p) => ({
-    tradeId: String(p.id),
+    tradeId: p.id === 30 ? "880998" : String(p.id),
     startDate: "2026-11-28",
     received: 10,
     tradePartnerId: p.id,
@@ -660,6 +661,12 @@ function TradingFixture() {
     status: "Completed" as const,
   }));
   const path = location.pathname;
+  if (path === "/cardattack/tcdb-trades/880998")
+    return (
+      <main className="p-4">
+        <TradeHeader tradeId="880998" />
+      </main>
+    );
   return (
     <main className="mx-auto max-w-[72rem] space-y-6 p-4">
       <PageIntro
@@ -1104,7 +1111,10 @@ createRoot(document.getElementById("root")!).render(
     <ArchivesFixture />
   ) : location.pathname.startsWith("/cardattack/tcdb-trade") ||
     location.pathname === "/cardattack/hof" ? (
-    <TradingFixture />
+    <>
+      <ReadingReturn />
+      <TradingFixture />
+    </>
   ) : trackerPaths.some((path) => location.pathname.startsWith(path)) ? (
     <TrackerFixture />
   ) : location.pathname.startsWith("/cardattack/categories") ? (

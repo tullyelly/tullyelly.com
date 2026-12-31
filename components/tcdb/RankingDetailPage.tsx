@@ -1,3 +1,4 @@
+import ShareButton from "@/components/share/ShareButton";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import DirectoryReturnLink from "@/components/directory/DirectoryReturnLink";
@@ -21,6 +22,7 @@ type RankingDetailFieldGroup = {
 
 type RankingDetailPageProps = {
   title: string;
+  sharePath?: string;
   eyebrow: string;
   fields?: RankingDetailField[];
   fieldGroups?: RankingDetailFieldGroup[];
@@ -82,6 +84,7 @@ export function rankingTrendField(trend: "up" | "down" | "flat") {
 
 export default function RankingDetailPage({
   title,
+  sharePath,
   eyebrow,
   fields,
   fieldGroups,
@@ -125,6 +128,13 @@ export default function RankingDetailPage({
             </div>
             <div className="flex min-w-0 flex-wrap items-center gap-3">
               <span className={headerMetaClassName}>{eyebrow}</span>
+              {sharePath ? (
+                <ShareButton
+                  path={sharePath}
+                  title={title}
+                  className={topLinkClassName}
+                />
+              ) : null}
               {listLink ? (
                 <Link
                   href={listLink.href}

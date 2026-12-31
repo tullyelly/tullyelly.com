@@ -1,3 +1,4 @@
+import { expectPageShare } from "../tests/utils/expectPageShare";
 import { render, screen } from "@testing-library/react";
 import { TagMetadataProvider } from "@/components/tags/TagLink";
 
@@ -80,6 +81,7 @@ describe("TCDb trade partner pages", () => {
 
   it("renders detail without empty optional relationship sections", async () => {
     render(await PartnerDetailPage({ params: Promise.resolve({ id: "1" }) }));
+    expectPageShare("/cardattack/tcdb-trade-partners/1");
     expect(
       screen.getByRole("heading", { name: "collector" }),
     ).toBeInTheDocument();

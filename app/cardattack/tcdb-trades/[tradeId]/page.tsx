@@ -1,4 +1,4 @@
-import DirectoryReturnLink from "@/components/directory/DirectoryReturnLink";
+import TradeHeader from "@/components/tcdb/TradeHeader";
 import ContextDirectoryReturn from "@/components/directory/ContextDirectoryReturn";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -26,8 +26,6 @@ type TradeChronicleDay = Awaited<
   anchorId: string;
 };
 
-const topLinkClassName =
-  "inline-flex items-center rounded-full border border-white bg-white px-3 py-1.5 text-sm font-semibold leading-snug text-[color:var(--trade-blue)] shadow-sm transition hover:bg-[color:var(--trade-blue-soft)]";
 const summaryValueClassName = "text-sm font-semibold leading-snug";
 const summaryLabelClassName =
   "text-[0.68rem] font-semibold uppercase leading-tight tracking-[0.18em] opacity-75 md:text-[0.72rem] xl:whitespace-nowrap";
@@ -182,24 +180,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
       >
         <section className="overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,var(--trade-rust)_0%,var(--trade-rust-deep)_100%)] text-[color:var(--trade-off-white)] shadow-sm">
           <div className="space-y-4 px-4 py-4 md:space-y-6 md:px-6 md:py-6">
-            <div className="space-y-2 md:grid md:grid-cols-[max-content_minmax(0,1fr)_max-content] md:items-center md:gap-x-4 md:space-y-0">
-              <DirectoryReturnLink
-                directory="/cardattack/tcdb-trades"
-                className={`${topLinkClassName} whitespace-nowrap`}
-              >
-                ← Back to TCDb trades
-              </DirectoryReturnLink>
-              <h1 className="!m-0 min-w-0 break-words text-[1.275rem] font-bold leading-none md:px-4 md:text-center md:text-[1.575rem]">
-                {`TCDb Trade ${summary.tradeId}`}
-              </h1>
-              <span
-                aria-hidden="true"
-                className={`${topLinkClassName} invisible hidden whitespace-nowrap md:inline-flex`}
-              >
-                ← Back to TCDb trades
-              </span>
-            </div>
-
+            <TradeHeader tradeId={summary.tradeId} />
             <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/15 bg-white/15 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[1.05fr_0.7fr_0.45fr_0.5fr_0.42fr_1.2fr_1.2fr]">
               {summaryStats.map((stat) => (
                 <div

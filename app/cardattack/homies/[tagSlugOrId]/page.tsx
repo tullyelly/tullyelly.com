@@ -107,6 +107,7 @@ export default async function Page({ params, searchParams }: PageProps) {
 
   return (
     <RankingDetailPage
+      sharePath={getHomieTcdbRankingHref(ranking)}
       title={ranking.name}
       eyebrow={`Jersey ${ranking.homie_id}`}
       summaryLayout="compact"

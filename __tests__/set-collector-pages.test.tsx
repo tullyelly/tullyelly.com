@@ -1,3 +1,4 @@
+import { expectPageShare } from "../tests/utils/expectPageShare";
 jest.mock("contentlayer/generated", () => ({ allPosts: [] }));
 import { fireEvent, render, screen } from "@testing-library/react";
 
@@ -118,6 +119,7 @@ describe("set collector pages", () => {
       />,
     );
 
+    expectPageShare("/cardattack/set-collector/1991-92-upper-deck");
     expect(
       screen.getByRole("link", { name: "← Back to Set Collector" }),
     ).toHaveAttribute("href", "/cardattack/set-collector");

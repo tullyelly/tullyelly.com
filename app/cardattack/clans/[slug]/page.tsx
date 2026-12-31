@@ -122,6 +122,7 @@ export default async function Page({ params }: PageProps) {
 
   return (
     <RankingDetailPage
+      sharePath={getTcdbClanRankingHref(ranking)}
       title={ranking.name}
       eyebrow={`Clan ${ranking.slug}`}
       topHref={TCDB_CLAN_RANKINGS_PATH}
