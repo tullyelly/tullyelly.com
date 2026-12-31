@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import {
   boundedReads,
+  verificationDeadlineMs,
   verificationReads,
 } from "../../scripts/release/probe-reads";
 
@@ -77,5 +78,36 @@ test("response identity/redirects remain observable and the overall deadline abo
     ).rejects.toThrow("deadline");
   } finally {
     slow.dispose();
+  }
+});
+
+test("verification time scales with full read waves and remains capped", () => {
+  expect(verificationDeadlineMs(0, 0)).toBe(120_000);
+  expect(verificationDeadlineMs(40, 100)).toBe(120_000);
+  expect(verificationDeadlineMs(41, 100)).toBe(122_000);
+  expect(verificationDeadlineMs(91, 473)).toBe(520_000);
+  expect(verificationDeadlineMs(100, 550)).toBe(600_000);
+  expect(verificationDeadlineMs(100, 551)).toBe(600_000);
+});
+
+test("pass expiration aborts outstanding reads with a bounded diagnostic", async () => {
+  const pass = verificationReads(
+    async (_, init) =>
+      new Promise<Response>((_, reject) => {
+        const signal = init!.signal!;
+        signal.addEventListener("abort", () => reject(signal.reason), {
+          once: true,
+        });
+      }),
+    5,
+  );
+  try {
+    await expect(
+      pass.fetcher("https://stage.vercel.app/shaolin", {
+        signal: AbortSignal.timeout(30000),
+      }),
+    ).rejects.toThrow("code.health-verification-deadline");
+  } finally {
+    pass.dispose();
   }
 });

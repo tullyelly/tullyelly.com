@@ -547,3 +547,60 @@ test("unsafe generated publication paths are rejected without fetching", async (
   ).rejects.toThrow("code.health-publication-asset");
   expect(read).not.toHaveBeenCalled();
 });
+
+test("changed pages share four workers, then check originals and distinct renders in plan order", async () => {
+  const chronicles = Array.from({ length: 6 }, (_, i) => ({
+    ...changedPlan.chronicles[0],
+    path: "/shaolin/post-" + i,
+  }));
+  const fixture = changedFixture();
+  let active = 0,
+    peak = 0;
+  const images: string[] = [];
+  await checkChangedPublicationHealth(
+    async (path) => {
+      if (!path.startsWith("/shaolin/")) {
+        expect(active).toBe(0);
+        images.push(path);
+        return fixture(path);
+      }
+      active++;
+      peak = Math.max(peak, active);
+      const width = path.endsWith("-0") ? 320 : 640;
+      await new Promise((resolve) =>
+        setTimeout(resolve, width === 320 ? 30 : 1),
+      );
+      const response = await fixture(path);
+      active--;
+      return new Response(
+        (await response.text()).replace("w=640", "w=" + width),
+        { headers: response.headers },
+      );
+    },
+    { ...changedPlan, chronicles },
+  );
+  expect(peak).toBe(4);
+  expect(images).toEqual([
+    changedPlan.assets[0].path,
+    expect.stringContaining("w=320"),
+    expect.stringContaining("w=640"),
+  ]);
+});
+
+test("a failed page stops image checks and reports the earliest failed page in the plan", async () => {
+  const read = jest.fn(async (path: string) => {
+    if (path.endsWith("first"))
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    return new Response("", { status: 503 });
+  });
+  await expect(
+    checkChangedPublicationHealth(read, {
+      ...changedPlan,
+      chronicles: ["first", "second"].map((slug) => ({
+        ...changedPlan.chronicles[0],
+        path: "/shaolin/" + slug,
+      })),
+    }),
+  ).rejects.toMatchObject({ publication: { path: "/shaolin/first" } });
+  expect(read).toHaveBeenCalledTimes(2);
+});
