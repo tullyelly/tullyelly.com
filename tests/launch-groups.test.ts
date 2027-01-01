@@ -9,6 +9,7 @@ import {
   type LaunchContext,
   type LaunchOperation,
 } from "../scripts/automation/launch-groups";
+import { launchSessionSql } from "../scripts/automation/launch-session";
 const on = "2026-12-28",
   base = { subject: randomUUID(), stop: 1, on };
 const inputs = {
@@ -91,7 +92,7 @@ function mock(op: LaunchOperation, fault = "") {
     async authorize() {},
     async checkArtifact() {},
     async inspect() {
-      return {};
+      return { trusted: fault !== "artifact" };
     },
     audit() {},
     async open() {
@@ -102,6 +103,16 @@ function mock(op: LaunchOperation, fault = "") {
           if (sql === "COMMIT" && index === 1) {
             commits++;
             revoked = fault === "after";
+          }
+          if (sql === launchSessionSql) {
+            assert.deepEqual(args, [
+              group + "_runtime_prod",
+              "br-withered-snow-aea0yck6",
+              group,
+              [name],
+              policy.expiresAt,
+            ]);
+            return { rows: [{ trusted: fault !== "session" }] };
           }
           if (!sql.startsWith("SELECT")) return { rows: [] };
           if (sql === "SELECT " + name + "_ready_v1() AS approval")
@@ -157,9 +168,99 @@ for (const op of [...launchGroups.experiences, ...launchGroups.collections])
     await m.run();
     assert.deepEqual(m.stats(), [2, 1]);
   });
-for (const fault of ["before", "after", "deny", "wrong", "mismatch"])
+for (const fault of [
+  "before",
+  "after",
+  "deny",
+  "wrong",
+  "mismatch",
+  "artifact",
+  "session",
+])
   test(fault, async () => {
     const m = mock(operation, fault);
     await assert.rejects(m.run);
     assert.equal(m.stats()[1], ["after", "mismatch"].includes(fault) ? 1 : 0);
   });
+
+test("one decision covers a named subset independent of key order", () => {
+  const other = randomUUID();
+  const selected = launchApproval("experiences", "production", operation, {
+    ...policy,
+    approvals: { "experience.postal.save.v1": other, [operation]: token },
+  });
+  assert.deepEqual(selected.approved, [
+    "experiences_api.lcs",
+    "experiences_api.postal",
+  ]);
+  assert.equal(selected.token, token);
+  assert.throws(
+    () =>
+      launchApproval(
+        "experiences",
+        "production",
+        "experience.meal.save.v1",
+        policy,
+      ),
+    /OPERATION_DISABLED/,
+  );
+});
+
+test("reject target, SQL and actor overrides in a request", () => {
+  for (const patch of [
+    { role: "admin" },
+    { actor: randomUUID() },
+    { sql: "SELECT 1" },
+    { environment: "production" },
+  ]) {
+    assert.throws(() =>
+      parseLaunchRequest("experiences", {
+        operation,
+        requestId: randomUUID(),
+        input: inputs[operation],
+        ...patch,
+      }),
+    );
+  }
+});
+
+test("development and production bindings are distinct and deny ambiguous rows", async () => {
+  const { checkLaunchSession } =
+    await import("../scripts/automation/launch-session");
+  const approved = ["collections_api.sets"];
+  for (const rows of [
+    [],
+    [{ trusted: true }, { trusted: true }],
+    [{ trusted: 1 }],
+  ]) {
+    const queries: string[] = [];
+    await assert.rejects(
+      checkLaunchSession(
+        {
+          async end() {},
+          async query(sql, args) {
+            queries.push(sql);
+            if (args)
+              assert.deepEqual(args, [
+                "collections_runtime_dev",
+                "br-crimson-fog-ae22ws22",
+                "collections",
+                approved,
+                policy.expiresAt,
+              ]);
+            return { rows };
+          },
+        },
+        "collections",
+        true,
+        approved,
+        policy.expiresAt,
+      ),
+      /GROUP_POLICY_MISMATCH/,
+    );
+    assert.deepEqual(queries, [
+      "SET LOCAL search_path=pg_catalog,pg_temp",
+      launchSessionSql,
+    ]);
+  }
+});

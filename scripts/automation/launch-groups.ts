@@ -1,3 +1,4 @@
+import { checkLaunchSession } from "./launch-session";
 import { z } from "zod";
 import { writerGroupsV1 } from "./writer-groups";
 import { shopCapture } from "./shop";
@@ -86,7 +87,10 @@ export function launchApproval(
     throw Error("GROUP_POLICY_MISMATCH");
   const token = p.approvals[operation];
   if (!token) throw Error("OPERATION_DISABLED");
-  return { token, expiresAt: p.expiresAt };
+  const approved = Object.keys(p.approvals)
+    .map((key) => routes[operations.parse(key)][1])
+    .sort();
+  return { token, expiresAt: p.expiresAt, approved };
 }
 
 export interface LaunchContext extends ProtectedContext {
@@ -102,7 +106,9 @@ export async function executeLaunchCapture(
   raw: unknown,
 ) {
   const group = context.group;
-  const env = context.development ? "development" : "production";
+  const development = context.development;
+  if (typeof development !== "boolean") throw Error("WRONG_TARGET");
+  const env = development ? "development" : "production";
   const { operation, request } = parseLaunchRequest(group, raw);
   const { requestId, input } = request;
   const name = routes[operation][1];
@@ -139,7 +145,15 @@ export async function executeLaunchCapture(
       await context.authorize(write);
     },
     async inspect(db) {
-      await context.inspect(db);
+      await checkLaunchSession(
+        db,
+        group,
+        development,
+        original.approved,
+        original.expiresAt,
+      );
+      if ((await context.inspect(db)).trusted !== true)
+        throw Error("GROUP_POLICY_MISMATCH");
       current();
       const ready = await db.query(`SELECT ${name}_ready_v1() AS approval`);
       if (ready.rows.length !== 1 || ready.rows[0]?.approval !== original.token)
