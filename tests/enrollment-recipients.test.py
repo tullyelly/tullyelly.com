@@ -56,6 +56,45 @@ class RecipientTests(unittest.TestCase):
         self.assertTrue(marker.exists())
         self.assertFalse(self.public.exists())
 
+    def test_delivery(self):
+        import hashlib
+        import subprocess
+        ns = {"__name__": "fixture"}
+        source = Path("deployment/experiences/prepare-recipients.py").read_text().split("if __name__ ==")[0]
+        exec(source + Path("deployment/experiences/receive-143.py").read_text(), ns)
+        ns.update(PRIVATE=self.private, DEST=self.root/"stage", directory=self.check_directory)
+        self.private.mkdir(mode=0o700)
+        manifest = json.loads(module["batch"](self.private, True))
+        payloads = {}
+        secrets = {}
+        for client in ns["PINS"]:
+            group, env = client.split("_runtime_")
+            target = group + "-" + env
+            secrets[client] = os.urandom(32).hex().encode()
+            data = ("143:" + ns["BRANCH"][env] + ":" + client + ":").encode() + secrets[client]
+            payloads[client] = subprocess.check_output([
+                "/usr/bin/gpg","--homedir",str(self.private/target),"--batch","--trust-model","always",
+                "--recipient",manifest[target]["fingerprint"],"--encrypt"],input=data)
+        ns["PINS"] = {k: hashlib.sha256(v).hexdigest() for k,v in payloads.items()}
+        lines = {env: ".".join(payloads[k].hex() for k in sorted(payloads) if k.endswith(env))
+                 for env in ("dev","prod")}
+        for line in (lines["dev"], ".".join(reversed(lines["prod"].split("."))),lines["prod"][:-2]):
+            with self.assertRaises(ValueError):
+                ns["packets"]("prod",line)
+        received = {k:ns["unseal"](k,v) for env,line in lines.items()
+                    for k,v in ns["packets"](env,line).items()}
+        self.assertTrue(received == secrets)
+        # Fixture files belong to the test user. Production requires root.
+        with patch.object(Path, "lstat", autospec=True, side_effect=lambda p: os.stat_result(
+                (*os.lstat(p)[:4],0,0,*os.lstat(p)[6:]))):
+            ns["stage"](received)
+            ns["stage"](received)
+            path = ns["DEST"] / "collections_runtime_dev"
+            path.write_bytes(b"0"*64)
+            with self.assertRaises(ValueError):
+                ns["stage"](received)
+            self.assertTrue(path.read_bytes() == b"0"*64)
+
     def test_temporary_roundtrip(self):
         # Exercise GPG itself with random throwaway bytes and no real credential.
         with patch("builtins.print"):
