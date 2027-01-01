@@ -121,4 +121,4 @@ Before adding a collection in 04 through 06, record these results per environmen
 
 ### WU-1662 development recovery
 
-The [one-time Experiences recovery](../experience-rehearsal.md#one-time-development-recovery) is owner-only and restricted to the disabled post-136 development enrollment. Keep this separate from onboarding, renewal, rotation and operation activation. Neither a denied login nor a copied ledger authorizes recovery. Do not reuse the exchange for another role or deployment.
+The [one-time Experiences recovery](../experience-rehearsal.md#one-time-development-recovery) is owner-only and restricted to the disabled post-136 development enrollment. Only James may replace this group credential through the single encrypted handoff. Keep onboarding, renewal and operation activation separate. Neither a denied login nor a copied ledger authorizes recovery. Do not reuse the exchange for another role or deployment.

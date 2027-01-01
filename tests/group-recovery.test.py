@@ -3,13 +3,14 @@ from pathlib import Path
 import runpy
 import subprocess
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
+import tempfile
 
 helper = runpy.run_path("deployment/experiences/rebind-development.py")
 recover = helper["recover"]
 node = str(helper["ROOT"] / "node")
 baseline = Path("db/operations/136_assertions.sql").read_bytes()
-inputs = (baseline, "a"*32, "c"*2048, "d"*512)
+inputs = (baseline, "a"*32, "c"*2048)
 
 
 class Recovery(unittest.TestCase):
@@ -48,33 +49,45 @@ class Recovery(unittest.TestCase):
         probe.assert_called_once()
 
     def test_single_session_no_privilege_or_deadline_changes(self):
-        first, second = helper["statements"](*inputs)
-        self.assertNotIn("ALTER ROLE", first)
-        self.assertNotIn("COMMIT;", first)
-        self.assertNotIn("LOCK TABLE", first)
-        self.assertIn("auth.pgp_pub_encrypt", first)
-        self.assertIn("convert_from(auth.pgp_sym_decrypt_bytea(", second)
-        for sql in first, second:
-            self.assertIn("IS DISTINCT FROM 'br-crimson-fog-ae22ws22'", sql)
-            self.assertIn("136_experiences_dev_login.sql", sql)
-            self.assertIn("WU-1662:dev:136:recovery", sql)
-            self.assertIn("Drain Experiences sessions", sql)
-            self.assertNotIn("INSERT INTO dojo.schema_migration", sql)
-            self.assertNotIn("UPDATE experiences_private", sql)
-            self.assertNotIn("VALID UNTIL", sql)
-        self.assertEqual(second.count("ALTER ROLE"), 1)
-        self.assertIn("ALTER ROLE experiences_runtime_dev PASSWORD %L", second)
-        self.assertTrue(second.endswith("COMMIT;\n"))
-        self.assertIn("interval '8 minutes'", second)
-        self.assertIn("a"*32, second)
-        self.assertLess(second.index("LOCK TABLE"), second.index("ALTER ROLE"))
+        sql = helper["statement"](*inputs)
+        for check in ("IS DISTINCT FROM 'br-crimson-fog-ae22ws22'", "136_experiences_dev_login.sql",
+                      "WU-1662:dev:136:recovery", "Drain Experiences sessions", "auth.gen_random_bytes(32)",
+                      "auth.pgp_pub_encrypt", "log_statement", "SET LOCAL search_path", "recovery_envelope"):
+            self.assertIn(check, sql)
+        for forbidden in ("SCRAM-SHA-256", "pgp_sym_decrypt", "UPDATE experiences_private",
+                          "INSERT INTO dojo.schema_migration", "VALID UNTIL", "SELECT generated"):
+            self.assertNotIn(forbidden, sql)
+        self.assertEqual(sql.count("ALTER ROLE"), 1)
+        self.assertIn("ALTER ROLE experiences_runtime_dev PASSWORD %L", sql)
+        self.assertTrue(sql.endswith("COMMIT;\n"))
+        self.assertLess(sql.index("LOCK TABLE"),sql.index("ALTER ROLE"))
+        self.assertLess(sql.index("auth.pgp_pub_encrypt"),sql.index("ALTER ROLE"))
+        self.assertLess(sql.index("ALTER ROLE"),sql.index("INSERT INTO dojo.audit_log"))
+
+    def test_install_only_after_proof_and_stable_policy(self):
+        install = helper["install_verified"]
+        with tempfile.TemporaryDirectory() as directory, patch("os.fchown"), patch.dict(install.__globals__,protected=Mock()):
+            directory = Path(directory)
+            target = directory / "secret.json"
+            target.write_bytes(b"original")
+            for failure in range(3):
+                step = Mock(side_effect=[None]*failure+[RuntimeError()])
+                with self.assertRaises(RuntimeError):
+                    install(directory, 900, b"fixture", step, step)
+                self.assertEqual(list(directory.iterdir()), [target])
+                self.assertEqual(target.read_bytes(), b"original")
+            prove = Mock()
+            install(directory, 900, b"fixture", prove, Mock())
+            prove.assert_called_once_with(b"fixture")
+            self.assertEqual(target.read_bytes(),b"fixture")
+            self.assertEqual(target.stat().st_mode & 0o777,0o640)
 
     def test_reject_changed_input(self):
-        for i in range(4):
+        for i in range(3):
             invalid = list(inputs)
             invalid[i] += b" " if i == 0 else "'"
             with self.assertRaises(RuntimeError):
-                helper["statements"](*invalid)
+                helper["statement"](*invalid)
 
 
 if __name__ == "__main__":

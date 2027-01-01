@@ -1,5 +1,7 @@
 """James only. One development recovery after 136. Never emit connection data."""
 import datetime as dt
+import tempfile
+import resource
 import getpass
 import re
 from contextlib import contextmanager
@@ -18,7 +20,7 @@ SERVICE = "tullyelly-experiences-dev"
 PRIVATE = Path("/etc") / SERVICE
 ROOT = Path("/opt/tullyelly-automation/experiences-dev")
 PIN = "75684ac23bd0fbdcfa6913526f1b7af97bbf7d8b0f9d65f9108664f1fdd74f77"
-PROOF = "61de012e5bcfb913e0d63c5d46d8d0aa7ecc449d53877c0a5e41b17198c02b15"
+PROOF = "6061643a37332325cc6ad6da7abb2d705e81c7795220811b73f64cb035652d5f"
 
 
 def require(ok):
@@ -53,14 +55,15 @@ def verify_once(unchanged, service_run, proof):
 
 
 # Only ciphertext and a one-time public key cross the owner interface.
-WORKER = "0cc12837575ecd8abbec097e8ecd86f44ac99c002e1cb3f87a2c33a8fb09ab74"
+WORKER = "3fce6cfaaa86a5672d616044f7e36d1a3409417048c80926bfe9ad2472f6f3be"
 BASE = "d729fc0efb6b68caf46ebf9d44ea05fd66f2c300ca38a50fa4b735f77b89f92d"
 GUARD = """DO $recovery$
 BEGIN
  IF current_database()<>'tullyelly_db' OR current_user<>'tullyelly_admin' OR session_user<>current_user
  OR current_setting('neon.branch_id',true) IS DISTINCT FROM 'br-crimson-fog-ae22ws22'
  OR current_setting('transaction_isolation')<>'read committed'
- OR NOT has_function_privilege(current_user,'auth.pgp_sym_decrypt_bytea(bytea,text)','EXECUTE')
+ OR NOT has_function_privilege(current_user,'auth.pgp_pub_encrypt(text,bytea,text)','EXECUTE')
+ OR current_setting('log_statement')<>'none'
  OR NOT EXISTS(SELECT FROM dojo.schema_migration WHERE filename='136_experiences_dev_login.sql'
   AND checksum='05e01c37f9daea1c59256c09acf4e8fc213e53f610a2ef1d69986cc3b2281b81'
   AND status='applied' AND checksum_algorithm='sha256' AND applied_at IS NOT NULL AND error_message IS NULL)
@@ -73,64 +76,60 @@ END $recovery$;
 """
 
 
-def statements(baseline, tag, public, sealed=None):
+def statement(baseline, tag, public):
     require(hashlib.sha256(baseline).hexdigest() == BASE)
     require(re.fullmatch("[0-9a-f]{32}", tag))
     require(re.fullmatch("[0-9a-f]{1024,8192}", public))
     checks = baseline.decode()
-    # No migration or control locks while waiting on the human round trip.
-    initial = "".join(line for line in checks.splitlines(True)
-                      if not line.startswith(("SELECT pg_advisory_xact_lock", "LOCK TABLE", "SET LOCAL transaction_timeout")))
-    start = """-- James only. In one fresh development admin console. Keep this transaction open.
+    deadline = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=7)).isoformat()
+    return """-- James only. One fresh development admin console. Discard the result on any error.
 BEGIN ISOLATION LEVEL READ COMMITTED;
-SET LOCAL search_path=pg_catalog,pg_temp;
-SET LOCAL idle_in_transaction_session_timeout='8min';
-SET LOCAL transaction_timeout='10min';
-""" + GUARD + initial + f"""DO $issue$
+""" + checks + GUARD + f"""DO $replace$
+DECLARE generated text;
 BEGIN
- PERFORM set_config('wu1662.session_key',encode(auth.gen_random_bytes(32),'hex'),true);
- PERFORM set_config('wu1662.session_tag','{tag}',true);
-END $issue$;
-SELECT encode(auth.pgp_pub_encrypt('{tag}:'||current_setting('wu1662.session_key'),
- decode('{public}','hex'),'cipher-algo=aes256,compress-algo=0'),'hex') AS recovery_challenge;
-"""
-    if sealed is None:
-        return start, None
-    require(re.fullmatch("[0-9a-f]{128,4096}", sealed))
-    same = f"""DO $same$
-BEGIN
- IF current_setting('wu1662.session_tag',true) IS DISTINCT FROM '{tag}'
- OR coalesce(current_setting('wu1662.session_key',true),'') !~ '^[0-9a-f]{{64}}$'
- OR clock_timestamp()-transaction_timestamp() NOT BETWEEN interval '0' AND interval '8 minutes'
- THEN RAISE EXCEPTION 'Stop. Wrong or expired session'; END IF;
-END $same$;
-"""
-    # Skip the migration's shorter transaction timeout in the already open session.
-    finish = """-- Same development console, still in the transaction opened by 01.
-""" + same + checks.replace("SET LOCAL transaction_timeout='60s';", "") + GUARD + same + f"""DO $restore$
-DECLARE v text;
-BEGIN
+ IF clock_timestamp()>='{deadline}'::timestamptz THEN
+  RAISE EXCEPTION 'Owner session expired';
+ END IF;
  BEGIN
-  v:=convert_from(auth.pgp_sym_decrypt_bytea(decode('{sealed}','hex'),current_setting('wu1662.session_key')),'UTF8');
-  IF v IS NULL OR left(v,14)<>'SCRAM-SHA-256$' OR length(v)>512 THEN
-   RAISE EXCEPTION 'Unexpected verifier format';
-  END IF;
-  EXECUTE format('ALTER ROLE experiences_runtime_dev PASSWORD %L',v);
+  generated:=encode(auth.gen_random_bytes(32),'hex');
+  PERFORM set_config('wu1662.envelope',encode(auth.pgp_pub_encrypt('{tag}:'||generated,
+   decode('{public}','hex'),'cipher-algo=aes256,compress-algo=0'),'hex'),true);
+  EXECUTE format('ALTER ROLE experiences_runtime_dev PASSWORD %L',generated);
  EXCEPTION WHEN OTHERS THEN
-  RAISE EXCEPTION 'Credential recovery failed. Roll back and reconcile.';
+  RAISE EXCEPTION 'Credential replacement failed. Roll back and reconcile.';
  END;
  INSERT INTO dojo.audit_log(actor_user_id,action,feature_key,request_id,effect,meta)
- VALUES ('3139edc3-2957-4804-aabc-814070eab5d2','experiences.credential.recovery.v1',
- 'experiences.credential.recovery.v1','WU-1662:dev:136:recovery','success',
- jsonb_build_object('enabled',false,'baseline',136));
-END $restore$;
-""" + initial + """COMMIT;
+ VALUES ('3139edc3-2957-4804-aabc-814070eab5d2','experiences.credential.replacement.v1',
+ 'experiences.credential.replacement.v1','WU-1662:dev:136:recovery','success',
+ jsonb_build_object('enabled',false,'baseline',136,'host','pending'));
+END $replace$;
+""" + checks + """SELECT current_setting('wu1662.envelope') AS recovery_envelope;
+COMMIT;
 """
-    return start, finish
+
+
+def install_verified(directory, gid, data, prove, unchanged):
+    require(0 < len(data) <= 2048)
+    prove(data)
+    unchanged()
+    with tempfile.NamedTemporaryFile(dir=directory, delete=False) as f:
+        tmp = Path(f.name)
+        try:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+            os.fchown(f.fileno(), 0, gid)
+            os.fchmod(f.fileno(), 0o640)
+            protected(tmp, 0o640, gid)
+            require(tmp.read_bytes() == data)
+            unchanged()
+            os.replace(tmp, directory / "secret.json")
+        finally:
+            tmp.unlink(missing_ok=True)
 
 
 @contextmanager
-def session_directory(group, directory=Path("/tmp/wu1662-recovery")):
+def session_directory(group, directory=Path("/tmp/wu1662-replacement")):
     # Exclusive mkdir rejects stale files, symlinks and a concurrent session.
     directory.mkdir(mode=0o700)
     try:
@@ -138,7 +137,7 @@ def session_directory(group, directory=Path("/tmp/wu1662-recovery")):
         os.chmod(directory, 0o750)
         yield directory
     finally:
-        for name in ("01-authorize.sql", "02-restore.sql"):
+        for name in ("01-replace.sql",):
             (directory / name).unlink(missing_ok=True)
         directory.rmdir()
 
@@ -153,7 +152,7 @@ def publish(directory, name, sql, group):
     print("Run the entire file in your development admin console:", path, flush=True)
 
 
-def exchange(worker, baseline, service, unchanged):
+def exchange(worker, baseline, service, unchanged, install):
     require(worker.parent == ROOT.parent)
     protected(worker, 0o444)
     require(hashlib.sha256(worker.read_bytes()).hexdigest() == WORKER)
@@ -161,26 +160,25 @@ def exchange(worker, baseline, service, unchanged):
     group = pwd.getpwnam("giannis").pw_gid
     tag = os.urandom(16).hex()
     with session_directory(group) as directory:
-        with subprocess.Popen(["/usr/bin/python3", "-I", "-B", str(worker)],
-                              user=service.pw_uid, group=service.pw_gid, extra_groups=[], cwd="/",
-                              env={"PATH":"/usr/bin:/bin", "LANG":"C.UTF-8"},
-                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as child:
+        r, w = os.pipe()
+        with os.fdopen(r, "rb") as receiver, os.fdopen(w, "wb") as sender, subprocess.Popen(
+                ["/usr/bin/python3", "-I", "-B", str(worker), str(w)], pass_fds=(w,),
+                user=service.pw_uid, group=service.pw_gid, extra_groups=[], cwd="/",
+                env={"PATH":"/usr/bin:/bin", "LANG":"C.UTF-8"},
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as child:
+            sender.close()
             public = child.stdout.readline(8194).decode().strip()
             unchanged()
-            start, _ = statements(baseline, tag, public)
-            publish(directory, "01-authorize.sql", start, group)
-            print("Within eight minutes paste only the recovery_challenge cell from your own development console. Leave that transaction open.")
+            publish(directory, "01-replace.sql", statement(baseline, tag, public), group)
+            print("Within seven minutes run the whole file. Only after successful COMMIT copy recovery_envelope.")
             warnings.simplefilter("error", getpass.GetPassWarning)
-            value = getpass.getpass("Encrypted challenge (hidden): ").strip()
+            value = getpass.getpass("Encrypted envelope (hidden): ").strip()
             require(re.fullmatch("[0-9a-f]{512,4096}", value))
             unchanged()
             result, _ = child.communicate((tag + " " + value + "\n").encode(), timeout=60)
-            require(child.returncode == 0)
-            _, finish = statements(baseline, tag, public, result.decode().strip())
+            require(child.returncode == 0 and not result)
             unchanged()
-            publish(directory, "02-restore.sql", finish, group)
-            require(input("After COMMIT in that same console, type done: ").strip() == "done")
-            unchanged()
+            install(receiver.read(2049))
 
 
 def recover(verify, authorize):
@@ -195,6 +193,7 @@ def recover(verify, authorize):
 
 def main():
     require(os.geteuid() == 0 and sys.flags.isolated and sys.stdin.isatty() and len(sys.argv) == 4)
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     uid = pwd.getpwnam("giannis").pw_uid
     require(os.environ.get("SUDO_UID") == str(uid))
     service = pwd.getpwnam(SERVICE)
@@ -229,15 +228,23 @@ def main():
         require(protected(secret, 0o640, gid) == inode and original == policy.read_bytes())
         disabled(original, uid)
 
-    def service_run(command):
+    def service_run(command, data=b""):
         subprocess.run(command, user=service.pw_uid, group=gid, extra_groups=[], cwd="/",
-                       env={"PATH":"/usr/bin:/bin","LANG":"C.UTF-8"}, stdin=subprocess.DEVNULL, check=True, timeout=90)
+                       env={"PATH":"/usr/bin:/bin","LANG":"C.UTF-8"}, input=data, check=True, timeout=90)
+
+    def install(data):
+        nonlocal inode
+        command = [str(ROOT / "node"), "--no-addons", "--disable-proto=throw", str(proof), "--replacement"]
+        install_verified(PRIVATE, gid, data, lambda payload: service_run(command, payload), unchanged)
+        os.fsync(lock)
+        inode = protected(secret, 0o640, gid)
+        print("Verified candidate installed. Checking stored login.")
 
     checks = Path(sys.argv[3])
     require(checks.parent == Path("/root"))
     protected(checks, 0o400)
     recover(lambda: verify_once(unchanged, service_run, proof),
-            lambda: exchange(Path(sys.argv[2]), checks.read_bytes(), service, unchanged))
+            lambda: exchange(Path(sys.argv[2]), checks.read_bytes(), service, unchanged, install))
     print("Existing group authentication verified. Host and operations remain disabled.")
 
 

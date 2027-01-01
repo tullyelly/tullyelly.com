@@ -47,11 +47,11 @@ class RecoveryStaging(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch("os.chown"):
             path = Path(tmp) / "session"
             with self.assertRaises(TimeoutError), session(1000, path):
-                for name in ("01-authorize.sql", "02-restore.sql"):
+                for name in ("01-replace.sql",):
                     (path / name).write_text("fixture")
                 with self.assertRaises(FileExistsError), session(1000, path):
                     self.fail()
-                self.assertEqual(len(list(path.iterdir())), 2)
+                self.assertEqual(len(list(path.iterdir())), 1)
                 raise TimeoutError()
             self.assertFalse(path.exists())
             path.symlink_to(tmp)

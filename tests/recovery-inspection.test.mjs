@@ -63,16 +63,21 @@ test("changed canonical or assertions cannot generate a report", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
-test("retired rebind prompts and replacement paths stay absent", () => {
+test("only the sealed envelope is prompted for and the credential travels by pipe", () => {
   const read = (file) => readFileSync(file, "utf8");
   const helper = read("deployment/experiences/rebind-development.py");
-  assert.doesNotMatch(helper, /secret.read|os.replace|password=|--candidate/i);
+  assert.doesNotMatch(
+    helper,
+    /secret.read|password=|--candidate|SCRAM-SHA-256/i,
+  );
   assert.deepEqual(helper.match(/getpass\.getpass\(.+\)/g), [
-    'getpass.getpass("Encrypted challenge (hidden): ").strip()',
+    'getpass.getpass("Encrypted envelope (hidden): ").strip()',
   ]);
-  assert.match(helper, /stdin=subprocess.DEVNULL/);
+  assert.match(helper, /input=data/);
   const proof = read("scripts/automation/verify-disabled-development.ts");
-  assert.doesNotMatch(proof, /--candidate|readFileSync\(0\)|ALTER ROLE/);
+  assert.doesNotMatch(proof, /--candidate|ALTER ROLE/);
+  assert.match(proof, /--replacement/);
+  assert.match(proof, /readFileSync\(0\)/);
   assert.match(proof, /requireGroupTls/);
   assert.match(proof, /error.code === "28P01"/);
 });
