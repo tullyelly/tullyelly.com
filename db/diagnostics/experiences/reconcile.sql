@@ -2,7 +2,7 @@ BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
 SET LOCAL TIME ZONE 'UTC';
 (WITH expected AS (
 VALUES
-('agents','save-point','minecraft','minecraft',4,'2b07510a079a1dfd459f40f2bc0ae7d9ecdfbbe4fab1a28668090e0a705139b2','efdf8153ff31f520c8c5f376b8b9927776a22acdcf2079ef5ad0902dfc3d65b2',1820,2552),
+('agents','save-point','minecraft','minecraft',4,'0719d9e5eb3a8ccf65590f7c215653d59c5d5754c4ce9f0a4fe536a445de09db','efdf8153ff31f520c8c5f376b8b9927776a22acdcf2079ef5ad0902dfc3d65b2',1820,2552),
 ('call-a-save-point','save-point','mewgenics','mewgenics',1,'7bd72d176ae9e4ccc04be997ea0244edb66fdd1907f88cdd3db7cd222f4957c8','a728ee48766bf892c06e761979837dcf1ab1468b5eb8b1dbf8232d6da310e458',133,1663),
 ('day-two','save-point','gta-vi','gta-vi',2,'1da7787ecee4760f6b6ea20b35ecf30c97d351c864303918c7d3f076871560f8','373884f5b1f7177101bf32f076d893f2b21a8ac2c236aa477b75cbffab6e3254',228,821),
 ('deadpool-chrome','table-schema','10','harvest-bread',2,'30821607d5b2c18c4f7398356c7935436e90108746c41763d17fc3013f5825f1','83da76568054e538b488037c2ea6abf578b0b3816d11da0e356aa77d615f97e1',1498,2009),

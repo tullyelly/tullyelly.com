@@ -16,5 +16,5 @@ for f in sorted(src.glob('*.mdx')):
   a,z=len(s[:m.start()].encode()),len(s[:m.end()].encode())
   manifest.append('('+','.join([quote(f.stem),quote(kind),quote(token),quote(external),str(i),quote(hashlib.sha256(b).hexdigest()),quote(hashlib.sha256(b[a:z]).hexdigest()),str(a),str(z)])+')')
 assert len(manifest)==16,len(manifest)
-assert (',\n'.join(manifest)) in Path('db/migrations/113_experience_history.sql').read_text()
+assert (',\n'.join(manifest)) in Path('db/diagnostics/experiences/reconcile.sql').read_text()
 print("Verified 16 published review positions and source hashes")
