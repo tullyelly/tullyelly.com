@@ -24,7 +24,7 @@ test("recovery report is one pinned read-only projection with no login probe or 
   const sql = inspection();
   assert.equal(sql, run(process.cwd()).trim());
   assert.match(sql, /^WITH checks AS/);
-  assert.equal(sql.match(/ IS NOT FALSE/g)?.length, 31);
+  assert.equal(sql.match(/ IS NOT FALSE/g)?.length, 32);
   assert.doesNotMatch(
     sql.replace(/--.*$/gm, "").replace(/'([^']|'')*'/g, ""),
     /;|\b(?:UPDATE|DELETE|INSERT|ALTER|CREATE|REVOKE|GRANT|CALL|COPY|DO|LOCK|SET|pg_advisory_xact_lock|pg_stat_clear_snapshot)\b/i,
@@ -36,6 +36,9 @@ test("recovery report is one pinned read-only projection with no login probe or 
     "pg_auth_members",
     "136_experiences_dev_login.sql",
     "experiences.credential.rebind.v1",
+    "experiences.credential.replacement.v1",
+    "count(*)>1",
+    "replacement recorded, do not replay",
     "excluded: no recovery",
     "stop: reconcile state",
   ])
@@ -80,4 +83,42 @@ test("only the sealed envelope is prompted for and the credential travels by pip
   assert.match(proof, /readFileSync\(0\)/);
   assert.match(proof, /requireGroupTls/);
   assert.match(proof, /error.code === "28P01"/);
+});
+
+test("group stop commits closed before separately clearing its single approval", () => {
+  const approval = "73c92de2-d971-4938-8da8-4766e59868b7";
+  for (const [id, file] of [
+    [137, "group_stop_rehearsal"],
+    [138, "clear_stop_approval"],
+  ]) {
+    const sql = readFileSync(`db/migrations/${id}_${file}.sql`, "utf8");
+    const assertions = readFileSync(
+      `db/operations/${id}_assertions.sql`,
+      "utf8",
+    );
+    const stage = sql.split("DO $stage$ BEGIN")[1].split("END $stage$;")[0];
+    assert.match(
+      stage,
+      /IF current_setting\('neon.branch_id'\)='br-crimson-fog-ae22ws22' THEN/,
+    );
+    assert.ok(stage.includes(approval));
+    assert.equal(sql.match(/COMMIT;/g)?.length, 1);
+    assert.ok(
+      sql.endsWith(
+        assertions.slice(assertions.indexOf("DO $profile$")) + "COMMIT;\n",
+      ),
+    );
+    assert.match(assertions, /e.singleton AND NOT e.enabled/);
+    assert.ok(assertions.includes("WU-1662:dev:136:recovery"));
+    assert.equal(assertions.includes(approval), id === 137);
+    if (id === 137) {
+      assert.match(
+        stage,
+        /operation SET enabled=true[\s\S]*enrollment SET enabled=true[\s\S]*enrollment SET enabled=false/,
+      );
+    } else {
+      assert.doesNotMatch(stage, /SET enabled=true/);
+      assert.match(stage, /SET enabled=false,approval=NULL,approved_at=NULL/);
+    }
+  }
 });

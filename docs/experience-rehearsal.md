@@ -338,3 +338,19 @@ The [coordinator](../deployment/experiences/rebind-development.py) checks the 13
 The protected pipe supplies the candidate for a fresh TLS check of the branch, catalog and expected LCS and USPS readiness and direct save denials with rollback. The coordinator rechecks host state before atomic installation and repeats the stored proof. Failure after database commit can leave the host out of sync. Keep both gates closed and reconcile independently.
 
 Run `bash deployment/experiences/rebind-development.sh --check` for offline pin checks after building the diagnostic as above. Offline fixtures cover failed authentication and host drift. Live replacement and denial proofs require James.
+
+### January 1 UTC | Recovery verified and group stop prepared
+
+James confirmed success with 2deee98f, including the stored login proof. The independent SELECT now checks the replacement receipt separately from the rebind event. All 32 checks passed on both branches. Development has one matching replacement, the unchanged March 31 deadline and zero sessions. Production has no replacement, no login eligibility and zero sessions. Both operations and both groups were disabled. Do not repeat recovery.
+
+At 03:05 UTC neither branch needed renewal. Production Bricks and CardAttack database controls were enabled and their public artifacts matched. Their copied development controls were excluded. No private authentication was attempted by Cipher.
+
+### Group stop rehearsal after recovery
+
+Only James runs these files. Before preparation both branches ended at 136 with slots 137 through 139 unused. Leave the host disabled. A reset or mismatched state requires reconciliation. Never replay a successful transaction to repair its ledger.
+
+1. Run [137](../db/migrations/137_group_stop_rehearsal.sql) in development and only after commit run [its ledger](../db/operations/137_record_applied.sql). Development stages a fresh LCS approval and checks the enabled group inside the transaction. It switches off only the group before commit. Other sessions never see an enabled group. USPS stays off. No login, grant, deadline, pilot data or host changes.
+2. After independent verification of the committed group stop and retained LCS approval, James runs `bash deployment/experiences/verify-development.sh` from the review checkout. Require fresh TLS, both readiness and direct save denials and rollback. Cipher checks zero sessions and unchanged receipts, audit and approval. The retained approval distinguishes group denial from individual revocation. This cannot demonstrate draining a live in-flight save.
+3. Only after that evidence, [138](../db/migrations/138_clear_stop_approval.sql) and [its ledger](../db/operations/138_record_applied.sql) clear the exact rehearsal approval while the group stays closed. Never reopen the group with a stale approval. After verified development results and separate approval, production follows the same file order. Production verifies controls and records history only. No production host step.
+
+Both pairs include the prior history and recovery evidence, pinned permissions, clock, branch, owner, session and operation checks. SQL and PL/pgSQL parsing and offline ledger checks passed. No live execution or application release approval is claimed.

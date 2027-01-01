@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/138_clear_stop_approval.sql",
+  "canonicalSha256": "09801776956c29781f1f9e5324da9fa429684dfacaa3ac04422b33a5303d41f2",
+  "assertionsPath": "db/operations/138_assertions.sql",
+  "assertionsSha256": "38312cfb8c242c0d487097bcb236c73d7e1449f963778156d4147b47b508ce24",
+  "ledgerPath": "db/operations/138_record_applied.sql",
+  "ledgerSha256": "2e8a70028ae4e2bf777b84987e5be736267c42d9b41b6228dc26fab63ea0915d",
+  "mode": "record-after-success"
+}

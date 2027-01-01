@@ -29,9 +29,18 @@ export function inspection() {
   conditions.push(
     `NOT EXISTS(SELECT FROM dojo.schema_migration WHERE filename='${canonical}' AND checksum='${checksum}' AND checksum_algorithm='sha256' AND status='applied' AND applied_at IS NOT NULL AND error_message IS NULL)`,
   );
+  // A committed replacement is never permission to retry or evidence of host installation.
+  conditions.push(
+    `EXISTS(SELECT FROM dojo.audit_log WHERE request_id='WU-1662:dev:136:recovery'
+      HAVING count(*)>1 OR (count(*)=1 AND (current_setting('neon.branch_id',true) IS DISTINCT FROM 'br-crimson-fog-ae22ws22'
+      OR count(*) FILTER (WHERE actor_user_id='3139edc3-2957-4804-aabc-814070eab5d2'
+        AND action='experiences.credential.replacement.v1' AND feature_key=action AND effect='success'
+        AND meta=jsonb_build_object('enabled',false,'baseline',136,'host','pending'))<>1)))`,
+  );
   return `WITH checks AS (SELECT current_setting('neon.branch_id',true) branch, ARRAY[${conditions.map((s) => "(" + s + ") IS NOT FALSE").join(",\n")}] failed)
  SELECT branch,array_positions(failed,true) AS failures,
  CASE WHEN true=ANY(failed) THEN 'stop: reconcile state'
+ WHEN EXISTS(SELECT FROM dojo.audit_log WHERE request_id='WU-1662:dev:136:recovery') THEN 'disabled: replacement recorded, do not replay, verify host evidence separately'
  WHEN branch='br-crimson-fog-ae22ws22' THEN 'disabled: owner authentication proof pending'
  ELSE 'excluded: no recovery' END AS disposition
  FROM checks`;
