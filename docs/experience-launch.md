@@ -35,3 +35,12 @@ Cipher verifies development read-only. Production requires subsequent James appr
 - Review named operations and effective privileges together per environment. Keep individual revocation and default denial. Install only reviewed, pinned artifacts. Activate only after explicit owner approval.
 - Before each reader switch reconcile source keys, facts, aliases, time order, publication and visibility. Require one authoritative writer. Do not silently return to legacy data after a new write.
 - Require real authorized production readback and safe replay for each operation. Never synthesize production activity. Keep destructive retirement under WU-1639 after acceptance.
+
+## Grouped writer implementation
+
+[Launch adapter](../scripts/automation/launch-groups.ts) validates the nine existing collection envelopes and dispatches only to fixed group APIs. The host must bind the protected decision, group, target and catalog inspection independently of request input. One decision can approve multiple operations with distinct revocable IDs. Omitted operations remain denied. The adapter is disconnected from the installed host pending review, enrollment and activation.
+
+- Run `node scripts/experience-launch-inspection.mjs` to emit read-only SQL. After 139 require the intended branch, matching predecessors, recorded migration, closed state, 27 comparisons and null drift. This checks data and ledger status only.
+- Run `node_modules/.bin/tsx scripts/automation/launch-inventory.ts` to emit a separate read-only catalog query. Each pair counts installed methods and methods matching the expected owner, definer mode, search path and input signature. Inspect grants, body hashes, effective access and branch guards separately before activation.
+- Before 139 both branches showed four matching methods each for LCS and postal. Meal, antique, play, listen, trade, sets and link each showed zero. Only the development Experiences role could log in. Collections lacked both runtime roles. Existing pilot guards restrict use to development.
+- Run `node_modules/.bin/tsx --test tests/launch-groups.test.ts` for offline routing, revocation, commit and readback coverage. Live behavior remains unproven.
