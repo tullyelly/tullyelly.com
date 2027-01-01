@@ -335,6 +335,9 @@ def inspect(after):
     else:
         tests += conditions(pre, 1)
         tests += [f'EXISTS(SELECT FROM dojo.xp_{k}_receipt)' for domains in groups.values() for k in domains]
+    # The connector differs from the DataGrip operator. Pin the same owner
+    # required by the migration's target guard, never the inspection login.
+    tests = [expr.replace("current_user::regrole", "'tullyelly_admin'::regrole") for expr in tests]
     checks = ',\n'.join(f"({i+1},({expr}))" for i,expr in enumerate(tests))
     return f"""WITH checks(idx,failed) AS (VALUES {checks})
 SELECT current_setting('neon.branch_id') branch,current_database() db,count(*) checks,

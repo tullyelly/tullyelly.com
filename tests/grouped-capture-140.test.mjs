@@ -37,6 +37,9 @@ test("the inspection emits one read-only query and checks every operator asserti
     );
     assert.ok(query.includes("139_experience_catchup.sql"));
     if (flag === "--after") {
+      assert.doesNotMatch(query, /current_user::regrole/);
+      assert.match(query, /relowner<>'tullyelly_admin'::regrole/);
+      assert.match(query, /nspowner<>'tullyelly_admin'::regrole/);
       assert.ok(query.includes(createHash("sha256").update(sql).digest("hex")));
       assert.match(query, /principal_id IS NULL/);
       assert.match(query, /has_function_privilege/);

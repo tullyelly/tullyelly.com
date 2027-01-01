@@ -70,6 +70,11 @@
   [
     "set_collector_snapshot",
     "routine",
+    "collections_api.sets_read_v1(uuid, jsonb)"
+  ],
+  [
+    "set_collector_snapshot",
+    "routine",
     "dojo.validate_set_collector_progress()"
   ],
   [
