@@ -3,7 +3,7 @@ BEGIN;
 SET LOCAL search_path=pg_catalog,pg_temp;
 SET LOCAL lock_timeout='2s';
 SET LOCAL statement_timeout='30s';
-SET LOCAL transaction_timeout='60s';
+SET LOCAL transaction_timeout='180s';
 SELECT pg_advisory_xact_lock(hashtextextended('cipher:schema-migrations',0));
 LOCK TABLE dojo.schema_migration IN SHARE ROW EXCLUSIVE MODE;
 DO $target$ BEGIN

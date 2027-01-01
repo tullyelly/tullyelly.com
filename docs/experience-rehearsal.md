@@ -354,3 +354,9 @@ Only James runs these files. Before preparation both branches ended at 136 with 
 3. Only after that evidence, [138](../db/migrations/138_clear_stop_approval.sql) and [its ledger](../db/operations/138_record_applied.sql) clear the exact rehearsal approval while the group stays closed. Never reopen the group with a stale approval. After verified development results and separate approval, production follows the same file order. Production verifies controls and records history only. No production host step.
 
 Both pairs include the prior history and recovery evidence, pinned permissions, clock, branch, owner, session and operation checks. SQL and PL/pgSQL parsing and offline ledger checks passed. No live execution or application release approval is claimed.
+
+### January 1 UTC | 137 denial verified, 138 retry
+
+James confirmed the development denial diagnostic. Independent readback found the exact 137 checksum and LCS approval, disabled group, USPS off and zero sessions, pilot receipts or group audits. Production 137 and development 138 each encountered transaction timeout 25P04 before commit. Production remained at 136 with no approvals. Development retained the rehearsal approval. Neither branch recorded 138.
+
+Discard stale copies of both 138 files. Only unapplied 138 changed. Both transactions now allow 180 seconds total while retaining the 2-second lock and 30-second statement limits in the assertions. Longer transactions may hold locks longer. Use the development pair in step 3 above, checking for successful commit before recording. Stop on failure. Keep production on hold. Preserve the exact 137 bytes for any separately approved production attempt.

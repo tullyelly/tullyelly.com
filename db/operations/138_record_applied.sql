@@ -1,5 +1,5 @@
 -- Generated offline. James runs this complete file ONLY after the canonical migration succeeds.
--- Canonical: db/migrations/138_clear_stop_approval.sql; SHA-256: 09801776956c29781f1f9e5324da9fa429684dfacaa3ac04422b33a5303d41f2
+-- Canonical: db/migrations/138_clear_stop_approval.sql; SHA-256: 6d512b4296bf96e2863f049c0c8057f829064b1b3f3c00afa02889401feadebb
 -- This file verifies effects and records history; it never replays the migration.
 BEGIN;
 SET LOCAL lock_timeout='5s';
@@ -12,7 +12,7 @@ BEGIN
     RAISE EXCEPTION '138: migration number occupied';
   END IF;
   IF EXISTS(SELECT 1 FROM dojo.schema_migration WHERE filename='138_clear_stop_approval.sql' AND
-    (checksum IS DISTINCT FROM '09801776956c29781f1f9e5324da9fa429684dfacaa3ac04422b33a5303d41f2' OR checksum_algorithm IS DISTINCT FROM 'sha256' OR
+    (checksum IS DISTINCT FROM '6d512b4296bf96e2863f049c0c8057f829064b1b3f3c00afa02889401feadebb' OR checksum_algorithm IS DISTINCT FROM 'sha256' OR
      status IS DISTINCT FROM 'applied' OR applied_at IS NULL OR error_message IS NOT NULL)) THEN
     RAISE EXCEPTION '138: conflicting or failed ledger history; stop for review';
   END IF;
@@ -22,7 +22,7 @@ $ledger_guard$;
 SET LOCAL search_path=pg_catalog,pg_temp;
 SET LOCAL lock_timeout='2s';
 SET LOCAL statement_timeout='30s';
-SET LOCAL transaction_timeout='60s';
+SET LOCAL transaction_timeout='180s';
 SELECT pg_advisory_xact_lock(hashtextextended('cipher:schema-migrations',0));
 LOCK TABLE dojo.schema_migration IN SHARE ROW EXCLUSIVE MODE;
 DO $target$ BEGIN
@@ -676,6 +676,6 @@ END $receipt$;
 
 INSERT INTO dojo.schema_migration
   (filename,checksum,checksum_algorithm,status,applied_at,attempted_at,execution_ms,error_message)
-SELECT '138_clear_stop_approval.sql','09801776956c29781f1f9e5324da9fa429684dfacaa3ac04422b33a5303d41f2','sha256','applied',now(),now(),NULL,NULL
+SELECT '138_clear_stop_approval.sql','6d512b4296bf96e2863f049c0c8057f829064b1b3f3c00afa02889401feadebb','sha256','applied',now(),now(),NULL,NULL
 WHERE NOT EXISTS(SELECT 1 FROM dojo.schema_migration WHERE filename='138_clear_stop_approval.sql');
 COMMIT;
