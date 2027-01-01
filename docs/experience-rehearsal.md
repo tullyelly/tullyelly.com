@@ -2,7 +2,7 @@
 
 **Hold live rehearsal and cutover.** December 30, 2026. WU-1661 exploratory work is in 2af4713a. James reported running 123 in both databases. The initial inspection preceded the disabled 124 handoff below. No enrollment, production test or deployment is authorized.
 
-Use the grouped pilot decision below for current owner steps. Earlier setup sections are historical evidence only.
+**Current handoff** follows the [development refresh procedure](#development-refresh-recovery). Earlier setup sections are historical evidence only.
 
 ## Read-only evidence
 
@@ -276,6 +276,26 @@ The development diagnostic bundle, installed Node executable, manifest and guard
 
 James reported successful development LCS denial and USPS replay through one login. Independent inspection after rollback found one receipt per workflow, two audits, unchanged Three Stars and Menasha facts, zero group sessions and no production pilot records. All 26 effect checks for 134 passed on both branches.
 
-James runs [135](../db/migrations/135_stop_experiences.sql) in DataGrip and only on success [the matching ledger](../db/operations/135_record_applied.sql), development first. Repeat after development validation and production approval. Stop on failure and reconcile before any retry. SQL and PL/pgSQL parsing, offline checksum checks and all 27 read-only precondition projections for the expected operator passed on both targets.
+The original 135 group stop at 119f9b9e failed before the update. Do not run that SQL, its ledger or the group denial diagnostic. Neither branch recorded 135. A development reset is not evidence that a group stop worked.
 
-Only the development enrollment switch turns off. Keep the USPS operation approval intact to test the group switch. Production remains disabled. After ledger verification James alone runs `bash deployment/experiences/verify-development.sh` with the updated manifest pin. Require both readiness calls and both direct saves to return the exact disabled error and the diagnostic to roll back. Stop on any other result. Recheck receipts, audits and sessions. The USPS approval could become effective again on group activation. Clear stale approvals before rotation or resumption.
+## Development refresh recovery
+
+James confirmed the intentional reset. Neon reported development reset at 2026-12-31 23:44:08 UTC from production at 23:43:49 UTC. Development kept its branch ID but inherited the production binding, disabled role and exact 134 ledger timestamp. The previous development login, bootstrap event, both receipts and both audits were absent. Both operation approvals were empty. The failed transaction cleared. Preserve unrelated testing and existing private host files.
+
+### Owner step for this reset
+
+Discard old DataGrip buffers, including the old ledger with the same filename. Open both files fresh. In development run [135 reconciliation](../db/migrations/135_reconcile_experiences.sql) in full. Only after success run [135 recording](../db/operations/135_record_applied.sql). Stop on error. After development validation and separate production approval the same pair only checks the production profile and records history there. The [manifest](../db/operations/135_record_applied.json) binds both files.
+
+Only on the exact disabled development copy, clear any inherited password on the local NOLOGIN role, rename it to the development name to preserve the reviewed schema and eight function grants by OID, and bind the singleton locally. No password input, deadline, login, group enablement or operation approvals. No private install, credential read, host change or test data write. A matching disabled local binding needs no role change. Never rename an active production role. The other groups and paused standalone LCS stay untouched.
+
+### Before each grouped writer handoff
+
+1. Cipher checks Neon branch ID, parent, last reset and ledger against this checkout. Run the SELECT emitted by `node --import tsx scripts/automation/writer-health.ts` read-only on both targets. Check binding, sessions, expiry, approvals and fixture counts. A copied ledger does not establish local provisioning. Copied Bricks and Relationships controls in development remain excluded. Pending groups have no local grants to recover.
+2. For a healthy local binding skip provisioning. For the exact disabled Experiences copy inspect the live role dependencies, prior history and missing evidence. Stop for any live login, approval, unexpected grant, unrelated role dependency, active group session, conflicting ledger, partial binding or unknown target. A refresh from a future active production profile requires separate review. Never convert copied operating authority into local authority.
+3. When a new pair is needed, verify the next slot on both targets and in Git. Cipher runs `node scripts/automation/prepare-experiences-refresh.mjs` offline once for the next free number, then `node scripts/automation/prepare-experiences-refresh.mjs --check NNN` with that number. The generator pins all predecessors from 130 and the reviewed catalog. Review drift and recheck the generated preconditions on both targets before handing off. Never run a recorded migration again or add history for an earlier unexecuted file.
+4. After an uncertain commit inspect the binding, role and ledger first. If the canonical change succeeded and only recording failed, reconcile and complete just the matching ledger. If both match, skip both. If another reset intervened discard stale instructions and start from live identity again.
+5. Verify zero group sessions, disabled local NOLOGIN, empty approvals, intact protected rights, unchanged production, matching checksum and no invented audits. Private enrollment and any later activation remain separate owner actions. Verify the installed manifest before deciding whether existing development material can safely be reused. Rehearse fresh development requests and independent replay before retesting a group stop with an approved sibling.
+
+### Preparation evidence
+
+Both live reports showed zero Experiences sessions. Development flagged the copied binding for both pilots. Production reported both disabled. All 29 precondition predicates passed in read-only projections using the expected DataGrip identity. SQL and PL/pgSQL parsing, offline ledger verification and simulated next-slot generation passed. Role alteration, live postconditions and recovery rehearsals remain unrun. No release clearance follows.

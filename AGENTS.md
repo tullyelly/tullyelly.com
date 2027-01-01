@@ -135,7 +135,7 @@ or successful readiness check never authorizes unsolicited/background writes.
 
 ## Grouped writer hold
 
-Use the [grouped pilot procedure](docs/experience-rehearsal.md) for “show writer health”, “prepare renewals due within 30 days” and “disable LCS”. Keep standalone LCS enrollment paused. LCS and USPS share one Experiences enrollment per environment with separate approvals. Both remain disabled and unsaved. Never request standalone credentials. Preserve installed Bricks and CardAttack access.
+Use the [grouped pilot procedure](docs/experience-rehearsal.md) for “show writer health”, “prepare renewals due within 30 days” and “disable LCS”. Keep standalone LCS enrollment paused. LCS and USPS share one Experiences enrollment per environment with separate approvals. Before each grouped writer handoff follow [development refresh recovery](docs/experience-rehearsal.md#development-refresh-recovery) on both branches. Stop on copied binding or drift. A reset invalidates prior development readiness. Never request standalone credentials. Preserve installed Bricks and CardAttack access.
 
 ## Mandatory database preparation handoff
 

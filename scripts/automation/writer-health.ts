@@ -73,15 +73,32 @@ const switches = process.argv.slice(2);
 if (switches.some((k) => !["--before", "--renewals"].includes(k)))
   throw Error("Unsupported switch");
 const before = switches.includes("--before");
+// Only health inspection may follow the stored binding. The runtime still
+// derives its required login from the actual branch and rejects copied state.
+const observedCatalog = experiencesCatalog
+  .replace(
+    /SELECT CASE current_setting\('neon.branch_id'\).*? END::regrole client/,
+    "SELECT (SELECT oid FROM pg_roles WHERE rolname=(SELECT login FROM experiences_private.enrollment WHERE singleton)) client",
+  )
+  .replace(
+    "rolcanlogin<>(rolname='experiences_runtime_dev')",
+    "rolcanlogin<>(SELECT issued_at IS NOT NULL FROM experiences_private.enrollment WHERE singleton)",
+  );
 const exp = before
   ? `SELECT 'Experiences',unnest(ARRAY['card.lcs.save.v1','experience.postal.save.v1']),NULL,NULL,false,NULL::timestamptz,
  to_regnamespace('experiences_private') IS NULL AND NOT EXISTS(SELECT FROM dojo.schema_migration WHERE filename LIKE '130%')`
   : `
  SELECT 'Experiences',p.op,e.branch_id,e.login::text,e.enabled AND a.enabled,e.expires_at,
- (SELECT verified FROM (${experiencesCatalog}) catalog)
+ (SELECT verified FROM (${observedCatalog}) catalog)
  AND EXISTS(SELECT FROM dojo.schema_migration WHERE filename='132_experiences_session_guard.sql' AND checksum='${checksum}' AND status='applied' AND error_message IS NULL)
  AND e.login=CASE WHEN e.branch_id='br-crimson-fog-ae22ws22' THEN 'experiences_runtime_dev' ELSE 'experiences_runtime_prod' END
- AND r.rolvaliduntil IS NOT DISTINCT FROM e.expires_at AND a.operation IS NOT NULL
+ AND r.oid IS NOT NULL AND r.rolvaliduntil IS NOT DISTINCT FROM e.expires_at AND a.operation IS NOT NULL
+ AND e.actor='3139edc3-2957-4804-aabc-814070eab5d2'
+ AND e.branch_id IN ('br-crimson-fog-ae22ws22','br-withered-snow-aea0yck6')
+ AND ((e.issued_at IS NULL AND e.expires_at IS NULL AND NOT r.rolcanlogin AND NOT e.enabled
+ AND NOT EXISTS(SELECT FROM experiences_private.operation WHERE enabled OR approval IS NOT NULL OR approved_at IS NOT NULL))
+ OR (e.branch_id='br-crimson-fog-ae22ws22' AND e.issued_at<=statement_timestamp() AND e.expires_at>statement_timestamp() AND r.rolcanlogin))
+ AND (SELECT count(*) FROM experiences_private.operation)=2
  FROM (VALUES ('card.lcs.save.v1'),('experience.postal.save.v1')) p(op)
  LEFT JOIN experiences_private.enrollment e ON e.singleton LEFT JOIN experiences_private.operation a ON a.operation=p.op LEFT JOIN pg_roles r ON r.rolname=e.login`;
 const pending = [
@@ -101,7 +118,8 @@ ${legacy("automation", "Legacy Bricks", "bricks.save.v1")}
  UNION ALL SELECT team,operation,NULL,NULL,false,NULL::timestamptz,true FROM (VALUES ${pending.map(([name, op]) => "('" + name + "','" + op + "')").join(",")}) backlog(team,operation)
 ), report AS (
  SELECT branch,db,checked,CASE branch WHEN 'br-crimson-fog-ae22ws22' THEN 'development' WHEN 'br-withered-snow-aea0yck6' THEN 'production' ELSE 'unknown' END environment,
- team,operation,expiry,
+ team,operation,bound,account,expiry,
+ (SELECT count(*) FROM pg_stat_activity WHERE usename=account OR (team='Experiences' AND account IS NOT NULL AND usename IN ('experiences_runtime_dev','experiences_runtime_prod'))) AS sessions,
  CASE WHEN branch='br-withered-snow-aea0yck6' AND team='Legacy Bricks' THEN '${bricks}'
  WHEN branch='br-withered-snow-aea0yck6' AND team='Relationships' THEN '${membership}'
  WHEN branch='br-crimson-fog-ae22ws22' AND operation IN ('card.lcs.save.v1','experience.postal.save.v1') THEN '${candidate}'
@@ -110,7 +128,11 @@ ${legacy("automation", "Legacy Bricks", "bricks.save.v1")}
  WHEN db<>'tullyelly_db' OR coalesce(branch,'') NOT IN ('br-crimson-fog-ae22ws22','br-withered-snow-aea0yck6') THEN 'stop: wrong target'
  WHEN count(*) OVER(PARTITION BY team,operation)<>1 OR valid IS DISTINCT FROM true THEN 'stop: reconcile catalog or ledger'
  WHEN account IS NULL THEN 'pending setup'
+ WHEN branch IS DISTINCT FROM bound AND (branch<>'br-crimson-fog-ae22ws22' OR bound IS DISTINCT FROM 'br-withered-snow-aea0yck6') THEN 'stop: unexpected binding'
+ WHEN branch IS DISTINCT FROM bound AND team='Experiences' AND EXISTS(SELECT FROM pg_stat_activity WHERE usename IN ('experiences_runtime_dev','experiences_runtime_prod')) THEN 'stop: drain sessions before reconciliation'
+ WHEN branch IS DISTINCT FROM bound AND team='Experiences' THEN 'stop: copied Experiences binding, reconcile disabled development before rehearsal'
  WHEN branch IS DISTINCT FROM bound THEN 'copied controls, excluded'
+ WHEN team='Experiences' AND expiry IS NULL AND branch='br-crimson-fog-ae22ws22' THEN 'disabled, private enrollment pending'
  WHEN NOT enabled THEN 'disabled'
  WHEN team='Legacy Bricks' AND '${bricks}' NOT LIKE 'public files match%' OR team='Relationships' AND '${membership}' NOT LIKE 'public files match%' THEN 'stop: verify installed artifacts'
  WHEN expiry IS NULL OR NOT isfinite(expiry) OR expiry<=checked THEN 'stop: expired or invalid'

@@ -1,85 +1,58 @@
--- WU-1662. Stop the development group only. Preserve operation approvals and production state.
+-- WU-1662. James only. Rebind a disabled copy in development. No production role changes.
 BEGIN;
 SET LOCAL search_path=pg_catalog,pg_temp;
 SET LOCAL lock_timeout='2s';
 SET LOCAL statement_timeout='30s';
 SET LOCAL transaction_timeout='60s';
 SELECT pg_advisory_xact_lock(hashtextextended('cipher:schema-migrations',0));
-DO $target$
-BEGIN
- IF current_database()<>'tullyelly_db' OR current_user<>'tullyelly_admin'
+LOCK TABLE dojo.schema_migration IN SHARE ROW EXCLUSIVE MODE;
+DO $target$ BEGIN
+ IF current_database()<>'tullyelly_db' OR current_user<>'tullyelly_admin' OR session_user<>current_user
  OR coalesce(current_setting('neon.branch_id',true),'') NOT IN ('br-crimson-fog-ae22ws22','br-withered-snow-aea0yck6')
- OR NOT EXISTS (SELECT FROM dojo.schema_migration WHERE filename='134_disable_lcs.sql'
-   AND checksum='09acb48b5498b7b7a9ee32852a5abd55f8ba1076a43f13b1ae9c095b142880b3' AND checksum_algorithm='sha256' AND status='applied' AND applied_at IS NOT NULL AND error_message IS NULL)
- OR EXISTS (SELECT FROM dojo.schema_migration WHERE filename LIKE '134#_%' ESCAPE '#' AND filename<>'134_disable_lcs.sql')
- THEN RAISE EXCEPTION 'Wrong target, owner or predecessor'; END IF;
+ THEN RAISE EXCEPTION 'Wrong target or operator'; END IF;
+ IF EXISTS(WITH expected(filename,checksum) AS (VALUES
+('130_experiences_group.sql','df9b49d77dfa81709526782ea8793c2e84854bf5dd393b6bb5ae933d6956a480'),
+('131_experiences_lcs_dev.sql','999ea2633ee8822b0557b5b26f8d26faa31a016e02621e866597aae547f1db1e'),
+('132_experiences_session_guard.sql','0abf6438e6c5650aa38c0de9c260c3ade8dcf316016435bb11090127c203224a'),
+('133_experiences_postal_dev.sql','79204aaf5ebfc2de5ff49060ffea04683de8af4bb8c8182a77509630c6be9efb'),
+('134_disable_lcs.sql','09acb48b5498b7b7a9ee32852a5abd55f8ba1076a43f13b1ae9c095b142880b3')
+ ), actual AS (SELECT * FROM dojo.schema_migration WHERE substring(filename from '^[0-9]+')::numeric>=130
+ AND filename<>'135_reconcile_experiences.sql')
+ SELECT FROM expected e FULL JOIN actual a USING(filename)
+ WHERE a.filename IS NULL OR e.filename IS NULL OR a.checksum IS DISTINCT FROM e.checksum
+ OR a.checksum_algorithm IS DISTINCT FROM 'sha256' OR a.status IS DISTINCT FROM 'applied'
+ OR a.applied_at IS NULL OR a.error_message IS NOT NULL)
+ THEN RAISE EXCEPTION 'Unexpected migration history'; END IF;
 END $target$;
-DO $unused$ BEGIN
- IF EXISTS(SELECT FROM dojo.schema_migration WHERE filename LIKE '135%') THEN RAISE EXCEPTION '135 already occupied'; END IF;
-END $unused$;
-DO $fresh$ BEGIN
- PERFORM pg_stat_clear_snapshot();
- IF EXISTS (SELECT FROM pg_stat_activity WHERE usesysid=(SELECT login::regrole FROM experiences_private.enrollment))
- THEN RAISE EXCEPTION '135 requires a drained group'; END IF;
-END $fresh$;
 LOCK TABLE experiences_private.enrollment, experiences_private.operation IN SHARE ROW EXCLUSIVE MODE;
-DO $scope$
+DO $unused$ BEGIN
+ IF EXISTS(SELECT FROM dojo.schema_migration WHERE filename LIKE '135%') THEN RAISE EXCEPTION 'Slot occupied'; END IF;
+END $unused$;
+DO $profile$
 BEGIN
+ PERFORM pg_stat_clear_snapshot();
  IF EXISTS(SELECT FROM pg_stat_activity WHERE usename IN ('experiences_runtime_dev','experiences_runtime_prod'))
- OR EXISTS(SELECT FROM experiences_private.operation WHERE operation NOT IN ('card.lcs.save.v1','experience.postal.save.v1'))
- OR (SELECT count(*) FROM experiences_private.operation)<>2
- OR NOT EXISTS(SELECT FROM experiences_private.operation WHERE operation='experience.postal.save.v1'
-   AND CASE WHEN current_setting('neon.branch_id')='br-crimson-fog-ae22ws22'
-   THEN enabled AND approval='35b801ee-58a9-4ff0-9097-2660dd25d342'::uuid
-   AND approved_at='2026-12-31 19:46:11.082523+00'::timestamptz AND approved_at BETWEEN (SELECT issued_at FROM experiences_private.enrollment) AND clock_timestamp()
-   ELSE NOT enabled AND approval IS NULL AND approved_at IS NULL END)
- OR EXISTS(SELECT FROM xp_lcs_private.control WHERE enabled OR enrolled_at IS NOT NULL OR expires_at IS NOT NULL)
- THEN RAISE EXCEPTION '135 incorrect session or operation state'; END IF;
-END $scope$;
-DO $pilot$
-DECLARE dev boolean:=current_setting('neon.branch_id')='br-crimson-fog-ae22ws22';
-BEGIN
- IF NOT EXISTS(SELECT FROM experiences_private.enrollment e JOIN pg_roles r ON r.rolname=e.login
- WHERE e.branch_id=current_setting('neon.branch_id') AND e.enabled=dev AND e.actor='3139edc3-2957-4804-aabc-814070eab5d2'
- AND ((dev AND e.login='experiences_runtime_dev' AND e.expires_at='2027-03-31 06:00:19.647403+00'::timestamptz AND e.expires_at=r.rolvaliduntil AND e.expires_at-e.issued_at=interval '2160 hours')
- OR (NOT dev AND e.login='experiences_runtime_prod' AND e.expires_at IS NULL AND r.rolvaliduntil IS NULL)))
- OR NOT EXISTS(SELECT FROM experiences_private.operation WHERE operation='card.lcs.save.v1'
- AND NOT enabled AND approval IS NULL AND approved_at IS NULL)
- OR (SELECT count(*) FROM experiences_private.audit)<>2*dev::int
- OR (SELECT count(*) FROM dojo.xp_lcs_receipt)<>dev::int
- OR (SELECT count(*) FROM dojo.xp_lcs_receipt r JOIN experiences_private.audit a USING(request_id)
- JOIN dojo.xp_event e ON e.id=a.event JOIN dojo.xp_visit v ON v.event=e.id
- JOIN dojo.xp_shop_report s ON s.event=e.id
- WHERE r.request_id='7c51af02-c41d-4a91-92ac-df7a94684ad8'
- AND a.operation='card.lcs.save.v1' AND a.approval='226fbc14-8314-47ab-8acb-8a55f07d1470'
- AND r.caller=a.caller AND a.caller='experiences_runtime_dev'
- AND r.response->>'id'=e.id::text AND r.response->>'fingerprint'=a.fingerprint
- AND v.subject='7126c17e-2783-40aa-ad15-1a1c3680b4e5' AND e.subject=v.subject
- AND e.withdrawn_at IS NULL AND e.occurred_on=v.day AND v.day='2026-12-31'
- AND e.stop=1 AND s.venue='hobby' AND s.reference_text='WU-1662 development fixture only'
- AND a.fingerprint='da3e8887ec992b9e853ecf58b73d36b4535f7e34739daf5820dd0848f246111f'
- AND encode(r.digest,'hex')='bf1cac6dda53adf80707fd0f4eea5b8ecd1bd6b9493f5bb0a0fe7b3744303023')<>dev::int
- OR (SELECT count(*) FROM dojo.xp_postal_receipt)<>dev::int
- OR (SELECT count(*) FROM dojo.xp_postal_receipt r JOIN experiences_private.audit a USING(request_id)
- JOIN dojo.xp_event e ON e.id=a.event JOIN dojo.xp_postal v ON v.event=e.id
- JOIN dojo.xp_office o ON o.subject=v.subject JOIN dojo.xp_subject s ON s.id=v.subject
- WHERE r.request_id='29a6ca96-901a-4af5-abf1-e333d580fc00'
- AND a.operation='experience.postal.save.v1' AND a.approval='35b801ee-58a9-4ff0-9097-2660dd25d342'
- AND r.caller=a.caller AND a.caller='experiences_runtime_dev'
- AND r.response->>'id'=e.id::text AND r.response->>'fingerprint'=a.fingerprint
- AND v.subject='cb22b18d-fe1f-48ca-b8db-d684dec8ab87' AND e.subject=v.subject
- AND e.withdrawn_at IS NULL AND e.occurred_on=v.day AND v.day='2026-12-31'
- AND e.stop=1 AND s.canonical='menasha' AND o.state='WI'
- AND NOT EXISTS(SELECT FROM dojo.xp_postal_trade WHERE visit=v.event)
- AND NOT EXISTS(SELECT FROM dojo.xp_opinion WHERE event=v.event)
- AND a.fingerprint='071275ad6b584ef6f0e2a19f3dded56522f91e5197b2fdb4393909432b333ec3'
- AND encode(r.digest,'hex')='dd1576bf9ad68190d2d8f6cb0efc25314a101a07927f73abc1b95bd03f9e0c53')<>dev::int
- OR EXISTS(SELECT FROM xp_lcs_private.control WHERE enabled OR expires_at IS NOT NULL)
- OR (SELECT count(*) FROM dojo.audit_log WHERE action='experiences.credential.bootstrap.v1' AND request_id='WU-1662:experiences:dev:130'
- AND effect='success' AND meta=jsonb_build_object('credential_phase','temporary-only','enabled',false))<>(CASE WHEN dev THEN 1 ELSE 0 END)
- THEN RAISE EXCEPTION '135 unexpected enrollment, audit or operation state'; END IF;
+ THEN RAISE EXCEPTION 'Drain Experiences sessions'; END IF;
+ IF (SELECT count(*) FROM experiences_private.enrollment)<>1
+ OR NOT EXISTS(SELECT FROM experiences_private.enrollment e JOIN pg_roles r ON r.rolname=e.login
+ WHERE e.singleton AND NOT e.enabled AND e.issued_at IS NULL AND e.expires_at IS NULL
+ AND NOT r.rolcanlogin AND r.rolvaliduntil IS NULL AND e.actor='3139edc3-2957-4804-aabc-814070eab5d2'
+ AND ((e.branch_id='br-withered-snow-aea0yck6' AND e.login='experiences_runtime_prod')
+ OR (e.branch_id='br-crimson-fog-ae22ws22' AND e.login='experiences_runtime_dev' AND e.branch_id=current_setting('neon.branch_id')))
+ AND NOT EXISTS(SELECT FROM pg_shdepend WHERE refclassid='pg_authid'::regclass AND refobjid=r.oid
+ AND dbid<>(SELECT oid FROM pg_database WHERE datname=current_database())))
+ THEN RAISE EXCEPTION 'Expected disabled binding and isolated NOLOGIN role'; END IF;
+ IF (SELECT array_agg(operation ORDER BY operation COLLATE "C") FROM experiences_private.operation)
+ IS DISTINCT FROM ARRAY['card.lcs.save.v1','experience.postal.save.v1']
+ OR EXISTS(SELECT FROM experiences_private.operation WHERE enabled OR approval IS NOT NULL OR approved_at IS NOT NULL)
+ OR EXISTS(SELECT FROM xp_lcs_private.control WHERE enabled OR expires_at IS NOT NULL OR enrolled_at IS NOT NULL)
+ THEN RAISE EXCEPTION 'Unexpected operation or standalone approval'; END IF;
+ IF EXISTS(SELECT FROM experiences_private.audit) OR EXISTS(SELECT FROM dojo.xp_lcs_receipt)
+ OR EXISTS(SELECT FROM dojo.xp_postal_receipt)
+ OR EXISTS(SELECT FROM dojo.audit_log WHERE action='experiences.credential.bootstrap.v1')
+ THEN RAISE EXCEPTION 'Preserve existing evidence and reconcile separately'; END IF;
  IF (WITH roles AS (
- SELECT CASE current_setting('neon.branch_id') WHEN 'br-crimson-fog-ae22ws22' THEN 'experiences_runtime_dev' ELSE 'experiences_runtime_prod' END::regrole client,
+ SELECT (SELECT login::regrole FROM experiences_private.enrollment) client,
  'experiences_lcs_owner'::regrole lcs,'experiences_postal_owner'::regrole postal
 ), expected(signature,owner_id,lf,crlf) AS (VALUES
 ('experiences_private.drain_v1()','tullyelly_admin'::regrole,'24157b79dc7a918f4e4ae9f4490c9ac901d2f006f1b9a0901ee6baebbe2ded02','c58b5250f0923fbf32a4458e65dc3b09ae1ebef4022c236ed483c9f640d271c5'),
@@ -113,7 +86,7 @@ SELECT current_database()='tullyelly_db' AND current_setting('neon.branch_id') I
  AND (SELECT count(*) FROM pg_roles WHERE left(rolname,12)='experiences_')=3
  AND NOT EXISTS(SELECT FROM pg_roles WHERE oid IN(client,lcs,postal) AND
  (rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolinherit OR rolbypassrls OR rolconfig IS NOT NULL
- OR (oid<>client AND rolcanlogin) OR (oid=client AND (rolconnlimit<>2 OR rolcanlogin<>(rolname='experiences_runtime_dev')
+ OR (oid<>client AND rolcanlogin) OR (oid=client AND (rolconnlimit<>2 OR rolcanlogin
  OR (rolcanlogin AND (rolvaliduntil IS NULL OR NOT isfinite(rolvaliduntil) OR rolvaliduntil<=clock_timestamp() OR rolvaliduntil>clock_timestamp()+interval '2160 hours'))))))
  AND NOT EXISTS(SELECT FROM pg_db_role_setting WHERE setrole IN(client,lcs,postal))
  AND NOT EXISTS(SELECT FROM pg_auth_members WHERE member IN(client,lcs,postal) OR (roleid IN(client,lcs,postal)
@@ -296,8 +269,8 @@ SELECT current_database()='tullyelly_db' AND current_setting('neon.branch_id') I
  WHEN 'experiences_private' THEN a.proname<>'guard_v1' OR x.grantee NOT IN(lcs,postal)
  ELSE CASE a.proname WHEN 'xp_lcs_save_v1' THEN x.grantee NOT IN(lcs,'xp_lcs_owner'::regrole)
  ELSE x.grantee<>postal END END)))
- FROM expected e FULL JOIN actual a USING(signature)) AS verified FROM roles) IS DISTINCT FROM true THEN RAISE EXCEPTION '135 unexpected catalog, grants, memberships or function bodies'; END IF;
-END $pilot$;
+ FROM expected e FULL JOIN actual a USING(signature)) AS verified FROM roles) IS DISTINCT FROM true THEN RAISE EXCEPTION 'Unexpected catalog, grants, memberships or function bodies'; END IF;
+END $profile$;
 
 DO $check$
 BEGIN
@@ -311,7 +284,7 @@ BEGIN
  ) ORDER BY n.nspname,p.oid),'[]'::jsonb)::text,'UTF8')),'hex') AS hash
  FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
  WHERE n.nspname IN ('dojo','auth')) IS DISTINCT FROM (CASE current_setting('neon.branch_id',true)
- WHEN 'br-crimson-fog-ae22ws22' THEN 'eeffb9718da047031267d2d8eb2a90a80026dd26d5d64283597a1098f889d8d2'
+ WHEN 'br-crimson-fog-ae22ws22' THEN '6b9f29db5b52cf4889604ae5b0843314316928f65f3a3549ea65fe6460db1f30'
  WHEN 'br-withered-snow-aea0yck6' THEN '6b9f29db5b52cf4889604ae5b0843314316928f65f3a3549ea65fe6460db1f30' END) THEN
  RAISE EXCEPTION '126 bricks dependency mismatch'; END IF;
  IF NOT EXISTS(SELECT FROM pg_auth_members WHERE member=current_user::regrole AND roleid='bricks_routine_owner'::regrole AND admin_option AND NOT inherit_option AND NOT set_option)
@@ -334,7 +307,7 @@ BEGIN
  ) ORDER BY n.nspname,p.oid),'[]'::jsonb)::text,'UTF8')),'hex') AS hash
  FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
  WHERE n.nspname IN ('dojo','auth')) IS DISTINCT FROM (CASE current_setting('neon.branch_id',true)
- WHEN 'br-crimson-fog-ae22ws22' THEN 'eeffb9718da047031267d2d8eb2a90a80026dd26d5d64283597a1098f889d8d2'
+ WHEN 'br-crimson-fog-ae22ws22' THEN '6b9f29db5b52cf4889604ae5b0843314316928f65f3a3549ea65fe6460db1f30'
  WHEN 'br-withered-snow-aea0yck6' THEN '6b9f29db5b52cf4889604ae5b0843314316928f65f3a3549ea65fe6460db1f30' END) THEN
  RAISE EXCEPTION '126 cardattack dependency mismatch'; END IF;
  IF NOT EXISTS(SELECT FROM pg_auth_members WHERE member=current_user::regrole AND roleid='cardattack_routine_owner'::regrole AND admin_option AND NOT inherit_option AND NOT set_option)
@@ -366,78 +339,42 @@ DO $routines$ BEGIN
  IF NOT EXISTS(SELECT 1 FROM pg_catalog.pg_proc proc JOIN pg_catalog.pg_namespace namespace ON namespace.oid=proc.pronamespace JOIN pg_catalog.pg_language language ON language.oid=proc.prolang WHERE namespace.nspname='cardattack_api' AND proc.proname='development_verify_v1' AND proc.proargtypes::text='' AND proc.prorettype=3802 AND encode(sha256(convert_to(proc.prosrc,'UTF8')),'hex') IN ('6e5ca28684d9e39bfc7ac8f6cb1a3cf333abc9ed539b2b49de7b1201ce16c0bc','74dad735b1ab30c70bf6d326e3ca07e0448c80f1461f6bb71dd91944671bdad8') AND pg_get_userbyid(proc.proowner)='cardattack_routine_owner' AND proc.prosecdef AND proc.proconfig=ARRAY['search_path=pg_catalog, pg_temp']::text[] AND language.lanname='plpgsql' AND proc.provolatile='v' AND proc.proparallel='u' AND NOT proc.proleakproof AND proc.prokind='f') THEN RAISE EXCEPTION 'routine definition/policy drift: cardattack_api.development_verify_v1'; END IF;
  IF (SELECT count(*) FROM pg_proc proc JOIN pg_namespace namespace ON namespace.oid=proc.pronamespace WHERE namespace.nspname IN ('cardattack_api','cardattack_private'))<>8 OR EXISTS(SELECT 1 FROM pg_proc proc JOIN pg_namespace namespace ON namespace.oid=proc.pronamespace CROSS JOIN LATERAL aclexplode(coalesce(proc.proacl,acldefault('f',proc.proowner))) acl WHERE namespace.nspname IN ('cardattack_api','cardattack_private') AND acl.grantee=0) THEN RAISE EXCEPTION 'routine surface drift'; END IF;
 END $routines$;
-DO $stop$
+DO $rebind$
 BEGIN
- IF current_setting('neon.branch_id')='br-crimson-fog-ae22ws22' THEN
-  UPDATE experiences_private.enrollment SET enabled=false
-   WHERE singleton AND enabled AND login='experiences_runtime_dev'
-   AND branch_id=current_setting('neon.branch_id') AND expires_at='2027-03-31 06:00:19.647403+00'::timestamptz;
-  IF NOT FOUND THEN RAISE EXCEPTION '135 group changed'; END IF;
+ IF current_setting('neon.branch_id')='br-crimson-fog-ae22ws22'
+ AND EXISTS(SELECT FROM experiences_private.enrollment WHERE login='experiences_runtime_prod') THEN
+  ALTER ROLE experiences_runtime_prod NOLOGIN PASSWORD NULL;
+  ALTER ROLE experiences_runtime_prod RENAME TO experiences_runtime_dev;
+  UPDATE experiences_private.enrollment SET branch_id='br-crimson-fog-ae22ws22',login='experiences_runtime_dev'
+  WHERE singleton AND NOT enabled AND branch_id='br-withered-snow-aea0yck6' AND login='experiences_runtime_prod';
+  IF NOT FOUND THEN RAISE EXCEPTION 'Binding changed'; END IF;
  END IF;
-END $stop$;
-DO $fresh$ BEGIN
+END $rebind$;
+DO $profile$
+BEGIN
  PERFORM pg_stat_clear_snapshot();
- IF EXISTS (SELECT FROM pg_stat_activity WHERE usesysid=(SELECT login::regrole FROM experiences_private.enrollment))
- THEN RAISE EXCEPTION '135 requires a drained group'; END IF;
-END $fresh$;
-LOCK TABLE experiences_private.enrollment, experiences_private.operation IN SHARE ROW EXCLUSIVE MODE;
-DO $scope$
-BEGIN
  IF EXISTS(SELECT FROM pg_stat_activity WHERE usename IN ('experiences_runtime_dev','experiences_runtime_prod'))
- OR EXISTS(SELECT FROM experiences_private.operation WHERE operation NOT IN ('card.lcs.save.v1','experience.postal.save.v1'))
- OR (SELECT count(*) FROM experiences_private.operation)<>2
- OR NOT EXISTS(SELECT FROM experiences_private.operation WHERE operation='experience.postal.save.v1'
-   AND CASE WHEN current_setting('neon.branch_id')='br-crimson-fog-ae22ws22'
-   THEN enabled AND approval='35b801ee-58a9-4ff0-9097-2660dd25d342'::uuid
-   AND approved_at='2026-12-31 19:46:11.082523+00'::timestamptz AND approved_at BETWEEN (SELECT issued_at FROM experiences_private.enrollment) AND clock_timestamp()
-   ELSE NOT enabled AND approval IS NULL AND approved_at IS NULL END)
- OR EXISTS(SELECT FROM xp_lcs_private.control WHERE enabled OR enrolled_at IS NOT NULL OR expires_at IS NOT NULL)
- THEN RAISE EXCEPTION '135 incorrect session or operation state'; END IF;
-END $scope$;
-DO $pilot$
-DECLARE dev boolean:=current_setting('neon.branch_id')='br-crimson-fog-ae22ws22';
-BEGIN
- IF NOT EXISTS(SELECT FROM experiences_private.enrollment e JOIN pg_roles r ON r.rolname=e.login
- WHERE e.branch_id=current_setting('neon.branch_id') AND NOT e.enabled AND e.actor='3139edc3-2957-4804-aabc-814070eab5d2'
- AND ((dev AND e.login='experiences_runtime_dev' AND e.expires_at='2027-03-31 06:00:19.647403+00'::timestamptz AND e.expires_at=r.rolvaliduntil AND e.expires_at-e.issued_at=interval '2160 hours')
- OR (NOT dev AND e.login='experiences_runtime_prod' AND e.expires_at IS NULL AND r.rolvaliduntil IS NULL)))
- OR NOT EXISTS(SELECT FROM experiences_private.operation WHERE operation='card.lcs.save.v1'
- AND NOT enabled AND approval IS NULL AND approved_at IS NULL)
- OR (SELECT count(*) FROM experiences_private.audit)<>2*dev::int
- OR (SELECT count(*) FROM dojo.xp_lcs_receipt)<>dev::int
- OR (SELECT count(*) FROM dojo.xp_lcs_receipt r JOIN experiences_private.audit a USING(request_id)
- JOIN dojo.xp_event e ON e.id=a.event JOIN dojo.xp_visit v ON v.event=e.id
- JOIN dojo.xp_shop_report s ON s.event=e.id
- WHERE r.request_id='7c51af02-c41d-4a91-92ac-df7a94684ad8'
- AND a.operation='card.lcs.save.v1' AND a.approval='226fbc14-8314-47ab-8acb-8a55f07d1470'
- AND r.caller=a.caller AND a.caller='experiences_runtime_dev'
- AND r.response->>'id'=e.id::text AND r.response->>'fingerprint'=a.fingerprint
- AND v.subject='7126c17e-2783-40aa-ad15-1a1c3680b4e5' AND e.subject=v.subject
- AND e.withdrawn_at IS NULL AND e.occurred_on=v.day AND v.day='2026-12-31'
- AND e.stop=1 AND s.venue='hobby' AND s.reference_text='WU-1662 development fixture only'
- AND a.fingerprint='da3e8887ec992b9e853ecf58b73d36b4535f7e34739daf5820dd0848f246111f'
- AND encode(r.digest,'hex')='bf1cac6dda53adf80707fd0f4eea5b8ecd1bd6b9493f5bb0a0fe7b3744303023')<>dev::int
- OR (SELECT count(*) FROM dojo.xp_postal_receipt)<>dev::int
- OR (SELECT count(*) FROM dojo.xp_postal_receipt r JOIN experiences_private.audit a USING(request_id)
- JOIN dojo.xp_event e ON e.id=a.event JOIN dojo.xp_postal v ON v.event=e.id
- JOIN dojo.xp_office o ON o.subject=v.subject JOIN dojo.xp_subject s ON s.id=v.subject
- WHERE r.request_id='29a6ca96-901a-4af5-abf1-e333d580fc00'
- AND a.operation='experience.postal.save.v1' AND a.approval='35b801ee-58a9-4ff0-9097-2660dd25d342'
- AND r.caller=a.caller AND a.caller='experiences_runtime_dev'
- AND r.response->>'id'=e.id::text AND r.response->>'fingerprint'=a.fingerprint
- AND v.subject='cb22b18d-fe1f-48ca-b8db-d684dec8ab87' AND e.subject=v.subject
- AND e.withdrawn_at IS NULL AND e.occurred_on=v.day AND v.day='2026-12-31'
- AND e.stop=1 AND s.canonical='menasha' AND o.state='WI'
- AND NOT EXISTS(SELECT FROM dojo.xp_postal_trade WHERE visit=v.event)
- AND NOT EXISTS(SELECT FROM dojo.xp_opinion WHERE event=v.event)
- AND a.fingerprint='071275ad6b584ef6f0e2a19f3dded56522f91e5197b2fdb4393909432b333ec3'
- AND encode(r.digest,'hex')='dd1576bf9ad68190d2d8f6cb0efc25314a101a07927f73abc1b95bd03f9e0c53')<>dev::int
- OR EXISTS(SELECT FROM xp_lcs_private.control WHERE enabled OR expires_at IS NOT NULL)
- OR (SELECT count(*) FROM dojo.audit_log WHERE action='experiences.credential.bootstrap.v1' AND request_id='WU-1662:experiences:dev:130'
- AND effect='success' AND meta=jsonb_build_object('credential_phase','temporary-only','enabled',false))<>(CASE WHEN dev THEN 1 ELSE 0 END)
- THEN RAISE EXCEPTION '135 unexpected enrollment, audit or operation state'; END IF;
+ THEN RAISE EXCEPTION 'Drain Experiences sessions'; END IF;
+ IF (SELECT count(*) FROM experiences_private.enrollment)<>1
+ OR NOT EXISTS(SELECT FROM experiences_private.enrollment e JOIN pg_roles r ON r.rolname=e.login
+ WHERE e.singleton AND NOT e.enabled AND e.issued_at IS NULL AND e.expires_at IS NULL
+ AND NOT r.rolcanlogin AND r.rolvaliduntil IS NULL AND e.actor='3139edc3-2957-4804-aabc-814070eab5d2'
+ AND ((e.branch_id='br-withered-snow-aea0yck6' AND e.login='experiences_runtime_prod' AND e.branch_id=current_setting('neon.branch_id'))
+ OR (e.branch_id='br-crimson-fog-ae22ws22' AND e.login='experiences_runtime_dev' AND e.branch_id=current_setting('neon.branch_id')))
+ AND NOT EXISTS(SELECT FROM pg_shdepend WHERE refclassid='pg_authid'::regclass AND refobjid=r.oid
+ AND dbid<>(SELECT oid FROM pg_database WHERE datname=current_database())))
+ THEN RAISE EXCEPTION 'Expected disabled binding and isolated NOLOGIN role'; END IF;
+ IF (SELECT array_agg(operation ORDER BY operation COLLATE "C") FROM experiences_private.operation)
+ IS DISTINCT FROM ARRAY['card.lcs.save.v1','experience.postal.save.v1']
+ OR EXISTS(SELECT FROM experiences_private.operation WHERE enabled OR approval IS NOT NULL OR approved_at IS NOT NULL)
+ OR EXISTS(SELECT FROM xp_lcs_private.control WHERE enabled OR expires_at IS NOT NULL OR enrolled_at IS NOT NULL)
+ THEN RAISE EXCEPTION 'Unexpected operation or standalone approval'; END IF;
+ IF EXISTS(SELECT FROM experiences_private.audit) OR EXISTS(SELECT FROM dojo.xp_lcs_receipt)
+ OR EXISTS(SELECT FROM dojo.xp_postal_receipt)
+ OR EXISTS(SELECT FROM dojo.audit_log WHERE action='experiences.credential.bootstrap.v1')
+ THEN RAISE EXCEPTION 'Preserve existing evidence and reconcile separately'; END IF;
  IF (WITH roles AS (
- SELECT CASE current_setting('neon.branch_id') WHEN 'br-crimson-fog-ae22ws22' THEN 'experiences_runtime_dev' ELSE 'experiences_runtime_prod' END::regrole client,
+ SELECT (SELECT login::regrole FROM experiences_private.enrollment) client,
  'experiences_lcs_owner'::regrole lcs,'experiences_postal_owner'::regrole postal
 ), expected(signature,owner_id,lf,crlf) AS (VALUES
 ('experiences_private.drain_v1()','tullyelly_admin'::regrole,'24157b79dc7a918f4e4ae9f4490c9ac901d2f006f1b9a0901ee6baebbe2ded02','c58b5250f0923fbf32a4458e65dc3b09ae1ebef4022c236ed483c9f640d271c5'),
@@ -471,7 +408,7 @@ SELECT current_database()='tullyelly_db' AND current_setting('neon.branch_id') I
  AND (SELECT count(*) FROM pg_roles WHERE left(rolname,12)='experiences_')=3
  AND NOT EXISTS(SELECT FROM pg_roles WHERE oid IN(client,lcs,postal) AND
  (rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolinherit OR rolbypassrls OR rolconfig IS NOT NULL
- OR (oid<>client AND rolcanlogin) OR (oid=client AND (rolconnlimit<>2 OR rolcanlogin<>(rolname='experiences_runtime_dev')
+ OR (oid<>client AND rolcanlogin) OR (oid=client AND (rolconnlimit<>2 OR rolcanlogin
  OR (rolcanlogin AND (rolvaliduntil IS NULL OR NOT isfinite(rolvaliduntil) OR rolvaliduntil<=clock_timestamp() OR rolvaliduntil>clock_timestamp()+interval '2160 hours'))))))
  AND NOT EXISTS(SELECT FROM pg_db_role_setting WHERE setrole IN(client,lcs,postal))
  AND NOT EXISTS(SELECT FROM pg_auth_members WHERE member IN(client,lcs,postal) OR (roleid IN(client,lcs,postal)
@@ -654,8 +591,8 @@ SELECT current_database()='tullyelly_db' AND current_setting('neon.branch_id') I
  WHEN 'experiences_private' THEN a.proname<>'guard_v1' OR x.grantee NOT IN(lcs,postal)
  ELSE CASE a.proname WHEN 'xp_lcs_save_v1' THEN x.grantee NOT IN(lcs,'xp_lcs_owner'::regrole)
  ELSE x.grantee<>postal END END)))
- FROM expected e FULL JOIN actual a USING(signature)) AS verified FROM roles) IS DISTINCT FROM true THEN RAISE EXCEPTION '135 unexpected catalog, grants, memberships or function bodies'; END IF;
-END $pilot$;
+ FROM expected e FULL JOIN actual a USING(signature)) AS verified FROM roles) IS DISTINCT FROM true THEN RAISE EXCEPTION 'Unexpected catalog, grants, memberships or function bodies'; END IF;
+END $profile$;
 
 DO $check$
 BEGIN
@@ -669,7 +606,7 @@ BEGIN
  ) ORDER BY n.nspname,p.oid),'[]'::jsonb)::text,'UTF8')),'hex') AS hash
  FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
  WHERE n.nspname IN ('dojo','auth')) IS DISTINCT FROM (CASE current_setting('neon.branch_id',true)
- WHEN 'br-crimson-fog-ae22ws22' THEN 'eeffb9718da047031267d2d8eb2a90a80026dd26d5d64283597a1098f889d8d2'
+ WHEN 'br-crimson-fog-ae22ws22' THEN '6b9f29db5b52cf4889604ae5b0843314316928f65f3a3549ea65fe6460db1f30'
  WHEN 'br-withered-snow-aea0yck6' THEN '6b9f29db5b52cf4889604ae5b0843314316928f65f3a3549ea65fe6460db1f30' END) THEN
  RAISE EXCEPTION '126 bricks dependency mismatch'; END IF;
  IF NOT EXISTS(SELECT FROM pg_auth_members WHERE member=current_user::regrole AND roleid='bricks_routine_owner'::regrole AND admin_option AND NOT inherit_option AND NOT set_option)
@@ -692,7 +629,7 @@ BEGIN
  ) ORDER BY n.nspname,p.oid),'[]'::jsonb)::text,'UTF8')),'hex') AS hash
  FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
  WHERE n.nspname IN ('dojo','auth')) IS DISTINCT FROM (CASE current_setting('neon.branch_id',true)
- WHEN 'br-crimson-fog-ae22ws22' THEN 'eeffb9718da047031267d2d8eb2a90a80026dd26d5d64283597a1098f889d8d2'
+ WHEN 'br-crimson-fog-ae22ws22' THEN '6b9f29db5b52cf4889604ae5b0843314316928f65f3a3549ea65fe6460db1f30'
  WHEN 'br-withered-snow-aea0yck6' THEN '6b9f29db5b52cf4889604ae5b0843314316928f65f3a3549ea65fe6460db1f30' END) THEN
  RAISE EXCEPTION '126 cardattack dependency mismatch'; END IF;
  IF NOT EXISTS(SELECT FROM pg_auth_members WHERE member=current_user::regrole AND roleid='cardattack_routine_owner'::regrole AND admin_option AND NOT inherit_option AND NOT set_option)

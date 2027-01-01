@@ -34,6 +34,17 @@ test("render a fixed SELECT, never accept an environment or SQL override", () =>
     );
     assert.doesNotMatch(sql, /password|secret\.json|postgres(ql)?:\/\//i);
     assert.match(sql, /copied controls, excluded/);
+    assert.match(sql, /stop: copied Experiences binding/);
+    assert.match(sql, /stop: unexpected binding/);
+    assert.match(sql, /stop: drain sessions/);
+    assert.doesNotMatch(sql, /END::regrole client/);
+    if (!flags.includes("--before")) {
+      assert.match(sql, /r.oid IS NOT NULL/);
+      assert.match(
+        sql,
+        /issued_at IS NULL AND e.expires_at IS NULL AND NOT r.rolcanlogin/,
+      );
+    }
     assert.equal(
       sql.includes("LEFT JOIN experiences_private.enrollment"),
       !flags.includes("--before"),
