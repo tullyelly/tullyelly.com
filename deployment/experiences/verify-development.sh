@@ -4,7 +4,7 @@ set -euo pipefail
 export PATH=/usr/bin:/bin
 cd -- "$(dirname -- "$0")/../.."
 proof="$PWD/.cache/verify-disabled-development.cjs"
-digest=61e3833dc434f8b89776024d27f8a1b5bd628e3921adf449177da4b23975251f
+digest=d3bd34b82ba31896647496cdbfb250d58b0226dab6c82561eb5df97e37d68303
 root=/opt/tullyelly-automation/experiences-dev
 printf '%s  %s\n' "$digest" "$proof" \
  fd04c01498102c8c11a57e727e16c3fa389d522af541ec98604d0b3fc8cd75da "$root/node" \

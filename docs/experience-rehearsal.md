@@ -2,7 +2,7 @@
 
 **Hold live rehearsal and cutover.** December 30, 2026. WU-1661 exploratory work is in 2af4713a. James reported running 123 in both databases. The initial inspection preceded the disabled 124 handoff below. No enrollment, production test or deployment is authorized.
 
-**Current handoff** follows the [development refresh procedure](#development-refresh-recovery). Earlier setup sections are historical evidence only.
+**Current handoff** follows the [development rebind](#development-rebind-after-136). Earlier setup sections are historical evidence only.
 
 ## Read-only evidence
 
@@ -314,4 +314,12 @@ Only development sets LOGIN with a null password and records the pending private
 
 Built offline from clean 925e146d6bfc1d64158236de6f4d0179b6e1d8ba using the Experiences build above. Manifest SHA-256 75684ac23bd0fbdcfa6913526f1b7af97bbf7d8b0f9d65f9108664f1fdd74f77 changes only source commit and runner SHA-256 8b340a39e2f8e6dd4a21af6b5e35178daf21e1c439443932bc3dc40c435343b3. The previous runner remains installed. The candidate and bundled denial proof matched offline checks. The historical rehearsal windows are closed.
 
-After independent 136 verification and explicit owner action only, the private host upgrade uses `/usr/bin/python3 -I -B deployment/experiences/rehearse-lcs.py --upgrade`. It validates the previous or new pins, retains the existing secret and keeps the host disabled. The reset removed the database password. A private owner step is required before the existing credential can authenticate again. Never print or extract it. If unavailable, stop for a reviewed private replacement. After private setup James runs `bash deployment/experiences/verify-development.sh` to require exact denial for both operations. Do not attempt an active save or reuse a previous approval.
+## Development rebind after 136
+
+January 1 UTC. Development recorded 136 at 01:30:24 and production at 01:30:53. Both ledgers match the canonical SHA-256. All 30 effect checks passed in read-only projections for the expected operator. Development has the original March 31 deadline and login eligibility. Production remains NOLOGIN. Zero active operations and no group sessions were observed. The installed and candidate manifests matched their respective pins. The temporary launcher was absent.
+
+James alone runs `bash deployment/experiences/rebind-development.sh` from this review checkout. The [owner command](../deployment/experiences/rebind-development.sh) verifies the inputs and upgrades the disabled runner. At the private prompt set a password for **experiences_runtime_dev** on Neon development **br-crimson-fog-ae22ws22** only. If set since 136 reuse that value. Enter it twice in the hidden terminal prompts. Never send it to chat, pass it as an argument or paste it into SQL. Leave production and standalone LCS alone.
+
+The [protected helper](../deployment/experiences/rebind-development.py) keeps the pinned host and passes the candidate through a private pipe to a service-account diagnostic. Require TLS, correct branch and permissions, both exact readiness denials and both direct save denials with rollback. Only then replace the local file atomically under lock and repeat the proof from disk. No standing launcher, group approval or persistent pilot write. Expect “Development rebind verified. Host and operations remain disabled.” Stop on any error. A failure before replacement preserves the prior file, but a Neon password change persists. If the stored login check fails after replacement, reconcile the installed state first. Do not reset again or rerun 136. Cipher checks sessions, gates, receipts and audit counts afterward.
+
+Offline checks passed for the candidate bundle, owner input hashes, 15 Python tests and 14 Node tests, including failed candidate authentication, policy drift, file preservation, upgrade recovery and denial handling. Live password entry, host upgrade and service authentication remain owner-only. For offline verification run the owner command with `--check`. It exits before the upgrade or private access.

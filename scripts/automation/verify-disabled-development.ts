@@ -27,10 +27,14 @@ function file(path: string, mode: number, gid: number) {
 }
 async function main() {
   const { username, gid } = userInfo();
+  const candidate =
+    process.argv.length === 3 &&
+    process.argv[2] === "--candidate" &&
+    !process.stdin.isTTY;
   check(
     username === "tullyelly-experiences-dev" &&
       gid !== 0 &&
-      process.argv.length === 2,
+      (process.argv.length === 2 || candidate),
   );
   const parent = lstatSync(dir);
   check(
@@ -64,7 +68,12 @@ async function main() {
   );
   stage = "credential format and host pin";
   const config = experiencesDevelopmentConnection(
-    JSON.parse(file(dir + "/secret.json", 0o640, gid).toString()),
+    JSON.parse(
+      (candidate
+        ? readFileSync(0)
+        : file(dir + "/secret.json", 0o640, gid)
+      ).toString(),
+    ),
     m.hostPins.development,
   );
   const db = new Client(config);
