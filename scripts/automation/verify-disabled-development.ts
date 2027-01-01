@@ -6,6 +6,7 @@ import { userInfo } from "node:os";
 import { experiencesDevelopmentConnection, requireGroupTls } from "./security";
 import { disabledProof, directDenialProof } from "./disabled-proof";
 import type { DatabaseSession } from "./engine";
+import { inflightProof } from "./inflight-proof";
 import { connectedProof } from "./connected-proof";
 import { isolationProof } from "./isolation-proof";
 const root = "/opt/tullyelly-automation/experiences-dev";
@@ -30,6 +31,10 @@ function file(path: string, mode: number, gid: number) {
 }
 async function main() {
   const { username, gid } = userInfo();
+  const inflight =
+    process.argv.length === 3 &&
+    process.argv[2] === "--inflight" &&
+    process.stdin.isTTY;
   const connected =
     process.argv.length === 3 &&
     process.argv[2] === "--connected" &&
@@ -41,7 +46,7 @@ async function main() {
   check(
     username === "tullyelly-experiences-dev" &&
       gid !== 0 &&
-      (process.argv.length === 2 || replacement || connected),
+      (process.argv.length === 2 || replacement || connected || inflight),
   );
   const parent = lstatSync(dir);
   check(
@@ -106,6 +111,15 @@ async function main() {
       stage = "cross-group schema denial";
       await isolationProof(db as unknown as DatabaseSession);
     }
+    if (inflight) {
+      stage = "in-flight save denial";
+      await inflightProof(db as unknown as DatabaseSession, () =>
+        console.log(
+          "Waiting. Run inflight-denial.sql in development within two minutes.",
+        ),
+      );
+      await disabledProof(db as unknown as DatabaseSession);
+    }
     if (connected) {
       stage = "connected session";
       await connectedProof(db as unknown as DatabaseSession);
@@ -118,6 +132,10 @@ async function main() {
     await db.end();
   }
   check(!process.exitCode);
+  if (inflight)
+    console.log(
+      "Four save attempts denied. Rolled back. Check the console result separately.",
+    );
   if (!replacement)
     console.log("Bricks and CardAttack schema access denied. Rolled back.");
   console.log("LCS and USPS readiness and direct saves denied. Rolled back.");

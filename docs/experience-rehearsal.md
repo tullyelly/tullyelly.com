@@ -1,6 +1,6 @@
 # WU-1662 | Rehearsal decision log
 
-**Next owner step** is the [connected development session check](#connected-development-session-check). [Cleanup through 138 is verified](#cleanup-through-138). Keep Experiences disabled on both branches. Do not repeat historical enrollment, recovery, rehearsal or ledger steps. Production cutover remains on hold.
+**Next owner step** is the [in-flight denial check](#in-flight-denial-check). [Cleanup through 138 is verified](#cleanup-through-138). Keep Experiences disabled on both branches. Do not repeat historical enrollment, recovery, rehearsal or ledger steps. Production cutover remains on hold.
 
 ## Read-only evidence
 
@@ -390,7 +390,7 @@ James confirmed both denial results with 9f8b8aea. Independent readback on each 
 
 ## Connected development session check
 
-This owner-operated concurrency diagnostic attempts three guarded updates. No operation should become available. No migration, ledger entry, password change or production step. Live results are pending.
+This owner-operated concurrency diagnostic attempts three guarded updates. No operation should become available. No migration, ledger entry, password change or production step.
 
 1. Open [connected-denial.sql](../db/diagnostics/experiences/connected-denial.sql) in a fresh development admin console. Leave it unexecuted.
 2. In the review checkout run `bash deployment/experiences/verify-development.sh --connected`. The protected login checks disabled access and holds a marked read-only transaction on one development backend for up to two minutes.
@@ -398,3 +398,17 @@ This owner-operated concurrency diagnostic attempts three guarded updates. No op
 4. On error stop, roll back an open console transaction and cancel the helper. Never retry without readback. Cipher repeats the 138 checks after completion.
 
 The script checks the branch, administrator, ledger, disabled controls, trigger identities and live session. Each probe must raise the exact drain exception. Unexpected success raises a different error, undoing the attempted update. Both operations remain disabled during the group probe and the group stays disabled during each operation probe. The final rollback releases the locks. This tests approval with an existing connection. An in-flight save and actual expiry remain unproven.
+
+James confirmed the connected test at 07c5f6a8. The subsequent read-only inspection passed all 33 checks on both branches. The session was gone. Group and operation gates were closed, with no pilot receipts or group audits. Bricks and CardAttack retained one and thirteen receipts respectively. The transient trigger exceptions are owner-reported.
+
+## In-flight denial check
+
+Development only. This owner diagnostic uses two concurrent sessions. It takes temporary locks with all gates disabled. No control update, ledger, credential, production or activation step. Live result pending.
+
+1. Open [inflight-denial.sql](../db/diagnostics/experiences/inflight-denial.sql) in the existing development admin console with no open transaction. Do not run it yet.
+2. Run `bash deployment/experiences/verify-development.sh --inflight` in the review checkout. At Waiting, run the entire SQL file within two minutes. The two sessions coordinate automatically.
+3. Require “Four blocked saves observed” and ROLLBACK in DataGrip and “Four save attempts denied. Rolled back.” followed by both standard denial lines in the terminal. On any failure stop, roll back any open console transaction and let the helper exit or cancel it. Cipher repeats the 138 readback before any retry.
+
+The admin session takes a conflicting row lock on the group for each pilot and then on each operation separately. A temporary advisory lock signals each phase. The [helper](../scripts/automation/inflight-proof.ts) uses invalid payloads. The console must see its own backend blocking the marked client before releasing the lock. The helper must receive the exact disabled error and acknowledge it before the next phase. A timeout is a failure. Both sessions roll back.
+
+This tests the order where a control lock wins before a save reaches the guard. It cannot prove that a stop waits for an already authorized save to commit. That order and live expiry remain separate cases. Do not infer authorization for them.
