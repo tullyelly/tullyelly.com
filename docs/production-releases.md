@@ -797,3 +797,7 @@ handling; unknown codes and raw causes are discarded. This does not add an API r
 or assume that verification transport failure caused the earlier Git failure.
 After any ambiguous write, inspect the actual remote SHA before another attempt.
 A new diagnostics commit requires approval of its exact SHA before publication.
+
+### Large guarded diffs (WU-1663)
+
+The application-only schema reader allows up to 16 MiB for the binary Git diff. The record and tree reads retain their default limits. If Git exceeds the diff limit, stop and review the failure. Never hash partial output or omit paths to fit. A successful read still requires the exact baseline, digest, scope and protected approvals.
