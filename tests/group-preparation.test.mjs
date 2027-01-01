@@ -24,6 +24,8 @@ test("render a fixed SELECT, never accept an environment or SQL override", () =>
     [],
     ["--before"],
     ["--staged"],
+    ["--login"],
+    ["--login", "--renewals"],
     ["--staged", "--renewals"],
     ["--renewals"],
     ["--before", "--renewals"],

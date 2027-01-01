@@ -67,13 +67,19 @@ const legacy = (
  least(a.expires_at,r.rolvaliduntil),r.rolcanlogin AND r.rolvaliduntil IS NOT NULL AND a.expires_at IS NOT NULL AND a.login='${schema === "automation" ? "bricks" : "cardattack"}_runtime_prod'
  FROM (SELECT 1) seed LEFT JOIN ${schema}_private.control c ON c.singleton LEFT JOIN ${schema}_private.client a ON true LEFT JOIN pg_roles r ON r.rolname=a.login`;
 const switches = process.argv.slice(2);
-if (switches.some((k) => !["--before", "--renewals", "--staged"].includes(k)))
+if (
+  switches.some(
+    (k) => !["--before", "--renewals", "--staged", "--login"].includes(k),
+  )
+)
   throw Error("Unsupported switch");
 const before = switches.includes("--before");
 const staged = switches.includes("--staged");
-if (before && staged) throw Error("Conflicting enrollment profiles");
+const login = switches.includes("--login");
+if ([before, staged, login].filter(Boolean).length > 1)
+  throw Error("Conflicting enrollment profiles");
 // The old two-operation catalog is fixed to the retired pilot. Check the
-// complete disabled deployment, including prior owners and the 142 ledger.
+// complete disabled deployment, including prior owners and the selected ledger.
 const verification = before
   ? ""
   : execFileSync(
@@ -81,9 +87,11 @@ const verification = before
       [
         "-I",
         "-B",
-        staged
-          ? "scripts/group-enrollment-143.py"
-          : "scripts/group-branch-binding-142.py",
+        login
+          ? "scripts/group-login-144.py"
+          : staged
+            ? "scripts/group-enrollment-143.py"
+            : "scripts/group-branch-binding-142.py",
         "--after",
       ],
       { encoding: "utf8" },
@@ -102,8 +110,11 @@ function group(
  FROM (VALUES ${values}) p(op)`;
   return `SELECT '${name}',p.op,e.branch_id,e.login::text,e.enabled AND a.enabled,e.expires_at,
  ${
-   staged
-     ? "v.closed_ok AND v.preserved_ok AND v.packet_ok AND v.recorded_ok"
+   login || staged
+     ? "v.closed_ok AND v.preserved_ok AND v.packet_ok AND v.recorded_ok" +
+       (login
+         ? " AND v.slot_ok AND v.isolation_ok AND v.tables_ok AND v.methods_ok"
+         : "")
      : `v.history_ok AND v.ledger_ok AND v.dependencies_ok AND v.binding_ok AND v.enrollment_ok
  AND v.membership_ok AND v.pilot_ok AND v.scope_ok AND v.guards_ok`
  }
