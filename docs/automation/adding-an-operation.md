@@ -9,7 +9,7 @@ context; it does not authorize implementation of another writer now.
    unknown keys, SQL, credentials, identity assertions and target overrides.
 2. Inventory effective PostgreSQL rights read-only, including PUBLIC, Neon defaults,
    memberships, default ACLs, native routines, schemas, columns, sequences, triggers
-   and RLS. Use a separate NOINHERIT login per environment and non-login function
+   and RLS. Use a separate NOINHERIT login per group and environment and non-login function
    owner, minimum grants, private storage, fixed search paths, no dynamic operation
    SQL and no PUBLIC execute. Preserve existing roles' effective access atomically.
    Separate exact supported platform defaults from application grants. Inventory
@@ -52,7 +52,7 @@ context; it does not authorize implementation of another writer now.
    audience/expiry limits require their own reviewed adapter, not generic SQL.
 
 The shared components are the versioned envelope, protected runner/TLS checks,
-minimal audit conventions and receipt recovery engine. Business SQL, credentials,
+minimal audit conventions and receipt recovery engine. Keep credentials isolated per group and environment. Business SQL,
 permissions and approvals remain scoped per operation. Avoid a metadata-driven
 SQL builder, universal admin credential or a new service unless the host requires
 one. A new operation uses its own namespaces so an unrelated routine rollout does
@@ -95,3 +95,30 @@ source changes. A new service cannot traverse Bricks' existing 0750 directory;
 use a separate private directory instead of broadening its group or mode. The
 single owner installer recognizes only the two exact protected sudo commands
 and preserves the other operation. No new service or skill is needed.
+
+## Grouped writers (WU-1648)
+
+Use the [versioned registry](../../scripts/automation/writer-groups.ts) and [grouped rehearsal](../experience-rehearsal.md). Experiences covers LCS, meals, Golden Age, USPS, Save Point and Crates. Collections covers trades, sets and explicit snapshot links. Relationships retains only the installed membership writer. Target at most six group logins across two environments. Bricks stays isolated until an independently approved WU-1659 successor. Never broaden a legacy profile.
+
+Membership is planning scope. Only the two development pilot operations appear in the executable allowlist. Add each new operation disabled, with its own envelope, receipt, caller checks, stop, narrowly owned routines and policy tests. Review the combined rights available to a stolen group credential. Ship sibling support together in the reviewed group artifact and use independent approvals without a new private install or renewal. Any isolation exception needs documented risk and owner approval.
+
+## Experience conformance (WU-1648)
+
+The compiled [allowlist](../../scripts/automation/profiles.ts) supplies host paths, fixed entry points, namespace and byte limits. The independent installer allowlist and argument-free sudo rule must agree. A collection name, artifact field or runtime option cannot add a service. The development-only [fixture adapter](../../scripts/automation/experience-fixture.ts) is deliberately absent from both lists. Its three static query names are modeled only in memory. There is no installed fixture endpoint, SQL change, credential or database test operation.
+
+Run this offline proof from the repository root.
+
+```sh
+node --import tsx --test tests/bricks-logging.test.ts tests/cardattack-memberships.test.ts tests/experience-operation.test.ts
+```
+
+Before adding a collection in 04 through 06, record these results per environment.
+
+- Verify the skill, strict input and output, fixed parameterized statement, stable UUID and normalized payload digest. Serialize the request and affected subjects in stable order. Compare expected revision under lock before append or correction. Require one transaction for fact, immutable receipt, minimal audit and final policy check. No update on conflict. A changed payload must fail.
+- Review the static runner, installed profile, transport schema, entry point, installer paths, service account, caller binding, distinct environment login and host, TLS chain, branch ID and app/native/definer pins. Existing enrollments, receipts, replay and artifact hashes must survive. Never share logins or private files across groups or environments. Do not repin from an observed failure.
+- Owner installs disabled after SQL pairs and disabled-policy proof. Record enrollment, expiry within 90 days, owner approval and activation independently. Rotation fences writes, drains clients, revokes the old login and replaces private credentials outside the checkout. Test old login denial and fresh health before reopening. Emergency stop disables host and database policy independently. Test stopped and stale sessions including revocation before commit.
+- Test drift, wrong target, wrong caller, extra rights, duplicate races, stale revisions, audit failure, lost response and unavailable independent read. Require only one replay after proven absence. Compare saved facts as well as receipt, then test later MDX generation. Capture sanitized results and owner sign-off. The offline proof cannot establish installed behavior.
+
+### WU-1662 development recovery
+
+The [one-time Experiences recovery](../experience-rehearsal.md#one-time-development-recovery) is owner-only and restricted to the disabled post-136 development enrollment. Only James may replace this group credential through the single encrypted handoff. Keep onboarding, renewal and operation activation separate. Neither a denied login nor a copied ledger authorizes recovery. Do not reuse the exchange for another role or deployment.

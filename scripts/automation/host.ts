@@ -1,3 +1,13 @@
+import { approvals, pilot, requireApproval } from "./writer-groups";
+import { inspectGroup } from "./group-inspect";
+import {
+  installedDomain,
+  experiencesCandidate,
+  requireDevelopmentPolicy,
+  installedProfile,
+  checkEnrollment,
+  type InstalledDomain,
+} from "./profiles";
 /** Bundled and installed under a separate locked OS identity; never run from checkout. */
 import {
   constants,
@@ -17,6 +27,8 @@ import { readOperationInput } from "./cli-input";
 import { execFileSync } from "node:child_process";
 import {
   strictConnection,
+  experiencesDevelopmentConnection,
+  requireGroupTls,
   assertReviewedPolicies,
   assertRoutineExecutionPolicy,
 } from "./security";
@@ -34,7 +46,7 @@ export interface HostOperation {
   requestId?: string;
 }
 export interface HostProfile<T extends HostOperation> {
-  domain: "bricks" | "cardattack";
+  domain: InstalledDomain | "experiences-dev";
   schema: Zod.ZodType<T>;
   execute(
     context: ProtectedContext,
@@ -54,12 +66,20 @@ const policySchema = z
     writeEnabled: z.boolean(),
     developmentProofEnabled: z.boolean(),
     expiresAt: z.string().datetime(),
+    approvals: approvals.optional(),
   })
   .strict();
 const manifestSchema = z
   .object({
     version: z.literal(1),
-    domain: z.enum(["bricks", "cardattack"]).optional(),
+    domain: installedDomain.or(z.literal("experiences-dev")).optional(),
+    groupVersion: z.literal(1).optional(),
+    operations: z
+      .tuple([
+        z.literal("card.lcs.save.v1"),
+        z.literal("experience.postal.save.v1"),
+      ])
+      .optional(),
     sourceCommit: z.string(),
     sourceDirty: z.boolean(),
     nodeSha: z.string(),
@@ -123,22 +143,18 @@ export async function runProtected<T extends HostOperation>(
 ) {
   const domain = profile.domain;
   const ROOT = `/opt/tullyelly-automation/${domain}`;
-  const CONFIG =
-    domain === "bricks"
-      ? "/etc/tullyelly-automation/bricks.json"
-      : "/etc/tullyelly-cardattack/policy.json";
-  const SECRET =
-    domain === "bricks"
-      ? "/etc/tullyelly-automation/bricks-secret.json"
-      : "/etc/tullyelly-cardattack/secret.json";
-  const AUDIT =
-    domain === "bricks"
-      ? "/var/log/tullyelly-automation/bricks.jsonl"
-      : "/var/log/tullyelly-cardattack/attempts.jsonl";
-  const api = domain === "bricks" ? "automation_api" : "cardattack_api";
-  const privateSchema =
-    domain === "bricks" ? "automation_private" : "cardattack_private";
-  const service = `tullyelly-${domain}`;
+  const {
+    config: CONFIG,
+    secret: SECRET,
+    audit: AUDIT,
+    api,
+    privateSchema,
+    service,
+    health: healthSql,
+    inputBytes,
+  } = domain === "experiences-dev"
+    ? experiencesCandidate
+    : installedProfile(domain);
   if (process.argv.length !== 2)
     throw new BricksLogError("ARGUMENTS_FORBIDDEN");
   if (
@@ -150,6 +166,7 @@ export async function runProtected<T extends HostOperation>(
   const policy = () =>
     policySchema.parse(JSON.parse(protectedBytes(CONFIG, "config").toString()));
   const original = policy();
+  if (domain === "experiences-dev") requireDevelopmentPolicy(original);
   const passwd = readFileSync("/etc/passwd", "utf8")
     .split("\n")
     .map((line) => line.split(":"));
@@ -178,6 +195,13 @@ export async function runProtected<T extends HostOperation>(
     throw new BricksLogError("ARTIFACT_NOT_APPROVED");
   const manifest = manifestSchema.parse(JSON.parse(manifestBytes.toString()));
   if ((manifest.domain ?? "bricks") !== domain)
+    throw new BricksLogError("WRONG_OPERATION_ARTIFACT");
+  if (
+    domain === "experiences-dev" &&
+    (manifest.groupVersion !== 1 ||
+      !manifest.operations ||
+      Object.keys(manifest.hostPins).join() !== "development")
+  )
     throw new BricksLogError("WRONG_OPERATION_ARTIFACT");
   if (manifest.sourceDirty) throw new BricksLogError("UNCOMMITTED_ARTIFACT");
   const checkArtifact = async () => {
@@ -211,6 +235,16 @@ export async function runProtected<T extends HostOperation>(
   let requestedOperation: string | undefined;
   const authorize = async (write: boolean) => {
     const p = policy();
+    if (domain === "experiences-dev") {
+      requireDevelopmentPolicy(p);
+      requireApproval(requestedOperation, original.approvals, p.approvals);
+      if (
+        p.developmentProofEnabled !== original.developmentProofEnabled ||
+        p.allowedUid !== original.allowedUid ||
+        p.expiresAt !== original.expiresAt
+      )
+        throw new BricksLogError("OWNER_DISABLED_OR_REVOKED");
+    }
     if (
       p.manifestSha !== original.manifestSha ||
       p.environment !== original.environment ||
@@ -268,15 +302,21 @@ export async function runProtected<T extends HostOperation>(
     async open() {
       const secret = JSON.parse(protectedBytes(SECRET, "config").toString());
       const db = new Client(
-        strictConnection(
-          secret,
-          original.environment,
-          manifest.hostPins[original.environment],
-          domain,
-        ),
+        domain === "experiences-dev"
+          ? experiencesDevelopmentConnection(
+              secret,
+              manifest.hostPins.development,
+            )
+          : strictConnection(
+              secret,
+              original.environment,
+              manifest.hostPins[original.environment],
+              domain,
+            ),
       );
       try {
         await db.connect();
+        if (domain === "experiences-dev") requireGroupTls(db.connection.stream);
         await db.query("SET search_path=pg_catalog,pg_temp");
         if (domain === "cardattack")
           await db.query("SET default_transaction_isolation='read committed'");
@@ -287,6 +327,14 @@ export async function runProtected<T extends HostOperation>(
       }
     },
     async inspect(db) {
+      if (domain === "experiences-dev") {
+        const op = pilot.parse(requestedOperation);
+        return inspectGroup(
+          db,
+          op,
+          requireApproval(op, original.approvals, policy().approvals),
+        );
+      }
       // Compare code before calling a SECURITY DEFINER routine. No trust in a
       // potentially replaced health function to attest to its own code.
       const actual = (await db.query(catalogSql, [[api, privateSchema]])).rows;
@@ -324,13 +372,11 @@ export async function runProtected<T extends HostOperation>(
           dependencies: manifest.definerPins[original.environment],
         },
       );
-      const health = (
-        await db.query(
-          domain === "bricks"
-            ? "SELECT automation_api.health_v1() AS result"
-            : "SELECT cardattack_api.health_v1() AS result",
-        )
-      ).rows[0]?.result as Record<string, unknown>;
+      const health = (await db.query(healthSql)).rows[0]?.result as Record<
+        string,
+        unknown
+      >;
+      checkEnrollment(health?.expiresAt);
       const branch =
         original.environment === "production"
           ? "br-withered-snow-aea0yck6"
@@ -346,8 +392,6 @@ export async function runProtected<T extends HostOperation>(
         health.actor !== original.actorId ||
         health.clientEnabled !== true ||
         health.readEnabled !== true ||
-        typeof health.expiresAt !== "string" ||
-        new Date(health.expiresAt).getTime() <= Date.now() ||
         !Array.isArray(health.issues) ||
         health.issues.length
       )
@@ -356,10 +400,7 @@ export async function runProtected<T extends HostOperation>(
     },
   };
   try {
-    const value = await readOperationInput(
-      "envelope",
-      domain === "bricks" ? 16384 : 131072,
-    );
+    const value = await readOperationInput("envelope", inputBytes);
     const request = profile.schema.parse(value);
     requestedOperation = request.operation;
     const result = await profile.execute(context, request);

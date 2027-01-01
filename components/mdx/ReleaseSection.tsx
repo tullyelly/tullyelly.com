@@ -13,6 +13,7 @@ import {
   PILL_CREAM_CITY,
   pillInteractionClasses,
 } from "@/components/ui/pillStyles";
+import { uspsVisitDate } from "@/lib/usps-date";
 import { normalizeBricksDate } from "@/lib/bricks-date";
 import { getBricksSummaryFromDb } from "@/lib/bricks-db";
 import { getReviewSummaryFromDb } from "@/lib/review-db";
@@ -72,7 +73,10 @@ type ReleaseSectionBaseProps = {
   tournamentId?: string | number;
   tournamentDate?: string;
   lcsDate?: string;
+  uspsDate?: string;
   bricksDate?: string;
+  /** Stable structured link, never a selector or permission. */
+  experienceId?: string;
   guestMage?: string;
   /** Assigned by the full chronicle renderer from source order. */
   sectionOrdinal?: number;
@@ -247,6 +251,7 @@ function getBricksReferenceUrl(publicId: string): string {
  */
 export default async function ReleaseSection(props: ReleaseSectionProps) {
   const { review, bricks, usps, lcs, lcsDate, bricksDate } = props;
+  const postalDay = uspsVisitDate(props.uspsDate, usps);
   if (bricksDate !== undefined && !bricks)
     throw new Error("ReleaseSection: bricksDate requires bricks.");
   const resolvedBricksDate =
@@ -857,6 +862,7 @@ export default async function ReleaseSection(props: ReleaseSectionProps) {
       data-bricks-piece-count={resolvedBricksPieceCount ?? undefined}
       data-bricks-review-score={resolvedBricksReviewScore ?? undefined}
       data-bricks-route={resolvedBricksRoute ?? undefined}
+      data-usps-date={postalDay}
       data-usps-id={resolvedUspsCitySlug ?? undefined}
       data-usps-name={resolvedUspsName ?? undefined}
       data-usps-rating={resolvedUspsRating ?? undefined}

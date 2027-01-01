@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-30",
+  "samplesPerTarget": 1,
+  "queries": [
+    {
+      "sql": "EXPLAIN (ANALYZE,BUFFERS) SELECT s.canonical,e.occurred_on,e.id FROM dojo.xp_event e\n JOIN dojo.xp_subject s ON s.id=e.subject WHERE e.kind='lcs' ORDER BY e.occurred_on DESC,e.id LIMIT 50",
+      "results": [
+        {
+          "branch": "br-crimson-fog-ae22ws22",
+          "plan": [
+            "Limit  (cost=63.24..63.31 rows=25 width=39) (actual time=0.294..0.298 rows=25 loops=1)",
+            "  Buffers: shared hit=33",
+            "  ->  Sort  (cost=63.24..63.31 rows=25 width=39) (actual time=0.293..0.295 rows=25 loops=1)",
+            "        Sort Key: e.occurred_on DESC, e.id",
+            "        Sort Method: quicksort  Memory: 26kB",
+            "        Buffers: shared hit=33",
+            "        ->  Hash Join  (cost=10.66..62.66 rows=25 width=39) (actual time=0.054..0.281 rows=25 loops=1)",
+            "              Hash Cond: (s.id = e.subject)",
+            "              Buffers: shared hit=33",
+            "              ->  Seq Scan on xp_subject s  (cost=0.00..40.20 rows=1320 width=35) (actual time=0.009..0.111 rows=1320 loops=1)",
+            "                    Buffers: shared hit=27",
+            "              ->  Hash  (cost=10.35..10.35 rows=25 width=36) (actual time=0.037..0.037 rows=25 loops=1)",
+            "                    Buckets: 1024  Batches: 1  Memory Usage: 10kB",
+            "                    Buffers: shared hit=6",
+            "                    ->  Seq Scan on xp_event e  (cost=0.00..10.35 rows=25 width=36) (actual time=0.008..0.031 rows=25 loops=1)",
+            "                          Filter: (kind = 'lcs'::text)",
+            "                          Rows Removed by Filter: 323",
+            "                          Buffers: shared hit=6",
+            "Planning:",
+            "  Buffers: shared hit=19 read=8 dirtied=1",
+            "Planning Time: 6.742 ms",
+            "Execution Time: 0.335 ms"
+          ]
+        },
+        {
+          "branch": "br-withered-snow-aea0yck6",
+          "plan": [
+            "Limit  (cost=63.24..63.31 rows=25 width=39) (actual time=0.294..0.298 rows=25 loops=1)",
+            "  Buffers: shared hit=33",
+            "  ->  Sort  (cost=63.24..63.31 rows=25 width=39) (actual time=0.293..0.295 rows=25 loops=1)",
+            "        Sort Key: e.occurred_on DESC, e.id",
+            "        Sort Method: quicksort  Memory: 26kB",
+            "        Buffers: shared hit=33",
+            "        ->  Hash Join  (cost=10.66..62.66 rows=25 width=39) (actual time=0.048..0.283 rows=25 loops=1)",
+            "              Hash Cond: (s.id = e.subject)",
+            "              Buffers: shared hit=33",
+            "              ->  Seq Scan on xp_subject s  (cost=0.00..40.20 rows=1320 width=35) (actual time=0.007..0.092 rows=1320 loops=1)",
+            "                    Buffers: shared hit=27",
+            "              ->  Hash  (cost=10.35..10.35 rows=25 width=36) (actual time=0.033..0.034 rows=25 loops=1)",
+            "                    Buckets: 1024  Batches: 1  Memory Usage: 10kB",
+            "                    Buffers: shared hit=6",
+            "                    ->  Seq Scan on xp_event e  (cost=0.00..10.35 rows=25 width=36) (actual time=0.006..0.028 rows=25 loops=1)",
+            "                          Filter: (kind = 'lcs'::text)",
+            "                          Rows Removed by Filter: 323",
+            "                          Buffers: shared hit=6",
+            "Planning:",
+            "  Buffers: shared hit=27",
+            "Planning Time: 0.338 ms",
+            "Execution Time: 0.324 ms"
+          ]
+        }
+      ]
+    },
+    {
+      "sql": "EXPLAIN (ANALYZE,BUFFERS) SELECT subject,count(*),avg(score) FROM dojo.xp_historical_score GROUP BY subject",
+      "results": [
+        {
+          "branch": "br-crimson-fog-ae22ws22",
+          "plan": [
+            "HashAggregate  (cost=17.70..20.20 rows=200 width=56) (actual time=0.031..0.041 rows=41 loops=1)",
+            "  Group Key: subject",
+            "  Batches: 1  Memory Usage: 48kB",
+            "  Buffers: shared hit=1",
+            "  ->  Seq Scan on xp_historical_score  (cost=0.00..14.40 rows=440 width=48) (actual time=0.007..0.010 rows=41 loops=1)",
+            "        Buffers: shared hit=1",
+            "Planning:",
+            "  Buffers: shared hit=6",
+            "Planning Time: 0.081 ms",
+            "Execution Time: 0.076 ms"
+          ]
+        },
+        {
+          "branch": "br-withered-snow-aea0yck6",
+          "plan": [
+            "HashAggregate  (cost=17.70..20.20 rows=200 width=56) (actual time=0.029..0.039 rows=41 loops=1)",
+            "  Group Key: subject",
+            "  Batches: 1  Memory Usage: 48kB",
+            "  Buffers: shared hit=1",
+            "  ->  Seq Scan on xp_historical_score  (cost=0.00..14.40 rows=440 width=48) (actual time=0.007..0.009 rows=41 loops=1)",
+            "        Buffers: shared hit=1",
+            "Planning:",
+            "  Buffers: shared hit=6",
+            "Planning Time: 0.067 ms",
+            "Execution Time: 0.072 ms"
+          ]
+        }
+      ]
+    },
+    {
+      "sql": "EXPLAIN (ANALYZE,BUFFERS) SELECT h.header,count(s.id),max(s.cards_owned) FROM dojo.xp_card_set h\n LEFT JOIN dojo.set_collector_snapshot s ON s.set_collector_header_id=h.header GROUP BY h.header",
+      "results": [
+        {
+          "branch": "br-crimson-fog-ae22ws22",
+          "plan": [
+            "HashAggregate  (cost=69.08..79.79 rows=1071 width=16) (actual time=0.685..0.812 rows=1071 loops=1)",
+            "  Group Key: h.header",
+            "  Batches: 1  Memory Usage: 193kB",
+            "  Buffers: shared hit=21",
+            "  ->  Hash Right Join  (cost=32.10..60.15 rows=1191 width=12) (actual time=0.196..0.498 rows=1250 loops=1)",
+            "        Hash Cond: (s.set_collector_header_id = h.header)",
+            "        Buffers: shared hit=21",
+            "        ->  Seq Scan on set_collector_snapshot s  (cost=0.00..24.91 rows=1191 width=12) (actual time=0.006..0.095 rows=1247 loops=1)",
+            "              Buffers: shared hit=13",
+            "        ->  Hash  (cost=18.71..18.71 rows=1071 width=4) (actual time=0.185..0.185 rows=1071 loops=1)",
+            "              Buckets: 2048  Batches: 1  Memory Usage: 54kB",
+            "              Buffers: shared hit=8",
+            "              ->  Seq Scan on xp_card_set h  (cost=0.00..18.71 rows=1071 width=4) (actual time=0.009..0.089 rows=1071 loops=1)",
+            "                    Buffers: shared hit=8",
+            "Planning:",
+            "  Buffers: shared hit=22 read=7 dirtied=1",
+            "Planning Time: 6.305 ms",
+            "Execution Time: 0.912 ms"
+          ]
+        },
+        {
+          "branch": "br-withered-snow-aea0yck6",
+          "plan": [
+            "HashAggregate  (cost=69.08..79.79 rows=1071 width=16) (actual time=0.678..0.784 rows=1071 loops=1)",
+            "  Group Key: h.header",
+            "  Batches: 1  Memory Usage: 193kB",
+            "  Buffers: shared hit=21",
+            "  ->  Hash Right Join  (cost=32.10..60.15 rows=1191 width=12) (actual time=0.190..0.489 rows=1250 loops=1)",
+            "        Hash Cond: (s.set_collector_header_id = h.header)",
+            "        Buffers: shared hit=21",
+            "        ->  Seq Scan on set_collector_snapshot s  (cost=0.00..24.91 rows=1191 width=12) (actual time=0.006..0.091 rows=1247 loops=1)",
+            "              Buffers: shared hit=13",
+            "        ->  Hash  (cost=18.71..18.71 rows=1071 width=4) (actual time=0.179..0.179 rows=1071 loops=1)",
+            "              Buckets: 2048  Batches: 1  Memory Usage: 54kB",
+            "              Buffers: shared hit=8",
+            "              ->  Seq Scan on xp_card_set h  (cost=0.00..18.71 rows=1071 width=4) (actual time=0.007..0.083 rows=1071 loops=1)",
+            "                    Buffers: shared hit=8",
+            "Planning:",
+            "  Buffers: shared hit=29",
+            "Planning Time: 0.197 ms",
+            "Execution Time: 0.868 ms"
+          ]
+        }
+      ]
+    }
+  ]
+}

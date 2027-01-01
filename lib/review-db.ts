@@ -3,7 +3,7 @@ import "server-only";
 import { isNextBuild } from "@/lib/env";
 import { sql } from "@/lib/db";
 import { isDbSkipEnabled } from "@/lib/escape-hatches";
-import { normalizeReviewExternalId, type ReviewType } from "@/lib/review-types";
+import { reviewIdentity, type ReviewType } from "@/lib/review-types";
 
 type ReviewSummaryRow = {
   external_id: string;
@@ -154,7 +154,7 @@ export async function getReviewSummaryFromDb(
   reviewType: ReviewType,
   externalId: string | number,
 ): Promise<ReviewDbSummary | null> {
-  const normalizedExternalId = normalizeReviewExternalId(externalId);
+  const normalizedExternalId = reviewIdentity(reviewType, externalId).canonical;
   if (!normalizedExternalId) {
     return null;
   }
@@ -187,7 +187,7 @@ export async function listReviewReferencesFromDb(
   reviewType: ReviewType,
   externalId: string | number,
 ): Promise<ReviewDbReference[]> {
-  const normalizedExternalId = normalizeReviewExternalId(externalId);
+  const normalizedExternalId = reviewIdentity(reviewType, externalId).canonical;
   if (!normalizedExternalId) {
     return [];
   }

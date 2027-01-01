@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/131_experiences_lcs_dev.sql",
+  "canonicalSha256": "999ea2633ee8822b0557b5b26f8d26faa31a016e02621e866597aae547f1db1e",
+  "assertionsPath": "db/operations/131_assertions.sql",
+  "assertionsSha256": "bf6e612fd6276ffc3ed3ac33cf96af463444b17039a0ba882c3e37459fcf0cd8",
+  "ledgerPath": "db/operations/131_record_applied.sql",
+  "ledgerSha256": "64e9b3f2e1905a34319425c4908e476a0e7a835c0f389f3384f3fe0f11bb4220",
+  "mode": "record-after-success"
+}

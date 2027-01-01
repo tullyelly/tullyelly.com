@@ -178,3 +178,5 @@ original section ordinal. Unrecognized JSX, hidden wrappers, code, expressions
 and link destinations supply no text. Draft output has no search blocks.
 Consumers must still filter publication at request time. Keep search blocks
 out of client props. The [search guide](search.md) covers passage verification.
+
+For saved activity, [experience sections](authoring.md#later-experience-sections) add an optional literal experienceId UUID. It carries no routing, tag or visibility authority. Inference and publication validation reject malformed IDs and conflicting selectors. The advisory can compare payload.experiences against a private, independently verified selection. Absence of a selection leaves references unverified. Do not publish the comparison input.

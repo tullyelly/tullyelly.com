@@ -1,3 +1,4 @@
+import { sourceLine, sourceSQL } from "./card-sources.mjs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -120,6 +121,11 @@ export function sections(text) {
         );
       const trade = literal(node, "tcdbTradeId");
       const release = literal(node, "releaseId");
+      if (
+        literal(node, "lcs") !== undefined &&
+        (trade !== undefined || release !== undefined)
+      )
+        throw Error("Conflicting shop and trade or release selectors");
       if (trade !== undefined && release !== undefined)
         throw new Error(
           "Cardattack trade and release props must be mutually exclusive.",
@@ -332,6 +338,22 @@ export function generateMdx(text, snapshots, releaseId) {
       throw new Error(
         `Multiple Cardattack sections for ${key}; choose one before generating.`,
       );
+    const references = rows.map(sourceLine).filter(Boolean);
+    const existingText = matches[0]?.source ?? "";
+    for (const row of rows) {
+      const prefix = "Sources for " + row.family + " " + row.slug + " include ";
+      if (
+        existingText.includes(prefix) &&
+        (!sourceLine(row) || !existingText.includes(sourceLine(row)))
+      )
+        throw Error(
+          "Conflicting source references. Review the authored section.",
+        );
+    }
+    const sourceAppend = references
+      .filter((line) => !existingText.includes(line))
+      .map((line) => newline + newline + indent + line)
+      .join("");
     if (matches.length) {
       const section = matches[0];
       const body = section.source.slice(
@@ -350,11 +372,12 @@ export function generateMdx(text, snapshots, releaseId) {
             section.codeRanges,
             section.snapshotLists,
           ) +
+          (sourceAppend ? sourceAppend + newline : "") +
           section.source.slice(section.closingStart),
       });
     } else {
       additions.push(
-        `<ReleaseSection alterEgo="cardattack" ${trade ? "tcdbTradeId" : "releaseId"}="${id}">${newline}${indent}Data dump:${newline}${newline}${rows.map((row) => bulletIndent + bullet(row)).join(newline)}${newline}${indent.length >= 4 ? newline : ""}</ReleaseSection>`,
+        `<ReleaseSection alterEgo="cardattack" ${trade ? "tcdbTradeId" : "releaseId"}="${id}">${newline}${indent}Data dump:${newline}${newline}${rows.map((row) => bulletIndent + bullet(row)).join(newline)}${sourceAppend}${newline}${indent.length >= 4 ? newline : ""}</ReleaseSection>`,
       );
     }
   }
@@ -378,7 +401,11 @@ export const PRODUCTION = Object.freeze({
 });
 const sourceHash = (text) => createHash("sha256").update(text).digest("hex");
 
-export async function prepareProductionRequest(date = requestDate(), path) {
+export async function prepareProductionRequest(
+  date = requestDate(),
+  path,
+  linked = false,
+) {
   date = requestDate(date);
   const target = await selectChronicle("content/chronicles", date, path);
   // MCP run_sql has no parameter array. Only validated calendar dates and a
@@ -386,12 +413,13 @@ export async function prepareProductionRequest(date = requestDate(), path) {
   const bindDay = (sql) => sql.replaceAll("$1", "(SELECT day FROM input)");
   const sql = `WITH input AS (SELECT DATE '${date}' AS day),
     snapshots AS MATERIALIZED (${bindDay(SNAPSHOT_SQL)})
+    ${linked ? ", refs AS MATERIALIZED (" + bindDay(sourceSQL) + ")" : ""}
     SELECT jsonb_build_object(
       'branch_id', current_setting('neon.branch_id', true),
       'database', current_database(),
       'date', (SELECT day::text FROM input),
       'source_sha256', '${sourceHash(target.text)}',
-      'rows', COALESCE((SELECT jsonb_agg(s) FROM snapshots s), '[]'::jsonb),
+      'rows', COALESCE((SELECT jsonb_agg(${linked ? "to_jsonb(s)||jsonb_build_object('sources',(SELECT jsonb_agg(r ORDER BY r.event) FROM refs r WHERE r.family=s.family AND r.slug=s.slug))" : "s"}) FROM snapshots s), '[]'::jsonb),
       'releaseId', CASE WHEN EXISTS (SELECT 1 FROM snapshots WHERE trade_id IS NULL)
         THEN (${bindDay(RELEASE_SQL)}) ELSE NULL END
     ) AS payload`;
@@ -472,9 +500,15 @@ if (
 ) {
   try {
     const [mode, arg, path] = process.argv.slice(2);
-    if (mode === "--request" && process.argv.length <= 5) {
+    if (["--request", "--linked"].includes(mode) && process.argv.length <= 5) {
       console.log(
-        JSON.stringify(await prepareProductionRequest(requestDate(arg), path)),
+        JSON.stringify(
+          await prepareProductionRequest(
+            requestDate(arg),
+            path,
+            mode === "--linked",
+          ),
+        ),
       );
     } else if (mode === "--apply" && arg && process.argv.length === 4) {
       console.log(
