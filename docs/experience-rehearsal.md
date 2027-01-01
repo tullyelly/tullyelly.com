@@ -299,3 +299,13 @@ Only on the exact disabled development copy, clear any inherited password on the
 ### Preparation evidence
 
 Both live reports showed zero Experiences sessions. Development flagged the copied binding for both pilots. Production reported both disabled. All 29 precondition predicates passed in read-only projections using the expected DataGrip identity. SQL and PL/pgSQL parsing, offline ledger verification and simulated next-slot generation passed. Role alteration, live postconditions and recovery rehearsals remain unrun. No release clearance follows.
+
+### January 1 UTC | 135 verified, 136 pending
+
+Both ledgers match 135 with applied status and no errors. Development recorded it at 01:22:58 UTC and production at 01:25:19 UTC. All 28 effect checks passed in read-only projections for the expected operator. Each role was NOLOGIN with its own branch binding, zero group sessions and both operations off. Development health now reports private enrollment pending.
+
+The reset changed the two owner dependency fingerprints. Both match production. Each owner retains direct non-public execution only on its own typed save. All three native fingerprints remain unchanged. The [group inspection](../scripts/automation/group-inspect.ts) and 136 pin the refreshed values. The installed runner still uses earlier fingerprints. Preserve the disabled host until its separate owner upgrade.
+
+James runs [136](../db/migrations/136_experiences_dev_login.sql) then only on success [the ledger](../db/operations/136_record_applied.sql) in development. Stop on failure. Repeat only after development validation and production approval. All 31 preconditions passed read-only projections on each target. SQL and PL/pgSQL parsing and [checksum verification](../db/operations/136_record_applied.json) passed. No live execution by Cipher.
+
+Only development sets LOGIN with a null password and records the pending private step. The development deadline stays March 31 at 06:00:19.647403 UTC. Production stays NOLOGIN. No group enablement, approval, private file replacement or test write. After independent verification James must separately complete private group authentication and verify denial. Do not run the historical create-only helper or reuse old rehearsal approvals.

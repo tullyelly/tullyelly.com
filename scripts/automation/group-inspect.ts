@@ -11,9 +11,9 @@ const native =
   "793a79a611960fa551d8656758b301abc72585a663c1b19162a33fe9a4a6b319";
 const dependencies = {
   experiences_lcs_owner:
-    "79b70b384787d90c70a3985bc4dbb00ac7a72b95fbd11c6ee02b74e546a836cd",
+    "448859b6a7b2588ab01b413b0cb24d238ced3fc1251643b96895ce6b934acc6f",
   experiences_postal_owner:
-    "35ab5965589f880f4a95671a7899cef45c1552195dc91c0e12b71f8b8d7d00a8",
+    "b58c11e129747c0d1f2e7f20595aa1490c854821251e28ea0085b98b3253a5e1",
 };
 export const groupInspection = `SELECT session_user='experiences_runtime_dev' AND current_user=session_user
  AND current_database()='tullyelly_db' AND current_setting('neon.branch_id',true)='br-crimson-fog-ae22ws22'

@@ -98,3 +98,37 @@ test("later refresh uses a fresh slot with exact prior history and refuses drift
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("136 restores only development login eligibility and keeps both operation gates closed", () => {
+  const path = "db/migrations/136_experiences_dev_login.sql";
+  const sql = read(path);
+  const ledger = read("db/operations/136_record_applied.sql");
+  const effects = read("db/operations/136_assertions.sql");
+  const body = sql.split("DO $enroll$")[1].split("END $enroll$")[0];
+  assert.match(
+    body,
+    /IF current_setting\('neon.branch_id'\)='br-crimson-fog-ae22ws22' THEN\s+ALTER ROLE experiences_runtime_dev LOGIN PASSWORD NULL VALID UNTIL '2027-03-31 06:00:19.647403\+00';/,
+  );
+  assert.doesNotMatch(
+    body,
+    /experiences_runtime_prod|UPDATE experiences_private.operation|SET enabled|\bGRANT\b/i,
+  );
+  assert.equal(sql.match(/ALTER ROLE/g)?.length, 1);
+  assert.ok(ledger.includes(hash(sql)) && ledger.includes(effects.trim()));
+  assert.doesNotMatch(
+    ledger,
+    /ALTER ROLE|UPDATE experiences_private|INSERT INTO dojo.audit_log/,
+  );
+  for (const pin of read("scripts/automation/group-inspect.ts").match(
+    /[a-f0-9]{64}/g,
+  )) {
+    assert.ok(sql.split("DO $enroll$")[0].includes(pin));
+    assert.ok(effects.includes(pin));
+  }
+  assert.match(effects, /e.expires_at=r.rolvaliduntil/);
+  assert.match(effects, /ELSE NOT r.rolcanlogin/);
+  assert.match(
+    effects,
+    /WHERE enabled OR approval IS NOT NULL OR approved_at IS NOT NULL/,
+  );
+});
