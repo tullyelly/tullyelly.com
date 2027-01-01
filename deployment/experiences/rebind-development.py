@@ -2,7 +2,7 @@
 import datetime as dt
 import getpass
 import re
-import tempfile
+from contextlib import contextmanager
 import warnings
 import fcntl
 import hashlib
@@ -129,6 +129,20 @@ END $restore$;
     return start, finish
 
 
+@contextmanager
+def session_directory(group, directory=Path("/tmp/wu1662-recovery")):
+    # Exclusive mkdir rejects stale files, symlinks and a concurrent session.
+    directory.mkdir(mode=0o700)
+    try:
+        os.chown(directory, 0, group)
+        os.chmod(directory, 0o750)
+        yield directory
+    finally:
+        for name in ("01-authorize.sql", "02-restore.sql"):
+            (directory / name).unlink(missing_ok=True)
+        directory.rmdir()
+
+
 def publish(directory, name, sql, group):
     path = directory / name
     with path.open("x") as out:
@@ -146,10 +160,7 @@ def exchange(worker, baseline, service, unchanged):
     require(hashlib.sha256(baseline).hexdigest() == BASE)
     group = pwd.getpwnam("giannis").pw_gid
     tag = os.urandom(16).hex()
-    with tempfile.TemporaryDirectory(prefix="wu1662-", dir="/tmp") as directory:
-        directory = Path(directory)
-        os.chown(directory, 0, group)
-        os.chmod(directory, 0o750)
+    with session_directory(group) as directory:
         with subprocess.Popen(["/usr/bin/python3", "-I", "-B", str(worker)],
                               user=service.pw_uid, group=service.pw_gid, extra_groups=[], cwd="/",
                               env={"PATH":"/usr/bin:/bin", "LANG":"C.UTF-8"},
