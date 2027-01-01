@@ -240,3 +240,27 @@ For a clean checkout build with `node_modules/.bin/esbuild scripts/automation/gr
 | Production Experiences  | card.lcs.save.v1, experience.postal.save.v1, experience.meal.save.v1, experience.antique.save.v1, experience.play.save.v1, experience.listen.save.v1 | 2027-04-01 07:48:55        | Off              |
 
 Installation does not authorize this list. Each approved group needs a decision with its exact scope and individual operation UUIDs. A subset must also narrow effective grants and refresh reviewed pins. To stop, close host ingress first, drain sessions, disable the affected database approvals and verify denial. In an emergency keep the entire group closed. Reconcile outstanding receipts before fresh approval. Individual stop and restoration proof, reader cutover and writer fencing, the protected release checker buffer fix, actual authorizations and real production acceptance remain outstanding. Legacy writers stay authoritative.
+
+## Installed runner and visibility hold
+
+James reported all four installed profiles passed inspection. Independent host checks confirmed root ownership, expected modes and the pinned hashes of the installed Node executable and bundle. No private host configuration was read by the agent. Both branches passed all ten access checks and the 27 data comparisons again. Keep the legacy writers authoritative. The runner has no enabled decision.
+
+Run [the visibility inspection](../db/diagnostics/experiences/launch-visibility.sql) read-only on each branch. Pass the two rows together as a JSON array on stdin to `node scripts/experience-visibility.mjs`. The [aggregate baseline](../db/diagnostics/experiences/launch-visibility.json) preserves no identifiers for individual records. The check detects changed or missing branch results, mismatched event keys and dates, trade direction changes that break matching, count drift and publication changes. It cannot authorize publication. The repository's historical 139 projection checks and current access checks remain necessary.
+
+| Existing site activity   | Development | Production | Visible through XP subject and event flags |
+| ------------------------ | ----------: | ---------: | -----------------------------------------: |
+| Card shop visits         |          27 |         27 |                                          0 |
+| Postal visits            |          12 |         12 |                                          0 |
+| Sent and received trades |         286 |        287 |                                          0 |
+| Bricks builds            |          11 |         11 |                                          0 |
+| Total at risk            |         336 |        337 |                                          0 |
+
+The live site activity view also reports 15 review rows on each branch and 1,256 development and 1,260 production SetCollector rows. These have different sources and are excluded from the four-family total. There are no public XP subjects or public, nonwithdrawn revision rows. Public event parity fails even though every counted legacy activity maps to an XP event. Replacing the site activity view would also change downstream release windows and detail.
+
+**Hold reader switching and activation.** The recommended publication decision is to carry forward only fields already displayed, with independent consent and publication for new records. Do not mass-update public flags. Compare both directions using duplicate-preserving comparisons for visible fields, URLs, event order and metadata before switching. Retain Chronicle section ordinals and omissions. Exclude private references, reviewer identity, attribution guesses and unpublished opinions. Never infer a public event from a public subject.
+
+**SetCollector requires a separate safeguard.** Migration 116 can insert a snapshot or change an existing same-day count in dojo.set_collector_snapshot. Both the deployed site activity and header snapshot views already read this table. Setting xp_event.public to false does not hide that change. Both branches have zero XP set changes or allocations today. Before enabling card.sets.save.v1, separate private measurements from the public snapshot write, including allocation and same-day correction behavior, or obtain a specific public measurement decision. Keep card.link.save.v1 disabled until its snapshot identity and allocation checks are reconciled. Do not rely solely on removing a button or on visibility filters in one consumer.
+
+### Bounded release reader review
+
+The review-only fix in c6ccb423 limits the larger buffer to Git diff. The full 2,717,553-byte comparison reached the existing code.sensitive-compatibility-review rejection for the stale record. Six focused Jest tests passed, including changes beyond the old limit and simulated overflow with partial output. The protected compatibility record, workflow and approval gate are unchanged. Refresh the baseline and complete diff again for the eventual reviewed candidate. No release was requested from the protected executor.
