@@ -173,3 +173,19 @@ James runs `bash deployment/experiences/install-143.sh --install` from this revi
 The launcher checks the helper digest before sudo. The ignored .cache/endpoints143.json contains only dev and prod direct hostnames from the existing Neon endpoint list. For a fresh checkout, regenerate this object using the two read-write endpoints by branch ID and verify against the installed public host pins. Never use connection URLs. Run `bash deployment/experiences/install-143.sh --check` for public checks alone. The direct endpoint hashes matched both installed profiles and the public preflight passed. Offline fixtures in tests/install-143.test.py cover routing, policy, permissions, repeat runs and refusal of changed files or symlinks.
 
 Account creation is sequential. A partial run can leave an account without its directory. Stop and reconcile any mismatch. A repeat accepts only matching complete installations or absent accounts and paths. Do not delete staging material or reissue passwords to repair an installation. This step installs no launcher or sudoers rule and makes no database connection. Authentication, protected runner installation, grouped approval and release remain outstanding.
+
+## 144 login only
+
+James confirmed disabled host installation. Public inspection verified three dedicated system identities with distinct groups, nologin shells, no running service processes and no matching launcher or sudoers paths. Private file contents remain owner-verified. Both existing Neon targets passed 143 again and had no 144 record.
+
+James runs [144](../db/migrations/144_group_login.sql) in development and only after commit runs [its ledger](../db/operations/144_record_applied.sql). Stop on failure or an uncertain result and reconcile before further action. Never repeat the login change to repair its ledger. After verification and owner approval use the same order in production.
+
+Only Collections gains LOGIN in development. Production gains LOGIN for Collections and Experiences. This allows authentication with existing native rights. It preserves credentials, deadlines, disabled controls and the absence of application method grants. Development Experiences remains unchanged. Live authentication and protected runner approval remain outstanding. Unexpected sessions or access block further rollout.
+
+The [generator](../scripts/group-login-144.py) verifies frozen SQL offline. Its --before and --after switches emit read-only inspections. Require the intended branch and database and all eight flags true. Use writer-health.ts --login after recording. Both preflights passed. The projected LOGIN changes passed every postcondition except the unapplied ledger on both branches. PostgreSQL and PL/pgSQL parsing, the ledger hash check, 57 focused tests, lint and TypeScript passed. No live login test or migration execution by Cipher.
+
+### Application release blocker
+
+Both public aliases resolved to READY deployment `dpl_F6kj5zuffPX5QstubxWpuGvH7su1` at `bcb5a04c12461320e76882c150b50665e5fc2c62`. The guarded schema diff to `13ff45a7e829cb92845e485b8666c14d6b82d169` contains only additions 111 through 144. Its 2,417,799 bytes hash to `fafc558868b8b15c27fcefee429756d31e6eb9056a6e4d616bf33d72044df733` using the exact Git options in [schema-deferral.ts](../scripts/release/schema-deferral.ts).
+
+Calling readSchemaDeferral with those revisions reproduced ENOBUFS from spawnSync git. The protected reader exhausts its output buffer before validating evidence. Recommend a reviewed bounded buffer increase for the diff with a regression fixture above 1 MiB and a mismatched-digest rejection test. Preserve every comparison. Refresh evidence against the actual release candidate and current production baseline. No protected code or compatibility record changed. This blocks release preparation independently of manual login enrollment.
