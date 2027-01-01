@@ -1,4 +1,5 @@
 // Emit a single read-only query for the owner-operated 139 pair.
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 const manifest = JSON.parse(
@@ -32,7 +33,20 @@ const closed = between(
   " THEN RAISE EXCEPTION 'Expected closed",
 );
 const parity = between(" INTO failed FROM (", " ) checks WHERE differences<>0");
-console.log(`WITH checks AS (${parity})
+if (process.argv.length === 3 && process.argv[2] === "--access") {
+  const profile = execFileSync(
+    "/usr/bin/python3",
+    ["-I", "-B", "scripts/group-access-145.py", "--after"],
+    { encoding: "utf8" },
+  )
+    .trim()
+    .replace(/;$/, "");
+  console.log(`WITH profile AS (${profile}),comparisons AS (${parity})
+ SELECT profile.*, counts.* FROM profile CROSS JOIN
+ (SELECT count(*) comparisons,jsonb_object_agg(relation_name,differences) FILTER(WHERE differences<>0) drift FROM comparisons) counts;`);
+} else if (process.argv.length !== 2) throw Error("Unknown inspection profile");
+else
+  console.log(`WITH checks AS (${parity})
 SELECT current_setting('neon.branch_id') branch,
 NOT EXISTS(WITH expected${history}) AS predecessors_match,
 (SELECT count(*)=1 AND bool_and(filename='139_experience_catchup.sql'
