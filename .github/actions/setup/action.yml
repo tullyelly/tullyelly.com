@@ -27,4 +27,4 @@ runs:
         npm_config_platform: linux
         npm_config_arch: x64
         SHARP_IGNORE_GLOBAL_LIBVIPS: "1"
-      run: npm ci --include=optional
+      run: npm ci --include=optional --engine-strict

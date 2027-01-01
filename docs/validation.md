@@ -308,8 +308,12 @@ Normal CI and human approval still apply. Nothing merges or releases automatical
 Review Action release notes, resolved commit SHAs and artifact compatibility
 before updating pins. See [Dependabot group options](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#groups).
 
-Coordinate runtime changes across [.nvmrc](../.nvmrc), the
-[release checks](../scripts/release/check-cli.mjs) and provider settings. Keep mocked database
+Change the exact Node 22 patch in [.nvmrc](../.nvmrc) and check provider compatibility.
+The shared [release and rollback preflight](../scripts/release/check-cli.mjs)
+requires the running version to match that file. Use Git 2.32.0 or newer for
+lint-staged. Reproduce the CI install with `npm ci --include=optional --engine-strict`.
+This rejects incompatible required packages, including development dependencies,
+without changing local or production npm defaults. Keep mocked database
 fixture isolation explicit as described below; never globally reset Jest's database
 safety flag to accommodate a runtime or workflow update.
 

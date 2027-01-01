@@ -16,6 +16,17 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+const pin = readFileSync(
+  new URL("../../.nvmrc", import.meta.url),
+  "utf8",
+).trim();
+assert.match(
+  pin,
+  /^22\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/,
+  "Expected an exact Node 22 version in .nvmrc",
+);
+assert.equal(process.version, `v${pin}`, "Use the Node version in .nvmrc");
+
 const require = createRequire(import.meta.url);
 const root = mkdtempSync(join(tmpdir(), "release-cli-contract-"));
 const teamId = "team_fixture";
@@ -272,7 +283,6 @@ async function check({
   return { status, result: JSON.parse(output) };
 }
 try {
-  assert.equal(process.version, "v22.20.0", "Use the required Node version");
   mkdirSync(join(root, "home"), { recursive: true });
   const savedOwnerConfig = join(root, "home/.local/share/com.vercel.cli");
   mkdirSync(savedOwnerConfig, { recursive: true });

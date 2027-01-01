@@ -174,7 +174,7 @@ coverage and its validation build; eligible content uses the focused checks in
 never claims application coverage. A CI build is validation evidence, not the
 canonical production deployment. The release does not repeat equivalent full validation,
 create a local production artifact, run `vercel build`, or transfer an application
-build archive between jobs. Node 22.20.0 selected from .nvmrc, locked npm
+build archive between jobs. Node selected from [.nvmrc](../.nvmrc), locked npm
 dependencies and Vercel CLI 63.1.2 remain pinned.
 
 Source comes from the immutable approved Git revision, independently checked

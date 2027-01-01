@@ -152,7 +152,7 @@ cd "$RECOVERY_SOURCE"
 test "$(git rev-parse HEAD)" = "$RECOVERY_SHA"
 test -z "$(git status --porcelain --untracked-files=all)"
 test "$(vercel --version)" = '63.1.2'
-test "$(node --version)" = 'v22.20.0'
+test "$(node --version)" = "v$(cat .nvmrc)"
 git diff --binary adfc1435e251c2edb55383c485d3711fa01230e7 "$RECOVERY_SHA" > "$RECOVERY_EVIDENCE/full-source.patch"
 sha256sum "$RECOVERY_EVIDENCE/full-source.patch"
 npm ci
