@@ -6,6 +6,7 @@ import { userInfo } from "node:os";
 import { experiencesDevelopmentConnection, requireGroupTls } from "./security";
 import { disabledProof, directDenialProof } from "./disabled-proof";
 import type { DatabaseSession } from "./engine";
+import { isolationProof } from "./isolation-proof";
 const root = "/opt/tullyelly-automation/experiences-dev";
 const dir = "/etc/tullyelly-experiences-dev";
 const pin = "75684ac23bd0fbdcfa6913526f1b7af97bbf7d8b0f9d65f9108664f1fdd74f77";
@@ -96,12 +97,18 @@ async function main() {
     requireGroupTls(db.connection.stream);
     stage = "target, permissions and disabled gates";
     await disabledProof(db as unknown as DatabaseSession);
+    if (!replacement) {
+      stage = "cross-group schema denial";
+      await isolationProof(db as unknown as DatabaseSession);
+    }
     stage = "direct save denial";
     await directDenialProof(db as unknown as DatabaseSession);
   } finally {
     await db.end();
   }
   check(!process.exitCode);
+  if (!replacement)
+    console.log("Bricks and CardAttack schema access denied. Rolled back.");
   console.log("LCS and USPS readiness and direct saves denied. Rolled back.");
 }
 main().catch(() => {

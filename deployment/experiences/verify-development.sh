@@ -3,8 +3,8 @@
 set -euo pipefail
 export PATH=/usr/bin:/bin
 cd -- "$(dirname -- "$0")/../.."
-proof="$PWD/.cache/verify-disabled-development.cjs"
-digest=6061643a37332325cc6ad6da7abb2d705e81c7795220811b73f64cb035652d5f
+proof="$PWD/.cache/verify-isolation-development.cjs"
+digest=be26ef991e0e37d1a16f9b6aee88303e77d4425caa9b5f08b4d2199bce0451f7
 root=/opt/tullyelly-automation/experiences-dev
 printf '%s  %s\n' "$digest" "$proof" \
  fd04c01498102c8c11a57e727e16c3fa389d522af541ec98604d0b3fc8cd75da "$root/node" \

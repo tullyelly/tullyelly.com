@@ -1,6 +1,6 @@
 # WU-1662 | Rehearsal decision log
 
-**No owner action needed.** [Cleanup through 138 is verified](#cleanup-through-138). Keep Experiences disabled on both branches. Do not repeat historical enrollment, recovery, rehearsal or ledger steps. Production cutover remains on hold.
+**Next owner step** is the [development isolation check](#development-isolation-check). [Cleanup through 138 is verified](#cleanup-through-138). Keep Experiences disabled on both branches. Do not repeat historical enrollment, recovery, rehearsal or ledger steps. Production cutover remains on hold.
 
 ## Read-only evidence
 
@@ -184,7 +184,7 @@ The earlier helper digest is historical. The current [owner entry point](../depl
 
 James confirmed the credential metadata check passed. Storage does not prove authentication. The first diagnostic at 2ac44a80 used only the readiness functions. The current owner command below extends it. The [entry point](../deployment/experiences/verify-development.sh) verifies the public hashes and runs a temporary protected diagnostic under the existing service account with a clean environment. No new launcher, sudo rule or policy change. The [diagnostic](../scripts/automation/verify-disabled-development.ts) checks the disabled host policy, TLS, actual target and group permissions. A read-only transaction must receive 42501 OPERATION_DISABLED from both readiness functions. No save call or activation. Report only the final status. Stop on error and reconcile before any reset. Direct save denial and live write proof remain separate.
 
-Offline reproduction from the repository root uses `node_modules/.bin/esbuild scripts/automation/verify-disabled-development.ts --platform=node --bundle --target=node22 --external:pg-native --outfile=.cache/verify-disabled-development.cjs`, then `bash deployment/experiences/verify-development.sh --check`. Stop on digest drift. Run `node --import tsx --test tests/disabled-proof.test.ts` for mock outcomes only.
+Offline reproduction from the repository root uses `node_modules/.bin/esbuild scripts/automation/verify-disabled-development.ts --platform=node --bundle --target=node22 --external:pg-native --outfile=.cache/verify-isolation-development.cjs`, then `bash deployment/experiences/verify-development.sh --check`. Stop on digest drift. Run `node --import tsx --test tests/disabled-proof.test.ts` for mock outcomes only.
 
 ### December 31 | Disabled authentication passed
 
@@ -368,3 +368,20 @@ January 1, 2027 UTC. Development recorded 137 at 03:14:57 and revised 138 at 03:
 - Run `node scripts/automation/rehearsal-boundaries.mjs` for a SELECT using literal timestamps and the time predicates from 132. Nine cases passed per branch, including the approval instant, a transaction one microsecond too old, expiry at the check, missing approval and mismatched deadlines. These fixtures and catalog checks do not invoke protected operations.
 
 Remaining live evidence includes connected-session rejection during activation, an in-flight save during stop, expiry enforcement against a real session and attempted cross-group calls. The pre-reset approvals are not reusable. Keep these cases pending a separately approved development window. No conclusion about other collection readiness or production release follows from this pilot.
+
+## Development isolation check
+
+James runs `bash deployment/experiences/verify-development.sh` once from the review checkout. No DataGrip, approval change, new password or production action. Stop on any failure. Only report the final status lines.
+
+The existing diagnostic verifies the protected development files, disabled host policy, TLS, actual development identity and catalog. The [isolation check](../scripts/automation/isolation-proof.ts) uses a read-only transaction and null arguments for the Bricks save and CardAttack membership entry points. It requires SQLSTATE 42501 and the exact schema denial for each. A missing function, a read-only error, a different denial or successful access fails the check. No legacy login is used. The separate LCS and USPS direct denial proof still needs a rollback transaction that permits row locks.
+
+Expected output after both checks complete
+
+```text
+Bricks and CardAttack schema access denied. Rolled back.
+LCS and USPS readiness and direct saves denied. Rolled back.
+```
+
+Cipher repeats the 138 read-only inspection after success. Before the check both branches passed 33 checks, with one Bricks and thirteen membership receipts each. The Experiences login had no USAGE on either legacy API schema. This exercise covers the Experiences-to-legacy direction only. No production proof, activation or renewal follows.
+
+Build the diagnostic with the offline esbuild command above. Its bundle is separate from the historical 136 recovery bundle. Run `bash deployment/experiences/verify-development.sh --check` for public hashes only. The recovery command remains retired.
