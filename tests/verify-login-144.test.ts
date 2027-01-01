@@ -55,7 +55,7 @@ test("owner bundle and bootstrap match both frozen digests", () => {
     write: false,
   }).outputFiles[0].contents;
   const helper = readFileSync(
-    "deployment/experiences/verify-144.py",
+    "deployment/experiences/verify-closed.py",
     "utf8",
   ).trimEnd();
   const launcher = readFileSync("deployment/experiences/verify-144.sh", "utf8");

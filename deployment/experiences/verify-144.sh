@@ -2,11 +2,11 @@
 set -euo pipefail
 export PATH=/usr/bin:/bin
 cd -- "$(dirname -- "$0")/../.."
-loader=$(cat deployment/experiences/verify-144.py)
-[[ $(printf '%s' "$loader" | sha256sum | cut -d' ' -f1) == cf751cd0f7bc54df90fd23ca819148d22616c26152b630957402f9c090e91d42 ]] || exit 65
+loader=$(cat deployment/experiences/verify-closed.py)
+[[ $(printf '%s' "$loader" | sha256sum | cut -d' ' -f1) == 9902cbf50d5d0e31a684c898511b0443cd5e1522baab25f198076cd382a2d08b ]] || exit 65
 proof="$PWD/.cache/verify-login-144.cjs"
 cd /
-/usr/bin/python3 -I -B -c "$loader" --check < "$proof"
+/usr/bin/python3 -I -B -c "$loader" --check 144 < "$proof"
 if [[ $# == 1 && $1 == --check ]]; then exit 0; fi
 [[ $# == 1 && $1 == --verify && $(id -un) == giannis && -t 0 ]] || exit 64
-exec /usr/bin/sudo /usr/bin/python3 -I -B -c "$loader" --verify < "$proof"
+exec /usr/bin/sudo /usr/bin/python3 -I -B -c "$loader" --verify 144 < "$proof"
