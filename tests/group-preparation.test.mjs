@@ -23,6 +23,8 @@ test("render a fixed SELECT, never accept an environment or SQL override", () =>
   for (const flags of [
     [],
     ["--before"],
+    ["--staged"],
+    ["--staged", "--renewals"],
     ["--renewals"],
     ["--before", "--renewals"],
   ]) {
