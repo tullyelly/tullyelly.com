@@ -1,6 +1,6 @@
 # WU-1662 | Rehearsal decision log
 
-**Next owner step** is the [development isolation check](#development-isolation-check). [Cleanup through 138 is verified](#cleanup-through-138). Keep Experiences disabled on both branches. Do not repeat historical enrollment, recovery, rehearsal or ledger steps. Production cutover remains on hold.
+**Next owner step** is the [connected development session check](#connected-development-session-check). [Cleanup through 138 is verified](#cleanup-through-138). Keep Experiences disabled on both branches. Do not repeat historical enrollment, recovery, rehearsal or ledger steps. Production cutover remains on hold.
 
 ## Read-only evidence
 
@@ -385,3 +385,16 @@ LCS and USPS readiness and direct saves denied. Rolled back.
 Cipher repeats the 138 read-only inspection after success. Before the check both branches passed 33 checks, with one Bricks and thirteen membership receipts each. The Experiences login had no USAGE on either legacy API schema. This exercise covers the Experiences-to-legacy direction only. No production proof, activation or renewal follows.
 
 Build the diagnostic with the offline esbuild command above. Its bundle is separate from the historical 136 recovery bundle. Run `bash deployment/experiences/verify-development.sh --check` for public hashes only. The recovery command remains retired.
+
+James confirmed both denial results with 9f8b8aea. Independent readback on each branch passed all 33 checks, including no remaining group sessions, approvals, group audits or pilot receipts. Bricks and CardAttack retained one and thirteen receipts respectively. This completes the development Experiences login test against both legacy schemas.
+
+## Connected development session check
+
+This owner-operated concurrency diagnostic attempts three guarded updates. No operation should become available. No migration, ledger entry, password change or production step. Live results are pending.
+
+1. Open [connected-denial.sql](../db/diagnostics/experiences/connected-denial.sql) in a fresh development admin console. Leave it unexecuted.
+2. In the review checkout run `bash deployment/experiences/verify-development.sh --connected`. The protected login checks disabled access and holds a marked read-only transaction on one development backend for up to two minutes.
+3. At the Connected prompt execute the entire SQL file. Require “Group, LCS and USPS activation denied” and successful ROLLBACK. Only then press Enter in the terminal. Expect both denial lines above. Terminal output alone cannot prove the SQL ran.
+4. On error stop, roll back an open console transaction and cancel the helper. Never retry without readback. Cipher repeats the 138 checks after completion.
+
+The script checks the branch, administrator, ledger, disabled controls, trigger identities and live session. Each probe must raise the exact drain exception. Unexpected success raises a different error, undoing the attempted update. Both operations remain disabled during the group probe and the group stays disabled during each operation probe. The final rollback releases the locks. This tests approval with an existing connection. An in-flight save and actual expiry remain unproven.

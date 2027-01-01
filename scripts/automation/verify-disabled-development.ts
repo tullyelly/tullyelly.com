@@ -6,6 +6,7 @@ import { userInfo } from "node:os";
 import { experiencesDevelopmentConnection, requireGroupTls } from "./security";
 import { disabledProof, directDenialProof } from "./disabled-proof";
 import type { DatabaseSession } from "./engine";
+import { connectedProof } from "./connected-proof";
 import { isolationProof } from "./isolation-proof";
 const root = "/opt/tullyelly-automation/experiences-dev";
 const dir = "/etc/tullyelly-experiences-dev";
@@ -29,6 +30,10 @@ function file(path: string, mode: number, gid: number) {
 }
 async function main() {
   const { username, gid } = userInfo();
+  const connected =
+    process.argv.length === 3 &&
+    process.argv[2] === "--connected" &&
+    process.stdin.isTTY;
   const replacement =
     process.argv.length === 3 &&
     process.argv[2] === "--replacement" &&
@@ -36,7 +41,7 @@ async function main() {
   check(
     username === "tullyelly-experiences-dev" &&
       gid !== 0 &&
-      (process.argv.length === 2 || replacement),
+      (process.argv.length === 2 || replacement || connected),
   );
   const parent = lstatSync(dir);
   check(
@@ -100,6 +105,12 @@ async function main() {
     if (!replacement) {
       stage = "cross-group schema denial";
       await isolationProof(db as unknown as DatabaseSession);
+    }
+    if (connected) {
+      stage = "connected session";
+      await connectedProof(db as unknown as DatabaseSession);
+      stage = "disabled gates after disconnect test";
+      await disabledProof(db as unknown as DatabaseSession);
     }
     stage = "direct save denial";
     await directDenialProof(db as unknown as DatabaseSession);
