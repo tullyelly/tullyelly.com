@@ -2020,6 +2020,7 @@
     "/images/optimus/supergirl/90s.webp",
     "/images/optimus/supergirl/fern/fern-0.webp",
     "/images/optimus/supergirl/fern/fern-1.webp",
+    "/images/optimus/swimming/lazer.webp",
     "/images/optimus/tcdb-partners/1084724.webp",
     "/images/optimus/tcdb-partners/1085556.webp",
     "/images/optimus/tcdb-partners/1091254.webp",
@@ -12619,6 +12620,11 @@
       "src": "/images/optimus/supergirl/fern/fern-1.webp",
       "width": 1920,
       "height": 2560
+    },
+    {
+      "src": "/images/optimus/swimming/lazer.webp",
+      "width": 600,
+      "height": 800
     },
     {
       "src": "/images/optimus/tcdb-partners/1084724.webp",

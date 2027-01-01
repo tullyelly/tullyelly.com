@@ -14776,6 +14776,14 @@
     "sha256": "1e855ba1366c5a8b8a4bd053a20b08c0a5cfaece5949c52a192b8ce1c7929a64"
   },
   {
+    "src": "/images/optimus/swimming/lazer.webp",
+    "key": "images/optimus/swimming/lazer.b181ca5c5490a00019896a6eb9172d1e94d20e49eadb328c1f6055ba88885a05.webp",
+    "width": 600,
+    "height": 800,
+    "bytes": 53874,
+    "sha256": "b181ca5c5490a00019896a6eb9172d1e94d20e49eadb328c1f6055ba88885a05"
+  },
+  {
     "src": "/images/optimus/tcdb-partners/1084724.webp",
     "key": "images/optimus/tcdb-partners/1084724.7e6d6a9334ccdcdab67a2ad07d9fb611eadaccf2633dbb68f4af5961818c4848.webp",
     "width": 1920,
