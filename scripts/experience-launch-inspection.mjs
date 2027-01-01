@@ -33,12 +33,17 @@ const closed = between(
   " THEN RAISE EXCEPTION 'Expected closed",
 );
 const parity = between(" INTO failed FROM (", " ) checks WHERE differences<>0");
-if (process.argv.length === 3 && process.argv[2] === "--public") {
+if (
+  process.argv.length === 3 &&
+  ["--public", "--links"].includes(process.argv[2])
+) {
   process.stdout.write(
     execFileSync("/usr/bin/python3", [
       "-I",
       "-B",
-      "scripts/experience-public-146.py",
+      process.argv[2] === "--links"
+        ? "scripts/experience-links-147.py"
+        : "scripts/experience-public-146.py",
       "--after",
     ]),
   );

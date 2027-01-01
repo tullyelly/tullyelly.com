@@ -77,6 +77,7 @@ if (
         "--login",
         "--access",
         "--public",
+        "--links",
       ].includes(k),
   )
 )
@@ -84,12 +85,18 @@ if (
 const before = switches.includes("--before");
 const staged = switches.includes("--staged");
 const login = switches.includes("--login");
-const published = switches.includes("--public");
+const links = switches.includes("--links");
+const published = links || switches.includes("--public");
 const access = published || switches.includes("--access");
 if (
-  [before, staged, login, switches.includes("--access"), published].filter(
-    Boolean,
-  ).length > 1
+  [
+    before,
+    staged,
+    login,
+    switches.includes("--access"),
+    switches.includes("--public"),
+    links,
+  ].filter(Boolean).length > 1
 )
   throw Error("Conflicting enrollment profiles");
 // The old two-operation catalog is fixed to the retired pilot. Check the
@@ -101,15 +108,17 @@ const verification = before
       [
         "-I",
         "-B",
-        published
-          ? "scripts/experience-public-146.py"
-          : access
-            ? "scripts/group-access-145.py"
-            : login
-              ? "scripts/group-login-144.py"
-              : staged
-                ? "scripts/group-enrollment-143.py"
-                : "scripts/group-branch-binding-142.py",
+        links
+          ? "scripts/experience-links-147.py"
+          : published
+            ? "scripts/experience-public-146.py"
+            : access
+              ? "scripts/group-access-145.py"
+              : login
+                ? "scripts/group-login-144.py"
+                : staged
+                  ? "scripts/group-enrollment-143.py"
+                  : "scripts/group-branch-binding-142.py",
         "--after",
       ],
       { encoding: "utf8" },
@@ -135,7 +144,10 @@ function group(
          : "") +
        (access ? " AND v.access_ledger_ok AND v.access_ok" : "") +
        (published
-         ? " AND v.publication_ledger_ok AND v.defaults_ok AND v.parity_ok AND v.imported_ok"
+         ? " AND v.publication_ledger_ok AND v.defaults_ok AND v.parity_ok AND v.imported_ok" +
+           (links
+             ? " AND v.links_ledger_ok AND v.links_ok AND v.activity_ok"
+             : "")
          : "")
      : `v.history_ok AND v.ledger_ok AND v.dependencies_ok AND v.binding_ok AND v.enrollment_ok
  AND v.membership_ok AND v.pilot_ok AND v.scope_ok AND v.guards_ok`
