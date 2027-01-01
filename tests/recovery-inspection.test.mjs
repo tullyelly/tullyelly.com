@@ -24,7 +24,7 @@ test("recovery report is one pinned read-only projection with no login probe or 
   const sql = inspection();
   assert.equal(sql, run(process.cwd()).trim());
   assert.match(sql, /^WITH checks AS/);
-  assert.equal(sql.match(/ IS NOT FALSE/g)?.length, 32);
+  assert.equal(sql.match(/ IS NOT FALSE/g)?.length, 33);
   assert.doesNotMatch(
     sql.replace(/--.*$/gm, "").replace(/'([^']|'')*'/g, ""),
     /;|\b(?:UPDATE|DELETE|INSERT|ALTER|CREATE|REVOKE|GRANT|CALL|COPY|DO|LOCK|SET|pg_advisory_xact_lock|pg_stat_clear_snapshot)\b/i,
@@ -34,12 +34,13 @@ test("recovery report is one pinned read-only projection with no login probe or 
     "e.expires_at=r.rolvaliduntil",
     "experiences_private.operation",
     "pg_auth_members",
-    "136_experiences_dev_login.sql",
+    "138_clear_stop_approval.sql",
     "experiences.credential.rebind.v1",
     "experiences.credential.replacement.v1",
-    "count(*)>1",
-    "replacement recorded, do not replay",
-    "excluded: no recovery",
+    "has_function_privilege(r.oid,f.oid",
+    "xp_lcs_runtime_prod",
+    "cleanup verified, do not replay",
+    "membership_receipts",
     "stop: reconcile state",
   ])
     assert.ok(sql.includes(key), key);
@@ -49,8 +50,8 @@ test("changed canonical or assertions cannot generate a report", () => {
   const dir = mkdtempSync(join(tmpdir(), "inspection-"));
   try {
     const paths = [
-      "db/operations/136_assertions.sql",
-      "db/migrations/136_experiences_dev_login.sql",
+      "db/operations/138_assertions.sql",
+      "db/migrations/138_clear_stop_approval.sql",
     ];
     for (const path of paths) {
       mkdirSync(join(dir, path, ".."), { recursive: true });
@@ -121,4 +122,20 @@ test("group stop commits closed before separately clearing its single approval",
       assert.match(stage, /SET enabled=false,approval=NULL,approved_at=NULL/);
     }
   }
+});
+
+test("clock fixtures render a standalone SELECT with no live session or writer", () => {
+  const sql = execFileSync(
+    process.execPath,
+    ["scripts/automation/rehearsal-boundaries.mjs"],
+    { encoding: "utf8" },
+  );
+  assert.match(sql, /^WITH cases/);
+  assert.match(sql, /g.expires_at>checked/);
+  assert.match(sql, /o.approved_at BETWEEN g.issued_at AND opened/);
+  assert.match(sql, /r.rolvaliduntil=g.expires_at/);
+  assert.doesNotMatch(
+    sql,
+    /;|clock_timestamp|transaction_timestamp|experiences_private|experiences_api/i,
+  );
 });

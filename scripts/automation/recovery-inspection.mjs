@@ -3,17 +3,17 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { hash } from "../manual-migration.mjs";
 
-const canonical = "136_experiences_dev_login.sql";
+const canonical = "138_clear_stop_approval.sql";
 const checksum =
-  "05e01c37f9daea1c59256c09acf4e8fc213e53f610a2ef1d69986cc3b2281b81";
+  "6d512b4296bf96e2863f049c0c8057f829064b1b3f3c00afa02889401feadebb";
 export function inspection() {
-  const sql = readFileSync("db/operations/136_assertions.sql", "utf8");
+  const sql = readFileSync("db/operations/138_assertions.sql", "utf8");
   if (
     hash(sql) !==
-      "d729fc0efb6b68caf46ebf9d44ea05fd66f2c300ca38a50fa4b735f77b89f92d" ||
+      "b91aba0a123683863a51c856a8721403be9f59625717922362683a0d1392c491" ||
     hash(readFileSync("db/migrations/" + canonical)) !== checksum
   )
-    throw Error("Unreviewed 136 baseline");
+    throw Error("Unreviewed 138 baseline");
   // Inspect the expected operator's rights independently of the read-only observer.
   const conditions = Array.from(
     sql.matchAll(
@@ -24,25 +24,33 @@ export function inspection() {
         .replaceAll("current_user", "'tullyelly_admin'")
         .replaceAll("session_user", "'tullyelly_admin'"),
   );
-  if (conditions.length !== 30 || conditions.some((s) => s.includes(";")))
+  if (conditions.length !== 31 || conditions.some((s) => s.includes(";")))
     throw Error("Incomplete projection");
   conditions.push(
     `NOT EXISTS(SELECT FROM dojo.schema_migration WHERE filename='${canonical}' AND checksum='${checksum}' AND checksum_algorithm='sha256' AND status='applied' AND applied_at IS NOT NULL AND error_message IS NULL)`,
   );
-  // A committed replacement is never permission to retry or evidence of host installation.
+  // Effective privileges include inherited and PUBLIC grants. Never invoke a writer.
   conditions.push(
-    `EXISTS(SELECT FROM dojo.audit_log WHERE request_id='WU-1662:dev:136:recovery'
-      HAVING count(*)>1 OR (count(*)=1 AND (current_setting('neon.branch_id',true) IS DISTINCT FROM 'br-crimson-fog-ae22ws22'
-      OR count(*) FILTER (WHERE actor_user_id='3139edc3-2957-4804-aabc-814070eab5d2'
-        AND action='experiences.credential.replacement.v1' AND feature_key=action AND effect='success'
-        AND meta=jsonb_build_object('enabled',false,'baseline',136,'host','pending'))<>1)))`,
+    `EXISTS(WITH clients(login,api) AS (VALUES
+      ((SELECT login::text FROM experiences_private.enrollment WHERE singleton),'experiences_api'),
+      ('bricks_runtime_prod','automation_api'),('cardattack_runtime_prod','cardattack_api'),
+      ('xp_lcs_runtime_prod','none')
+    ), routines AS (
+      SELECT p.oid,n.nspname FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+      WHERE n.nspname IN ('experiences_api','automation_api','cardattack_api')
+    )
+    SELECT FROM clients c LEFT JOIN pg_roles r ON r.rolname=c.login
+    WHERE r.oid IS NULL OR (c.api='none' AND r.rolcanlogin)
+    OR (SELECT count(*) FROM routines)<>18
+    OR EXISTS(SELECT FROM routines f WHERE f.nspname<>c.api
+      AND has_function_privilege(r.oid,f.oid,'EXECUTE') IS DISTINCT FROM false))`,
   );
   return `WITH checks AS (SELECT current_setting('neon.branch_id',true) branch, ARRAY[${conditions.map((s) => "(" + s + ") IS NOT FALSE").join(",\n")}] failed)
  SELECT branch,array_positions(failed,true) AS failures,
  CASE WHEN true=ANY(failed) THEN 'stop: reconcile state'
- WHEN EXISTS(SELECT FROM dojo.audit_log WHERE request_id='WU-1662:dev:136:recovery') THEN 'disabled: replacement recorded, do not replay, verify host evidence separately'
- WHEN branch='br-crimson-fog-ae22ws22' THEN 'disabled: owner authentication proof pending'
- ELSE 'excluded: no recovery' END AS disposition
+ ELSE 'disabled: cleanup verified, do not replay' END AS disposition,
+ (SELECT count(*) FROM automation_private.receipt) AS bricks_receipts,
+ (SELECT count(*) FROM cardattack_private.receipt) AS membership_receipts
  FROM checks`;
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

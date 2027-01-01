@@ -1,8 +1,6 @@
 # WU-1662 | Rehearsal decision log
 
-**Hold live rehearsal and cutover.** December 30, 2026. WU-1661 exploratory work is in 2af4713a. James reported running 123 in both databases. The initial inspection preceded the disabled 124 handoff below. No enrollment, production test or deployment is authorized.
-
-**Current owner handoff** is the [one-time development recovery](#one-time-development-recovery). It supersedes manual password and enrollment instructions. Earlier setup sections are historical evidence only.
+**No owner action needed.** [Cleanup through 138 is verified](#cleanup-through-138). Keep Experiences disabled on both branches. Do not repeat historical enrollment, recovery, rehearsal or ledger steps. Production cutover remains on hold.
 
 ## Read-only evidence
 
@@ -16,17 +14,17 @@ Neon reported 86,400 seconds of project history retention. This is a configured 
 
 ## Evidence by operation
 
-All rows have a typed adapter and a private database function in both environments. The two installed profile types in source remain Bricks and CardAttack membership only. A candidate function is insufficient for a protected host installation. The columns below apply only to successors. Dashes mean no verified proof in either environment. Test means a live owner-operated test.
+All rows have a typed adapter and a private database function in both environments. LCS and USPS shared one development installation. Dev marks historical owner rehearsal before the reset. Neither has current write authority. A candidate function is insufficient for a protected host installation. The columns below apply only to successors. Dashes mean no verified proof in either environment. Test means a live owner-operated test.
 
 | Migration and operation        | Disabled host installed | Owner enabled | Test | Active | Accepted | Distinguishing rehearsal case                        |
 | ------------------------------ | ----------------------- | ------------- | ---- | ------ | -------- | ---------------------------------------------------- |
-| 114 card.lcs.save.v1           | -                       | -             | -    | -      | -        | Same shop twice with one confirmed repeat            |
+| 114 card.lcs.save.v1           | Dev                     | Dev           | Dev  | -      | -        | Same shop twice with one confirmed repeat            |
 | 115 card.trade.save.v1         | -                       | -             | -    | -      | -        | Preserve processing history and date order           |
 | 116 card.sets.save.v1          | -                       | -             | -    | -      | -        | Different measurement and publication dates          |
 | 117 card.link.save.v1          | -                       | -             | -    | -      | -        | Partial allocation and conflicting remaining balance |
 | 118 experience.meal.save.v1    | -                       | -             | -    | -      | -        | Diner with no score and private guest                |
 | 119 experience.antique.save.v1 | -                       | -             | -    | -      | -        | Browse without implying a purchase                   |
-| 120 experience.postal.save.v1  | -                       | -             | -    | -      | -        | Separate office choice from confirmed trade          |
+| 120 experience.postal.save.v1  | Dev                     | Dev           | Dev  | -      | -        | Separate office choice from confirmed trade          |
 | 121 experience.play.save.v1    | -                       | -             | -    | -      | -        | Unrated session and independent review               |
 | 122 experience.build.save.v1   | -                       | -             | -    | -      | -        | Resume without duplicating a daily total             |
 | 123 experience.listen.save.v1  | -                       | -             | -    | -      | -        | Repeat without a copy or music embed                 |
@@ -131,7 +129,7 @@ Production is a separate approval after verified development. The same two files
 
 One group login can call eight fixed routines. A leaked credential could invoke every enabled sibling directly. No host-only restriction protects that case. Separate NOLOGIN owners execute 114 and 120 with limited rights. The postal owner needs UPDATE(id) on dojo.tcdb_trade for 120's FOR SHARE row lock. That privilege is material if an owner or routine is compromised. No exposed path updates trades, and the login receives no table access. Recheck exact application ACLs, body hashes, native and dependency pins before invoking a definer. Never broaden the existing managed defaults.
 
-Each operation needs its own matching approval in the root policy and database. A save locks group and operation controls through commit. A stop waits for existing transactions, so reconcile their receipts. An approval change requires a stop and drained sessions. The guard rejects a backend started before the approval. On rotation fence the group, close connections, remove stale approvals, verify zero sessions, rotate privately once, renew both deadlines within 90 days and issue fresh approvals only for the reviewed subset. A group stop changes only experiences_private.enrollment.enabled to false under a reviewed pair. Preserve the other groups. Revoke the login separately on compromise.
+Each operation needs its own matching approval in the root policy and database. A save locks group and operation controls through commit. A stop waits for existing transactions, so reconcile their receipts. An approval change requires a stop and drained sessions. Migration 132 checks for connected group sessions at enablement. The guard checks the backend identity and requires a transaction started at or after approval. It cannot see the backend start time. On rotation fence the group, close connections, remove stale approvals, verify zero sessions, rotate privately once, renew both deadlines within 90 days and issue fresh approvals only for the reviewed subset. A group stop changes only experiences_private.enrollment.enabled to false under a reviewed pair. Preserve the other groups. Revoke the login separately on compromise.
 
 For “disable LCS”, remove only card.lcs.save.v1 from the host approvals under owner control. If already disabled in the database, skip SQL. For an active development approval Cipher uses the exact approved_at returned by health with `node scripts/automation/prepare-lcs-stop.mjs <UTC-time>`. This generates and checks the next local pair for review, pinned to that approval and development. Verify numbering against both ledgers, preserve the sibling and follow the manual procedure. Never use this development procedure for a production incident.
 
@@ -322,7 +320,7 @@ January 1 UTC. Development recorded 136 at 01:30:24 and production at 01:30:53. 
 
 The manual rebind at c7369635 is withdrawn. Do not run an old copy, paste a password, reset it in Neon or repeat 136. One approval concerns only the disabled Experiences development identity. LCS and USPS retain independent operation approvals. Recovery cannot renew the March 31 deadline, activate a writer or repair production. WU-1680 owns renewal separately.
 
-The [offline inspection](../scripts/automation/recovery-inspection.mjs) emits one SELECT with no authentication attempt. Run `node scripts/automation/recovery-inspection.mjs` and inspect that SELECT through the read-only connector on both branches before any owner handoff. The pinned 136 files supply 30 effect predicates plus the exact ledger check. Unknowns fail closed. Operator privilege checks project the expected DataGrip identity. They do not attest a live administrator session. Recheck actual session identity separately at any future privileged operation. No failure positions were returned on January 1 UTC. Production was excluded. Development was disabled with authentication unproven.
+At 136 the [offline inspection](../scripts/automation/recovery-inspection.mjs) emitted one SELECT with no authentication attempt. The current version targets 138. Run `node scripts/automation/recovery-inspection.mjs` and inspect that SELECT through the read-only connector on both branches before any owner handoff. The pinned 136 files supply 30 effect predicates plus the exact ledger check. Unknowns fail closed. Operator privilege checks project the expected DataGrip identity. They do not attest a live administrator session. Recheck actual session identity separately at any future privileged operation. No failure positions were returned on January 1 UTC. Production was excluded. Development was disabled with authentication unproven.
 
 ### One-time development recovery
 
@@ -360,3 +358,13 @@ Both pairs include the prior history and recovery evidence, pinned permissions, 
 James confirmed the development denial diagnostic. Independent readback found the exact 137 checksum and LCS approval, disabled group, USPS off and zero sessions, pilot receipts or group audits. Production 137 and development 138 each encountered transaction timeout 25P04 before commit. Production remained at 136 with no approvals. Development retained the rehearsal approval. Neither branch recorded 138.
 
 Discard stale copies of both 138 files. Only unapplied 138 changed. Both transactions now allow 180 seconds total while retaining the 2-second lock and 30-second statement limits in the assertions. Longer transactions may hold locks longer. Use the development pair in step 3 above, checking for successful commit before recording. Stop on failure. Keep production on hold. Preserve the exact 137 bytes for any separately approved production attempt.
+
+## Cleanup through 138
+
+January 1, 2027 UTC. Development recorded 137 at 03:14:57 and revised 138 at 03:47:24. Production recorded 137 at 03:50:07 and revised 138 at 03:50:35. All four entries matched the reviewed SHA-256 files with applied status and no ledger errors. Both environments passed all 33 checks. No further migration or credential action is due.
+
+- Run `node scripts/automation/recovery-inspection.mjs` offline and use the generated SELECT through read-only Neon on each branch. Checks 1 through 31 project the pinned 138 effects for the expected operator, 32 requires the exact 138 ledger and 33 checks effective EXECUTE rights across the three API schemas and excludes the old LCS login. The report is specific to the 138 baseline. Later migrations require fresh evidence.
+- Both groups were off with no approvals, sessions, group audits or pilot receipts. Development retained its March 31 deadline. Production Experiences remained NOLOGIN. Bricks and CardAttack had one and thirteen receipts respectively on each branch. Production public files matched. Exclude copied development controls from renewal. No active profile was due within 30 days.
+- Run `node scripts/automation/rehearsal-boundaries.mjs` for a SELECT using literal timestamps and the time predicates from 132. Nine cases passed per branch, including the approval instant, a transaction one microsecond too old, expiry at the check, missing approval and mismatched deadlines. These fixtures and catalog checks do not invoke protected operations.
+
+Remaining live evidence includes connected-session rejection during activation, an in-flight save during stop, expiry enforcement against a real session and attempted cross-group calls. The pre-reset approvals are not reusable. Keep these cases pending a separately approved development window. No conclusion about other collection readiness or production release follows from this pilot.
