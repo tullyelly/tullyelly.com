@@ -28,3 +28,19 @@ test("missing environments, reclassified facts and unexpected publication stop t
     assert.throws(() => assess(copy));
   }
 });
+test("146 requires complete visible imports and still holds activation", () => {
+  const reports = structuredClone(baseline);
+  for (const [i, row] of reports.entries()) {
+    row.public_subjects = String(i ? 1330 : 1326);
+    for (const value of Object.values(row.impact)) value.visible = value.legacy;
+  }
+  assert.throws(() => assess(baseline, true));
+  assert.throws(() => assess(reports));
+  assert.ok(
+    assess(reports.reverse(), true).every(
+      (x) => !x.hiddenByDirectSwitch && x.decision === "hold",
+    ),
+  );
+  reports[0].impact.trade.visible--;
+  assert.throws(() => assess(reports, true));
+});

@@ -264,3 +264,11 @@ The live site activity view also reports 15 review rows on each branch and 1,256
 ### Bounded release reader review
 
 The review-only fix in c6ccb423 limits the larger buffer to Git diff. The full 2,717,553-byte comparison reached the existing code.sensitive-compatibility-review rejection for the stale record. Six focused Jest tests passed, including changes beyond the old limit and simulated overflow with partial output. The protected compatibility record, workflow and approval gate are unchanged. Refresh the baseline and complete diff again for the eventual reviewed candidate. No release was requested from the protected executor.
+
+## 146 public defaults (WU-1663)
+
+James approved public collection facts by default. This supersedes the publication hold above for imported subjects and events, future structured ratings and ordinary set counts. It does not switch consumers or enable either group. Legacy writers remain authoritative. Keep allocations, private notes and references out of public results. A private set change cannot use the shared snapshot path. Hold that request unsaved.
+
+Run the [migration](../db/migrations/146_experience_public.sql) then, only on success, [record it](../db/operations/146_record_applied.sql) per the [manual procedure](manual-migrations.md). Development first. Stop on any failure. Never replay a successful migration to repair the ledger. The locks and 27 comparisons require the exact source mappings, no native events, opinions, withdrawn events or retired subjects, and unchanged disabled access. Existing false flags are indistinguishable from the original default. This one-time change assumes no individual opt-outs among those imports. Preserve any known exceptions before proceeding.
+
+Run python3 scripts/experience-public-146.py --before for preflight SQL. After recording, node scripts/experience-launch-inspection.mjs --public emits the read-only landing check. Require all 14 flags true on each branch. Use --public with writer health and the visibility inspection above for this snapshot. Expect 1,326 and 1,330 active public subjects respectively, with zero hidden activities among 336 and 337 legacy matches. These are initial checks before new saves. They do not establish field-level site parity or release approval.

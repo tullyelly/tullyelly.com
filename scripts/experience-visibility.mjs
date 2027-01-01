@@ -13,10 +13,16 @@ const categories = {
   bricks: "bricks_build",
 };
 
-export function assess(reports) {
+export function assess(reports, published = false) {
   if (!Array.isArray(reports) || reports.length !== 2)
     throw Error("Require two reports");
-  return baseline.map((expected) => {
+  return baseline.map((original, index) => {
+    const expected = structuredClone(original);
+    if (published) {
+      expected.public_subjects = ["1326", "1330"][index];
+      for (const row of Object.values(expected.impact))
+        row.visible = row.legacy;
+    }
     const report = reports.find((row) => row?.branch === expected.branch);
     if (!report || report.db !== "tullyelly_db")
       throw Error("Missing branch or database mismatch");
@@ -48,4 +54,11 @@ export function assess(reports) {
   });
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)
-  console.log(JSON.stringify(assess(JSON.parse(readFileSync(0, "utf8")))));
+  console.log(
+    JSON.stringify(
+      assess(
+        JSON.parse(readFileSync(0, "utf8")),
+        process.argv[2] === "--public",
+      ),
+    ),
+  );

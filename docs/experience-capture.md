@@ -97,3 +97,7 @@ Under WU-1638 verify an unrated listen without a copy, another stop on the same 
 ## Grouped writer hold
 
 Use the [grouped pilot procedure](experience-rehearsal.md) for “show writer health”, “prepare renewals due within 30 days” and “disable LCS”. Keep standalone LCS enrollment paused. LCS and USPS share one Experiences enrollment per environment with separate approvals. Both remain disabled and unsaved. Never request standalone credentials. Preserve installed Bricks and CardAttack access.
+
+## Public collection facts
+
+After [146](experience-launch.md#146-public-defaults-wu-1663), new subjects, events and rating revisions default to public eligibility. Explicit false remains available. Public activity requires both an active public subject and its public nonwithdrawn event. Use the [rating projection](../db/diagnostics/experiences/public-ratings.sql) for numeric scores and verdicts. A private or withdrawn latest revision suppresses older scores. Guest consent is independent and revocable. Keep historical unattributed scores separate. Never expose reviewer identities, free text, private references, actor IDs, audit data or draft passages through this projection. Chronicle publication remains independent.

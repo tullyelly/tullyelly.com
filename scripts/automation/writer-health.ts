@@ -70,17 +70,27 @@ const switches = process.argv.slice(2);
 if (
   switches.some(
     (k) =>
-      !["--before", "--renewals", "--staged", "--login", "--access"].includes(
-        k,
-      ),
+      ![
+        "--before",
+        "--renewals",
+        "--staged",
+        "--login",
+        "--access",
+        "--public",
+      ].includes(k),
   )
 )
   throw Error("Unsupported switch");
 const before = switches.includes("--before");
 const staged = switches.includes("--staged");
 const login = switches.includes("--login");
-const access = switches.includes("--access");
-if ([before, staged, login, access].filter(Boolean).length > 1)
+const published = switches.includes("--public");
+const access = published || switches.includes("--access");
+if (
+  [before, staged, login, switches.includes("--access"), published].filter(
+    Boolean,
+  ).length > 1
+)
   throw Error("Conflicting enrollment profiles");
 // The old two-operation catalog is fixed to the retired pilot. Check the
 // complete disabled deployment, including prior owners and the selected ledger.
@@ -91,13 +101,15 @@ const verification = before
       [
         "-I",
         "-B",
-        access
-          ? "scripts/group-access-145.py"
-          : login
-            ? "scripts/group-login-144.py"
-            : staged
-              ? "scripts/group-enrollment-143.py"
-              : "scripts/group-branch-binding-142.py",
+        published
+          ? "scripts/experience-public-146.py"
+          : access
+            ? "scripts/group-access-145.py"
+            : login
+              ? "scripts/group-login-144.py"
+              : staged
+                ? "scripts/group-enrollment-143.py"
+                : "scripts/group-branch-binding-142.py",
         "--after",
       ],
       { encoding: "utf8" },
@@ -121,7 +133,10 @@ function group(
        (login || access
          ? " AND v.slot_ok AND v.isolation_ok AND v.tables_ok AND v.methods_ok"
          : "") +
-       (access ? " AND v.access_ledger_ok AND v.access_ok" : "")
+       (access ? " AND v.access_ledger_ok AND v.access_ok" : "") +
+       (published
+         ? " AND v.publication_ledger_ok AND v.defaults_ok AND v.parity_ok AND v.imported_ok"
+         : "")
      : `v.history_ok AND v.ledger_ok AND v.dependencies_ok AND v.binding_ok AND v.enrollment_ok
  AND v.membership_ok AND v.pilot_ok AND v.scope_ok AND v.guards_ok`
  }

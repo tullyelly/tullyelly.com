@@ -33,7 +33,16 @@ const closed = between(
   " THEN RAISE EXCEPTION 'Expected closed",
 );
 const parity = between(" INTO failed FROM (", " ) checks WHERE differences<>0");
-if (process.argv.length === 3 && process.argv[2] === "--access") {
+if (process.argv.length === 3 && process.argv[2] === "--public") {
+  process.stdout.write(
+    execFileSync("/usr/bin/python3", [
+      "-I",
+      "-B",
+      "scripts/experience-public-146.py",
+      "--after",
+    ]),
+  );
+} else if (process.argv.length === 3 && process.argv[2] === "--access") {
   const profile = execFileSync(
     "/usr/bin/python3",
     ["-I", "-B", "scripts/group-access-145.py", "--after"],

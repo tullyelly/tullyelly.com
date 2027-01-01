@@ -14,3 +14,7 @@ Read [the workflow](../../../docs/experience-capture.md). Preserve the existing 
 ## Grouped writer hold
 
 Use the [grouped pilot procedure](../../../docs/experience-rehearsal.md) for “show writer health”, “prepare renewals due within 30 days” and “disable LCS”. Keep standalone LCS enrollment paused. LCS and USPS share one Experiences enrollment per environment with separate approvals. Both remain disabled and unsaved. Never request standalone credentials. Preserve installed Bricks and CardAttack access.
+
+## Visibility
+
+After migration 146, ordinary collection facts and structured ratings are public by default. Do not request separate publication approval for routine facts. Keep sensitive material out of public fields. Guest ratings require consent for display. If a request requires privacy the named operation cannot preserve, leave it unsaved and explain why. Saving never publishes Chronicle text. Follow the [visibility rules](../../../docs/experience-capture.md#public-collection-facts).
