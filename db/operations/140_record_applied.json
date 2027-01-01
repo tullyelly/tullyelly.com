@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/140_grouped_capture.sql",
+  "canonicalSha256": "81e07600e9bdda85289502f6ca6965101a58b0f731c7fce7d28b248b245e49c0",
+  "assertionsPath": "db/operations/140_assertions.sql",
+  "assertionsSha256": "e05fc791c9bba2a02ea7d90541768901a802ebef2613cab38e8552b286af6172",
+  "ledgerPath": "db/operations/140_record_applied.sql",
+  "ledgerSha256": "3875f05029756e1bba7d900651e2bb543a31ff7976fa93d8c4539322296fa31e",
+  "mode": "record-after-success"
+}
