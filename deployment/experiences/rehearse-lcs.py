@@ -8,7 +8,7 @@ import subprocess
 import sys
 import uuid
 
-PIN = "f918cb8264811a070ece2e12bd3429aaab32691fdbe3aa526fe4095cc14c0525"
+PIN = "e7ca66aaf55a4ae6f038f3522aa7dd4a23778bdf142579215ba1aed3b4fa4ee9"
 LOADER = """import sys,base64,hashlib
 source=base64.b64decode(sys.stdin.buffer.readline(32768).strip(),validate=True)
 if hashlib.sha256(source).hexdigest()!='""" + PIN + """':sys.exit(1)
@@ -90,7 +90,7 @@ def main():
         subprocess.run(["/usr/bin/sudo", "/usr/bin/python3", "-I", "-c", LOADER, "--upgrade"],
                        cwd="/", input=b"".join(base64.b64encode(x) + b"\n" for x in parts), check=True)
         return
-    rehearse(source, postal=sys.argv[1:] == ["--postal"])
+    sys.exit("Fresh rehearsal approvals required after reset.")
 
 
 if __name__ == "__main__":

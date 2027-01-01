@@ -18,9 +18,10 @@ ROOT = Path("/opt/tullyelly-automation/experiences-dev")
 PRIVATE = Path("/etc") / SERVICE
 POLICY = PRIVATE / "policy.json"
 LAUNCH = Path("/usr/local/sbin") / SERVICE
-MANIFEST = "7e89ad116dc339fbe0d18aa347c0fb41051f7dbc9176d233ee6a5a11b1f0f58f"
-OLD = "076fc9e3f49608fad94305c78507fd811958d44f570c379e9f66577ad310f88c"
-OLD_RUNNER = "626099516ce2549cf640390433764c463ade17f2f39fc3c05b42240e1a11c350"
+APPROVED_WINDOWS = frozenset()
+MANIFEST = "75684ac23bd0fbdcfa6913526f1b7af97bbf7d8b0f9d65f9108664f1fdd74f77"
+OLD = "7e89ad116dc339fbe0d18aa347c0fb41051f7dbc9176d233ee6a5a11b1f0f58f"
+OLD_RUNNER = "7f1256c1cd040aed99f3fa4fa70c94a5d7287e3f0bef5a837c9fb146fad605e7"
 APPROVAL = {"card.lcs.save.v1": "226fbc14-8314-47ab-8acb-8a55f07d1470"}
 POSTAL = {"experience.postal.save.v1": "35b801ee-58a9-4ff0-9097-2660dd25d342"}
 SWITCHES = ("developmentProofEnabled", "readEnabled", "writeEnabled")
@@ -140,9 +141,10 @@ def main():
         data, bundle = [base64.b64decode(sys.stdin.buffer.readline(limit).strip(), validate=True)
                         for limit in (8192, 2000000)]
         upgrade(raw, data, bundle, uid, gid)
-        print("132 runner verified. Host remains disabled.")
+        print("136 runner verified. Host remains disabled.")
         return
-    require(sys.argv[1:] in ([], ["--postal"]))
+    # Reset retired the rehearsal approvals. Only the upgrade path is available.
+    require(tuple(sys.argv[1:]) in APPROVED_WINDOWS)
     require(hashlib.sha256(raw).hexdigest() == MANIFEST)
     manifest = json.loads(raw)
     for f, key, mode in [("node","nodeSha",0o555),("runner.cjs","runnerSha",0o444),

@@ -15,6 +15,10 @@ source = Path("deployment/experiences/lcs-window.py").read_bytes()
 
 
 class Proof(unittest.TestCase):
+    def test_reset_retires_rehearsal_windows(self):
+        self.assertFalse(helper["APPROVED_WINDOWS"])
+        self.assertNotEqual(helper["OLD"], helper["MANIFEST"])
+
     def test_scoped(self):
         self.assertEqual(hashlib.sha256(source).hexdigest(), owner["PIN"])
         now = dt.datetime(2026, 12, 31, tzinfo=dt.timezone.utc)

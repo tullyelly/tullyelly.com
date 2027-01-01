@@ -8,7 +8,7 @@ import { disabledProof, directDenialProof } from "./disabled-proof";
 import type { DatabaseSession } from "./engine";
 const root = "/opt/tullyelly-automation/experiences-dev";
 const dir = "/etc/tullyelly-experiences-dev";
-const pin = "7e89ad116dc339fbe0d18aa347c0fb41051f7dbc9176d233ee6a5a11b1f0f58f";
+const pin = "75684ac23bd0fbdcfa6913526f1b7af97bbf7d8b0f9d65f9108664f1fdd74f77";
 let stage = "host";
 function check(ok: boolean) {
   if (!ok) throw Error("STOP");
