@@ -78,6 +78,7 @@ if (
         "--access",
         "--public",
         "--links",
+        "--readers",
       ].includes(k),
   )
 )
@@ -85,7 +86,8 @@ if (
 const before = switches.includes("--before");
 const staged = switches.includes("--staged");
 const login = switches.includes("--login");
-const links = switches.includes("--links");
+const readers = switches.includes("--readers");
+const links = readers || switches.includes("--links");
 const published = links || switches.includes("--public");
 const access = published || switches.includes("--access");
 if (
@@ -95,7 +97,8 @@ if (
     login,
     switches.includes("--access"),
     switches.includes("--public"),
-    links,
+    switches.includes("--links"),
+    readers,
   ].filter(Boolean).length > 1
 )
   throw Error("Conflicting enrollment profiles");
@@ -108,17 +111,19 @@ const verification = before
       [
         "-I",
         "-B",
-        links
-          ? "scripts/experience-links-147.py"
-          : published
-            ? "scripts/experience-public-146.py"
-            : access
-              ? "scripts/group-access-145.py"
-              : login
-                ? "scripts/group-login-144.py"
-                : staged
-                  ? "scripts/group-enrollment-143.py"
-                  : "scripts/group-branch-binding-142.py",
+        readers
+          ? "scripts/experience-readers-148.py"
+          : links
+            ? "scripts/experience-links-147.py"
+            : published
+              ? "scripts/experience-public-146.py"
+              : access
+                ? "scripts/group-access-145.py"
+                : login
+                  ? "scripts/group-login-144.py"
+                  : staged
+                    ? "scripts/group-enrollment-143.py"
+                    : "scripts/group-branch-binding-142.py",
         "--after",
       ],
       { encoding: "utf8" },
@@ -146,7 +151,10 @@ function group(
        (published
          ? " AND v.publication_ledger_ok AND v.defaults_ok AND v.parity_ok AND v.imported_ok" +
            (links
-             ? " AND v.links_ledger_ok AND v.links_ok AND v.activity_ok"
+             ? " AND v.links_ledger_ok AND v.links_ok AND v.activity_ok" +
+               (readers
+                 ? " AND v.readers_ledger_ok AND v.views_ok AND v.defaults_acl_ok AND v.activity_parity_ok AND v.visits_parity_ok AND v.ratings_parity_ok"
+                 : "")
              : "")
          : "")
      : `v.history_ok AND v.ledger_ok AND v.dependencies_ok AND v.binding_ok AND v.enrollment_ok

@@ -280,3 +280,23 @@ Both environments passed all 14 checks after 146, with zero hidden legacy matche
 Use the [manual procedure](manual-migrations.md) with [147](../db/migrations/147_experience_links.sql) followed only on success by [its ledger](../db/operations/147_record_applied.sql). Development first. Stop on failure. This mirrors publication status in XP only. No MDX, route, grant or writer changes. Regenerate the preflight SELECT with python3 scripts/experience-links-147.py --before. Changes to any pinned source require review. After recording, use node scripts/experience-launch-inspection.mjs --links and require all 17 checks true. Use --links for grouped writer health at this stage.
 
 The [activity comparison](../db/diagnostics/experiences/launch-activity.sql) compares all eight output fields with EXCEPT ALL in both directions. The preflight simulates the held citations becoming eligible. Development matched 1,607 rows and production 1,612 with no extras or omissions. Both simulated postchecks passed except for the intentionally absent 147 ledger. Repeat against actual state after recording. This verifies the unordered activity view only. It still uses trade details and partners, SetCollector headers and snapshots, and review type labels. Retain these dependencies. Check downstream ordering, detail pages, release windows, new rating handling and read privileges before routing traffic. Both groups remain disabled.
+
+## 148 candidate readers
+
+Both environments passed all 17 checks after 147. Actual activity matched in both directions for 1,607 development rows and 1,612 production rows. The only login roles with SELECT on the existing activity view also had SELECT on XP subjects in both databases. That catalog observation does not establish the deployed app identity or access to every underlying relation.
+
+Use the [manual procedure](manual-migrations.md) with [148](../db/migrations/148_experience_readers.sql) and only after success [record 148](../db/operations/148_record_applied.sql). Development first. Stop on failure. The three security barrier views use invoker permissions and receive no application grants. No traffic switch. Leave legacy sources authoritative. To abandon this candidate keep live readers unchanged and retain the views until reviewed retirement.
+
+- v_experience_activity preserves the eight fields of the existing activity view. Consumers still own ordering.
+- v_experience_visits returns one row per visible stop and a null date for a subject without visits. Count non-null dates. Preserve city and state ordering for USPS and name ordering for shops. Undated header ratings remain separate from later opinions.
+- v_experience_ratings returns current eligible structured scores and verdicts only. No opinion rows exist at landing. Do not infer load performance for populated ratings.
+
+Generate preflight SQL with python3 scripts/experience-readers-148.py --before. Both branches passed all 23 flags. Use node scripts/experience-launch-inspection.mjs --readers after recording. Require all 23 flags again and use --readers for writer health. Verify effective read access under the actual application identity before switching. Recheck private fixtures, sorting, release windows and post-save behavior independently.
+
+Single EXPLAIN ANALYZE samples of the candidate SELECT bodies before installation, in milliseconds of database execution excluding network and application time. Recheck installed views under service load before drawing latency conclusions.
+
+| Query    | Development rows | Development ms | Production rows | Production ms |
+| -------- | ---------------: | -------------: | --------------: | ------------: |
+| Activity |             1607 |          5.633 |            1612 |         5.616 |
+| Visits   |               39 |          0.316 |              39 |         0.290 |
+| Ratings  |                0 |          0.050 |               0 |         0.043 |

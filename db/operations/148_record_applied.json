@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/148_experience_readers.sql",
+  "canonicalSha256": "967538dce965b8fb42c3f8572957be46e3de351494f1c3c0fd0c9d4f22c79e54",
+  "assertionsPath": "db/operations/148_assertions.sql",
+  "assertionsSha256": "e65d755eb0bed94ddd840baf700fb74f8d23cb4e6566121217a7e7915098004b",
+  "ledgerPath": "db/operations/148_record_applied.sql",
+  "ledgerSha256": "bc2a6b5d7ae4442d00af6e8a973fbb46a480b3a5bf8d7dbbd9751db38c57b64b",
+  "mode": "record-after-success"
+}
