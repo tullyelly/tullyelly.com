@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/142_group_branch_binding.sql",
+  "canonicalSha256": "6d0f37f9c9cb9c502fbc89de62c703401ede55c82adb9bc809246742d03fdf66",
+  "assertionsPath": "db/operations/142_assertions.sql",
+  "assertionsSha256": "8e68ad9bd05a2239f389acd0e7525f60438d72e32cc891156736ca02da9cf0de",
+  "ledgerPath": "db/operations/142_record_applied.sql",
+  "ledgerSha256": "010232697dc66253a3c985520f0ab30988837bae45e853ca3b5b8e63ccab8ce8",
+  "mode": "record-after-success"
+}
