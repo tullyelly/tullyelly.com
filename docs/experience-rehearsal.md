@@ -2,7 +2,7 @@
 
 **Hold live rehearsal and cutover.** December 30, 2026. WU-1661 exploratory work is in 2af4713a. James reported running 123 in both databases. The initial inspection preceded the disabled 124 handoff below. No enrollment, production test or deployment is authorized.
 
-**Current handoff** follows the [development rebind](#development-rebind-after-136). Earlier setup sections are historical evidence only.
+**Hold credential recovery.** The [development recovery decision](#development-rebind-after-136) supersedes the manual password and enrollment instructions. Earlier setup sections are historical evidence only.
 
 ## Read-only evidence
 
@@ -318,8 +318,26 @@ Built offline from clean 925e146d6bfc1d64158236de6f4d0179b6e1d8ba using the Expe
 
 January 1 UTC. Development recorded 136 at 01:30:24 and production at 01:30:53. Both ledgers match the canonical SHA-256. All 30 effect checks passed in read-only projections for the expected operator. Development has the original March 31 deadline and login eligibility. Production remains NOLOGIN. Zero active operations and no group sessions were observed. The installed and candidate manifests matched their respective pins. The temporary launcher was absent.
 
-James alone runs `bash deployment/experiences/rebind-development.sh` from this review checkout. The [owner command](../deployment/experiences/rebind-development.sh) verifies the inputs and upgrades the disabled runner. At the private prompt set a password for **experiences_runtime_dev** on Neon development **br-crimson-fog-ae22ws22** only. If set since 136 reuse that value. Enter it twice in the hidden terminal prompts. Never send it to chat, pass it as an argument or paste it into SQL. Leave production and standalone LCS alone.
+### One approval for the group
 
-The [protected helper](../deployment/experiences/rebind-development.py) keeps the pinned host and passes the candidate through a private pipe to a service-account diagnostic. Require TLS, correct branch and permissions, both exact readiness denials and both direct save denials with rollback. Only then replace the local file atomically under lock and repeat the proof from disk. No standing launcher, group approval or persistent pilot write. Expect “Development rebind verified. Host and operations remain disabled.” Stop on any error. A failure before replacement preserves the prior file, but a Neon password change persists. If the stored login check fails after replacement, reconcile the installed state first. Do not reset again or rerun 136. Cipher checks sessions, gates, receipts and audit counts afterward.
+The manual rebind at c7369635 is withdrawn. Do not run an old copy, paste a password, reset it in Neon or repeat 136. One approval concerns only the disabled Experiences development identity. LCS and USPS retain independent operation approvals. Recovery cannot renew the March 31 deadline, activate a writer or repair production. WU-1680 owns renewal separately.
 
-Offline checks passed for the candidate bundle, owner input hashes, 15 Python tests and 14 Node tests, including failed candidate authentication, policy drift, file preservation, upgrade recovery and denial handling. Live password entry, host upgrade and service authentication remain owner-only. For offline verification run the owner command with `--check`. It exits before the upgrade or private access.
+The [offline inspection](../scripts/automation/recovery-inspection.mjs) emits one SELECT with no authentication attempt. Run `node scripts/automation/recovery-inspection.mjs` and inspect that SELECT through the read-only connector on both branches before any owner handoff. The pinned 136 files supply 30 effect predicates plus the exact ledger check. Unknowns fail closed. Operator privilege checks project the expected DataGrip identity. They do not attest a live administrator session. Recheck actual session identity separately at any future privileged operation. No failure positions were returned on January 1 UTC. Production was excluded. Development was disabled with authentication unproven.
+
+[Owner verification](../deployment/experiences/rebind-development.sh) now supports only protected host preparation and proof. Use only `--check` during preparation. Without that flag the owner path upgrades the pinned runner and tests the existing credential. It cannot provision a missing database password. The [root helper](../deployment/experiences/rebind-development.py) verifies metadata and holds the private directory lock. Only the isolated service opens the existing credential through the [diagnostic](../scripts/automation/verify-disabled-development.ts). No replacement input, local credential writes or administrator fallback. A successful fresh TLS connection must pass catalog inspection and exact readiness and direct-save denials for both operations. Roll back and recheck the host. Repeat success requires no credential action.
+
+| Observation                                                                | Decision                                                                                            |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Reset, drift, unknown branch, active session, expiry or nonempty approvals | Stop before authentication and inspect the affected scope                                           |
+| Existing login works and both denials pass                                 | Leave the credential alone and confirm unchanged gates, sessions, receipts and expiry independently |
+| Authentication rejected                                                    | Stop. A failed login alone cannot distinguish a reset from a revoked or rotated credential          |
+| Connection error, changed policy, timeout or ambiguous result              | Stop. Reconcile the last durable evidence and probe afresh before considering any change            |
+| Production or another group                                                | Exclude entirely                                                                                    |
+
+### Missing authority
+
+136 intentionally set PASSWORD NULL. LOGIN alone cannot authenticate the stored credential. A new connection under that role cannot authorize its own first password. There is no verified owner session bridge from DataGrip to the protected host. The manual migration boundary still applies. Do not move an administrator password, credential verifier or other reusable material through a script, SQL file, argument, Jira or logs. Never infer authorization from a reset or successful status report.
+
+Proposed decision for James is whether to allow a separate, owner-operated development recovery path. Before adoption identify a trusted, short-lived authorization mechanism that requires no standing administrator or generic SQL capability. Bind one owner decision to the exact reset, environment, role, deadline and approved code. Require a fresh disabled-state check under lock and an independently verifiable one-use outcome. Reject revoked, active or ambiguous identities. Lost replies require reconciliation before retry. Reuse the protected local material only inside the isolated service. End with a new TLS session, both denial proofs and independent evidence. No such privileged path is installed or authorized by this document.
+
+Offline checks covered hash drift, target overrides, policy drift, interrupted proof, repeated checks and both exact denials. Live host changes, authentication and credential restoration remain unrun.

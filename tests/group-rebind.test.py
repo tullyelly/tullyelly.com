@@ -1,9 +1,7 @@
 """Offline simulations only. No installed files, service login or Neon calls."""
 import datetime as dt
 import json
-from pathlib import Path
 import runpy
-import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
@@ -25,46 +23,34 @@ class Rebind(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 check(json.dumps(policy | change),1000)
 
-    def exercise(self, stage):
-        commit = module["commit_verified"]
-        with tempfile.TemporaryDirectory() as tmp, patch("os.fchown"), patch.dict(commit.__globals__, protected=Mock()):
-            directory = Path(tmp)
-            secret = directory / "secret.json"
-            secret.write_bytes(b"original")
-            events = []
+    def test_drift_or_interruption_never_retries(self):
+        verify = module["verify_once"]
+        for step in range(3):
+            checked = Mock(side_effect=[None] * step + [RuntimeError()])
+            runner = Mock()
+            with self.assertRaises(RuntimeError):
+                verify(checked, runner, "proof")
+            self.assertEqual(runner.call_count, step)
+        for step in range(2):
+            runner = Mock(side_effect=[None] * step + [TimeoutError()])
+            with self.assertRaises(TimeoutError):
+                verify(Mock(), runner, "proof")
+            self.assertEqual(runner.call_count, step + 1)
 
-            def prove(data):
-                self.assertEqual(data, b"fixture")
-                self.assertEqual(list(directory.iterdir()), [secret])
-                events.append("proof")
-                if stage == "proof":
-                    raise RuntimeError()
+    def test_repeat_proof_never_installs_or_changes_credentials(self):
+        checked, runner = Mock(), Mock()
+        for _ in range(2):
+            module["verify_once"](checked, runner, "proof")
+        self.assertEqual(checked.call_count, 6)
+        self.assertEqual(runner.call_args_list[:2], runner.call_args_list[2:])
+        self.assertEqual(runner.call_args_list[0].args[0][-1], str(module["ROOT"] / "guard.py"))
+        self.assertEqual(runner.call_args_list[1].args[0][-1], "proof")
 
-            def unchanged():
-                self.assertEqual(secret.read_bytes(), b"original")
-                events.append("policy")
-                if stage == "policy":
-                    raise RuntimeError()
-
-            if stage:
-                with self.assertRaises(RuntimeError):
-                    commit(directory, 900, b"fixture", prove, unchanged)
-                self.assertEqual(secret.read_bytes(), b"original")
-            else:
-                commit(directory, 900, b"fixture", prove, unchanged)
-                self.assertEqual(secret.read_bytes(), b"fixture")
-                self.assertEqual(secret.stat().st_mode & 0o777, 0o640)
-            self.assertEqual(events, ["proof"] if stage=="proof" else ["proof","policy"])
-            self.assertEqual(list(directory.iterdir()), [secret])
-
-    def test_failed_login(self):
-        self.exercise("proof")
-
-    def test_policy_drift(self):
-        self.exercise("policy")
-
-    def test_verified_replacement(self):
-        self.exercise(None)
+    def test_owner_only(self):
+        with patch("os.geteuid",return_value=1000), patch("subprocess.run") as run:
+            with self.assertRaises(RuntimeError):
+                module["main"]()
+            run.assert_not_called()
 
 
 if __name__ == "__main__":

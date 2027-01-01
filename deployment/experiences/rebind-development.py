@@ -1,7 +1,6 @@
-"""James only. Disabled development rebind after 136. Never emit connection data."""
+"""James only. Stored-login proof after 136. No credential changes. Never emit connection data."""
 import datetime as dt
 import fcntl
-import getpass
 import hashlib
 import json
 import os
@@ -10,14 +9,12 @@ import pwd
 import stat
 import subprocess
 import sys
-import tempfile
-import warnings
 
 SERVICE = "tullyelly-experiences-dev"
 PRIVATE = Path("/etc") / SERVICE
 ROOT = Path("/opt/tullyelly-automation/experiences-dev")
 PIN = "75684ac23bd0fbdcfa6913526f1b7af97bbf7d8b0f9d65f9108664f1fdd74f77"
-PROOF = "d3bd34b82ba31896647496cdbfb250d58b0226dab6c82561eb5df97e37d68303"
+PROOF = "619b89c077115cd36719ab652aae79d4232200d9cfb13ca286c8dc7ad178b065"
 
 
 def require(ok):
@@ -42,23 +39,13 @@ def disabled(raw, uid):
     require(dt.timedelta(0) < remaining <= dt.timedelta(days=90))
 
 
-def commit_verified(directory, gid, payload, prove, unchanged):
-    # Prove the exact bytes in memory before touching the installed file.
-    prove(payload)
-    with tempfile.NamedTemporaryFile(dir=directory, delete=False) as f:
-        tmp = Path(f.name)
-        try:
-            f.write(payload)
-            f.flush()
-            os.fsync(f.fileno())
-            os.fchown(f.fileno(), 0, gid)
-            os.fchmod(f.fileno(), 0o640)
-            protected(tmp, 0o640, gid)
-            require(tmp.read_bytes() == payload)
-            unchanged()
-            os.replace(tmp, directory / "secret.json")
-        finally:
-            tmp.unlink(missing_ok=True)
+def verify_once(unchanged, service_run, proof):
+    # A failed check or an interrupted proof cannot imply authority to reset.
+    unchanged()
+    service_run(["/usr/bin/python3", "-I", str(ROOT / "guard.py")])
+    unchanged()
+    service_run([str(ROOT / "node"), "--no-addons", "--disable-proto=throw", str(proof)])
+    unchanged()
 
 
 def main():
@@ -97,33 +84,16 @@ def main():
         require(protected(secret, 0o640, gid) == inode and original == policy.read_bytes())
         disabled(original, uid)
 
-    def service_run(command, data=b""):
+    def service_run(command):
         subprocess.run(command, user=service.pw_uid, group=gid, extra_groups=[], cwd="/",
-                       env={"PATH":"/usr/bin:/bin","LANG":"C.UTF-8"}, input=data, check=True, timeout=90)
+                       env={"PATH":"/usr/bin:/bin","LANG":"C.UTF-8"}, stdin=subprocess.DEVNULL, check=True, timeout=90)
 
-    unchanged()
-    service_run(["/usr/bin/python3", "-I", str(ROOT / "guard.py")])
-    host = json.loads(secret.read_bytes())["host"]
-    require(hashlib.sha256(host.encode()).hexdigest() in manifest["hostPins"]["development"])
-    warnings.simplefilter("error", getpass.GetPassWarning)
-    print("In Neon development (br-crimson-fog-ae22ws22), set only experiences_runtime_dev's password once.")
-    print("If already set after 136, reuse it. Do not reset it again.")
-    password = getpass.getpass("Development group password (hidden): ")
-    require(16 <= len(password) <= 1024 and password.isprintable() and password.strip() == password)
-    require(password == getpass.getpass("Repeat password (hidden): "))
-    payload = json.dumps(dict(host=host, port=5432, database="tullyelly_db",
-                              user="experiences_runtime_dev", password=password)).encode()
-    command = [str(ROOT / "node"), "--no-addons", "--disable-proto=throw", str(proof)]
-    unchanged()
-    commit_verified(PRIVATE, gid, payload, lambda data: service_run(command + ["--candidate"], data), unchanged)
-    os.fsync(lock)
-    print("Development credential installed. Checking stored login.")
-    service_run(command)
-    print("Development rebind verified. Host and operations remain disabled.")
+    verify_once(unchanged, service_run, proof)
+    print("Existing group authentication verified. Host and operations remain disabled.")
 
 
 if __name__ == "__main__":
     try:
         main()
     except (Exception, KeyboardInterrupt):
-        sys.exit("Stopped. Leave access disabled. Do not reset again or share credentials.")
+        sys.exit("Stopped. Leave access disabled. No credential changes. Do not reset or share credentials.")

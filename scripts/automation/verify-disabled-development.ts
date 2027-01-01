@@ -27,14 +27,10 @@ function file(path: string, mode: number, gid: number) {
 }
 async function main() {
   const { username, gid } = userInfo();
-  const candidate =
-    process.argv.length === 3 &&
-    process.argv[2] === "--candidate" &&
-    !process.stdin.isTTY;
   check(
     username === "tullyelly-experiences-dev" &&
       gid !== 0 &&
-      (process.argv.length === 2 || candidate),
+      process.argv.length === 2,
   );
   const parent = lstatSync(dir);
   check(
@@ -68,12 +64,7 @@ async function main() {
   );
   stage = "credential format and host pin";
   const config = experiencesDevelopmentConnection(
-    JSON.parse(
-      (candidate
-        ? readFileSync(0)
-        : file(dir + "/secret.json", 0o640, gid)
-      ).toString(),
-    ),
+    JSON.parse(file(dir + "/secret.json", 0o640, gid).toString()),
     m.hostPins.development,
   );
   const db = new Client(config);
@@ -82,7 +73,15 @@ async function main() {
   });
   try {
     stage = "login and TLS";
-    await db.connect();
+    try {
+      await db.connect();
+    } catch (error) {
+      // Authentication failure alone never authorizes a change.
+      if (error instanceof Error && "code" in error && error.code === "28P01")
+        stage =
+          "stored development login rejected, owner authorization required";
+      throw error;
+    }
     requireGroupTls(db.connection.stream);
     stage = "target, permissions and disabled gates";
     await disabledProof(db as unknown as DatabaseSession);
