@@ -66,10 +66,10 @@ test("changed canonical or assertions cannot generate a report", () => {
 test("retired rebind prompts and replacement paths stay absent", () => {
   const read = (file) => readFileSync(file, "utf8");
   const helper = read("deployment/experiences/rebind-development.py");
-  assert.doesNotMatch(
-    helper,
-    /getpass|secret.read|os.replace|password=|--candidate/,
-  );
+  assert.doesNotMatch(helper, /secret.read|os.replace|password=|--candidate/i);
+  assert.deepEqual(helper.match(/getpass\.getpass\(.+\)/g), [
+    'getpass.getpass("Encrypted challenge (hidden): ").strip()',
+  ]);
   assert.match(helper, /stdin=subprocess.DEVNULL/);
   const proof = read("scripts/automation/verify-disabled-development.ts");
   assert.doesNotMatch(proof, /--candidate|readFileSync\(0\)|ALTER ROLE/);

@@ -10,6 +10,7 @@ const root = "/opt/tullyelly-automation/experiences-dev";
 const dir = "/etc/tullyelly-experiences-dev";
 const pin = "75684ac23bd0fbdcfa6913526f1b7af97bbf7d8b0f9d65f9108664f1fdd74f77";
 let stage = "host";
+let rejected = false;
 function check(ok: boolean) {
   if (!ok) throw Error("STOP");
 }
@@ -77,9 +78,10 @@ async function main() {
       await db.connect();
     } catch (error) {
       // Authentication failure alone never authorizes a change.
-      if (error instanceof Error && "code" in error && error.code === "28P01")
-        stage =
-          "stored development login rejected, owner authorization required";
+      if (error instanceof Error && "code" in error && error.code === "28P01") {
+        requireGroupTls(db.connection.stream);
+        rejected = true;
+      }
       throw error;
     }
     requireGroupTls(db.connection.stream);
@@ -94,6 +96,13 @@ async function main() {
   console.log("LCS and USPS readiness and direct saves denied. Rolled back.");
 }
 main().catch(() => {
+  if (rejected && !process.exitCode) {
+    console.error(
+      "Stored login rejected over TLS. Keep both operations disabled.",
+    );
+    process.exitCode = 42;
+    return;
+  }
   console.error("Stopped during " + stage + ". Leave access disabled.");
   process.exitCode = 1;
 });
