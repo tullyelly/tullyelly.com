@@ -403,12 +403,14 @@ James confirmed the connected test at 07c5f6a8. The subsequent read-only inspect
 
 ## In-flight denial check
 
-Development only. This owner diagnostic uses two concurrent sessions. It takes temporary locks with all gates disabled. No control update, ledger, credential, production or activation step. Live result pending.
+Development only. This owner diagnostic uses two concurrent sessions. It takes temporary locks with all gates disabled. No control update, ledger, credential, production or activation step. James confirmed the four waits and denials at ac822bec. Independent inspection passed all 33 checks again on both branches. No group sessions, approvals or pilot receipts remained. The one Bricks and thirteen CardAttack receipts were unchanged. The additional conflict and release checks below await owner execution.
 
-1. Open [inflight-denial.sql](../db/diagnostics/experiences/inflight-denial.sql) in the existing development admin console with no open transaction. Do not run it yet.
+1. Reopen the updated [inflight-denial.sql](../db/diagnostics/experiences/inflight-denial.sql) in the existing development admin console with no open transaction. Do not run it yet.
 2. Run `bash deployment/experiences/verify-development.sh --inflight` in the review checkout. At Waiting, run the entire SQL file within two minutes. The two sessions coordinate automatically.
-3. Require “Four blocked saves observed” and ROLLBACK in DataGrip and “Four save attempts denied. Rolled back.” followed by both standard denial lines in the terminal. On any failure stop, roll back any open console transaction and let the helper exit or cancel it. Cipher repeats the 138 readback before any retry.
+3. Require “Four blocked saves, two group conflicts and two releases observed” and ROLLBACK in DataGrip and “Four save attempts denied. Rolled back.” followed by both standard denial lines in the terminal. On any failure stop, roll back any open console transaction and let the helper exit or cancel it. Cipher repeats the 138 readback before any retry.
 
 The admin session takes a conflicting row lock on the group for each pilot and then on each operation separately. A temporary advisory lock signals each phase. The [helper](../scripts/automation/inflight-proof.ts) uses invalid payloads. The console must see its own backend blocking the marked client before releasing the lock. The helper must receive the exact disabled error and acknowledge it before the next phase. A timeout is a failure. Both sessions roll back.
 
-This tests the order where a control lock wins before a save reaches the guard. It cannot prove that a stop waits for an already authorized save to commit. That order and live expiry remain separate cases. Do not infer authorization for them.
+In phases three and four each save holds the group row while waiting for its operation row. The admin verifies that the marked client holds a relation lock and excludes other potential row lockers. It then attempts the group stop lock with NOWAIT. Only the specific enrollment row conflict counts. Waiting here would risk a deadlock. After releasing the operation lock the admin must reacquire the group row within the lock timeout and release it before the next phase.
+
+This tests both orders of contention on the group row during denied saves. It cannot prove that a stop waits for an already authorized save to commit. That order and live expiry remain separate cases. Do not infer authorization for them.

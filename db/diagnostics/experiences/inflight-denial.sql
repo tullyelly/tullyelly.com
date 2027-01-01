@@ -10,6 +10,8 @@ DECLARE
   client integer;
   item text;
   observed integer := 0;
+  conflicts integer := 0;
+  released integer := 0;
 BEGIN
   IF current_database()<>'tullyelly_db' OR current_user<>'tullyelly_admin' OR session_user<>current_user
     OR current_setting('neon.branch_id',true) IS DISTINCT FROM 'br-crimson-fog-ae22ws22'
@@ -29,6 +31,11 @@ BEGIN
       IS DISTINCT FROM ARRAY['card.lcs.save.v1','experience.postal.save.v1']
     OR EXISTS (SELECT FROM experiences_private.operation WHERE enabled OR approval IS NOT NULL OR approved_at IS NOT NULL)
   THEN RAISE EXCEPTION 'Expected disabled 138 baseline'; END IF;
+  IF NOT EXISTS (SELECT FROM pg_proc WHERE oid='experiences_private.guard_v1(text,boolean)'::regprocedure
+    AND encode(sha256(convert_to(prosrc,'UTF8')),'hex') IN (
+      'f3da69e80f940945bfcec2b5d7c1c11bd4dd6fe4b930175dcd1912ccf72d120a',
+      '53ddb32996c718f30f930567961d52e854dcac5564e6bb376e05afdfdb53dc62'))
+  THEN RAISE EXCEPTION 'Unexpected save guard'; END IF;
   PERFORM pg_stat_clear_snapshot();
   SELECT pid INTO STRICT client FROM pg_stat_activity WHERE usesysid='experiences_runtime_dev'::regrole
     AND datname=current_database() AND application_name='WU-1662:inflight:138';
@@ -51,10 +58,40 @@ BEGIN
         IF clock_timestamp()>=deadline THEN RAISE EXCEPTION 'No blocked client in phase %',phase; END IF;
         PERFORM pg_sleep(0.025);
       END LOOP;
+      IF phase>=3 THEN
+        -- The save waits on our operation row after taking the group FOR SHARE.
+        -- Never wait in the opposite direction while holding the operation row.
+        IF NOT EXISTS (SELECT FROM pg_locks WHERE relation='experiences_private.enrollment'::regclass
+             AND database=(SELECT oid FROM pg_database WHERE datname=current_database())
+             AND locktype='relation' AND granted AND mode='RowShareLock' AND pid=client)
+          OR EXISTS (SELECT FROM pg_locks WHERE relation='experiences_private.enrollment'::regclass
+             AND database=(SELECT oid FROM pg_database WHERE datname=current_database())
+             AND locktype='relation' AND granted AND mode<>'AccessShareLock'
+             AND (pid IS NULL OR pid NOT IN (client,pg_backend_pid())))
+        THEN RAISE EXCEPTION 'Cannot attribute group lock'; END IF;
+        BEGIN
+          PERFORM 1 FROM experiences_private.enrollment WHERE singleton AND NOT enabled FOR NO KEY UPDATE NOWAIT;
+          RAISE EXCEPTION 'Expected the save to hold the group row';
+        EXCEPTION WHEN lock_not_available THEN
+          IF SQLERRM IS DISTINCT FROM 'could not obtain lock on row in relation "enrollment"' THEN RAISE; END IF;
+          conflicts := conflicts+1;
+        END;
+      END IF;
       RAISE EXCEPTION 'Release observed lock' USING ERRCODE='Z1662';
     EXCEPTION WHEN SQLSTATE 'Z1662' THEN
       observed := observed+1;
     END;
+    IF phase>=3 THEN
+      -- Release the operation row first. Bound the wait for savepoint rollback.
+      -- Unwind this probe too, so it cannot block the next save.
+      BEGIN
+        PERFORM 1 FROM experiences_private.enrollment WHERE singleton AND NOT enabled FOR NO KEY UPDATE;
+        IF NOT FOUND THEN RAISE EXCEPTION 'Missing disabled group'; END IF;
+        RAISE EXCEPTION 'Release reacquired group row' USING ERRCODE='Z1663';
+      EXCEPTION WHEN SQLSTATE 'Z1663' THEN
+        released := released+1;
+      END;
+    END IF;
     IF phase<4 THEN
       LOOP
         PERFORM pg_stat_clear_snapshot();
@@ -66,7 +103,7 @@ BEGIN
       END LOOP;
     END IF;
   END LOOP;
-  IF observed<>4 THEN RAISE EXCEPTION 'Incomplete lock proof'; END IF;
+  IF observed<>4 OR conflicts<>2 OR released<>2 THEN RAISE EXCEPTION 'Incomplete lock proof'; END IF;
 END $probe$;
-SELECT 'Four blocked saves observed' AS result;
+SELECT 'Four blocked saves, two group conflicts and two releases observed' AS result;
 ROLLBACK;

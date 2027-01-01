@@ -97,7 +97,24 @@ test("development owner observes four waits with no control changes", () => {
   assert.match(sql, /pg_blocking_pids\(client\)=ARRAY\[pg_backend_pid\(\)\]/);
   assert.match(sql, /pg_try_advisory_xact_lock\(1662,13800\+phase\)/);
   assert.match(sql, /Missing denial acknowledgement/);
-  assert.equal(sql.match(/FOR NO KEY UPDATE/g)?.length, 2);
+  assert.equal(sql.match(/FOR NO KEY UPDATE/g)?.length, 4);
+  const wait = sql.indexOf("pg_blocking_pids(client)");
+  const conflict = sql.indexOf("FOR NO KEY UPDATE NOWAIT");
+  const release = sql.indexOf("EXCEPTION WHEN SQLSTATE 'Z1662'");
+  const reacquire = sql.lastIndexOf("FOR NO KEY UPDATE");
+  const unwind = sql.indexOf("EXCEPTION WHEN SQLSTATE 'Z1663'");
+  assert.ok(
+    wait > 0 &&
+      wait < conflict &&
+      conflict < release &&
+      release < reacquire &&
+      reacquire < unwind,
+  );
+  assert.match(sql, /mode='RowShareLock' AND pid=client/);
+  assert.match(sql, /pid NOT IN \(client,pg_backend_pid\(\)\)/);
+  assert.match(sql, /EXCEPTION WHEN lock_not_available THEN/);
+  assert.match(sql, /could not obtain lock on row in relation/);
+  assert.match(sql, /observed<>4 OR conflicts<>2 OR released<>2/);
   assert.doesNotMatch(
     sql.replaceAll("FOR NO KEY UPDATE", ""),
     /\b(INSERT|DELETE|UPDATE|TRUNCATE|COMMIT|ALTER|GRANT|CREATE)\b/i,
