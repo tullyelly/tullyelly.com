@@ -37,3 +37,22 @@ test("view-only readers and indirect search consumers are included", () => {
   assert.ok(rows.some((x) => x.file === "scripts/generate-snapshots.mjs"));
   assert.ok(!rows.some((x) => x.file.startsWith("db/migrations/")));
 });
+test("the writer inventory detects trigger, role and method drift", () => {
+  const shape = JSON.parse(
+    readFileSync("db/diagnostics/experiences/launch-writers.json", "utf8"),
+  );
+  const pair = ["br-crimson-fog-ae22ws22", "br-withered-snow-aea0yck6"].map(
+    (branch) => ({ ...shape, branch }),
+  );
+  const compare = () => run(["--writers"], JSON.stringify(pair));
+  assert.match(compare(), /match/);
+  for (const patch of [
+    { triggers: [] },
+    { sequences: [] },
+    { saves: {} },
+    { missing_or_rls: "1" },
+  ]) {
+    pair[1] = { ...shape, branch: pair[1].branch, ...patch };
+    assert.throws(compare);
+  }
+});

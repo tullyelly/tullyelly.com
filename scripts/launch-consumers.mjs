@@ -16,7 +16,13 @@ const views = [
     baseline.filter((x) => x[1] === "view").map((x) => x[2].split(".")[1]),
   ),
 ];
-if (process.argv[2] === "--compare") {
+const writers = process.argv[2] === "--writers";
+if (process.argv.length === 3 && (writers || process.argv[2] === "--compare")) {
+  const expected = writers
+    ? JSON.parse(
+        readFileSync("db/diagnostics/experiences/launch-writers.json", "utf8"),
+      )
+    : baseline;
   const reports = JSON.parse(readFileSync(0, "utf8"));
   if (!Array.isArray(reports) || reports.length !== 2)
     throw Error("Expected two independent branch reports");
@@ -25,9 +31,11 @@ if (process.argv[2] === "--compare") {
     "br-withered-snow-aea0yck6",
   ]) {
     const report = reports.find((x) => x.branch === branch);
+    const observed = writers ? { ...report } : report?.dependencies;
+    if (writers) delete observed.branch;
     if (
-      Number(report?.source_count) !== sources.length ||
-      !isDeepStrictEqual(report.dependencies, baseline)
+      (!writers && Number(report?.source_count) !== sources.length) ||
+      !isDeepStrictEqual(observed, expected)
     )
       throw Error("Review dependency changes on " + branch);
   }
@@ -92,5 +100,5 @@ if (process.argv[2] === "--compare") {
   console.log(JSON.stringify(result, null, 2));
 } else
   throw Error(
-    "Use no options for checkout inventory or --compare for branch reports",
+    "Use no options for checkout inventory or --compare or --writers for branch reports",
   );
