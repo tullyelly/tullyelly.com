@@ -1,6 +1,6 @@
 # WU-1662 | Rehearsal decision log
 
-**Next owner step** is the [in-flight denial check](#in-flight-denial-check). [Cleanup through 138 is verified](#cleanup-through-138). Keep Experiences disabled on both branches. Do not repeat historical enrollment, recovery, rehearsal or ledger steps. Production cutover remains on hold.
+**The disabled pilot checks are complete.** See the [development decision](#development-decision) before any new owner action. [Cleanup through 138 is verified](#cleanup-through-138). Keep Experiences disabled on both branches. Do not repeat historical enrollment, recovery, rehearsal or ledger steps. Production cutover remains on hold.
 
 ## Read-only evidence
 
@@ -403,7 +403,7 @@ James confirmed the connected test at 07c5f6a8. The subsequent read-only inspect
 
 ## In-flight denial check
 
-Development only. This owner diagnostic uses two concurrent sessions. It takes temporary locks with all gates disabled. No control update, ledger, credential, production or activation step. James confirmed the four waits and denials at ac822bec. Independent inspection passed all 33 checks again on both branches. No group sessions, approvals or pilot receipts remained. The one Bricks and thirteen CardAttack receipts were unchanged. The additional conflict and release checks below await owner execution.
+Development only. This owner diagnostic uses two concurrent sessions. It takes temporary locks with all gates disabled. No control update, ledger, credential, production or activation step. James confirmed the four waits and denials at ac822bec. Independent inspection passed all 33 checks again on both branches. No group sessions, approvals or pilot receipts remained. The one Bricks and thirteen CardAttack receipts were unchanged. James confirmed the additional conflict and release checks in 5278d64c. The subsequent read-only inspection passed all 33 checks on each branch. No group sessions, pilot receipts, group audits or approvals remained. These transient waits and denials are owner-reported.
 
 1. Reopen the updated [inflight-denial.sql](../db/diagnostics/experiences/inflight-denial.sql) in the existing development admin console with no open transaction. Do not run it yet.
 2. Run `bash deployment/experiences/verify-development.sh --inflight` in the review checkout. At Waiting, run the entire SQL file within two minutes. The two sessions coordinate automatically.
@@ -414,3 +414,25 @@ The admin session takes a conflicting row lock on the group for each pilot and t
 In phases three and four each save holds the group row while waiting for its operation row. The admin verifies that the marked client holds a relation lock and excludes other potential row lockers. It then attempts the group stop lock with NOWAIT. Only the specific enrollment row conflict counts. Waiting here would risk a deadlock. After releasing the operation lock the admin must reacquire the group row within the lock timeout and release it before the next phase.
 
 This tests both orders of contention on the group row during denied saves. It cannot prove that a stop waits for an already authorized save to commit. That order and live expiry remain separate cases. Do not infer authorization for them.
+
+## Commit and readback failures
+
+Run `node --import tsx --test tests/group-commit-window.test.ts` offline. The [transaction tests](../tests/group-commit-window.test.ts) call both pilot adapters and the shared write engine with separate mock sessions. Each has its own pending result. Only the simulated commit makes a receipt visible. A controlled clock drives the actual development policy check. These tests cover application behavior, not live database expiry or network failure.
+
+| Event                                                                                          | Expected handling                                                                                                                       |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Host deadline reached after staging but before commit, approval changed or commit guard denied | Roll back. No verified success and no automatic retry.                                                                                  |
+| Commit reply lost, matching receipt and facts found                                            | Verify independently and return the original result. Do not save again.                                                                 |
+| Commit reply lost, authoritative read shows absence                                            | Retry at most once with identical request ID, payload and fingerprint. A second unresolved attempt stops with SAVE_UNRESOLVED.          |
+| Commit outcome unknown and read unavailable                                                    | COMMIT_UNCERTAIN_READ_UNAVAILABLE. Hold the original request for reconciliation.                                                        |
+| Commit acknowledged but access expired before readback or facts disagree                       | COMMITTED_READBACK_UNAVAILABLE. The save may already exist. Keep the original request ID and check the receipt and facts independently. |
+
+On an unresolved result retain the operation, environment and original request ID. Do not issue a new ID, infer absence from a failed read or reopen access for a retry. Reconcile the original fingerprint, audit, receipt and domain facts on the correct branch. A conflict requires review. A matching result is already saved. No MDX, publication or correction follows automatically.
+
+## Development decision
+
+No more disabled rehearsal commands are due. The observed lock conflicts happened during denied saves. They cannot establish successful commit ordering. The previous approved pilot saves predate the reset and their approvals cannot be reused.
+
+Recommended next scope for James to decide is one development-only LCS rehearsal with a fresh request and fresh approval. Keep USPS and production closed. Use the existing grouped credential with no renewal, rotation, expiry change or additional grant. Prepare the stop and recovery path before opening any access. The owner would stage a synthetic visit, pause after the successful save function returns but before commit, start the group stop and require evidence it is blocked by that transaction. Release commit, verify the stop, restore the disabled host and independently reconcile exactly one visit, receipt and audit. If the stop wins before readback, apply the committed-readback procedure above. A lock timeout, mismatched backend or ambiguous result stops the rehearsal.
+
+No activation or fixture write is authorized by this plan. A real expiry test remains separate. Preserve the current March 31 deadline and keep the expired-session case pending the renewal decision. WU-1663 remains on hold.
