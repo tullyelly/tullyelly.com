@@ -46,6 +46,16 @@ async function mount(page: Page, mode = "") {
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
     if (url.origin !== origin) return route.abort();
+    const stories: Record<string, string> = {
+      "/shaolin/the-lazer": "<h2 id=release-section-2>BOX-17-HEISMAN</h2>",
+      "/unclejimmy/lost": "<h2 id=act-iii-x-man>X-MAN</h2>",
+      "/cardattack/tcdb-trades/1152101": "<h2>Trade 1152101</h2>",
+    };
+    if (stories[url.pathname])
+      return route.fulfill({
+        contentType: "text/html",
+        body: stories[url.pathname],
+      });
     if (url.pathname.endsWith(".woff2"))
       return route.fulfill({
         path: path.resolve(
@@ -93,14 +103,14 @@ for (const mode of ["portrait", "landscape", "long", "missing"]) {
 
 test("one clipped reflection follows the pointer and respects motion changes", async ({
   page,
-}) => {
+}, info) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await mount(page);
   const art = page.locator("img").locator("..");
   const label = page.getByText("BOX-17-HEISMAN");
   const before = await label.boundingBox();
   await art.evaluate(async (el) =>
-    Promise.all(el.getAnimations().map((a) => a.finished)),
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
   );
   await art.hover({ position: { x: 90, y: 130 } });
   const sweep = () =>
@@ -110,11 +120,15 @@ test("one clipped reflection follows the pointer and respects motion changes", a
   await art.hover({ position: { x: 190, y: 220 } });
   await expect.poll(sweep).not.toBe(initial);
   await art.evaluate(async (el) =>
-    Promise.all(el.getAnimations().map((a) => a.finished)),
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
   );
   expect(await label.boundingBox()).toEqual(before);
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await expect
+    .poll(() => page.evaluate(() => document.getAnimations().length))
+    .toBe(0);
+  await page.screenshot({ path: info.outputPath("sweep.jpg"), quality: 92 });
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.screenshot({ path: info.outputPath("still.jpg"), quality: 92 });
   expect(
     await art.evaluate((el) => getComputedStyle(el, "::after").content),
   ).toBe("none");
@@ -145,4 +159,120 @@ test("swiping over the image scrolls the page", async ({ browser }) => {
   } finally {
     await page.close();
   }
+});
+
+for (const width of [390, 1280]) {
+  test.describe("recipient at " + width, () => {
+    test.use({
+      viewport: { width, height: width === 390 ? 844 : 900 },
+      hasTouch: width === 390,
+    });
+    for (const [mode, href, title] of [
+      ["lazer", "/shaolin/the-lazer#release-section-2", "BOX-17-HEISMAN"],
+      ["lost", "/unclejimmy/lost?thread=play#act-iii-x-man", "X-MAN"],
+      ["trade", "/cardattack/tcdb-trades/1152101", "Trade 1152101"],
+    ]) {
+      test(
+        mode + " opens from both faces and returns",
+        async ({ page }, info) => {
+          await mount(page, mode);
+          const story = page.getByRole("link", { name: "Read the story" });
+          const flip = page.getByRole("button");
+          const note = page.getByRole("region", { name: "Dedication" });
+          const image = page.locator("img");
+          const source = page.url();
+          for (const back of [false, true]) {
+            await expect(flip).toHaveAccessibleName("Flip card");
+            await expect(note).toHaveCount(0);
+            await image.evaluate((el) => (el as HTMLImageElement).decode());
+            await expect(story).toBeInViewport({ ratio: 1 });
+            const original = await story.boundingBox();
+            if (width !== 390) await flip.focus();
+            if (back) {
+              if (width === 390) await flip.tap();
+              else await page.keyboard.press("Enter");
+              await expect(flip).toHaveAccessibleName("See front");
+              const moved = await story.boundingBox();
+              expect(moved?.x).toEqual(original?.x);
+              expect(moved?.y).toBeCloseTo(original!.y, 1);
+              await expect(flip).toBeFocused();
+              await expect(image).toHaveCount(0);
+              await expect(note).toBeVisible();
+              if (mode === "lazer")
+                await expect(note).toContainText("v.2.6.27");
+              else await expect(note).not.toContainText("v.2.");
+            }
+            await expect(story).toHaveAttribute("href", href);
+            if (mode === "lazer") {
+              await page.evaluate(async () =>
+                Promise.all(document.getAnimations().map((a) => a.finished)),
+              );
+              await page.screenshot({
+                path: info.outputPath(back ? "note.jpg" : "front.jpg"),
+                quality: 94,
+              });
+            }
+            if (width === 390) await story.tap();
+            else {
+              await page.keyboard.press("Tab");
+              await expect(story).toBeFocused();
+              await page.keyboard.press("Enter");
+            }
+            await expect(page).toHaveURL(origin + href);
+            await expect(page.getByRole("heading")).toHaveText(title);
+            await page.goBack();
+            await expect(page).toHaveURL(source);
+            await expect(page.getByRole("article")).toBeVisible();
+          }
+        },
+      );
+    }
+  });
+}
+test("reduced motion, missing art and long dedication", async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mount(page, "missing");
+  await expect(page.getByText("Artwork unavailable")).toBeVisible();
+  await page.screenshot({ path: info.outputPath("missing.jpg"), quality: 92 });
+  const flip = page.getByRole("button");
+  await flip.click();
+  await expect(page.getByRole("region")).toBeVisible();
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await flip.click();
+  await expect(page.getByText("Artwork unavailable")).toBeVisible();
+  await page.goto(origin + "/?long");
+  await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+  await flip.click();
+  const note = page.getByRole("region");
+  await expect(note).toContainText("v.2.4.20");
+  expect(await note.evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(
+    true,
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+  await flip.click();
+  await expect(flip).toHaveAccessibleName("Flip card");
+});
+
+test("flip transition stays inside the holder", async ({ page }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mount(page, "lazer");
+  await page.addStyleTag({
+    content: "article section {animation-play-state: paused !important}",
+  });
+  await page.getByRole("button", { name: "Flip card" }).click();
+  const note = page.getByRole("region", { name: "Dedication" });
+  await note.evaluate((el) => {
+    const [turn] = el.getAnimations();
+    turn.currentTime = Number(turn.effect?.getTiming().duration) / 2;
+  });
+  await page.screenshot({ path: info.outputPath("turn.jpg"), quality: 92 });
+  await note.evaluate((el) =>
+    el.getAnimations().forEach((animation) => animation.finish()),
+  );
+  await expect(page.getByRole("button", { name: "See front" })).toBeFocused();
 });

@@ -1,3 +1,4 @@
+import { resolveStoneDestination } from "@/lib/stone-destination";
 import { createRoot } from "react-dom/client";
 import { InfinityStone } from "@/components/stones/InfinityStone";
 import { sampleCard } from "./stone-card";
@@ -19,6 +20,51 @@ const card = {
         ? { ...art, width: 800, height: 100 }
         : art,
 };
-createRoot(document.querySelector("main")!).render(
-  <InfinityStone card={card} />,
-);
+async function show() {
+  const scene = mode === "lost";
+  const trade = mode === "trade";
+  const target = scene
+    ? { kind: "lost", thread: "play", act: "act-iii-x-man" }
+    : trade
+      ? { kind: "trade", id: "1152101" }
+      : { kind: "section", key: "box-17-heisman" };
+  const destination = await resolveStoneDestination(target, {
+    posts: [
+      {
+        slug: "the-lazer",
+        draft: false,
+        passages: {
+          sections: [
+            { ordinal: 1, persona: "cardattack" },
+            { ordinal: 2, persona: "cardattack", sectionKey: "box-17-heisman" },
+          ],
+        },
+      },
+    ],
+    publicPath: async (path) =>
+      [
+        "/unclejimmy/lost",
+        "/cardattack/tcdb-trades/1152101",
+        "/shaolin/the-lazer",
+      ].includes(path)
+        ? path
+        : null,
+  });
+  const gift =
+    scene || trade
+      ? {
+          ...card,
+          recipient: scene ? "nikkigirl" : "Craig",
+          title: scene ? "X-MAN" : "Trade 1152101",
+          note: "A sample dedication.",
+          releases: undefined,
+          certificate: { sample: scene ? "DEMO-003" : "DEMO-101" },
+        }
+      : mode === "long"
+        ? { ...card, note: card.note.repeat(15) }
+        : card;
+  createRoot(document.querySelector("main")!).render(
+    <InfinityStone card={gift} destination={destination} />,
+  );
+}
+void show();

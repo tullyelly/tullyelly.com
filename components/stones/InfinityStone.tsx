@@ -1,5 +1,8 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import type { StoneResult } from "@/lib/stone-destination";
+import { ArrowRight, RefreshCw } from "lucide-react";
 import Image from "next/image";
 import { RAINBOW_COLOURS } from "@/lib/release-section-colours";
 import { useState, type CSSProperties, type PointerEvent } from "react";
@@ -23,6 +26,11 @@ export type StoneCard = {
   finish: string;
   certificate: { sample: string } | { serial: string };
   artwork?: StoneArt;
+  note: string;
+  dateLabel: string;
+  occasion: string;
+  releases?: readonly string[];
+  publicProfile?: { status: "ready"; href: string };
 };
 
 function reflect(event: PointerEvent<HTMLDivElement>) {
@@ -92,7 +100,15 @@ function Artwork({ art }: { art?: StoneArt }) {
   );
 }
 
-export function InfinityStone({ card }: { card: StoneCard }) {
+export function InfinityStone({
+  card,
+  destination,
+}: {
+  card: StoneCard;
+  destination: StoneResult;
+}) {
+  const [reverse, setReverse] = useState(false);
+  const profile = card.publicProfile?.href;
   const { title, year, recipient, collection, finish, certificate, artwork } =
     card;
   return (
@@ -124,7 +140,26 @@ export function InfinityStone({ card }: { card: StoneCard }) {
           </div>
         </div>
         <div className={styles.mount}>
-          <Artwork key={artwork?.src} art={artwork} />
+          {reverse ? (
+            <section className={styles.note} aria-label="Dedication">
+              <div className={styles.date}>
+                {card.occasion} · {card.dateLabel}
+              </div>
+              <p>{card.note}</p>
+              {card.releases?.length ? (
+                <div className={styles.stamps}>
+                  {card.releases.map((stamp) => (
+                    <span key={stamp}>{stamp}</span>
+                  ))}
+                </div>
+              ) : null}
+              {profile && /^\/unclejimmy\/fam\/[a-z0-9-]+$/.test(profile) ? (
+                <a href={profile}>Visit {recipient}’s profile</a>
+              ) : null}
+            </section>
+          ) : (
+            <Artwork key={artwork?.src} art={artwork} />
+          )}
           <div className={styles.recipient}>
             <span>For</span> {recipient}
           </div>
@@ -137,6 +172,25 @@ export function InfinityStone({ card }: { card: StoneCard }) {
               : "Cert. " + certificate.serial}
           </span>
         </footer>
+      </div>
+      <div className={styles.actions}>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setReverse((value) => !value)}
+        >
+          <RefreshCw aria-hidden="true" size={16} />
+          {reverse ? "See front" : "Flip card"}
+        </Button>
+        {destination.status === "ready" ? (
+          <Button asChild>
+            <a href={destination.href}>
+              Read the story <ArrowRight aria-hidden="true" size={18} />
+            </a>
+          </Button>
+        ) : (
+          <span>Story unavailable</span>
+        )}
       </div>
     </article>
   );

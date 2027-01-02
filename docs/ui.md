@@ -357,3 +357,10 @@ dimensions, alternative text and optional percentage focal coordinates.
 The default fit preserves the entire picture. A focal point opts into cropping.
 The test illustration and DEMO-017 are replaceable examples. No real recipient
 or first gift has been selected.
+
+Pass the current result of resolveStoneDestination separately. Only a ready
+result supplies a same-tab link. Supply the preformatted dateLabel, occasion
+and approved display copy. Include a publicProfile only after verifying
+signed-out access and consent. Omit private fields entirely. The sample
+[design review](evidence/wu-1705/README.md) includes both faces and the
+offline navigation results.
