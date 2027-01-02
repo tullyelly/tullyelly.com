@@ -137,13 +137,15 @@ a generated poster and asks to update it. Do not render another image.
 
 ## Replay checks
 
-For January 1, 2027 inspect WU-1702's existing attachment only. Trace
+For January 1, 2027 inspect the selected Let Go! artwork from WU-1702. Trace
 [#832](https://github.com/tullyelly/tullyelly.com/pull/832) through
 [WU-1699](https://tullyelly.atlassian.net/browse/WU-1699) to
 [#839](https://github.com/tullyelly/tullyelly.com/pull/839). Expect one
 Dialog upgrade, two tests completing clicks and no menu code change.
-Eight helps from the bench. A second pass still proposes IV with three
-accepted rows. The three identical basenames must resolve separately.
+Eight helps from the bench. With only Acts I through III as input, two
+passes should both propose IV. With Let Go! selected, replay must reuse IV
+without adding a row or uploading again. Resolve all four identical basenames
+by full path.
 Withhold a reference to check the brief-only handoff, remove the release
 result to check the stamp stop and use an empty verified event list to
 check the quiet-day exit.

@@ -34,5 +34,17 @@
     "prs": [786, 771, 781],
     "alt": "Under Dependabots, I Got Next! 34 dunks the #786 ball while Wheels bumps fists with Eight on the #781 bench.",
     "continuity": "Eight has a friend on the court and a seat on the bench while the debut is still ahead."
+  },
+  {
+    "sequence": 4,
+    "date": "2027-01-01",
+    "title": "Let Go!",
+    "version": "v.2.7.68",
+    "releaseId": "199",
+    "slug": "timberlake",
+    "artwork": "/images/optimus/timberlake/dependabots.webp",
+    "prs": [832, 839],
+    "alt": "Dependabots, Let Go! Wheels holds down the orange button at the scorer's table while Prisma 8 points at his finger from the bench. 34 waits with the basketball.",
+    "continuity": "Eight spots the finger Wheels needs to lift and saves the play without leaving the bench."
   }
 ]
