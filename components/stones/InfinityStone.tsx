@@ -161,7 +161,11 @@ export function InfinityStone({
             <Artwork key={artwork?.src} art={artwork} />
           )}
           <div className={styles.recipient}>
-            <span>For</span> {recipient}
+            {recipient ? (
+              <>
+                <span>For</span> {recipient}
+              </>
+            ) : null}
           </div>
         </div>
         <footer className={styles.seal}>
