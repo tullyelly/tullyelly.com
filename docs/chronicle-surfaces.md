@@ -46,11 +46,34 @@ existing published source at the verified profile baseline with the candidate.
 [changedPassages](../scripts/check-published-passages.ts) accepts a slug and
 two MDX strings. It parses literal trade IDs, section personas and SetCollector
 mentions through inferPassages. It reports an old fragment that loses evidence,
-with a unique new fragment, removed, or ambiguous. Repeated evidence cannot
-identify a specific occurrence after a move. A change within indistinguishable
-occurrences may be undetectable. Drafts, prose edits and appending a section
-do not shift existing targets. Review a conflict before publishing and preserve
-the previous target where possible. This check never rewrites MDX.
+with a unique new fragment, removed, or ambiguous. For [keyed sections](contentlayer-inference.md#durable-chronicle-sections),
+review removal, draft conversion, moves and changed JSX even when the same
+fragment still exists. A wording edit inside a keyed or repeated section can
+require review. Unchanged appends and surrounding prose are safe. For legacy
+sections a unique unchanged JSX span can show a move. Repeated personas or
+identical spans alone cannot prove a replacement. Restore displaced targets
+where possible. Escalate an intentional change for human review. The check
+never rewrites MDX and the baseline comparison cannot recover history from
+before that baseline. Keep retired keys reserved.
+
+## Signed-out Stone destinations
+
+Use [resolveStoneDestination](../lib/stone-destination.ts) with current
+generated posts and the owning route's signed-out publicPath check. Only
+return an exact canonical path for a published, readable GET. For trades
+require the existing trade summary at request time. Never return the input
+without verifying it, follow a redirect, or perform database reads at build.
+The slab can use the relative href for entry and shareUrl for deliberate
+sharing. Keep invalid, ambiguous and unavailable details internal. Never
+fall back to a page or another memory. Dedications do not belong in the key.
+
+The [offline journeys](../tests/browser/lost.spec.ts) cover 390 and 1440 px,
+keyboard entry, reload and native history from plain and filtered fixtures.
+The lazer uses section key box-17-heisman, nikkigirl uses Lost play act-iii-x-man,
+and Craig uses trade ID 1152101. Lost renders the actual play fixture. The
+Chronicle and trade destinations use synthetic public markup. Run the lost
+navigation project after content preparation. This does not prove a physical
+scan or create a Stone.
 
 ## Review evidence
 

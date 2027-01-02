@@ -16384,6 +16384,14 @@
     "sha256": "a26af5ef840b40208d51edf84306da79db047bb53094457613ecacdbe4f53a92"
   },
   {
+    "src": "/images/optimus/timberlake/dependabots.webp",
+    "key": "images/optimus/timberlake/dependabots.97ebf5eaa3d60d70d9a6270f6cdab81dd5a3afaa2ab718227715f105ef780339.webp",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 183802,
+    "sha256": "97ebf5eaa3d60d70d9a6270f6cdab81dd5a3afaa2ab718227715f105ef780339"
+  },
+  {
     "src": "/images/optimus/timeout/1005942.webp",
     "key": "images/optimus/timeout/1005942.d5609f082fe5252a0dbb120cfd13542e00d63359e2440f9dda5168df1ba9b4c2.webp",
     "width": 1920,
