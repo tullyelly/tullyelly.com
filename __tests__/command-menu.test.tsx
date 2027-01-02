@@ -248,7 +248,12 @@ describe("CommandMenu", () => {
         fireEvent.keyDown(input, { key: "k", ctrlKey: true });
       if (reason === "selection")
         fireEvent.click(screen.getByText("Spotlight"));
-      if (reason === "outside") fireEvent.pointerDown(document.body);
+      if (reason === "outside") {
+        // Radix defers outside dismissal until the click completes.
+        fireEvent.pointerDown(document.body);
+        fireEvent.pointerUp(document.body);
+        fireEvent.click(document.body);
+      }
       if (reason === "route") {
         mockPathname = "/destination";
         rerender(view());
@@ -292,6 +297,8 @@ describe("CommandMenu", () => {
     const outside = screen.getByRole("button", { name: "Outside action" });
     fireEvent.pointerDown(outside);
     outside.focus();
+    fireEvent.pointerUp(outside);
+    fireEvent.click(outside);
     await waitFor(() => expect(screen.queryByTestId("cmdk")).toBeNull());
     await waitFor(() => expect(outside).toHaveFocus());
   });
