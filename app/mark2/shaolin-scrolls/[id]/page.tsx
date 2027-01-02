@@ -1,3 +1,4 @@
+import { genericPreview } from "@/lib/seo/builders";
 import DirectoryReturnLink from "@/components/directory/DirectoryReturnLink";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -94,7 +95,7 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { id } = await params;
   const release = await getShaolinReleaseDetail(id);
-  if (!release) return { title: "Shaolin Scroll not found" };
+  if (!release) return genericPreview();
   const date = release.releaseDate
     ? `released ${fmtDate(release.releaseDate)}`
     : "in progress";
@@ -109,7 +110,7 @@ export async function generateMetadata({
       ...SHARED_OPEN_GRAPH_FIELDS,
       title,
       description,
-      url: path,
+      url: canonicalUrl(path),
       type: "website",
     },
     twitter: { ...SHARED_TWITTER_FIELDS, title, description },

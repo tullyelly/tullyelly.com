@@ -2,10 +2,7 @@ import AdminAuthzPanel from "./authz/ClientPanel";
 import { listMemberships } from "./authz/actions";
 import DataPageShell from "@/components/layout/DataPageShell";
 import { canonicalUrl } from "@/lib/share/canonicalUrl";
-import {
-  SHARED_OPEN_GRAPH_FIELDS,
-  SHARED_TWITTER_FIELDS,
-} from "@/lib/seo/constants";
+import { genericPreview } from "@/lib/seo/builders";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -19,18 +16,8 @@ export const metadata = {
   title: pageTitle,
   description: pageDescription,
   alternates: { canonical: canonicalUrl("mark2/admin") },
-  openGraph: {
-    ...SHARED_OPEN_GRAPH_FIELDS,
-    title: pageTitle,
-    description: pageDescription,
-    url: "/mark2/admin",
-    type: "website",
-  },
-  twitter: {
-    ...SHARED_TWITTER_FIELDS,
-    title: pageTitle,
-    description: pageDescription,
-  },
+  openGraph: genericPreview().openGraph,
+  twitter: genericPreview().twitter,
 };
 
 export default async function AdminPage() {

@@ -1,3 +1,5 @@
+import { approvedArtwork } from "@/lib/seo/artwork";
+import { SHARED_OPEN_GRAPH_FIELDS } from "@/lib/seo/constants";
 import DataPageShell from "@/components/layout/DataPageShell";
 import PageIntro from "@/components/layout/PageIntro";
 import DirectoryReturnLink from "@/components/directory/DirectoryReturnLink";
@@ -8,6 +10,11 @@ import ArtistAlbumGrid, {
 } from "@/components/theabbott/ArtistAlbumGrid";
 import { canonicalUrl } from "@/lib/share/canonicalUrl";
 
+const art = approvedArtwork(
+  "/images/optimus/HEELS HAVE EYES.webp",
+  "HEELS HAVE EYES cover art",
+);
+const images = art ? [art] : SHARED_OPEN_GRAPH_FIELDS.images;
 export const metadata = {
   title: "Heels Have Eyes by Westside Gunn | tullyelly",
   description:
@@ -17,14 +24,9 @@ export const metadata = {
     title: "Westside Gunn &mdash; Heels Have Eyes",
     description:
       "Hip-hop and rap fans can dive into Westside Gunn&apos;s &apos;Heels Have Eyes&apos; with video and context on this page.",
-    url: "/theabbott/heels-have-eyes",
+    url: canonicalUrl("/theabbott/heels-have-eyes"),
     type: "music.song",
-    images: [
-      {
-        url: "/images/optimus/HEELS HAVE EYES.webp",
-        alt: "HEELS HAVE EYES cover art",
-      },
-    ],
+    images,
     music: {
       musician: "Westside Gunn",
       genre: ["Hip-Hop", "Rap", "Underground Rap"],
@@ -35,12 +37,7 @@ export const metadata = {
     title: "Westside Gunn &mdash; Heels Have Eyes",
     description:
       "Westside Gunn's HEELS HAVE EYES takes over unclejimmy's playlist",
-    images: [
-      {
-        url: "/images/optimus/HEELS HAVE EYES.webp",
-        alt: "HEELS HAVE EYES cover art",
-      },
-    ],
+    images,
   },
 };
 

@@ -268,3 +268,31 @@ Use [experience capture](experience-capture.md) for a verified private selection
 Pass the selected original records and the complete candidate list to draftPlan. Supply each target's source, parsed date and draft flag. Default output is copy-ready MDX and the source SHA-256. No draft gives a snippet only. For explicit insertion, repeat against freshly read sources with edit true and expectedHash from the preview. Apply only the returned append to the unchanged file under the checkout lock. Verify bytes and run chronicle:check. There is no automatic file write, commit or published status. Inspect any legacy match or edited marker manually. Do not rerun a save.
 
 A literal experienceId on ReleaseSection identifies a saved occurrence. Preserve the usual persona, review object, LCS or Bricks identifiers and backdates. A SetCollector snapshot uses its measurement date. Keep prose and images authored separately. Use an explicit public projection without private notes. Validate marker, selected ID, rendered ordinal, exact anchor and published revision before registering a new association. Reverify after reordering. Unavailable evidence stays unverified. A failed edit leaves the saved fact untouched.
+
+## Social previews
+
+Use the route's resolved public title, description and canonical with
+`buildMetadata` in `lib/seo/builders.ts`. Use `buildChronicleMetadata` for a
+published Chronicle. Preserve intentional authored canonicals. List previews
+take fixed copy only. Keep query, filter and return state in the UI and explicit
+sharing controls.
+
+For approved public art, pass `ogImage: approvedArtwork(src, alt)` from
+`lib/seo/artwork.ts`. Select the logical `/images/optimus/...` path explicitly
+and describe the art. The local manifest supplies dimensions for both disk and
+remote images. Never infer permission from a hero, gallery or personal photo.
+Do not use provider URLs, storage keys or signed URLs.
+
+Without approved art, set `preview` to the public destination kind. The
+1200 × 630 title card uses only that kind and a shortened public title.
+The full title stays in metadata. Unsupported glyphs, missing labels and
+render failures use the site image. For a missing, restricted or unlisted
+destination return `genericPreview()` before passing any record data to a
+builder. It takes no arguments, sets noindex and omits the destination URL.
+
+[Local comparison](evidence/wu-1608.webp) shows the previous image on the
+left and the new one on the right. Rows show a Chronicle, Homie, Clan, set,
+filtered directory, synthetic search, missing page and long title.
+[Fixture metadata](evidence/wu-1608.json) includes both networks. The missing
+page used the inherited site image before the change. Collection values are
+fixtures, not live rankings.

@@ -3,33 +3,17 @@ import type { Metadata } from "next";
 import SetCollectorLandingPage from "@/components/set-collector/SetCollectorLandingPage";
 import { listSetCollectorSummaryRows } from "@/lib/set-collector-content";
 import { canonicalUrl } from "@/lib/share/canonicalUrl";
-import {
-  SHARED_OPEN_GRAPH_FIELDS,
-  SHARED_TWITTER_FIELDS,
-} from "@/lib/seo/constants";
-
+import { buildMetadata } from "@/lib/seo/builders";
 const title = "Set Collector | cardattack vault";
 const description =
   "Set completion tracker for the cardattack vault; tracked sets, progress percentages, snapshot history, and trade-linked movement.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title,
   description,
-  alternates: { canonical: canonicalUrl("cardattack/set-collector") },
-  openGraph: {
-    ...SHARED_OPEN_GRAPH_FIELDS,
-    title,
-    description,
-    url: "/cardattack/set-collector",
-    type: "website",
-  },
-  twitter: {
-    ...SHARED_TWITTER_FIELDS,
-    title,
-    description,
-  },
-};
-
+  canonical: canonicalUrl("cardattack/set-collector"),
+  preview: "Directory",
+});
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 

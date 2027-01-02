@@ -39,7 +39,7 @@ export const revalidate = 0;
 export const runtime = "nodejs";
 
 export const generateMetadata = makeDetailGenerateMetadata({
-  pathBase: "/cardattack/homies",
+  preview: "Homie",
   paramKey: "tagSlugOrId",
   fetcher: async (tagSlugOrId: string) =>
     await getHomieTcdbRankingByRouteKey(tagSlugOrId),

@@ -1,7 +1,6 @@
-export type OgImageInput =
-  | { url: string; alt?: string; width?: number; height?: number }
-  | null
-  | undefined;
+export type OgImageInput = ReturnType<
+  typeof import("./artwork").approvedArtwork
+>;
 
 export type TwitterCardType = "summary" | "summary_large_image";
 
@@ -12,6 +11,7 @@ export type SeoInput = {
   type?: "website" | "article" | "profile" | "book" | "music.song";
   robots?: { index?: boolean; follow?: boolean };
   // Routes can replace the site-wide fallback image when needed.
+  preview?: import("./preview").PreviewKind;
   ogImage?: OgImageInput;
   twitterCard?: TwitterCardType; // defaults to "summary_large_image"
   // optional structured data object

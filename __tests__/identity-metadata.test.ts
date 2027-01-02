@@ -57,3 +57,23 @@ it("does not index unknown identities, including object prototype names", async 
       .robots,
   ).toEqual({ index: false, follow: true });
 });
+
+it("distinguishes same-name identities by canonical destination and kind", async () => {
+  const cards = await Promise.all(
+    (["person", "group"] as const).map((kind) => {
+      const noun = kind === "person" ? "Homie" : "Clan";
+      readIdentity.mockResolvedValueOnce({
+        slug: "same",
+        displayName: "Same",
+        metadata: { kind },
+      } as Awaited<ReturnType<typeof getIdentityBySlug>>);
+      return makeIdentityGenerateMetadata({
+        directory: "/theabbott/" + noun.toLowerCase() + "s",
+        kind,
+        noun,
+      })({ params: Promise.resolve({ slug: "same" }) });
+    }),
+  );
+  expect(cards[0].openGraph?.url).not.toEqual(cards[1].openGraph?.url);
+  expect(cards[0].twitter?.images).not.toEqual(cards[1].twitter?.images);
+});

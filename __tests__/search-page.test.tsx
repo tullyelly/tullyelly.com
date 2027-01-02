@@ -240,5 +240,15 @@ it.each([{ q: "" }, { q: ["one", "two"] }, { q: "A&B / 中%23", page: "3" }])(
       "https://www.tullyelly.com/search",
     );
     expect(metadata.robots).toEqual({ index: false, follow: true });
+    expect(metadata.openGraph).toMatchObject({
+      url: "https://www.tullyelly.com/search",
+      title: "Search | tullyelly",
+      description: "Search across tullyelly pages and Chronicles.",
+    });
+    expect(metadata.twitter).toMatchObject({
+      title: "Search | tullyelly",
+      description: "Search across tullyelly pages and Chronicles.",
+    });
+    expect(JSON.stringify(metadata)).not.toMatch(/one|two|A&B|%23|中/);
   },
 );
