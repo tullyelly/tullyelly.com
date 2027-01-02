@@ -342,3 +342,18 @@ keeps focus while a decorative chrome drop follows the measured change in
 position. Reduced motion skips the effect. Scrolling or resizing ends it early.
 Relationship lists and schema disclosures reveal structured details and keep
 their own controls.
+
+## Infinity Stone presentation
+
+Pass a serializable StoneCard to [InfinityStone](../components/stones/InfinityStone.tsx).
+The future WU-297 adapter can map an authorized artifact title, year, recipient,
+collection, finish and artwork without loading a database in the component.
+Keep the 1/1 edition separate from the certificate. Use the sample variant
+for previews. A display model never authorizes print or issuance.
+
+Resolve filenames with resolveChronicleImagePath and use getOptimusImageMetadata
+on the server for intrinsic dimensions. Send only the logical Optimus path,
+dimensions, alternative text and optional percentage focal coordinates.
+The default fit preserves the entire picture. A focal point opts into cropping.
+The test illustration and DEMO-017 are replaceable examples. No real recipient
+or first gift has been selected.

@@ -9,4 +9,5 @@ export const navigationProjects = [
   "chart-sizing",
   "reading-return",
   "optimus",
+  "stones",
 ].map((name) => ({ name, testMatch: name + ".spec.ts" }));

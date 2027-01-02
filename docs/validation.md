@@ -208,8 +208,8 @@ with the user. Report browser tests as unavailable when prerequisites are absent
 
 ### Offline Playwright
 
-Use `npm run test:offline` for the five navigation projects (Lost, facelift,
-chart-sizing, reading-return and Optimus) followed by Chromium motion. These
+Use `npm run test:offline` for the six navigation projects (Lost, facelift,
+chart-sizing, reading-return, Optimus and stones) followed by Chromium motion. These
 routed fixtures block external network access and service workers. They do
 not use the connected configuration, seed, env files or a running server.
 The connected suite retains e2e and tests specs outside tests/browser.
