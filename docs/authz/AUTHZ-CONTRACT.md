@@ -72,3 +72,21 @@ editor/admin roles on the TCDB app without assigning memberships, preserves
 explicit denies/disables, and bumps/notifies affected members. Public reads stay
 public; UI capability checks are hints. Mutations and actor/before/after audit
 events commit on one connected client. See [category counts](../card-category-counts.md).
+
+## Homies measurements
+
+The Homies directory checks `tcdb.snapshot.create`. The snapshot API strictly
+checks that feature for the audit actor. Production revision `4f3289b2` and
+main after PR 840 both require it. Both catalogs lacked it at review. The
+category permissions and Homies update permission are separate.
+
+Migration 151 registers only that TCDB feature for the existing admin role.
+It stops on unexpected global or app membership, prior policy or ledger history,
+bumps the sole affected revision and notifies the existing cache listener.
+It neither assigns roles nor replaces disabled features or denies.
+
+James runs `db/migrations/151_homie_snapshot_create.sql` only with the atomic
+save installed and verified by mocks. After success only, run
+`db/operations/151_record_applied.sql`. Stop on either failure. Never replay
+the grant to repair its ledger. Validate development first. Production requires
+separate approval and the safe application version live before enabling access.
