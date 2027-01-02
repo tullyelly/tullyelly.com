@@ -1,6 +1,6 @@
 ---
 name: generate-dependabots
-description: Generate today's Dependabots, replay a Chicago date, revise a draft or record James's explicit selection for the continuing poster series.
+description: Generate today's Dependabots, replay a Chicago date, revise a draft, add a source or R2 poster and Cipher Says to a named Chronicle, or record James's explicit selection for the continuing poster series.
 ---
 
 # Generate today's Dependabots
@@ -81,6 +81,59 @@ resolution, not a count of merges. Keep alt text and one continuity sentence.
 Generation grants no history edit. Selection grants no upload. Require separate
 exact Optimus preview approval under content-images. Chronicle edits, review,
 publication and release each follow their own authorization.
+
+## Add Dependabots to a named Chronicle
+
+“Add Dependabots to example.mdx” requests the complete image and recap edit.
+Use this route too when James supplies just the MDX filename in response to
+a generated poster and asks to update it. Do not render another image.
+
+1. Work in the checkout with James's draft and intake. Resolve the named file
+   under `content/chronicles/`, read the whole current draft and use its literal
+   date and actual slug. Follow [authoring](../../../docs/authoring.md) and
+   [inference](../../../docs/contentlayer-inference.md). Verify the episode,
+   evidence and Scroll against the poster, reusing the packet above. Resolve
+   mismatches before upload. A file drop alone never selects a keeper.
+2. Inspect `public/images/source/` and the destination's full logical paths.
+   Match the artwork visually to the requested act, regardless of filename.
+   If several candidates fit, ask which one. Require James's explicit choice
+   of the exact poster before using a pending draft. “Use this poster and
+   add Dependabots to example.mdx” selects the uniquely identified image.
+   Keep unrelated inputs, sections and mappings intact.
+3. Prepare the complete section in memory. For an existing R2 image verify
+   its catalog row, public bytes and visual identity. Reuse it without a PUT,
+   even if the source is gone. Otherwise follow [Optimus daily review](../../../docs/images.md#daily-review)
+   for the named slug. Inventory first, then preview only that poster with
+   `npm run images:optimus -- SLUG --upload --file SOURCE --dry-run`.
+   Show the exact preview and digest with the proposed section. Explain
+   immediate public exposure and successful source cleanup. Wait for
+   “Approve today's images” unless this exact plan already has valid approval.
+   Never infer upload approval from selection or the edit request.
+4. On approval resume the same request automatically. Recheck the draft and
+   selection, apply the identical plan with `--approve DIGEST` replacing
+   `--dry-run`, and verify the public object, mapping and manifest. On drift
+   or failure follow content-images recovery. Never insert a broken reference.
+5. Use the actual relative WebP path from the verified mapping. Replace the
+   sample text and ID below with descriptive alt text, the verified Scroll ID
+   and a short [Cipher Says](../cipher-says/SKILL.md) explaining the real
+   change through the visual joke.
+
+   ```mdx
+   <ReleaseSection alterEgo="tullyelly" releaseId="199">
+     ![Description of the action](dependabots.webp)
+
+     <CipherSays>Plain-language recap.</CipherSays>
+   </ReleaseSection>
+   ```
+
+   Re-read before writing once. Complete an existing section for this episode
+   in place or append one new section. Match by topic and artwork, never by
+   release ID alone. Preserve James's prose and Lulu Learns. An identical
+   rerun makes no edits or uploads. Record the explicitly selected episode
+   once under the rules above. Run content preparation and Chronicle readiness
+   for the slug, review the MDX and mapping diffs and report the result.
+   Catalog changes require full validation before review. Stop before commit,
+   PR or release unless separately requested.
 
 ## Replay checks
 
