@@ -90,3 +90,59 @@ for (const mode of ["portrait", "landscape", "long", "missing"]) {
     ).toBeLessThanOrEqual(320);
   });
 }
+
+test("one clipped reflection follows the pointer and respects motion changes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await mount(page);
+  const art = page.locator("img").locator("..");
+  const label = page.getByText("BOX-17-HEISMAN");
+  const before = await label.boundingBox();
+  await art.evaluate(async (el) =>
+    Promise.all(el.getAnimations().map((a) => a.finished)),
+  );
+  await art.hover({ position: { x: 90, y: 130 } });
+  const sweep = () =>
+    art.evaluate((el) => el.style.getPropertyValue("--sweep"));
+  await expect.poll(sweep).not.toBe("");
+  const initial = await sweep();
+  await art.hover({ position: { x: 190, y: 220 } });
+  await expect.poll(sweep).not.toBe(initial);
+  await art.evaluate(async (el) =>
+    Promise.all(el.getAnimations().map((a) => a.finished)),
+  );
+  expect(await label.boundingBox()).toEqual(before);
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(
+    await art.evaluate((el) => getComputedStyle(el, "::after").content),
+  ).toBe("none");
+});
+
+test("swiping over the image scrolls the page", async ({ browser }) => {
+  const page = await browser.newPage({
+    hasTouch: true,
+    viewport: { width: 390, height: 480 },
+    offline: true,
+  });
+  try {
+    await mount(page);
+    const session = await page.context().newCDPSession(page);
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x: 180, y: 320 }],
+    });
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: 180, y: 150 }],
+    });
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  } finally {
+    await page.close();
+  }
+});

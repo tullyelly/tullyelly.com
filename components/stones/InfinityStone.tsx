@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { RAINBOW_COLOURS } from "@/lib/release-section-colours";
+import { useState, type CSSProperties, type PointerEvent } from "react";
 import { optimusManifestKey } from "@/lib/images/optimus-manifest-key";
 import styles from "./InfinityStone.module.css";
 
@@ -24,6 +25,15 @@ export type StoneCard = {
   artwork?: StoneArt;
 };
 
+function reflect(event: PointerEvent<HTMLDivElement>) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const layer = event.currentTarget;
+  const { left, top, width, height } = layer.getBoundingClientRect();
+  const x = (event.clientX - left) / width;
+  const y = (event.clientY - top) / height;
+  layer.style.setProperty("--sweep", 90 - 80 * (x * 0.75 + y * 0.25) + "%");
+}
+
 function Artwork({ art }: { art?: StoneArt }) {
   const [failed, setFailed] = useState(false);
   const available =
@@ -36,19 +46,42 @@ function Artwork({ art }: { art?: StoneArt }) {
   return (
     <div className={styles.window}>
       {available && art ? (
-        <Image
-          src={art.src}
-          alt={art.alt}
-          width={art.width}
-          height={art.height}
-          sizes="(max-width: 420px) 84vw, 340px"
-          onError={() => setFailed(true)}
-          style={
-            crop
-              ? { objectFit: "cover", objectPosition: `${crop.x}% ${crop.y}%` }
-              : undefined
+        <div
+          className={styles.art}
+          onPointerMove={reflect}
+          onPointerDown={reflect}
+          onPointerLeave={(event) =>
+            event.currentTarget.style.removeProperty("--sweep")
           }
-        />
+          style={
+            {
+              "--spectrum": RAINBOW_COLOURS.join(","),
+              width: crop
+                ? "100%"
+                : Math.min(100, (125 * art.width) / art.height) + "%",
+              height: crop
+                ? "100%"
+                : Math.min(100, (80 * art.height) / art.width) + "%",
+            } as CSSProperties
+          }
+        >
+          <Image
+            src={art.src}
+            alt={art.alt}
+            width={art.width}
+            height={art.height}
+            sizes="(max-width: 420px) 84vw, 340px"
+            onError={() => setFailed(true)}
+            style={
+              crop
+                ? {
+                    objectFit: "cover",
+                    objectPosition: `${crop.x}% ${crop.y}%`,
+                  }
+                : undefined
+            }
+          />
+        </div>
       ) : (
         <div className={styles.missing}>
           <span>Artwork unavailable</span>
