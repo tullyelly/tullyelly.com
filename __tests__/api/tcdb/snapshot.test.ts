@@ -1,221 +1,164 @@
 /** @jest-environment node */
-
 import { POST } from "@/app/api/tcdb/snapshot/route";
-import {
-  AuthzForbiddenError,
-  AuthzUnauthenticatedError,
-} from "@/lib/authz/types";
+import { getEffectivePolicy } from "@/lib/authz/resolve";
+import { getCurrentUser } from "@/lib/auth/session";
+import { sql } from "@/lib/db";
+import { revalidateTag } from "next/cache";
 
-const mockRevalidateTag = jest.fn();
-const mockRequirePermission = jest.fn<Promise<boolean | void>, [string]>();
-const mockGetPool = jest.fn();
 const mockConnect = jest.fn();
-const mockWriteAudit = jest.fn<Promise<void>, [unknown]>();
-const mockGetCurrentUser = jest.fn();
+jest.mock("@/db/pool", () => ({ getPool: () => ({ connect: mockConnect }) }));
+jest.mock("@/lib/db", () => ({ sql: jest.fn() }));
+jest.mock("@/lib/auth/session", () => ({ getCurrentUser: jest.fn() }));
+jest.mock("@/lib/authz/resolve", () => ({ getEffectivePolicy: jest.fn() }));
+jest.mock("next/cache", () => ({ revalidateTag: jest.fn() }));
 
-jest.mock("next/cache", () => ({
-  revalidateTag: (...args: unknown[]) => mockRevalidateTag(...args),
-}));
-
-jest.mock("@/lib/auth/permissions", () => ({
-  requirePermission: (...args: Parameters<typeof mockRequirePermission>) =>
-    mockRequirePermission(...args),
-}));
-
-jest.mock("@/db/pool", () => ({
-  getPool: (...args: unknown[]) => mockGetPool(...args),
-}));
-
-jest.mock("@/lib/audit/log", () => ({
-  writeAudit: (...args: Parameters<typeof mockWriteAudit>) =>
-    mockWriteAudit(...args),
-}));
-
-jest.mock("@/lib/auth/session", () => ({
-  getCurrentUser: (...args: Parameters<typeof mockGetCurrentUser>) =>
-    mockGetCurrentUser(...args),
-}));
-
-describe("POST /api/tcdb/snapshot", () => {
-  function makeRequest(body: unknown) {
-    return new Request("http://example.local/api/tcdb/snapshot", {
+const key = "tcdb.snapshot.create";
+const payload = {
+  homie_id: "51",
+  card_count: 12,
+  ranking: 3,
+  difference: -1,
+  ranking_at: "2024-01-15",
+};
+const send = (changes: Record<string, unknown> = {}) =>
+  POST(
+    new Request("http://example.local/api/tcdb/snapshot", {
       method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-    });
-  }
+      body: JSON.stringify({ ...payload, ...changes }),
+    }),
+  );
+const release = jest.fn();
+const query = jest.fn();
+const policy = {
+  revision: 5,
+  allow: new Set([key]),
+  enabled: new Set([key]),
+  deny: new Set<string>(),
+};
 
-  const basePayload = {
-    homie_id: "4c8bfe9a-b302-42c8-adf3-8ab954db8d19",
-    card_count: 12,
-    ranking: 3,
-    difference: -1,
-    ranking_at: "2024-01-15T00:00:00.000Z",
-  } satisfies Record<string, unknown>;
+beforeEach(() => {
+  jest.resetAllMocks();
+  jest
+    .mocked(getCurrentUser)
+    .mockResolvedValue({ id: "actor", authzRevision: 5 });
+  jest.mocked(getEffectivePolicy).mockResolvedValue(policy);
+  jest.mocked(sql).mockResolvedValue([{ revision: 5 }]);
+  mockConnect.mockResolvedValue({ query, release });
+  query.mockResolvedValue({ rows: [{ id: "81" }] });
+});
+afterEach(() => jest.restoreAllMocks());
 
-  beforeEach(() => {
-    jest.clearAllMocks();
-    mockGetPool.mockReset();
-    mockConnect.mockReset();
-    mockRequirePermission.mockReset();
-    mockWriteAudit.mockReset();
-    mockGetCurrentUser.mockReset();
-    mockRevalidateTag.mockReset();
-
-    mockGetPool.mockReturnValue({ connect: mockConnect });
-    mockWriteAudit.mockResolvedValue();
-    mockRequirePermission.mockResolvedValue(undefined);
-    mockGetCurrentUser.mockResolvedValue(null);
+it.each([
+  { homie_id: "bad" },
+  { homie_id: true },
+  { card_count: null },
+  { card_count: -1 },
+  { ranking: 0 },
+  { ranking: 2.4 },
+  { ranking: 1, difference: -1 },
+  { difference: 0 },
+  { ranking_at: "2026-02-30" },
+])("rejects invalid measurements %j", async (changes) => {
+  expect((await send(changes)).status).toBe(400);
+  expect(mockConnect).not.toHaveBeenCalled();
+});
+it("requires the signed in actor", async () => {
+  jest.mocked(getCurrentUser).mockResolvedValue(null);
+  expect((await send()).status).toBe(401);
+  expect(mockConnect).not.toHaveBeenCalled();
+});
+it.each([
+  { ...policy, deny: new Set([key]) },
+  { ...policy, enabled: new Set<string>() },
+  { ...policy, allow: new Set<string>() },
+  { ...policy, revision: 4 },
+])("rejects denied, disabled, absent and stale access", async (p) => {
+  jest.mocked(getEffectivePolicy).mockResolvedValue(p);
+  expect((await send()).status).toBe(403);
+  expect(mockConnect).not.toHaveBeenCalled();
+});
+it("binds the daily measurement and actor audit on the same connection before refreshing", async () => {
+  const res = await send({ ranking: 1, difference: 0 });
+  expect(res.status).toBe(201);
+  expect(await res.json()).toEqual({ id: "81", status: "ok" });
+  expect(mockConnect).toHaveBeenCalledTimes(1);
+  expect(
+    query.mock.calls.map(([statement]) =>
+      statement.trim().split(/\s+/).slice(0, 3).join(" "),
+    ),
+  ).toEqual([
+    "BEGIN",
+    "INSERT INTO dojo.homie_tcdb_snapshot",
+    "INSERT INTO dojo.audit_log",
+    "COMMIT",
+  ]);
+  expect(query.mock.calls[1][1]).toEqual([51, 12, 1, 0, "2024-01-15"]);
+  const [action, actor, meta] = query.mock.calls[2][1];
+  expect([action, actor]).toEqual([key, "actor"]);
+  expect(JSON.parse(meta)).toEqual({
+    ...payload,
+    homie_id: 51,
+    ranking: 1,
+    difference: 0,
+    target_table: "dojo.homie_tcdb_snapshot",
+    target_id: "81",
   });
-
-  describe("schema validation", () => {
-    const invalidCases: Array<{
-      name: string;
-      body: Record<string, unknown>;
-      invalidField: string;
-    }> = [
-      {
-        name: "rejects unsupported homie_id type",
-        body: { ...basePayload, homie_id: "not-a-uuid" },
-        invalidField: "homie_id",
-      },
-      {
-        name: "rejects negative card_count",
-        body: { ...basePayload, card_count: -5 },
-        invalidField: "card_count",
-      },
-      {
-        name: "rejects non-integer ranking",
-        body: { ...basePayload, ranking: 2.4 },
-        invalidField: "ranking",
-      },
-      {
-        name: "rejects invalid ranking_at value",
-        body: { ...basePayload, ranking_at: "not-a-date" },
-        invalidField: "ranking_at",
-      },
-    ];
-
-    it.each(invalidCases)("$name", async ({ body, invalidField }) => {
-      const res = await POST(makeRequest(body));
-
-      expect(res.status).toBe(400);
-      const json = await res.json();
-      expect(json.error).toBe("INVALID_INPUT");
-      expect(json.fieldErrors?.[invalidField]).toBeDefined();
-      expect(mockRequirePermission).not.toHaveBeenCalled();
-      expect(mockConnect).not.toHaveBeenCalled();
-    });
+  expect(query.mock.invocationCallOrder[3]).toBeLessThan(
+    jest.mocked(revalidateTag).mock.invocationCallOrder[0],
+  );
+  expect(release).toHaveBeenCalledTimes(1);
+});
+it("rejects a placeholder without auditing", async () => {
+  query.mockResolvedValue({ rows: [] });
+  expect((await send()).status).toBe(404);
+  expect(query.mock.calls[1][0]).toContain("lower(btrim(name)) <> 'backfill'");
+  expect(query).toHaveBeenLastCalledWith("ROLLBACK");
+  expect(revalidateTag).not.toHaveBeenCalled();
+});
+it("does not overwrite a concurrent or retried measurement", async () => {
+  query.mockResolvedValueOnce({}).mockRejectedValueOnce({
+    code: "23505",
+    constraint: "homie_tcdb_snapshot_unique_ranking_at",
   });
-
-  describe("authorization", () => {
-    it("returns 401 when permission check throws unauthenticated", async () => {
-      mockRequirePermission.mockRejectedValueOnce(
-        new AuthzUnauthenticatedError(),
-      );
-
-      const res = await POST(makeRequest(basePayload));
-
-      expect(res.status).toBe(401);
-      await expect(res.json()).resolves.toEqual({ error: "UNAUTHENTICATED" });
-      expect(mockConnect).not.toHaveBeenCalled();
-    });
-
-    it("returns 403 when permission check throws forbidden", async () => {
-      mockRequirePermission.mockRejectedValueOnce(new AuthzForbiddenError());
-
-      const res = await POST(makeRequest(basePayload));
-
-      expect(res.status).toBe(403);
-      await expect(res.json()).resolves.toEqual({ error: "FORBIDDEN" });
-      expect(mockConnect).not.toHaveBeenCalled();
-    });
-
-    it("returns 403 when permission check resolves false", async () => {
-      mockRequirePermission.mockResolvedValueOnce(false);
-
-      const res = await POST(makeRequest(basePayload));
-
-      expect(res.status).toBe(403);
-      await expect(res.json()).resolves.toEqual({ error: "FORBIDDEN" });
-      expect(mockConnect).not.toHaveBeenCalled();
-    });
+  const res = await send();
+  expect(res.status).toBe(409);
+  expect(await res.json()).toEqual({ error: "SNAPSHOT_ALREADY_EXISTS" });
+  expect(query).toHaveBeenLastCalledWith("ROLLBACK");
+  expect(revalidateTag).not.toHaveBeenCalled();
+});
+it("rolls back on audit failure", async () => {
+  jest.spyOn(console, "error").mockImplementation(() => {});
+  query
+    .mockResolvedValueOnce({})
+    .mockResolvedValueOnce({ rows: [{ id: "81" }] })
+    .mockRejectedValueOnce(Error("audit"));
+  expect((await send()).status).toBe(500);
+  expect(query).toHaveBeenLastCalledWith("ROLLBACK");
+  expect(query).not.toHaveBeenCalledWith("COMMIT");
+  expect(revalidateTag).not.toHaveBeenCalled();
+});
+it("discards an uncertain connection without claiming rollback", async () => {
+  query.mockImplementation(async (statement: string) => {
+    if (statement === "COMMIT") throw Error();
+    return { rows: [{ id: "81" }] };
   });
-
-  it("rejects a placeholder ID without auditing or refreshing the roster", async () => {
-    const query = jest.fn().mockResolvedValue({ rows: [] });
-    mockConnect.mockResolvedValue({ query, release: jest.fn() });
-    const res = await POST(makeRequest({ ...basePayload, homie_id: 51 }));
-    expect(res.status).toBe(404);
-    expect(query.mock.calls[1][0]).toContain(
-      "lower(btrim(name)) <> 'backfill'",
-    );
-    expect(query).toHaveBeenLastCalledWith("ROLLBACK");
-    expect(mockWriteAudit).not.toHaveBeenCalled();
-    expect(mockRevalidateTag).not.toHaveBeenCalled();
+  const res = await send();
+  expect(res.status).toBe(503);
+  expect(await res.json()).toEqual({ error: "SNAPSHOT_UNCONFIRMED" });
+  expect(release).toHaveBeenCalledWith(true);
+  expect(revalidateTag).not.toHaveBeenCalled();
+});
+it("keeps the successful response if invalidation fails", async () => {
+  jest.spyOn(console, "error").mockImplementation(() => {});
+  jest.mocked(revalidateTag).mockImplementationOnce(() => {
+    throw Error();
   });
-
-  describe("success", () => {
-    it("persists snapshot and emits side effects", async () => {
-      const release = jest.fn();
-      const query = jest.fn();
-      const insertedId = "snapshot-id-123";
-
-      mockConnect.mockResolvedValue({
-        query,
-        release,
-      });
-      mockGetCurrentUser.mockResolvedValue({ id: "user-789" });
-
-      query.mockImplementation((sql: string, params?: unknown[]) => {
-        if (sql === "BEGIN") return Promise.resolve({ rows: [] });
-        if (sql.includes("INSERT INTO dojo.homie_tcdb_snapshot")) {
-          expect(params).toEqual([
-            basePayload.homie_id,
-            basePayload.card_count,
-            basePayload.ranking,
-            basePayload.difference,
-            "2024-01-15",
-          ]);
-          return Promise.resolve({ rows: [{ id: insertedId }] });
-        }
-        if (sql === "COMMIT") {
-          return Promise.resolve({ rows: [] });
-        }
-        throw new Error(`Unexpected SQL: ${sql}`);
-      });
-
-      const res = await POST(makeRequest(basePayload));
-
-      expect(res.status).toBe(201);
-      await expect(res.json()).resolves.toEqual({
-        id: insertedId,
-        status: "ok",
-      });
-      expect(query).toHaveBeenCalledWith("BEGIN");
-      expect(query).not.toHaveBeenCalledWith(
-        "SELECT refresh_homie_tcdb_ranking_rt();",
-      );
-      expect(query).toHaveBeenCalledWith("COMMIT");
-      expect(release).toHaveBeenCalled();
-      expect(mockRevalidateTag).toHaveBeenCalledWith("tcdb-ranking-data", {
-        expire: 0,
-      });
-      expect(mockRevalidateTag).toHaveBeenCalledWith("homies", { expire: 0 });
-      expect(mockRevalidateTag).toHaveBeenCalledTimes(2);
-      expect(mockWriteAudit).toHaveBeenCalledWith({
-        action: "tcdb.snapshot.create",
-        actorId: "user-789",
-        targetTable: "dojo.homie_tcdb_snapshot",
-        targetId: insertedId,
-        metadata: {
-          homie_id: basePayload.homie_id,
-          card_count: basePayload.card_count,
-          ranking: basePayload.ranking,
-          difference: basePayload.difference,
-          ranking_at: "2024-01-15",
-        },
-      });
-    });
+  const res = await send();
+  expect(res.status).toBe(201);
+  expect(await res.json()).toEqual({
+    id: "81",
+    status: "ok",
+    refreshPending: true,
   });
+  expect(revalidateTag).toHaveBeenCalledWith("homies", { expire: 0 });
 });

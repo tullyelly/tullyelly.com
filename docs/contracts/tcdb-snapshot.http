@@ -1,3 +1,8 @@
+# Use the numeric homie ID. Rank starts at one. Difference is nonnegative
+# for first place and negative otherwise. One measurement per homie and date.
+# 201 with refreshPending=true means saved. Wait for refresh without retrying.
+# 409 SNAPSHOT_ALREADY_EXISTS preserves the original measurement.
+# 503 SNAPSHOT_UNCONFIRMED or a lost response requires checking the row first.
 ### Create TCDB snapshot (happy path)
 POST https://tullyelly.com/api/tcdb/snapshot
 Content-Type: application/json
@@ -15,7 +20,7 @@ HTTP/1.1 201 Created
 Content-Type: application/json
 
 {
-  "id": "9c2e8e4b-8c6d-4e3a-b6c7-12955f2a97ed",
+  "id": "81",
   "status": "ok"
 }
 
@@ -38,7 +43,7 @@ Content-Type: application/json
 {
   "error": "INVALID_INPUT",
   "fieldErrors": {
-    "homie_id": ["invalid homie uuid"],
+    "homie_id": ["Invalid input"],
     "card_count": ["Number must be greater than or equal to 0"],
     "ranking": ["Number must be greater than or equal to 1"],
     "difference": ["Expected number, received string"],

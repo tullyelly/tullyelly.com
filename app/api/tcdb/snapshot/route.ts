@@ -4,9 +4,9 @@ import type { PoolClient } from "pg";
 import { z } from "zod";
 
 import { getPool } from "@/db/pool";
-import { writeAudit } from "@/lib/audit/log";
+
 import { getCurrentUser } from "@/lib/auth/session";
-import { requirePermission } from "@/lib/auth/permissions";
+import { must } from "@/lib/authz";
 import {
   AuthzForbiddenError,
   AuthzUnauthenticatedError,
@@ -15,18 +15,28 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const snapshotSchema = z.object({
-  homie_id: z.union([
-    z.coerce.number().int().min(1, { message: "invalid homie id" }),
-    z.string().uuid({ message: "invalid homie uuid" }),
-  ]),
-  card_count: z.coerce.number().int().min(0),
-  ranking: z.coerce.number().int().min(1),
-  difference: z.coerce.number().int(),
-  ranking_at: z.coerce.date(),
-});
-
-type SnapshotInput = z.infer<typeof snapshotSchema>;
+const action = "tcdb.snapshot.create";
+const snapshotSchema = z
+  .object({
+    homie_id: z
+      .union([z.number(), z.string().regex(/^\d+$/).transform(Number)])
+      .pipe(z.int().positive()),
+    card_count: z.int32().nonnegative(),
+    ranking: z.int32().positive(),
+    difference: z.int32(),
+    ranking_at: z
+      .union([z.iso.date(), z.iso.datetime()])
+      .transform((value) => value.slice(0, 10)),
+  })
+  .refine(
+    ({ ranking, difference }) =>
+      ranking === 1 ? difference >= 0 : difference < 0,
+    {
+      path: ["difference"],
+      message:
+        "Use zero or a positive difference for first place and a negative difference otherwise.",
+    },
+  );
 
 type InsertRow = { id: string };
 
@@ -47,13 +57,11 @@ export async function POST(req: Request) {
     );
   }
 
+  const user = await getCurrentUser();
+  if (!user?.id)
+    return NextResponse.json({ error: "UNAUTHENTICATED" }, { status: 401 });
   try {
-    const permissionGranted = (await requirePermission(
-      "tcdb.snapshot.create",
-    )) as boolean | void;
-    if (permissionGranted === false) {
-      return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
-    }
+    await must(user, action, { strict: true });
   } catch (error) {
     if (error instanceof AuthzUnauthenticatedError) {
       return NextResponse.json({ error: "UNAUTHENTICATED" }, { status: 401 });
@@ -64,46 +72,21 @@ export async function POST(req: Request) {
     throw error;
   }
 
-  const user = await getCurrentUser();
-  const actorId = user?.id ?? null;
-
-  const input: SnapshotInput = parsed.data;
-  const rankingAtDate = input.ranking_at;
-  const rankingAtDateOnly = rankingAtDate.toISOString().slice(0, 10);
-  const metadata = {
-    homie_id: input.homie_id,
-    card_count: input.card_count,
-    ranking: input.ranking,
-    difference: input.difference,
-    ranking_at: rankingAtDateOnly,
-  } satisfies Record<string, unknown>;
-
-  const pool = getPool() as unknown as {
-    connect: () => Promise<PoolClient>;
-  };
-
-  if (typeof pool?.connect !== "function") {
-    console.error("[tcdb] database pool does not support transactions");
-    return NextResponse.json(
-      { error: "SNAPSHOT_CREATE_FAILED" },
-      { status: 500 },
-    );
-  }
-
-  const client = await pool.connect();
-  let insertedId: string | null = null;
-
+  const input = parsed.data;
+  let client: PoolClient | undefined;
+  let insertedId: string;
+  let committing = false;
+  let discard = false;
   try {
+    const pool = getPool() as unknown as { connect: () => Promise<PoolClient> };
+    client = await pool.connect();
     await client.query("BEGIN");
-
-    const homieIdCast =
-      typeof input.homie_id === "number" ? "::bigint" : "::uuid";
     const insertResult = await client.query<InsertRow>(
       `
       INSERT INTO dojo.homie_tcdb_snapshot (homie_id, card_count, ranking, difference, ranking_at)
       SELECT id, $2::int, $3::int, $4::int, $5::date
       FROM dojo.homie
-      WHERE id = $1${homieIdCast} AND lower(btrim(name)) <> 'backfill'
+      WHERE id = $1::bigint AND lower(btrim(name)) <> 'backfill'
       RETURNING id::text AS id
       `,
       [
@@ -111,58 +94,73 @@ export async function POST(req: Request) {
         input.card_count,
         input.ranking,
         input.difference,
-        rankingAtDateOnly,
+        input.ranking_at,
       ],
     );
 
-    insertedId = insertResult.rows[0]?.id ?? null;
+    insertedId = insertResult.rows[0]?.id;
     if (!insertedId) {
       await client.query("ROLLBACK");
       return NextResponse.json({ error: "HOMIE_NOT_FOUND" }, { status: 404 });
     }
 
+    await client.query(
+      `INSERT INTO dojo.audit_log (action, actor_user_id, feature_key, effect, meta)
+       VALUES ($1, $2::uuid, $1, 'success', $3::jsonb)`,
+      [
+        action,
+        user.id,
+        JSON.stringify({
+          ...input,
+          target_table: "dojo.homie_tcdb_snapshot",
+          target_id: insertedId,
+        }),
+      ],
+    );
+    committing = true;
     await client.query("COMMIT");
   } catch (error) {
-    await client.query("ROLLBACK").catch((rollbackError: unknown) => {
-      console.error("[tcdb] snapshot rollback failed", rollbackError);
-    });
-
-    const pgError = error as { code?: string };
-    if (pgError?.code === "23505") {
-      console.error("[tcdb] duplicate snapshot", error);
+    // A lost COMMIT acknowledgement cannot be resolved by issuing ROLLBACK.
+    if (committing) {
+      discard = true;
+      return NextResponse.json(
+        { error: "SNAPSHOT_UNCONFIRMED" },
+        { status: 503 },
+      );
+    }
+    if (client)
+      await client.query("ROLLBACK").catch(() => {
+        discard = true;
+      });
+    const pg = error as { code?: string; constraint?: string };
+    if (
+      pg.code === "23505" &&
+      pg.constraint === "homie_tcdb_snapshot_unique_ranking_at"
+    ) {
       return NextResponse.json(
         { error: "SNAPSHOT_ALREADY_EXISTS" },
         { status: 409 },
       );
     }
-
     console.error("[tcdb] snapshot transaction failed", error);
     return NextResponse.json(
       { error: "SNAPSHOT_CREATE_FAILED" },
       { status: 500 },
     );
   } finally {
-    client.release();
+    client?.release(discard);
   }
-
-  revalidateTag("tcdb-ranking-data", { expire: 0 });
-  revalidateTag("homies", { expire: 0 });
-
-  try {
-    await writeAudit({
-      action: "tcdb.snapshot.create",
-      actorId,
-      targetTable: "dojo.homie_tcdb_snapshot",
-      targetId: insertedId,
-      metadata,
-    });
-  } catch (error) {
-    console.error("[tcdb] audit log write failed", error);
-    return NextResponse.json(
-      { error: "SNAPSHOT_CREATE_FAILED" },
-      { status: 500 },
-    );
+  let pending = false;
+  for (const tag of ["tcdb-ranking-data", "homies"]) {
+    try {
+      revalidateTag(tag, { expire: 0 });
+    } catch (error) {
+      pending = true;
+      console.error("[tcdb] snapshot refresh failed", error);
+    }
   }
-
-  return NextResponse.json({ id: insertedId, status: "ok" }, { status: 201 });
+  return NextResponse.json(
+    { id: insertedId, status: "ok", refreshPending: pending || undefined },
+    { status: 201 },
+  );
 }
