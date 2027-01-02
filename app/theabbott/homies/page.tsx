@@ -16,6 +16,7 @@ export default function Page() {
 }
 
 export const metadata = buildMetadata({
+  preview: "Directory",
   title: "Homies | tullyelly",
   description: "Individual artists, their music and their stories.",
   canonical: canonicalUrl("theabbott/homies"),

@@ -1,18 +1,18 @@
+import { SHARE_ORIGIN } from "@/lib/share/production";
 import type { Metadata } from "next";
 
 export const SITE_NAME = "tullyelly.com";
 export const SITE_TITLE = "tullyelly";
 export const SITE_DESCRIPTION =
   "Experiments across shaolin, mark2, cardattack and friends.";
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+export const SITE_URL = SHARE_ORIGIN;
 
 export const GREAT_LAKES_BLUE = "#0077C0";
 export const CREAM_CITY_CREAM = "#EEE1C6";
 
 export const DEFAULT_TWITTER_HANDLE = "@tullyelly"; // adjust if needed
 
-export const SOCIAL_IMAGE_PATH = "/opengraph-image";
+export const SOCIAL_IMAGE_PATH = SHARE_ORIGIN + "/opengraph-image";
 export const SOCIAL_IMAGE_ALT =
   "tullyelly; experiments across shaolin, mark2, cardattack and friends";
 

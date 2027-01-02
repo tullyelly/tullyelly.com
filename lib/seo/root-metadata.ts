@@ -29,6 +29,8 @@ export function buildRootMetadata(pageTitle?: string): Metadata {
     },
     twitter: {
       ...SHARED_TWITTER_FIELDS,
+      title: openGraphTitle,
+      description: SITE_DESCRIPTION,
     },
     robots: {
       index: true,

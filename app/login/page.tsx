@@ -1,9 +1,6 @@
 import LoginClient from "./LoginClient";
 import { canonicalUrl } from "@/lib/share/canonicalUrl";
-import {
-  SHARED_OPEN_GRAPH_FIELDS,
-  SHARED_TWITTER_FIELDS,
-} from "@/lib/seo/constants";
+import { genericPreview } from "@/lib/seo/builders";
 
 export const dynamic = "force-dynamic";
 
@@ -16,18 +13,8 @@ export const metadata = {
   title: pageTitle,
   description: pageDescription,
   alternates: { canonical: canonicalUrl("login") },
-  openGraph: {
-    ...SHARED_OPEN_GRAPH_FIELDS,
-    title: pageTitle,
-    description: pageDescription,
-    url: "/login",
-    type: "website",
-  },
-  twitter: {
-    ...SHARED_TWITTER_FIELDS,
-    title: pageTitle,
-    description: pageDescription,
-  },
+  openGraph: genericPreview().openGraph,
+  twitter: genericPreview().twitter,
 };
 
 export default function LoginPage() {

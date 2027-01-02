@@ -1,3 +1,4 @@
+import { genericPreview } from "@/lib/seo/builders";
 import { ChronicleContents } from "@/components/chronicles/ChronicleContents";
 import type { Passages } from "@/lib/chronicle-passages";
 import ArchiveReturnLink from "@/components/directory/ArchiveReturnLink";
@@ -37,7 +38,7 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
   const post = allPosts.find((p) => p.slug === slug && !p.draft);
-  if (!post) return { robots: { index: false, follow: false } };
+  if (!post) return genericPreview();
   return buildChronicleMetadata({
     title: post.title,
     summary: post.summary,

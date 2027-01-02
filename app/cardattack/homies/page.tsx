@@ -17,17 +17,9 @@ export const revalidate = 0;
 
 export const generateMetadata = makeListGenerateMetadata({
   path: "/cardattack/homies",
-  getTitle: (q, page) => {
-    const base = "cardattack; homies";
-    const withQuery = q ? `${base}; search: "${q}"` : base;
-    return page && page !== "1" ? `${withQuery}; page ${page}` : withQuery;
-  },
-  getDescription: (q, page) => {
-    const base = q
-      ? `Cardattack homies filtered by "${q}"; review player snapshots and handmade trends`
-      : "Cardattack homies; review player snapshots and handmade trends";
-    return page && page !== "1" ? `${base} (page ${page}).` : `${base}.`;
-  },
+  title: "cardattack; homies",
+  description:
+    "Cardattack homies; review player snapshots and handmade trends.",
 });
 
 // Changing a nested serializer does not change unstable_cache's callback key.

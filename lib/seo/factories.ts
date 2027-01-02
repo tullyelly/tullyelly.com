@@ -1,41 +1,27 @@
 import type { Metadata } from "next";
 import { canonicalFor } from "./url";
-import { buildMetadata } from "./builders";
+import { buildMetadata, genericPreview } from "./builders";
 
-type ListMetaOpts = {
-  path: string; // e.g., "/mark2/shaolin-scrolls"
-  getTitle: (q?: string, page?: string) => string;
-  getDescription: (q?: string, page?: string) => string;
-};
-
+type ListMetaOpts = { path: string; title: string; description: string };
 export function makeListGenerateMetadata({
   path,
-  getTitle,
-  getDescription,
+  title,
+  description,
 }: ListMetaOpts) {
-  return async function generateMetadata({
-    searchParams,
-  }: {
-    searchParams: Promise<{ q?: string | string[]; page?: string | string[] }>;
+  return async function generateMetadata(_props: {
+    searchParams: Promise<unknown>;
   }): Promise<Metadata> {
-    const params = (await searchParams) ?? {};
-    const q = typeof params.q === "string" ? params.q.trim() : "";
-    const page = typeof params.page === "string" ? params.page : "";
-    const title = getTitle(q, page);
-    const description = getDescription(q, page);
-    const canonical = canonicalFor(path);
     return buildMetadata({
       title,
       description,
-      canonical,
-      type: "website",
-      twitterCard: "summary_large_image",
+      canonical: canonicalFor(path),
+      preview: path === "/search" ? "Search" : "Directory",
     });
   };
 }
 
 type DetailMetaOpts<T> = {
-  pathBase: string; // e.g., "/mark2/shaolin-scrolls"
+  preview?: import("./preview").PreviewKind;
   paramKey?: string;
   fetcher: (id: string) => Promise<T | null>;
   resolve: (entity: T) => {
@@ -47,7 +33,7 @@ type DetailMetaOpts<T> = {
 };
 
 export function makeDetailGenerateMetadata<T>({
-  pathBase,
+  preview,
   paramKey = "id",
   fetcher,
   resolve,
@@ -60,16 +46,10 @@ export function makeDetailGenerateMetadata<T>({
     const resolvedParams = await params;
     const id = resolvedParams[paramKey] ?? "";
     const entity = await fetcher(id);
-    if (!entity) {
-      return buildMetadata({
-        title: "Not found",
-        description: "The requested resource could not be located.",
-        canonical: canonicalFor(`${pathBase}/${id}`),
-        robots: { index: false, follow: false },
-      });
-    }
+    if (!entity) return genericPreview();
     const out = resolve(entity);
     return buildMetadata({
+      preview,
       title: out.title,
       description: out.description,
       canonical: canonicalFor(out.canonicalPath),

@@ -1,0 +1,605 @@
+[
+  {
+    "name": "Chronicle",
+    "before": {
+      "title": "lost",
+      "description": "Take 2; Day 338, We have to go back.",
+      "alternates": {
+        "canonical": "https://www.tullyelly.com/shaolin/lost"
+      },
+      "openGraph": {
+        "images": [
+          {
+            "url": "/opengraph-image",
+            "width": 1200,
+            "height": 630,
+            "alt": "tullyelly; experiments across shaolin, mark2, cardattack and friends",
+            "type": "image/png"
+          }
+        ],
+        "title": "lost",
+        "description": "Take 2; Day 338, We have to go back."
+      },
+      "twitter": {
+        "card": "summary_large_image",
+        "site": "@tullyelly",
+        "creator": "@tullyelly",
+        "images": [
+          {
+            "url": "/opengraph-image",
+            "alt": "tullyelly; experiments across shaolin, mark2, cardattack and friends"
+          }
+        ],
+        "title": "lost",
+        "description": "Take 2; Day 338, We have to go back."
+      }
+    },
+    "after": {
+      "title": "lost",
+      "description": "Take 2; Day 338, We have to go back.",
+      "alternates": {
+        "canonical": "https://www.tullyelly.com/shaolin/lost"
+      },
+      "openGraph": {
+        "images": [
+          {
+            "url": "https://www.tullyelly.com/social-image?kind=Shaolin+Chronicles&title=lost",
+            "width": 1200,
+            "height": 630,
+            "type": "image/png",
+            "alt": "Shaolin Chronicles: lost"
+          }
+        ],
+        "url": "https://www.tullyelly.com/shaolin/lost",
+        "title": "lost",
+        "description": "Take 2; Day 338, We have to go back.",
+        "type": "article",
+        "siteName": "tullyelly.com"
+      },
+      "twitter": {
+        "card": "summary_large_image",
+        "site": "@tullyelly",
+        "creator": "@tullyelly",
+        "images": [
+          {
+            "url": "https://www.tullyelly.com/social-image?kind=Shaolin+Chronicles&title=lost",
+            "alt": "Shaolin Chronicles: lost"
+          }
+        ],
+        "title": "lost",
+        "description": "Take 2; Day 338, We have to go back."
+      },
+      "robots": {
+        "index": true,
+        "follow": true
+      }
+    }
+  },
+  {
+    "name": "Homie",
+    "before": {
+      "title": "Giannis Antetokounmpo; Jersey 34",
+      "description": "TCDB ranking for Giannis Antetokounmpo; rank 4 with 34 cards as of 2026-12-01.",
+      "alternates": {
+        "canonical": "https://www.tullyelly.com/cardattack/homies/giannis"
+      },
+      "openGraph": {
+        "images": [
+          {
+            "url": "/opengraph-image",
+            "width": 1200,
+            "height": 630,
+            "alt": "tullyelly; experiments across shaolin, mark2, cardattack and friends",
+            "type": "image/png"
+          }
+        ],
+        "title": "Giannis Antetokounmpo; Jersey 34",
+        "description": "TCDB ranking for Giannis Antetokounmpo; rank 4 with 34 cards as of 2026-12-01.",
+        "type": "website",
+        "siteName": "tullyelly.com"
+      },
+      "twitter": {
+        "card": "summary_large_image",
+        "site": "@tullyelly",
+        "creator": "@tullyelly",
+        "images": [
+          {
+            "url": "/opengraph-image",
+            "alt": "tullyelly; experiments across shaolin, mark2, cardattack and friends"
+          }
+        ],
+        "title": "Giannis Antetokounmpo; Jersey 34",
+        "description": "TCDB ranking for Giannis Antetokounmpo; rank 4 with 34 cards as of 2026-12-01."
+      },
+      "robots": {
+        "index": true,
+        "follow": true
+      }
+    },
+    "after": {
+      "title": "Giannis Antetokounmpo; Jersey 34",
+      "description": "TCDB ranking for Giannis Antetokounmpo; rank 4 with 34 cards as of 2026-12-01.",
+      "alternates": {
+        "canonical": "https://www.tullyelly.com/cardattack/homies/giannis"
+      },
+      "openGraph": {
+        "images": [
+          {
+            "url": "https://www.tullyelly.com/social-image?kind=Homie&title=Giannis+Antetokounmpo%3B+Jersey+34",
+            "width": 1200,
+            "height": 630,
+            "type": "image/png",
+            "alt": "Homie: Giannis Antetokounmpo; Jersey 34"
+          }
+        ],
+        "url": "https://www.tullyelly.com/cardattack/homies/giannis",
+        "title": "Giannis Antetokounmpo; Jersey 34",
+        "description": "TCDB ranking for Giannis Antetokounmpo; rank 4 with 34 cards as of 2026-12-01.",
+        "type": "website",
+        "siteName": "tullyelly.com"
+      },
+      "twitter": {
+        "card": "summary_large_image",
+        "site": "@tullyelly",
+        "creator": "@tullyelly",
+        "images": [
+          {
+            "url": "https://www.tullyelly.com/social-image?kind=Homie&title=Giannis+Antetokounmpo%3B+Jersey+34",
+            "alt": "Homie: Giannis Antetokounmpo; Jersey 34"
+          }
+        ],
+        "title": "Giannis Antetokounmpo; Jersey 34",
+        "description": "TCDB ranking for Giannis Antetokounmpo; rank 4 with 34 cards as of 2026-12-01."
+      },
+      "robots": {
+        "index": true,
+        "follow": true
+      }
+    }
+  },
+  {
+    "name": "Clan",
+    "before": {
+      "title": "Milwaukee Bucks; milwaukee-bucks",
+      "description": "TCDB clan rankings for Milwaukee Bucks; current sports include Basketball.",
+      "alternates": {
+        "canonical": "https://www.tullyelly.com/cardattack/clans/milwaukee-bucks"
+      },
+      "openGraph": {
+        "images": [
+          {
+            "url": "/opengraph-image",
+            "width": 1200,
+            "height": 630,
+            "alt": "tullyelly; experiments across shaolin, mark2, cardattack and friends",
+            "type": "image/png"
+          }
+        ],
+        "title": "Milwaukee Bucks; milwaukee-bucks",
+        "description": "TCDB clan rankings for Milwaukee Bucks; current sports include Basketball.",
+        "type": "website",
+        "siteName": "tullyelly.com"
+      },
+      "twitter": {
+        "card": "summary_large_image",
+        "site": "@tullyelly",
+        "creator": "@tullyelly",
+        "images": [
+          {
+            "url": "/opengraph-image",
+            "alt": "tullyelly; experiments across shaolin, mark2, cardattack and friends"
+          }
+        ],
+        "title": "Milwaukee Bucks; milwaukee-bucks",
+        "description": "TCDB clan rankings for Milwaukee Bucks; current sports include Basketball."
+      },
+      "robots": {
+        "index": true,
+        "follow": true
+      }
+    },
+    "after": {
+      "title": "Milwaukee Bucks | Clan | tullyelly",
+      "description": "TCDB clan rankings for Milwaukee Bucks; current sports include Basketball.",
+      "alternates": {
+        "canonical": "https://www.tullyelly.com/cardattack/clans/milwaukee-bucks"
+      },
+      "openGraph": {
+        "images": [
+          {
+            "url": "https://www.tullyelly.com/social-image?kind=Clan&title=Milwaukee+Bucks",
+            "width": 1200,
+            "height": 630,
+            "type": "image/png",
+            "alt": "Clan: Milwaukee Bucks"
+          }
+        ],
+        "url": "https://www.tullyelly.com/cardattack/clans/milwaukee-bucks",
+        "title": "Milwaukee Bucks | Clan | tullyelly",
+        "description": "TCDB clan rankings for Milwaukee Bucks; current sports include Basketball.",
+        "type": "website",
+        "siteName": "tullyelly.com"
+      },
+      "twitter": {
+        "card": "summary_large_image",
+        "site": "@tullyelly",
+        "creator": "@tullyelly",
+        "images": [
+          {
+            "url": "https://www.tullyelly.com/social-image?kind=Clan&title=Milwaukee+Bucks",
+            "alt": "Clan: Milwaukee Bucks"
+          }
+        ],
+        "title": "Milwaukee Bucks | Clan | tullyelly",
+        "description": "TCDB clan rankings for Milwaukee Bucks; current sports include Basketball."
+      },
+      "robots": {
+        "index": true,
+        "follow": true
+      }
+    }
+  },
+  {
+    "name": "Set",
+    "before": {
+      "title": "1991-92 Upper Deck | Set Collector",
+      "description": "1991 Upper Deck 1991-92 Upper Deck. Set size: 500 cards. No snapshots have been recorded yet.",
+      "alternates": {
+        "canonical": "https://www.tullyelly.com/cardattack/set-collector/1991-92-upper-deck"
+      },
+      "openGraph": {
+        "images": [
+          {
+            "url": "/opengraph-image",
+            "width": 1200,
+            "height": 630,
+            "alt": "tullyelly; experiments across shaolin, mark2, cardattack and friends",
+            "type": "image/png"
+          }
+        ],
+        "title": "1991-92 Upper Deck | Set Collector",
+        "description": "1991 Upper Deck 1991-92 Upper Deck. Set size: 500 cards. No snapshots have been recorded yet.",
+        "url": "/cardattack/set-collector/1991-92-upper-deck",
+        "type": "website"
+      },
+      "twitter": {
+        "card": "summary_large_image",
+        "site": "@tullyelly",
+        "creator": "@tullyelly",
+        "images": [
+          {
+            "url": "/opengraph-image",
+            "alt": "tullyelly; experiments across shaolin, mark2, cardattack and friends"
+          }
+        ],
+        "title": "1991-92 Upper Deck | Set Collector",
+        "description": "1991 Upper Deck 1991-92 Upper Deck. Set size: 500 cards. No snapshots have been recorded yet."
+      }
+    },
+    "after": {
+      "title": "1991-92 Upper Deck | Set Collector",
+      "description": "Set size: 500 cards. No snapshots have been recorded yet.",
+      "alternates": {
+        "canonical": "https://www.tullyelly.com/cardattack/set-collector/1991-92-upper-deck"
+      },
+      "openGraph": {
+        "images": [
+          {
+            "url": "https://www.tullyelly.com/social-image?kind=Set+Collector&title=1991-92+Upper+Deck",
+            "width": 1200,
+            "height": 630,
+            "type": "image/png",
+            "alt": "Set Collector: 1991-92 Upper Deck"
+          }
+        ],
+        "url": "https://www.tullyelly.com/cardattack/set-collector/1991-92-upper-deck",
+        "title": "1991-92 Upper Deck | Set Collector",
+        "description": "Set size: 500 cards. No snapshots have been recorded yet.",
+        "type": "website",
+        "siteName": "tullyelly.com"
+      },
+      "twitter": {
+        "card": "summary_large_image",
+        "site": "@tullyelly",
+        "creator": "@tullyelly",
+        "images": [
+          {
+            "url": "https://www.tullyelly.com/social-image?kind=Set+Collector&title=1991-92+Upper+Deck",
+            "alt": "Set Collector: 1991-92 Upper Deck"
+          }
+        ],
+        "title": "1991-92 Upper Deck | Set Collector",
+        "description": "Set size: 500 cards. No snapshots have been recorded yet."
+      },
+      "robots": {
+        "index": true,
+        "follow": true
+      }
+    }
+  },
+  {
+    "name": "Directory",
+    "before": {
+      "title": "cardattack; homies; search: \"SYNTHETIC-RX-9841\"; page 2",
+      "description": "Cardattack homies filtered by \"SYNTHETIC-RX-9841\"; review player snapshots and handmade trends (page 2).",
+      "alternates": {
+        "canonical": "https://www.tullyelly.com/cardattack/homies"
+      },
+      "openGraph": {
+        "images": [
+          {
+            "url": "/opengraph-image",
+            "width": 1200,
+            "height": 630,
+            "alt": "tullyelly; experiments across shaolin, mark2, cardattack and friends",
+            "type": "image/png"
+          }
+        ],
+        "title": "cardattack; homies; search: \"SYNTHETIC-RX-9841\"; page 2",
+        "description": "Cardattack homies filtered by \"SYNTHETIC-RX-9841\"; review player snapshots and handmade trends (page 2).",
+        "type": "website",
+        "siteName": "tullyelly.com"
+      },
+      "twitter": {
+        "card": "summary_large_image",
+        "site": "@tullyelly",
+        "creator": "@tullyelly",
+        "images": [
+          {
+            "url": "/opengraph-image",
+            "alt": "tullyelly; experiments across shaolin, mark2, cardattack and friends"
+          }
+        ],
+        "title": "cardattack; homies; search: \"SYNTHETIC-RX-9841\"; page 2",
+        "description": "Cardattack homies filtered by \"SYNTHETIC-RX-9841\"; review player snapshots and handmade trends (page 2)."
+      },
+      "robots": {
+        "index": true,
+        "follow": true
+      }
+    },
+    "after": {
+      "title": "cardattack; homies",
+      "description": "Cardattack homies; review player snapshots and handmade trends.",
+      "alternates": {
+        "canonical": "https://www.tullyelly.com/cardattack/homies"
+      },
+      "openGraph": {
+        "images": [
+          {
+            "url": "https://www.tullyelly.com/social-image?kind=Directory&title=cardattack%3B+homies",
+            "width": 1200,
+            "height": 630,
+            "type": "image/png",
+            "alt": "Directory: cardattack; homies"
+          }
+        ],
+        "url": "https://www.tullyelly.com/cardattack/homies",
+        "title": "cardattack; homies",
+        "description": "Cardattack homies; review player snapshots and handmade trends.",
+        "type": "website",
+        "siteName": "tullyelly.com"
+      },
+      "twitter": {
+        "card": "summary_large_image",
+        "site": "@tullyelly",
+        "creator": "@tullyelly",
+        "images": [
+          {
+            "url": "https://www.tullyelly.com/social-image?kind=Directory&title=cardattack%3B+homies",
+            "alt": "Directory: cardattack; homies"
+          }
+        ],
+        "title": "cardattack; homies",
+        "description": "Cardattack homies; review player snapshots and handmade trends."
+      },
+      "robots": {
+        "index": true,
+        "follow": true
+      }
+    }
+  },
+  {
+    "name": "Search",
+    "before": {
+      "title": "Search | tullyelly; q: \"SYNTHETIC-RX-9841\"",
+      "description": "Results for \"SYNTHETIC-RX-9841\" across tullyelly pages and Chronicles.",
+      "alternates": {
+        "canonical": "https://www.tullyelly.com/search"
+      },
+      "openGraph": {
+        "images": [
+          {
+            "url": "/opengraph-image",
+            "width": 1200,
+            "height": 630,
+            "alt": "tullyelly; experiments across shaolin, mark2, cardattack and friends",
+            "type": "image/png"
+          }
+        ],
+        "title": "Search | tullyelly; q: \"SYNTHETIC-RX-9841\"",
+        "description": "Results for \"SYNTHETIC-RX-9841\" across tullyelly pages and Chronicles.",
+        "type": "website",
+        "siteName": "tullyelly.com"
+      },
+      "twitter": {
+        "card": "summary_large_image",
+        "site": "@tullyelly",
+        "creator": "@tullyelly",
+        "images": [
+          {
+            "url": "/opengraph-image",
+            "alt": "tullyelly; experiments across shaolin, mark2, cardattack and friends"
+          }
+        ],
+        "title": "Search | tullyelly; q: \"SYNTHETIC-RX-9841\"",
+        "description": "Results for \"SYNTHETIC-RX-9841\" across tullyelly pages and Chronicles."
+      },
+      "robots": {
+        "index": false,
+        "follow": true
+      }
+    },
+    "after": {
+      "title": "Search | tullyelly",
+      "description": "Search across tullyelly pages and Chronicles.",
+      "alternates": {
+        "canonical": "https://www.tullyelly.com/search"
+      },
+      "openGraph": {
+        "images": [
+          {
+            "url": "https://www.tullyelly.com/social-image?kind=Search&title=Search",
+            "width": 1200,
+            "height": 630,
+            "type": "image/png",
+            "alt": "Search: Search"
+          }
+        ],
+        "url": "https://www.tullyelly.com/search",
+        "title": "Search | tullyelly",
+        "description": "Search across tullyelly pages and Chronicles.",
+        "type": "website",
+        "siteName": "tullyelly.com"
+      },
+      "twitter": {
+        "card": "summary_large_image",
+        "site": "@tullyelly",
+        "creator": "@tullyelly",
+        "images": [
+          {
+            "url": "https://www.tullyelly.com/social-image?kind=Search&title=Search",
+            "alt": "Search: Search"
+          }
+        ],
+        "title": "Search | tullyelly",
+        "description": "Search across tullyelly pages and Chronicles."
+      },
+      "robots": {
+        "index": false,
+        "follow": true
+      }
+    }
+  },
+  {
+    "name": "Missing",
+    "before": {
+      "robots": {
+        "index": false,
+        "follow": false
+      }
+    },
+    "after": {
+      "title": "tullyelly",
+      "description": "Experiments across shaolin, mark2, cardattack and friends.",
+      "openGraph": {
+        "images": [
+          {
+            "url": "https://www.tullyelly.com/opengraph-image",
+            "width": 1200,
+            "height": 630,
+            "alt": "tullyelly; experiments across shaolin, mark2, cardattack and friends",
+            "type": "image/png"
+          }
+        ],
+        "title": "tullyelly",
+        "description": "Experiments across shaolin, mark2, cardattack and friends.",
+        "type": "website",
+        "siteName": "tullyelly.com"
+      },
+      "twitter": {
+        "card": "summary_large_image",
+        "site": "@tullyelly",
+        "creator": "@tullyelly",
+        "images": [
+          {
+            "url": "https://www.tullyelly.com/opengraph-image",
+            "alt": "tullyelly; experiments across shaolin, mark2, cardattack and friends"
+          }
+        ],
+        "title": "tullyelly",
+        "description": "Experiments across shaolin, mark2, cardattack and friends."
+      },
+      "robots": {
+        "index": false,
+        "follow": false
+      }
+    }
+  },
+  {
+    "name": "Long",
+    "before": {
+      "title": "Café, São Paulo & Zürich! A very long Chronicle about basketball and collecting cards",
+      "description": "Take 2; Day 338, We have to go back.",
+      "alternates": {
+        "canonical": "https://www.tullyelly.com/shaolin/lost"
+      },
+      "openGraph": {
+        "images": [
+          {
+            "url": "/opengraph-image",
+            "width": 1200,
+            "height": 630,
+            "alt": "tullyelly; experiments across shaolin, mark2, cardattack and friends",
+            "type": "image/png"
+          }
+        ],
+        "title": "Café, São Paulo & Zürich! A very long Chronicle about basketball and collecting cards",
+        "description": "Take 2; Day 338, We have to go back."
+      },
+      "twitter": {
+        "card": "summary_large_image",
+        "site": "@tullyelly",
+        "creator": "@tullyelly",
+        "images": [
+          {
+            "url": "/opengraph-image",
+            "alt": "tullyelly; experiments across shaolin, mark2, cardattack and friends"
+          }
+        ],
+        "title": "Café, São Paulo & Zürich! A very long Chronicle about basketball and collecting cards",
+        "description": "Take 2; Day 338, We have to go back."
+      }
+    },
+    "after": {
+      "title": "Café, São Paulo & Zürich! A very long Chronicle about basketball and collecting cards",
+      "description": "Take 2; Day 338, We have to go back.",
+      "alternates": {
+        "canonical": "https://www.tullyelly.com/shaolin/lost"
+      },
+      "openGraph": {
+        "images": [
+          {
+            "url": "https://www.tullyelly.com/social-image?kind=Shaolin+Chronicles&title=Caf%C3%A9%2C+S%C3%A3o+Paulo+%26+Z%C3%BCrich%21+A+very+long+Chronicle+about+basketball%E2%80%A6",
+            "width": 1200,
+            "height": 630,
+            "type": "image/png",
+            "alt": "Shaolin Chronicles: Café, São Paulo & Zürich! A very long Chronicle about basketball…"
+          }
+        ],
+        "url": "https://www.tullyelly.com/shaolin/lost",
+        "title": "Café, São Paulo & Zürich! A very long Chronicle about basketball and collecting cards",
+        "description": "Take 2; Day 338, We have to go back.",
+        "type": "article",
+        "siteName": "tullyelly.com"
+      },
+      "twitter": {
+        "card": "summary_large_image",
+        "site": "@tullyelly",
+        "creator": "@tullyelly",
+        "images": [
+          {
+            "url": "https://www.tullyelly.com/social-image?kind=Shaolin+Chronicles&title=Caf%C3%A9%2C+S%C3%A3o+Paulo+%26+Z%C3%BCrich%21+A+very+long+Chronicle+about+basketball%E2%80%A6",
+            "alt": "Shaolin Chronicles: Café, São Paulo & Zürich! A very long Chronicle about basketball…"
+          }
+        ],
+        "title": "Café, São Paulo & Zürich! A very long Chronicle about basketball and collecting cards",
+        "description": "Take 2; Day 338, We have to go back."
+      },
+      "robots": {
+        "index": true,
+        "follow": true
+      }
+    }
+  }
+]

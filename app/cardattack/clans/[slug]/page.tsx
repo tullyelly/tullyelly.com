@@ -19,7 +19,7 @@ import {
   getTcdbClanRankingsBySlug,
   listClanTcdbSnapshotHistory,
 } from "@/lib/data/tcdb-clans";
-import { buildMetadata } from "@/lib/seo/builders";
+import { buildMetadata, genericPreview } from "@/lib/seo/builders";
 import { getStoredTagMetadataForHrefKind } from "@/lib/tags-server";
 import { formatClanSportLabel } from "@/lib/tcdb-clan-format";
 import {
@@ -47,20 +47,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const rankings = await getTcdbClanRankingsBySlug(slug);
 
-  if (rankings.length === 0) {
-    return buildMetadata({
-      title: "Not found",
-      description: "The requested clan ranking could not be located.",
-      canonical: canonicalFor(getTcdbClanRankingHref({ slug })),
-      robots: { index: false, follow: false },
-    });
-  }
-
+  if (!rankings.length) return genericPreview();
   const ranking = rankings[0];
   const sports = rankings.map((row) => formatClanSportLabel(row.sport));
 
   return buildMetadata({
-    title: `${ranking.name}; ${ranking.slug}`,
+    preview: "Clan",
+    title: ranking.name + " | Clan | tullyelly",
     description: `TCDB clan rankings for ${ranking.name}; current sports include ${sports.join(", ")}.`,
     canonical: canonicalFor(getTcdbClanRankingHref(ranking)),
     robots: { index: true, follow: true },
