@@ -5,6 +5,10 @@ for an everyday request in ChatGPT, Owen or Cipher.
 
 ## Current contracts and procedures
 
+See [experience schema preparation](experience-schema.md) for WU-1633.
+See [experience discovery review](experience-explorer.md) for WU-1661.
+See [protected rehearsal evidence](experience-rehearsal.md) for WU-1662.
+
 | Topic                                                         | Canonical home                                                                                                   |
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Agent entry point / human orientation / contribution workflow | [AGENTS](../AGENTS.md), [README](../README.md), [CONTRIBUTING](../CONTRIBUTING.md)                               |

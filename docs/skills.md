@@ -1,5 +1,26 @@
 # Shared repository skills
 
+For “log two stops yesterday” or “show what I still need to write up”, use [experience capture](../.agents/skills/experience-capture/SKILL.md). New collection operations are not active.
+
+Use [log-table-schema](../.agents/skills/log-table-schema/SKILL.md) for restaurant meals, diner assessments and later Table Schema drafts.
+
+Use [log-golden-age](../.agents/skills/log-golden-age/SKILL.md) for antique shop visits, booth finds and follow-up links.
+
+Use [log-usps](../.agents/skills/log-usps/SKILL.md) for postal stops, service observations and explicitly confirmed trade associations.
+
+Use [log-save-point](../.agents/skills/log-save-point/SKILL.md) for play sessions and independent game reviews.
+
+Use [log-crates](../.agents/skills/log-crates/SKILL.md) for listening sessions or recording reviews, independent of physical ownership.
+
+### CardAttack capture preparation
+
+Use the [owner handoff](card-experience-operations.md) for disabled operations and proof boundaries.
+
+- [log-lcs](../.agents/skills/log-lcs/SKILL.md) for shop and retail visits.
+- [log-tcdb-trade](../.agents/skills/log-tcdb-trade/SKILL.md) for trade milestones and later processing.
+- [log-set-collector](../.agents/skills/log-set-collector/SKILL.md) for dated balances.
+- [link-card-snapshot](../.agents/skills/link-card-snapshot/SKILL.md) for confirmed sources of an existing measurement.
+
 Start at [AGENTS.md](../AGENTS.md), then read the one relevant skill and its
 required guide. This repository is the authoritative workflow source for
 ChatGPT, Owen and Cipher. Skills are readable Markdown; GitHub access does not
@@ -14,7 +35,7 @@ install them, run their scripts or expose local drafts.
 | Generate Dependabots, replay a date or add to a named MDX    | [Generate Dependabots](../.agents/skills/generate-dependabots/SKILL.md)                                                                                                                  | GitHub events, accepted art and read-only production Scroll. Named MDX edits reuse verified R2 art or resume after exact upload approval.                                                                    |
 | Generate Cipher Says; pasteable recap                        | [Cipher Says](../.agents/skills/cipher-says/SKILL.md); [authoring](authoring.md)                                                                                                         | Guidance, topic and explicit release ID suffice for snippet; omitted ID needs verified read-only production lookup; file edit needs current MDX/checkout                                                     |
 | Give me a tullyelly.com summary; milestone recap             | [Site summary](../.agents/skills/tullyelly-summary/SKILL.md); [guide](tullyelly-summary.md)                                                                                              | Read-only GitHub/Jira/Neon/Vercel and relevant linked sources; partial reports disclose gaps; current production release required; checkout edit or pasteable MDX                                            |
-| Log a LEGO build from a photo                                | [Log Bricks](../.agents/skills/log-bricks/SKILL.md); [operation guide](log-bricks.md); [local enablement](bricks-logging-operation.md)                                                   | Explicit log request and enabled protected runner with restricted PostgreSQL routines; checkout has no credential; previews stay read-only                                                                   |
+| Log a LEGO build or draft its story later                    | [Log Bricks](../.agents/skills/log-bricks/SKILL.md); [operation guide](log-bricks.md); [local enablement](bricks-logging-operation.md)                                                   | Explicit log request and enabled protected runner with restricted PostgreSQL routines; checkout has no credential; previews stay read-only                                                                   |
 | Generate snapshots for a Chronicle/date                      | [Snapshots](../.agents/skills/generate-snapshots/SKILL.md); [authoring](authoring.md)                                                                                                    | Checkout with current drafts and generator, shell and read-only production Neon; verified payload/source identity before apply                                                                               |
 | Audit homie/clan relationships; explicitly update production | [Relationship audit](../.agents/skills/audit-homie-clan-relationships/SKILL.md); [graph semantics](tag-relationships-view.md); [protected operation](cardattack-membership-operation.md) | Fresh read-only inventories and evidence; explicit updates require the separately activated CardAttack runner; owner executes structural/held repair SQL                                                     |
 | Write/edit Chronicle or static MDX; optimize images          | [Content and images](../.agents/skills/content-images/SKILL.md); [authoring](authoring.md), [inference](contentlayer-inference.md), [images](images.md)                                  | Guidance can support drafts; actual editing/optimization needs current files/assets, checkout and scripts; optimization removes processed inputs                                                             |
@@ -77,3 +98,7 @@ reviewed files, retained behavior and checkout/remote comparisons.
 
 [Cross-assistant acceptance](shared-skills-acceptance.md) contains the identical
 read-only prompt, candidate evidence and recorded post-merge observations.
+
+## Grouped writer hold
+
+Use the [grouped pilot procedure](experience-rehearsal.md) for “show writer health”, “prepare renewals due within 30 days” and “disable LCS”. Keep standalone LCS enrollment paused. LCS and USPS share one Experiences enrollment per environment with separate approvals. Both remain disabled and unsaved. Never request standalone credentials. Preserve installed Bricks and CardAttack access.

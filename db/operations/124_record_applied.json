@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/124_lcs_disabled_boundary.sql",
+  "canonicalSha256": "d0325d08e6e73c62cf01af29dbbf6c7bc6936ed620fc459bc0a3e70fbe726492",
+  "assertionsPath": "db/operations/124_assertions.sql",
+  "assertionsSha256": "09b9834dcd36d6712012139a6eb8a4157de6977999c7addfb3018557af979540",
+  "ledgerPath": "db/operations/124_record_applied.sql",
+  "ledgerSha256": "543399c2c945b0ac159cf37d9b952e7131b3d4eae9891adcba94c264ef6e0769",
+  "mode": "record-after-success"
+}

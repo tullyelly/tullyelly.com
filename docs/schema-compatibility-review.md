@@ -1,6 +1,25 @@
 # Application compatibility review
 
-## Current WU-1470 / WU-1409 / WU-1469 review; December 26, 2026
+## WU-1663 application-only review
+
+Both public aliases resolved to READY deployment `dpl_AEkPwr7sz1TYbeBxgNYRTDbFQfsm`
+at `4f3289b29156b751050fa3a11587b39e41eb0305`. The full guarded diff adds
+only 111 through 150. Its SHA-256 is
+`2697f86b44ca54dbbe72057ebcefeca961c2f9990ab111c018d33b8a5b1e1b6e`.
+No Prisma or schema snapshot files changed. Both databases matched the 40
+canonical files by name, SHA-256, algorithm, applied status, timestamp presence
+and absence of errors. The [landing checks](experience-launch.md#recovery-readback-and-application-review)
+cover the 149 interruption, 150 reconciliation and reader comparisons.
+
+The new application requires the installed views. Keep the old sources intact
+for the previous build. Recheck the live baseline, merged diff, reader access
+and parity after draining conflicting ingestion. Stop on drift. Verify actual
+routes and cache freshness before any grouped writes. Keep Bricks on its
+existing source and preserve CardAttack. This review grants no SQL execution,
+activation, cleanup or deployment approval. Once native writes begin, reconcile
+receipts and legacy visibility before considering rollback.
+
+## Historical WU-1470 / WU-1409 / WU-1469 review; December 26, 2026
 
 [Release 51913574690](https://github.com/tullyelly/tullyelly.com/actions/runs/51913574690)
 stopped at `code.sensitive-compatibility-review` before the production job. PR #766

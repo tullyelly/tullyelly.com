@@ -17,6 +17,7 @@ import {
   hasCompletedTcdbTrade,
   listTcdbCardTrafficDaysForChronicleFromDb,
   listTcdbTradeDaysFromDb,
+  listTradeMeasurements,
   listTcdbTradesFromDb,
   normalizeTcdbTradeId,
 } from "@/lib/tcdb-trade-db";
@@ -32,6 +33,17 @@ describe("tcdb trade db helper", () => {
     // These tests use mocked DB/policy dependencies, never a real connection.
     delete process.env.SKIP_DB;
     mockSql.mockReset();
+  });
+
+  it("keeps linked dates separate and skips measurement reads during builds", async () => {
+    mockSql.mockResolvedValue([{ day: "2026-05-14" }]);
+    await expect(listTradeMeasurements(" pif4 ")).resolves.toEqual([
+      { tradeDate: "2026-05-14", side: "measurement" },
+    ]);
+    expect(mockSql.mock.calls[0][1]).toEqual(["pif4"]);
+    process.env.SKIP_DB = "true";
+    await expect(listTradeMeasurements("899599")).resolves.toEqual([]);
+    expect(mockSql).toHaveBeenCalledTimes(1);
   });
 
   it("rejects blank trade ids", () => {
@@ -251,7 +263,9 @@ describe("tcdb trade db helper", () => {
       unknown[],
     ];
     const queryText = strings.join("");
-    expect(queryText).toContain("FROM dojo.v_tcdb_trade_card_traffic_day");
+    expect(queryText).toContain(
+      "FROM dojo.v_experience_trade_card_traffic_day",
+    );
     expect(queryText).toContain("traffic_date BETWEEN ");
     expect(values).toEqual(["2026-06-20", "2026-06-29"]);
   });
@@ -274,7 +288,9 @@ describe("tcdb trade db helper", () => {
     ];
     const queryText = strings.join("");
     expect(queryText).toContain("MIN(traffic_date)");
-    expect(queryText).toContain("FROM dojo.v_tcdb_trade_card_traffic_day");
+    expect(queryText).toContain(
+      "FROM dojo.v_experience_trade_card_traffic_day",
+    );
   });
 
   it("shows chronicle card traffic starting on the oldest traffic date", async () => {

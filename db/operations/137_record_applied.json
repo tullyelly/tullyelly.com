@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/137_group_stop_rehearsal.sql",
+  "canonicalSha256": "a20de8f368d2919a81b002ee38cd011a3a49b91fafa8417ee6ae7f6bd328317f",
+  "assertionsPath": "db/operations/137_assertions.sql",
+  "assertionsSha256": "cf661009a3ee1f8c54192737fee1ea6187839d65ffb39184e3051925af855010",
+  "ledgerPath": "db/operations/137_record_applied.sql",
+  "ledgerSha256": "0d43959e1f3c0d92d9326cc06961c8f6e5714305144f584073df4b68867e11c4",
+  "mode": "record-after-success"
+}

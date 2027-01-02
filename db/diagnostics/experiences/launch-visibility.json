@@ -1,0 +1,96 @@
+[
+  {
+    "branch": "br-crimson-fog-ae22ws22",
+    "db": "tullyelly_db",
+    "impact": {
+      "lcs": {
+        "legacy": 27,
+        "visible": 0,
+        "matching": 27,
+        "repeated_days": 0,
+        "active_subjects": 21
+      },
+      "usps": {
+        "legacy": 12,
+        "visible": 0,
+        "matching": 12,
+        "repeated_days": 0,
+        "active_subjects": 3
+      },
+      "trade": {
+        "legacy": 286,
+        "visible": 0,
+        "matching": 286,
+        "repeated_days": 0,
+        "active_subjects": 190
+      },
+      "bricks": {
+        "legacy": 11,
+        "visible": 0,
+        "matching": 11,
+        "repeated_days": 0,
+        "active_subjects": 9
+      }
+    },
+    "site_rows": {
+      "review": 15,
+      "lcs_visit": 27,
+      "tcdb_trade": 286,
+      "usps_visit": 12,
+      "bricks_build": 11,
+      "set_collector": 1256
+    },
+    "set_changes": "0",
+    "set_allocations": "0",
+    "public_native_events": "0",
+    "public_subjects": "0",
+    "public_revision_rows": "0"
+  },
+  {
+    "branch": "br-withered-snow-aea0yck6",
+    "db": "tullyelly_db",
+    "impact": {
+      "lcs": {
+        "legacy": 27,
+        "visible": 0,
+        "matching": 27,
+        "repeated_days": 0,
+        "active_subjects": 21
+      },
+      "usps": {
+        "legacy": 12,
+        "visible": 0,
+        "matching": 12,
+        "repeated_days": 0,
+        "active_subjects": 3
+      },
+      "trade": {
+        "legacy": 287,
+        "visible": 0,
+        "matching": 287,
+        "repeated_days": 0,
+        "active_subjects": 191
+      },
+      "bricks": {
+        "legacy": 11,
+        "visible": 0,
+        "matching": 11,
+        "repeated_days": 0,
+        "active_subjects": 9
+      }
+    },
+    "site_rows": {
+      "review": 15,
+      "lcs_visit": 27,
+      "tcdb_trade": 287,
+      "usps_visit": 12,
+      "bricks_build": 11,
+      "set_collector": 1260
+    },
+    "set_changes": "0",
+    "set_allocations": "0",
+    "public_native_events": "0",
+    "public_subjects": "0",
+    "public_revision_rows": "0"
+  }
+]

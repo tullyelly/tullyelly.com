@@ -156,7 +156,7 @@ export async function listTcdbTradeHallOfFameInductionsFromDb(): Promise<
         TO_CHAR(inducted_date, 'YYYY-MM-DD') AS inducted_date,
         cards_owned,
         total_cards
-      FROM dojo.v_tcdb_trade_hall_of_fame_induction
+      FROM dojo.v_experience_trade_hall_of_fame_induction
       ORDER BY inducted_date DESC, set_name ASC, trade_id DESC
     `;
 
@@ -176,7 +176,7 @@ export async function listTcdbTradeHallOfFamersFromDb(): Promise<
         category_tags,
         induction_count,
         TO_CHAR(latest_inducted_date, 'YYYY-MM-DD') AS latest_inducted_date
-      FROM dojo.v_tcdb_trade_hall_of_famer
+      FROM dojo.v_experience_trade_hall_of_famer
       ORDER BY induction_count DESC, latest_inducted_date DESC, tcdb_username ASC
     `;
 

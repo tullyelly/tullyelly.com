@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/125_lcs_audit_gate.sql",
+  "canonicalSha256": "30ce41a0a546cf7986e40d37cce130d78cdb15373e4599977b64f84eb9ce57ba",
+  "assertionsPath": "db/operations/125_assertions.sql",
+  "assertionsSha256": "5ca9d6141334975f9d789bf40300e39d94ac43c046c9b7885f3a0af278e0475e",
+  "ledgerPath": "db/operations/125_record_applied.sql",
+  "ledgerSha256": "c34a7c85f2e2a011c60a74c10bc9d4edc972d4deac309730043ea034b6f5842d",
+  "mode": "record-after-success"
+}

@@ -169,10 +169,10 @@ export async function getTcdbTradeSummaryFromDb(
       COALESCE(BOOL_OR(day.side IN ('received', 'archived')), FALSE) AS has_completed,
       trade.received AS received,
       trade.sent AS sent
-    FROM dojo.tcdb_trade AS trade
+    FROM dojo.v_experience_trade AS trade
     JOIN dojo.tcdb_trade_partner AS partner
       ON partner.id = trade.trade_partner_id
-    LEFT JOIN dojo.tcdb_trade_day AS day
+    LEFT JOIN dojo.v_experience_trade_day AS day
       ON day.trade_id = trade.trade_id
     WHERE trade.trade_id = ${normalizedTradeId}
     GROUP BY trade.id, trade.trade_id, partner.id, partner.tcdb_username,
@@ -208,10 +208,10 @@ export async function listTcdbTradesFromDb(options?: {
       COALESCE(BOOL_OR(day.side IN ('received', 'archived')), FALSE) AS has_completed,
       trade.received AS received,
       trade.sent AS sent
-    FROM dojo.tcdb_trade AS trade
+    FROM dojo.v_experience_trade AS trade
     JOIN dojo.tcdb_trade_partner AS partner
       ON partner.id = trade.trade_partner_id
-    LEFT JOIN dojo.tcdb_trade_day AS day
+    LEFT JOIN dojo.v_experience_trade_day AS day
       ON day.trade_id = trade.trade_id
     GROUP BY trade.id, trade.trade_id, partner.id, partner.tcdb_username,
       partner.name, partner.city_state, partner.country, trade.received, trade.sent
@@ -233,8 +233,8 @@ export async function listTcdbTradeDaysFromDb(
     SELECT
       TO_CHAR(day.trade_date, 'YYYY-MM-DD') AS trade_date,
       day.side
-    FROM dojo.tcdb_trade AS trade
-    JOIN dojo.tcdb_trade_day AS day
+    FROM dojo.v_experience_trade AS trade
+    JOIN dojo.v_experience_trade_day AS day
       ON day.trade_id = trade.trade_id
     WHERE trade.trade_id = ${normalizedTradeId}
     ORDER BY day.trade_date ASC
@@ -302,7 +302,7 @@ async function readTrafficDays(chronicleDate: string, todayDate: string) {
         received,
         sent_trade_count,
         received_trade_count
-      FROM dojo.v_tcdb_trade_card_traffic_day
+      FROM dojo.v_experience_trade_card_traffic_day
       WHERE traffic_date BETWEEN ${trafficWindow.startDate}::date
         AND ${trafficWindow.endDate}::date
       ORDER BY traffic_date ASC
@@ -345,7 +345,7 @@ export async function getTcdbCardTrafficChartRowsForChronicleFromDb(
     const [oldestRow] = await sql<TcdbCardTrafficOldestRow>`
       SELECT
         TO_CHAR(MIN(traffic_date), 'YYYY-MM-DD') AS oldest_traffic_date
-      FROM dojo.v_tcdb_trade_card_traffic_day
+      FROM dojo.v_experience_trade_card_traffic_day
     `;
     if (!oldestRow || oldestRow.oldest_traffic_date === undefined)
       return "unavailable";
@@ -364,4 +364,17 @@ export async function getTcdbCardTrafficChartRowsForChronicleFromDb(
   } catch {
     return "unavailable";
   }
+}
+
+export async function listTradeMeasurements(tradeId: string) {
+  if (isNextBuild() || isDbSkipEnabled()) return [];
+  const id = normalizeTcdbTradeId(tradeId);
+  const rows = await sql<{
+    day: string;
+  }>`SELECT DISTINCT to_char(snapshot_date,'YYYY-MM-DD') AS day
+ FROM dojo.set_collector_snapshot WHERE tcdb_trade_id=${id}`;
+  return rows.map((row) => ({
+    tradeDate: row.day,
+    side: "measurement" as const,
+  }));
 }

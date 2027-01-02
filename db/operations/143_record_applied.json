@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/143_group_enrollment.sql",
+  "canonicalSha256": "89420608025e7c25f89a271e003304ec88ec7a86e2c317dbb77b8c019d00e878",
+  "assertionsPath": "db/operations/143_assertions.sql",
+  "assertionsSha256": "d44c9882a4583a793f0cdda1766f19b8e10e2c4c9249d0476d9bcecf74458bb2",
+  "ledgerPath": "db/operations/143_record_applied.sql",
+  "ledgerSha256": "f2c2964d29a4e09f31eb9a8a037e2e5726a23311706e08d3cf01e56b4f25971c",
+  "mode": "record-after-success"
+}

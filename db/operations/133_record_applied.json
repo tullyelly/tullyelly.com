@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/133_experiences_postal_dev.sql",
+  "canonicalSha256": "79204aaf5ebfc2de5ff49060ffea04683de8af4bb8c8182a77509630c6be9efb",
+  "assertionsPath": "db/operations/133_assertions.sql",
+  "assertionsSha256": "ca20c285413215f45057f6ceef7b320fd10e72f2dcfb2e363749e482ecf80d57",
+  "ledgerPath": "db/operations/133_record_applied.sql",
+  "ledgerSha256": "18716212cefa245197d6ebb7ebdf39708a99da65623ea17dfc18bf7fe45689d5",
+  "mode": "record-after-success"
+}

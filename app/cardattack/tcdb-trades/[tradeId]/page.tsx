@@ -9,7 +9,7 @@ import { fmtDate } from "@/lib/datetime";
 import { tcdbTradePageThemeVars } from "@/lib/tcdb-theme";
 import {
   getTcdbTradeSummaryFromDb,
-  type TcdbTradeDaySide,
+  listTradeMeasurements,
 } from "@/lib/tcdb-trade-db";
 import { getTcdbTradeNarrativeDays } from "@/lib/tcdb-trades";
 import { canonicalUrl } from "@/lib/share/canonicalUrl";
@@ -38,7 +38,10 @@ function formatTradeDate(value?: string): string {
   return value ? fmtDate(value, "America/Chicago", "long") : "Not available";
 }
 
-function getDayAnchorId(tradeDate: string, side: TcdbTradeDaySide): string {
+function getDayAnchorId(
+  tradeDate: string,
+  side: TradeChronicleDay["side"],
+): string {
   return `${tradeDate}-${side}`;
 }
 
@@ -112,7 +115,9 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   const { tradeId } = await params;
   const [summary, narrativeDays] = await Promise.all([
     getTcdbTradeSummaryFromDb(tradeId),
-    getTcdbTradeNarrativeDays(tradeId),
+    listTradeMeasurements(tradeId).then((days) =>
+      getTcdbTradeNarrativeDays(tradeId, undefined, days),
+    ),
   ]);
 
   if (!summary) {

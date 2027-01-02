@@ -15,11 +15,7 @@ jest.mock("@/lib/usps-db", () => ({
   listUspsSummariesFromDb: (...args: unknown[]) =>
     listUspsSummariesFromDbMock(...args),
   normalizeUspsCitySlug: (value: string) =>
-    value
-      .trim()
-      .replace(/^\/+/g, "")
-      .replace(/\/+$/g, "")
-      .toLowerCase(),
+    value.trim().replace(/^\/+/g, "").replace(/\/+$/g, "").toLowerCase(),
 }));
 
 import {
@@ -313,4 +309,30 @@ describe("getUspsPageData", () => {
       ],
     });
   });
+});
+
+test("a later Chronicle returns to the original postal day and exact passage", async () => {
+  listUspsDaysFromDbMock.mockResolvedValue([{ visitDate: "2026-12-29" }]);
+  const raw =
+    '<ReleaseSection alterEgo="cardattack" usps="menasha" uspsDate="2026-12-29">A visit</ReleaseSection>';
+  const days = await getUspsNarrativeDays("menasha", [
+    {
+      slug: "later",
+      url: "/shaolin/later",
+      date: "2026-12-30",
+      body: { raw },
+      passages: {
+        mentions: [],
+        sections: [{ offset: 0, ordinal: 2, persona: "cardattack" }],
+      },
+    },
+  ]);
+  expect(days[0].sections[0]).toMatchObject({
+    postUrl: "/shaolin/later#release-section-2",
+    postDate: "2026-12-30",
+    uspsDate: "2026-12-29",
+  });
+  expect(() =>
+    extractUspsSectionsWithOffsets(raw.replace("12-29", "02-30")),
+  ).toThrow(/uspsDate/);
 });

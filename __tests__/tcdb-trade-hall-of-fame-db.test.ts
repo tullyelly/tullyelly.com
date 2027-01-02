@@ -98,7 +98,7 @@ describe("tcdb trade hall of fame db helper", () => {
     ];
     const queryText = strings.join("");
     expect(queryText).toContain(
-      "FROM dojo.v_tcdb_trade_hall_of_fame_induction",
+      "FROM dojo.v_experience_trade_hall_of_fame_induction",
     );
     expect(queryText).toContain("TO_CHAR(inducted_date, 'YYYY-MM-DD')");
   });
@@ -145,7 +145,7 @@ describe("tcdb trade hall of fame db helper", () => {
       unknown[],
     ];
     const queryText = strings.join("");
-    expect(queryText).toContain("FROM dojo.v_tcdb_trade_hall_of_famer");
+    expect(queryText).toContain("FROM dojo.v_experience_trade_hall_of_famer");
     expect(queryText).toContain("TO_CHAR(latest_inducted_date, 'YYYY-MM-DD')");
     expect(queryText).toContain("ORDER BY induction_count DESC");
   });
@@ -202,16 +202,10 @@ describe("tcdb trade hall of fame db helper", () => {
     expect(inductionView).toContain(
       "FROM dojo.v_set_collector_header_snapshot collector",
     );
-    expect(inductionView).toContain(
-      "latest.cards_owned = latest.total_cards",
-    );
-    expect(inductionView).toContain(
-      "NULLIF(BTRIM(latest.category_tag), '')",
-    );
+    expect(inductionView).toContain("latest.cards_owned = latest.total_cards");
+    expect(inductionView).toContain("NULLIF(BTRIM(latest.category_tag), '')");
     expect(inductionView).toContain("day.side IN ('received', 'archived')");
-    expect(inductionView).toContain(
-      "GROUP BY latest.set_collector_header_id",
-    );
+    expect(inductionView).toContain("GROUP BY latest.set_collector_header_id");
     expect(famerView).toContain("COUNT(*) AS induction_count");
     expect(famerView).toContain("ARRAY_AGG(DISTINCT induction.category_tag");
     expect(famerView).toContain(

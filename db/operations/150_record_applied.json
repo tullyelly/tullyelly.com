@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/150_experience_set_delta.sql",
+  "canonicalSha256": "5d8300f0b64ef6e5e12ab708262e2291d43b1c433951be50acfc52471aaedc32",
+  "assertionsPath": "db/operations/150_assertions.sql",
+  "assertionsSha256": "a199feef257e5300788d7ad7dd1514795128d2de27156b77d7a8600ca3046cd2",
+  "ledgerPath": "db/operations/150_record_applied.sql",
+  "ledgerSha256": "778d9f256798ce4bbae973ee55d8c444108838fd91f4bc537de21fe8bb4f2a39",
+  "mode": "record-after-success"
+}

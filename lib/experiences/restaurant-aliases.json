@@ -1,0 +1,9 @@
+[
+  { "token": "1", "canonical": "colossal-cafe", "name": "Colossal Cafe" },
+  { "token": "2", "canonical": "draft-gastropub", "name": "Draft Gastropub" },
+  {
+    "token": "10",
+    "canonical": "harvest-bread",
+    "name": "Great Harvest Bread Company"
+  }
+]
