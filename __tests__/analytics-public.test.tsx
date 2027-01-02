@@ -156,6 +156,9 @@ test("empty archive renders unavailable rather than fabricated zero", async () =
     },
   ]);
   render(await TrafficStatisticsPage());
+  expect(
+    screen.getByRole("switch", { name: "Exclude this browser from analytics" }),
+  ).toBeEnabled();
   expect(screen.getByRole("status")).toHaveTextContent(
     "Archived traffic is unavailable",
   );

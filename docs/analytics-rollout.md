@@ -482,3 +482,14 @@ passed; the latter used Node's tsx loader after the CLI hit a sandbox pipe error
 The punctuation check still reports existing em dashes in unchanged
 `HomieDirectory.tsx` and `FirstOffTheLineSection.tsx`. These results establish
 mocked/build validation only; the owner-operated live checks above remain pending.
+
+## Exclude your browser from analytics
+
+Open [/stats](https://tullyelly.com/stats) on your computer and turn on
+**Exclude this browser from analytics**. Repeat on your phone and in each
+browser profile you use. Everyone sharing that profile on this site is excluded,
+even when signed out. The visit that opened the page may already count.
+Subsequent views and audience events are dropped, including on reload.
+Turn the switch off or clear site data to resume eligible measurement without
+replaying skipped events. This leaves historical reports, archive collection,
+operational logs and audits unchanged.

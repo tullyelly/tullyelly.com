@@ -1,3 +1,4 @@
+import { AnalyticsPreference } from "@/components/analytics/AnalyticsPreference";
 import Link from "next/link";
 import DataPageShell from "@/components/layout/DataPageShell";
 import SectionHeader from "@/components/layout/SectionHeader";
@@ -50,6 +51,7 @@ export default async function TrafficStatisticsPage() {
   return (
     <DataPageShell>
       <SectionHeader title="Traffic statistics" />
+      <AnalyticsPreference />
       <p>
         Production traffic for currently public Chronicles, the Chronicle index
         and this statistics page. Other site routes are outside this public
