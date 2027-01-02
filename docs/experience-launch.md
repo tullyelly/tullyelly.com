@@ -321,3 +321,15 @@ Run python3 scripts/experience-trade-readers-149.py --before for preflight SQL. 
 Keep the prior deployment until readback, role verification, writer fencing, fresh reconciliation, protected review and release approval. Before switching, pause conflicting legacy ingestion and drain in-flight work. Recheck both directions after the drain. Abort on drift. While no new writes have occurred the existing deployment can continue using legacy views. After any native save, stop ingress and reconcile receipts and downstream reads before considering rollback. Never silently fall back to stale tables.
 
 Before handoff both branch ledgers matched all 38 canonical files from 111 through 148, including algorithm, applied status, timestamp and absence of errors. Both 149 files passed offline PostgreSQL and PL/pgSQL parsing and the manual ledger check. A read-only simulation supplied all seven candidate definitions to the postcheck. Only the absent view catalog and 149 ledger flags failed as expected. This is not execution evidence. Verify actual grants, definitions and ledger after installation.
+
+## Production 149 interruption and 150 recovery
+
+Development recorded 149 and all 33 checks passed. Production stopped before view creation. No 149 entry or trade views existed there. SetCollector added header 1106 and snapshot 1303 after the earlier parity check. The import lacked the subject, canonical alias, card set relationship, origins and digests. The live activity view included one additional set observation. All trade comparisons passed.
+
+Pause legacy collection changes during recovery. After Stop and ROLLBACK in the failed console, use this order. Each file has a separate transaction. Stop at any error and inspect committed state before resuming.
+
+1. Development only runs [150](../db/migrations/150_experience_set_delta.sql) then [record 150](../db/operations/150_record_applied.sql). The development branch checks the applied 149 state without importing production data.
+2. Production runs [150](../db/migrations/150_experience_set_delta.sql) first. This inserts only the missing XP facts for the two pinned source rows. The complete pre-149 comparison runs before commit. No source rows or previous ledgers change.
+3. Production runs the unchanged [149](../db/migrations/149_experience_trade_readers.sql) then [record 149](../db/operations/149_record_applied.sql). Only then [record 150](../db/operations/150_record_applied.sql). The 149 history check excludes later ledger entries. Recording 150 early is also rejected by its own assertions. Never replay a successful 150 to address a later failure.
+
+Offline parsing passed for both new files. Read-only production simulation using projected rows passed all 33 preconditions. Production inserts remain owner-run and untested until execution. Use node scripts/experience-launch-inspection.mjs --delta and the --delta writer health profile after both ledgers. Require all 34 flags. Keep both groups disabled.

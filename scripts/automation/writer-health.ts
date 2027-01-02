@@ -80,6 +80,7 @@ if (
         "--links",
         "--readers",
         "--trades",
+        "--delta",
       ].includes(k),
   )
 )
@@ -87,7 +88,8 @@ if (
 const before = switches.includes("--before");
 const staged = switches.includes("--staged");
 const login = switches.includes("--login");
-const trades = switches.includes("--trades");
+const delta = switches.includes("--delta");
+const trades = delta || switches.includes("--trades");
 const readers = trades || switches.includes("--readers");
 const links = readers || switches.includes("--links");
 const published = links || switches.includes("--public");
@@ -101,7 +103,8 @@ if (
     switches.includes("--public"),
     switches.includes("--links"),
     switches.includes("--readers"),
-    trades,
+    switches.includes("--trades"),
+    delta,
   ].filter(Boolean).length > 1
 )
   throw Error("Conflicting enrollment profiles");
@@ -114,21 +117,23 @@ const verification = before
       [
         "-I",
         "-B",
-        trades
-          ? "scripts/experience-trade-readers-149.py"
-          : readers
-            ? "scripts/experience-readers-148.py"
-            : links
-              ? "scripts/experience-links-147.py"
-              : published
-                ? "scripts/experience-public-146.py"
-                : access
-                  ? "scripts/group-access-145.py"
-                  : login
-                    ? "scripts/group-login-144.py"
-                    : staged
-                      ? "scripts/group-enrollment-143.py"
-                      : "scripts/group-branch-binding-142.py",
+        delta
+          ? "scripts/experience-set-150.py"
+          : trades
+            ? "scripts/experience-trade-readers-149.py"
+            : readers
+              ? "scripts/experience-readers-148.py"
+              : links
+                ? "scripts/experience-links-147.py"
+                : published
+                  ? "scripts/experience-public-146.py"
+                  : access
+                    ? "scripts/group-access-145.py"
+                    : login
+                      ? "scripts/group-login-144.py"
+                      : staged
+                        ? "scripts/group-enrollment-143.py"
+                        : "scripts/group-branch-binding-142.py",
         "--after",
       ],
       { encoding: "utf8" },
@@ -160,7 +165,8 @@ function group(
                (readers
                  ? " AND v.readers_ledger_ok AND v.views_ok AND v.defaults_acl_ok AND v.activity_parity_ok AND v.visits_parity_ok AND v.ratings_parity_ok" +
                    (trades
-                     ? " AND v.trade_ledger_ok AND v.trade_views_ok AND v.trade_acl_ok AND v.trade_parity_ok AND v.trade_day_parity_ok AND v.trade_card_traffic_trade_parity_ok AND v.trade_card_traffic_day_parity_ok AND v.trade_hall_of_fame_induction_parity_ok AND v.trade_hall_of_famer_parity_ok AND v.trade_partner_summary_parity_ok"
+                     ? " AND v.trade_ledger_ok AND v.trade_views_ok AND v.trade_acl_ok AND v.trade_parity_ok AND v.trade_day_parity_ok AND v.trade_card_traffic_trade_parity_ok AND v.trade_card_traffic_day_parity_ok AND v.trade_hall_of_fame_induction_parity_ok AND v.trade_hall_of_famer_parity_ok AND v.trade_partner_summary_parity_ok" +
+                       (delta ? " AND v.delta_ok" : "")
                      : "")
                  : "")
              : "")

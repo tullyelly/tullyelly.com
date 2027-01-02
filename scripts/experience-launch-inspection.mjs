@@ -35,19 +35,23 @@ const closed = between(
 const parity = between(" INTO failed FROM (", " ) checks WHERE differences<>0");
 if (
   process.argv.length === 3 &&
-  ["--public", "--links", "--readers", "--trades"].includes(process.argv[2])
+  ["--public", "--links", "--readers", "--trades", "--delta"].includes(
+    process.argv[2],
+  )
 ) {
   process.stdout.write(
     execFileSync("/usr/bin/python3", [
       "-I",
       "-B",
-      process.argv[2] === "--trades"
-        ? "scripts/experience-trade-readers-149.py"
-        : process.argv[2] === "--readers"
-          ? "scripts/experience-readers-148.py"
-          : process.argv[2] === "--links"
-            ? "scripts/experience-links-147.py"
-            : "scripts/experience-public-146.py",
+      process.argv[2] === "--delta"
+        ? "scripts/experience-set-150.py"
+        : process.argv[2] === "--trades"
+          ? "scripts/experience-trade-readers-149.py"
+          : process.argv[2] === "--readers"
+            ? "scripts/experience-readers-148.py"
+            : process.argv[2] === "--links"
+              ? "scripts/experience-links-147.py"
+              : "scripts/experience-public-146.py",
       "--after",
     ]),
   );
