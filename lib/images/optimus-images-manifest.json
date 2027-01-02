@@ -2243,6 +2243,7 @@
     "/images/optimus/timber-rattler/jimmy-fang.webp",
     "/images/optimus/timber-rattler/jimmy-nose.webp",
     "/images/optimus/timber-rattler/tongue.webp",
+    "/images/optimus/timberlake/dependabots.webp",
     "/images/optimus/timeout/1005942.webp",
     "/images/optimus/timeout/1008835/1008835-0.webp",
     "/images/optimus/timeout/1008835/1008835-1.webp",
@@ -13742,6 +13743,11 @@
       "src": "/images/optimus/timber-rattler/tongue.webp",
       "width": 1280,
       "height": 964
+    },
+    {
+      "src": "/images/optimus/timberlake/dependabots.webp",
+      "width": 1536,
+      "height": 1024
     },
     {
       "src": "/images/optimus/timeout/1005942.webp",
