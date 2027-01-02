@@ -13,6 +13,7 @@ export type CreateTcdbSnapshotInput = {
 export type CreateTcdbSnapshotSuccess = {
   id: string;
   status: "ok";
+  refreshPending?: boolean;
 };
 
 export type CreateTcdbSnapshotError =
@@ -34,17 +35,23 @@ export async function createTcdbSnapshot(
     body: JSON.stringify(input),
   });
 
-  const data: unknown = await response
-    .json()
-    .catch(() => ({ error: "SNAPSHOT_CREATE_FAILED" }));
-
-  if (!response.ok) {
-    throw data as CreateTcdbSnapshotError;
-  }
-
-  if (!data || typeof data !== "object") {
-    throw new Error("Unexpected response payload from tcdb snapshot API");
-  }
-
+  const data: unknown = await response.json().catch(() => null);
+  if (!data || typeof data !== "object")
+    throw { error: "SNAPSHOT_UNCONFIRMED" };
+  if (
+    !response.ok &&
+    "error" in data &&
+    (response.status < 500 || data.error === "SNAPSHOT_CREATE_FAILED")
+  )
+    throw data;
+  if (
+    response.status !== 201 ||
+    !("status" in data) ||
+    data.status !== "ok" ||
+    !("id" in data) ||
+    typeof data.id !== "string" ||
+    !data.id
+  )
+    throw { error: "SNAPSHOT_UNCONFIRMED" };
   return data as CreateTcdbSnapshotSuccess;
 }

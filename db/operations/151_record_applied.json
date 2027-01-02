@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/151_homie_snapshot_create.sql",
+  "canonicalSha256": "0fe30e50c18e45bc03d394ad25fac61922b1e937107914bdbf518242753376ae",
+  "assertionsPath": "db/operations/151_assertions.sql",
+  "assertionsSha256": "c7aceedaaa6848faa48bcc1b83fcc73dd9703cd6f94bd6a545c209cf7daa9f28",
+  "ledgerPath": "db/operations/151_record_applied.sql",
+  "ledgerSha256": "7ef8a058652378561fea5125794dca98b6cc27ada990bca37b5f46151d365f40",
+  "mode": "record-after-success"
+}

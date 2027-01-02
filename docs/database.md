@@ -103,3 +103,35 @@ before private Neon reset, preserving finite expiry and avoiding final secrets
 in SQL history. No CardAttack SQL or activation is implied by implementation.
 Native/platform and definer dependencies remain exactly inventoried and pinned;
 no provider support, managed ACL or pg_catalog change is required.
+
+## Homies snapshot acceptance
+
+The directory posts to the [snapshot handler](../app/api/tcdb/snapshot/route.ts).
+It binds the daily facts and actor audit on one connection. The database
+trigger maintains rankings. Only a confirmed commit invalidates the rankings
+and Homies tags. A 201 with delayed refresh is still a save.
+
+James validates in development with the reviewed application and
+[Homies permission](authz/AUTHZ-CONTRACT.md#homies-measurements). Choose a
+real homie and a new measurement date. Save once in the directory, reload,
+and check the count, rank and difference. Retry the same date. Expect a
+conflict with inputs retained and no overwrite. Supply the homie ID and date
+for independent read-only verification. Audit rollback and dropped responses
+are simulated in tests, never induced on a connected database.
+
+For a lost response, check the original homie and date before retrying. A
+missing directory update alone cannot prove the insert failed. This read-only
+check expects one row with one matching actor audit. Bind the original values.
+
+```sql
+SELECT s.id, s.card_count, s.ranking, s.difference, s.ranking_at,
+       count(a.actor_user_id) AS audits
+FROM dojo.homie_tcdb_snapshot s
+LEFT JOIN dojo.audit_log a ON a.action = 'tcdb.snapshot.create'
+ AND a.feature_key = a.action AND a.effect = 'success'
+ AND a.meta->>'target_table' = 'dojo.homie_tcdb_snapshot'
+ AND a.meta->>'target_id' = s.id::text
+ AND a.actor_user_id = :actor_id
+WHERE s.homie_id = :homie_id AND s.ranking_at = :measurement_date
+GROUP BY s.id;
+```

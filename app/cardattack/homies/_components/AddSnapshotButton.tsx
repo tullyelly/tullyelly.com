@@ -265,7 +265,11 @@ export default function AddSnapshotButton({
     [form],
   );
 
+  const saving = useRef(false);
+  const [notice, setNotice] = useState("");
   const handleOpenChange = (next: boolean) => {
+    if (saving.current) return;
+    setNotice("");
     setOpen(next);
     if (next) {
       resetForm(defaultRankingDate);
@@ -277,6 +281,9 @@ export default function AddSnapshotButton({
   const isSubmitting = form.formState.isSubmitting;
 
   const onSubmit = form.handleSubmit(async (values) => {
+    if (saving.current) return;
+    saving.current = true;
+    setNotice("");
     const payload = {
       homie_id: values.homie_id,
       card_count: Number(values.card_count),
@@ -301,51 +308,51 @@ export default function AddSnapshotButton({
       detail: "Sending snapshot to the server",
     });
 
+    let pending = false;
     try {
-      await createTcdbSnapshot(payload);
-      toast({
-        title: "Snapshot added",
-        description: "Rankings are up to date.",
-      });
-      completeActivity(activityId, { detail: "Snapshot created successfully" });
+      const result = await createTcdbSnapshot(payload);
+      pending = Boolean(result.refreshPending);
+    } catch (error) {
+      const failure = error as CreateTcdbSnapshotError | undefined;
+      let title = "Check before retrying";
+      let description = `Save unconfirmed. Check the Homies directory for ${selectedHomie?.label ?? "this homie"} on ${values.ranking_at}. Verify older dates in the snapshot table before retrying.`;
+      if (failure?.error === "SNAPSHOT_ALREADY_EXISTS") {
+        title = "Snapshot already exists";
+        description =
+          "This homie already has a snapshot for that date. Nothing was overwritten.";
+      } else if (failure?.error === "INVALID_INPUT" && failure.fieldErrors) {
+        title = "Check your entries";
+        description =
+          Object.values(failure.fieldErrors).flat()[0] ?? "Invalid snapshot.";
+      } else if (failure?.error === "SNAPSHOT_CREATE_FAILED") {
+        title = "Snapshot not saved";
+        description = "The save failed. Your entries are still here.";
+      } else if (
+        failure?.error === "UNAUTHENTICATED" ||
+        failure?.error === "FORBIDDEN"
+      ) {
+        title = "Snapshot not saved";
+        description = "Sign in with permission to add snapshots.";
+      }
+      setNotice(description);
+      failActivity(activityId, description);
+      toast({ title, description, variant: "destructive" });
+      return;
+    } finally {
+      saving.current = false;
+    }
+    setOpen(false);
+    try {
       onSnapshotCreated?.();
       router.refresh();
-      setOpen(false);
-    } catch (error) {
-      let description = "Unable to add snapshot right now. Please try again.";
-
-      const maybeError = error as Partial<CreateTcdbSnapshotError> | undefined;
-      if (
-        maybeError &&
-        typeof maybeError === "object" &&
-        "error" in maybeError
-      ) {
-        if (maybeError.error === "SNAPSHOT_ALREADY_EXISTS") {
-          description = "Snapshot already exists for this homie on that date.";
-        } else if (
-          maybeError.error === "INVALID_INPUT" &&
-          maybeError.fieldErrors
-        ) {
-          const firstFieldError = Object.values(
-            maybeError.fieldErrors,
-          ).flat()[0];
-          if (firstFieldError) description = firstFieldError;
-        } else if (typeof maybeError.error === "string") {
-          description = maybeError.error.replace(/_/g, " ").toLowerCase();
-          description =
-            description.charAt(0).toUpperCase() + description.slice(1);
-        }
-      } else if (error instanceof Error && error.message) {
-        description = error.message;
-      }
-
-      failActivity(activityId, description);
-      toast({
-        title: "Failed to add snapshot",
-        description,
-        variant: "destructive",
-      });
+    } catch {
+      pending = true;
     }
+    const detail = pending
+      ? "Saved. Rankings may take a few minutes to refresh. Do not submit again."
+      : "Snapshot saved.";
+    completeActivity(activityId, { detail });
+    toast({ title: "Snapshot added", description: detail });
   });
 
   return (
@@ -600,6 +607,7 @@ export default function AddSnapshotButton({
                   )}
                 />
               </div>
+              {notice && <p role="alert">{notice}</p>}
               <div className="flex flex-wrap justify-end gap-3 border-t border-[var(--border)] pt-4">
                 <Dialog.Close asChild>
                   <Button
