@@ -1,3 +1,5 @@
+import { resolveStoneDestination } from "../../lib/stone-destination";
+import { getReleaseSectionAnchorId } from "../../lib/release-section-anchor";
 import { fixtureOptions } from "./fixture-options";
 import { renderFamProfiles } from "./lost-fam";
 import { test, expect, type Page } from "@playwright/test";
@@ -845,3 +847,90 @@ test("the row follows the performance, switches one reading and keeps native his
     page.getByText("hi, i’m nikkigirl.", { exact: true }),
   ).toBeInViewport();
 });
+
+for (const width of [390, 1440]) {
+  test("signed-out Stone destinations at " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await mount(page);
+    const origin = "http://lost.test";
+    const key = "box-17-heisman";
+    const paths = [
+      "/shaolin/the-lazer",
+      "/unclejimmy/lost",
+      "/cardattack/tcdb-trades/1152101",
+    ];
+    const examples = [
+      [{ kind: "section", key }, "#release-section-2", "BOX-17-HEISMAN"],
+      [
+        { kind: "lost", thread: "play", act: "act-iii-x-man" },
+        "#act-iii-x-man",
+        "X-MAN",
+      ],
+      [{ kind: "trade", id: "1152101" }, "h1", "TCDb Trade 1152101"],
+    ] as const;
+    for (const [input, selector, title] of examples) {
+      const result = await resolveStoneDestination(input, {
+        posts: [
+          {
+            slug: "the-lazer",
+            draft: false,
+            passages: {
+              sections: [
+                { ordinal: 1, persona: "cardattack" },
+                { ordinal: 2, sectionKey: key, persona: "cardattack" },
+              ],
+            },
+          },
+        ],
+        publicPath: async (path) => (paths.includes(path) ? path : null),
+      });
+      if (result.status !== "ready") throw Error(result.status);
+      const entry = origin + "/fixture";
+      const filtered = origin + "/fixture?tag=family";
+      const fixture = async (route: import("@playwright/test").Route) => {
+        const path = new URL(route.request().url()).pathname;
+        if (path === "/fixture")
+          return route.fulfill({
+            contentType: "text/html",
+            body: `<a href="${result.href}">Open</a>`,
+          });
+        if (path !== paths[0] && path !== paths[2]) return route.fallback();
+        const body =
+          path === paths[0]
+            ? `<div id="${getReleaseSectionAnchorId(1)}" style="height:110vh">Earlier</div><div id="${getReleaseSectionAnchorId(2)}" style="scroll-margin-top:6rem">BOX-17-HEISMAN</div>`
+            : "<h1>TCDb Trade 1152101</h1>";
+        return route.fulfill({
+          contentType: "text/html",
+          body: `<!doctype html><header style="position:sticky;top:0;height:64px">Fixture</header>${body}<a href="/fixture">Return</a><div style="height:120vh"></div>`,
+        });
+      };
+      await page.route("**/*", fixture);
+      const landed = async () => {
+        await expect(page).toHaveURL(origin + result.href);
+        const target = page.locator(selector);
+        await expect(target).toHaveText(title);
+        await expect(target).toBeInViewport();
+        await expect
+          .poll(() => target.evaluate((el) => el.getBoundingClientRect().top))
+          .toBeGreaterThanOrEqual(64);
+      };
+      for (const from of [entry, filtered]) {
+        await page.goto(from);
+        await page.keyboard.press("Tab");
+        await expect(page.getByRole("link", { name: "Open" })).toBeFocused();
+        await page.keyboard.press("Enter");
+        await landed();
+        await page.reload();
+        await landed();
+        await page.keyboard.press("Tab");
+        await expect(page.locator(":focus")).toBeInViewport();
+        await page.goBack();
+        await expect(page).toHaveURL(from);
+        await page.goForward();
+        await landed();
+      }
+      await page.unroute("**/*", fixture);
+    }
+  });
+}
