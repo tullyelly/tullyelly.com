@@ -1,5 +1,11 @@
 import { Blob as NodeBlob, File as NodeFile } from "node:buffer";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import AddSnapshotButton from "@/app/cardattack/homies/_components/AddSnapshotButton";
 
 const mockRefresh = jest.fn();
@@ -36,7 +42,10 @@ async function fill() {
   );
   fireEvent.click(screen.getByRole("button", { name: "Add Snapshot" }));
   fireEvent.focus(await screen.findByRole("combobox"));
-  fireEvent.mouseDown(screen.getByRole("option", { name: "Example" }));
+  // Selecting a homie schedules picker effects and async form validation.
+  await act(async () => {
+    fireEvent.mouseDown(screen.getByRole("option", { name: "Example" }));
+  });
   for (const [label, value] of [
     ["Card count", "20"],
     ["Ranking", "2"],
