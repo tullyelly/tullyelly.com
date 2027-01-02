@@ -58,6 +58,13 @@
   ["set_collector_header", "trigger", "dojo.audit_stamp_generic()"],
   ["set_collector_header", "trigger", "dojo.validate_set_collector_progress()"],
   ["set_collector_header", "view", "dojo.v_experience_activity"],
+  [
+    "set_collector_header",
+    "view",
+    "dojo.v_experience_trade_hall_of_fame_induction"
+  ],
+  ["set_collector_header", "view", "dojo.v_experience_trade_hall_of_famer"],
+  ["set_collector_header", "view", "dojo.v_experience_trade_partner_summary"],
   ["set_collector_header", "view", "dojo.v_set_collector_header_snapshot"],
   ["set_collector_header", "view", "dojo.v_shaolin_release_activity"],
   ["set_collector_header", "view", "dojo.v_shaolin_release_window"],
@@ -96,6 +103,13 @@
     "dojo.validate_set_collector_progress()"
   ],
   ["set_collector_snapshot", "view", "dojo.v_experience_activity"],
+  [
+    "set_collector_snapshot",
+    "view",
+    "dojo.v_experience_trade_hall_of_fame_induction"
+  ],
+  ["set_collector_snapshot", "view", "dojo.v_experience_trade_hall_of_famer"],
+  ["set_collector_snapshot", "view", "dojo.v_experience_trade_partner_summary"],
   ["set_collector_snapshot", "view", "dojo.v_set_collector_header_snapshot"],
   ["set_collector_snapshot", "view", "dojo.v_shaolin_release_activity"],
   ["set_collector_snapshot", "view", "dojo.v_shaolin_release_window"],
@@ -117,6 +131,12 @@
   ["tcdb_trade", "routine", "experiences_api.postal_read_v1(uuid, jsonb)"],
   ["tcdb_trade", "trigger", "dojo.audit_stamp_generic()"],
   ["tcdb_trade", "view", "dojo.v_experience_activity"],
+  ["tcdb_trade", "view", "dojo.v_experience_trade"],
+  ["tcdb_trade", "view", "dojo.v_experience_trade_card_traffic_day"],
+  ["tcdb_trade", "view", "dojo.v_experience_trade_card_traffic_trade"],
+  ["tcdb_trade", "view", "dojo.v_experience_trade_hall_of_fame_induction"],
+  ["tcdb_trade", "view", "dojo.v_experience_trade_hall_of_famer"],
+  ["tcdb_trade", "view", "dojo.v_experience_trade_partner_summary"],
   ["tcdb_trade", "view", "dojo.v_shaolin_release_activity"],
   ["tcdb_trade", "view", "dojo.v_shaolin_release_window"],
   ["tcdb_trade", "view", "dojo.v_shaolin_site_activity"],

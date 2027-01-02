@@ -333,3 +333,16 @@ Pause legacy collection changes during recovery. After Stop and ROLLBACK in the 
 3. Production runs the unchanged [149](../db/migrations/149_experience_trade_readers.sql) then [record 149](../db/operations/149_record_applied.sql). Only then [record 150](../db/operations/150_record_applied.sql). The 149 history check excludes later ledger entries. Recording 150 early is also rejected by its own assertions. Never replay a successful 150 to address a later failure.
 
 Offline parsing passed for both new files. Read-only production simulation using projected rows passed all 33 preconditions. Production inserts remain owner-run and untested until execution. Use node scripts/experience-launch-inspection.mjs --delta and the --delta writer health profile after both ledgers. Require all 34 flags. Keep both groups disabled.
+
+## Recovery readback and application review
+
+James reported completion in both environments. The post-150 inspection passed all 34 flags per branch, including the pinned production source and parity checks. All 40 files from 111 through 150 matched the two ledgers by exact name, SHA-256, algorithm, applied status, timestamp presence and absence of errors. No replay or further SQL is needed for this recovery.
+
+- The [inventory](../db/diagnostics/experiences/launch-dependencies.json) matched across branches. Its 125 edges include six new dependencies on trade headers and six on set headers and snapshots. Keep these sources until replacement.
+- The [expanded permissions query](../db/diagnostics/experiences/reader-permissions.sql) covered 34 relations per environment with no missing SELECT privileges for three eligible login roles. This catalog comparison does not identify the deployed application connection.
+- All 190 release windows matched per branch. The comparison found no missing or extra activity among 1,644 development entries and 1,656 production entries after the production addition.
+- Health reported six Experiences and three Collections operations disabled per branch, with zero sessions. Production Bricks and Relationships retained their enabled database controls. This inspection did not invoke any writer or verify a live save.
+
+The two public aliases resolved to READY deployment dpl_AEkPwr7sz1TYbeBxgNYRTDbFQfsm at 4f3289b29156b751050fa3a11587b39e41eb0305. The complete guarded diff through 5ece046c adds exactly 40 migrations and hashes to 2697f86b44ca54dbbe72057ebcefeca961c2f9990ab111c018d33b8a5b1e1b6e. The merge preview against main 1d9664d1 had no conflicts or additional guarded changes. Recheck against the actual merged candidate and live baseline. This evidence grants no deployment or writer approval.
+
+Keep legacy collection ingestion paused during the final reconciliation and promotion window. Any intervening saves require fresh comparisons. The pinned 150 inspection is a landing check and must not be used to infer drift-free continuous operation after new writes. Verify deployed access and reader behavior before accepting any grouped writes. Keep Bricks on its separate active source.

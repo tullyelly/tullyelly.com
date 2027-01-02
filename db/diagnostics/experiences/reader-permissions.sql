@@ -1,5 +1,7 @@
 WITH RECURSIVE required(oid) AS (
- VALUES ('dojo.v_experience_activity'::regclass::oid), ('dojo.v_experience_visits'::regclass::oid)
+ SELECT oid FROM pg_class WHERE relnamespace='dojo'::regnamespace AND
+ (relname IN ('xp_citation','xp_document','xp_passage','xp_historical_score','xp_subject')
+ OR (relkind='v' AND starts_with(relname,'v_experience_')))
  UNION
  SELECT d.refobjid FROM required r JOIN pg_rewrite w ON w.ev_class=r.oid
  JOIN pg_depend d ON d.classid='pg_rewrite'::regclass AND d.objid=w.oid
