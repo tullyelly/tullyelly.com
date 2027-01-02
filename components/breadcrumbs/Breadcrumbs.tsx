@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { containsStonePath } from "@/lib/stone-privacy";
 import { usePathname } from "next/navigation";
 import BookmarkBreadcrumb from "@/components/breadcrumb/BookmarkBreadcrumb";
 import { useBreadcrumbs } from "@/components/breadcrumbs/useBreadcrumbs";
@@ -151,6 +152,7 @@ export default function Breadcrumbs({
     return linked.itemListElement.length ? linked : null;
   }, [suppressed, forcedCrumbs, items]);
 
+  if (containsStonePath(routerPathname)) return null;
   return (
     <>
       <BookmarkBreadcrumb

@@ -74,6 +74,7 @@ function Artwork({ art }: { art?: StoneArt }) {
           }
         >
           <Image
+            referrerPolicy="no-referrer"
             src={art.src}
             alt={art.alt}
             width={art.width}
@@ -154,7 +155,9 @@ export function InfinityStone({
                 </div>
               ) : null}
               {profile && /^\/unclejimmy\/fam\/[a-z0-9-]+$/.test(profile) ? (
-                <a href={profile}>Visit {recipient}’s profile</a>
+                <a href={profile} referrerPolicy="no-referrer">
+                  Visit {recipient}’s profile
+                </a>
               ) : null}
             </section>
           ) : (
@@ -188,7 +191,7 @@ export function InfinityStone({
         </Button>
         {destination.status === "ready" ? (
           <Button asChild>
-            <a href={destination.href}>
+            <a href={destination.href} referrerPolicy="no-referrer">
               Read the story <ArrowRight aria-hidden="true" size={18} />
             </a>
           </Button>

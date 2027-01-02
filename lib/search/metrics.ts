@@ -1,3 +1,4 @@
+import { containsStonePath } from "@/lib/stone-privacy";
 import { analytics } from "@/lib/analytics";
 
 type Surface = "results" | "suggestions";
@@ -55,6 +56,7 @@ export function withoutSearchURL<T extends { url: string }>(
   event: T,
 ): T | null {
   try {
+    if (containsStonePath(event.url)) return null;
     const url = new URL(event.url, "https://tullyelly.com");
     if (/^\/search\/?$/.test(url.pathname) || url.searchParams.has("q"))
       return null;

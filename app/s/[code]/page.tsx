@@ -1,17 +1,14 @@
 import { InfinityStone } from "@/components/stones/InfinityStone";
 import { readStone } from "@/lib/stone-reader";
+import { genericPreview } from "@/lib/seo/builders";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
 const title = "Infinity Stone";
-const description = "A collectible from tullyelly.";
 export const metadata: Metadata = {
-  title,
-  description,
+  ...genericPreview(),
   referrer: "no-referrer",
   robots: { index: false, follow: false, noarchive: true },
-  openGraph: { title, description },
-  twitter: { card: "summary", title, description },
 };
 const messages = {
   missing: "This card is unavailable.",

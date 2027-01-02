@@ -1,3 +1,4 @@
+import { containsStonePath } from "@/lib/stone-privacy";
 export const RECENT_STORAGE_KEY = "te_cmdk_recent_v1";
 export const RECENT_LIMIT = 8;
 export const RECENTS_UPDATED_EVENT = "menu:recents-updated";
@@ -27,7 +28,13 @@ function cleanText(value: unknown): string | undefined {
 
 export function normalizeRecentHref(value: unknown): string | null {
   const href = cleanText(value);
-  if (!href || !href.startsWith("/") || href.startsWith("//")) return null;
+  if (
+    !href ||
+    containsStonePath(href) ||
+    !href.startsWith("/") ||
+    href.startsWith("//")
+  )
+    return null;
   const pathname = href.split(/[?#]/, 1)[0] || "/";
   return pathname === "/" ? pathname : pathname.replace(/\/+$/, "");
 }

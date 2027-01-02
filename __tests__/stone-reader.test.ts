@@ -1,6 +1,16 @@
 import { sql } from "@/lib/db";
 import { readStone, stoneAddress } from "@/lib/stone-reader";
-import { metadata } from "@/app/s/[code]/page";
+import { renderToStaticMarkup } from "react-dom/server";
+import type { DestinationSources } from "@/lib/stone-destination";
+let mockSources: DestinationSources | undefined;
+import StonePage, { metadata } from "@/app/s/[code]/page";
+jest.mock("@/lib/stone-reader", () => ({
+  ...jest.requireActual("@/lib/stone-reader"),
+  readStone: (key: string, input?: DestinationSources) =>
+    jest
+      .requireActual("@/lib/stone-reader")
+      .readStone(key, input ?? mockSources),
+}));
 jest.mock("server-only", () => ({}));
 jest.mock("@/lib/db", () => ({ sql: jest.fn() }));
 jest.mock("@/lib/images/optimus-image-metadata", () => ({
@@ -36,6 +46,28 @@ test("inactive route and invalid codes never access a database", async () => {
   expect(query).not.toHaveBeenCalled();
   expect(metadata.robots).toMatchObject({ index: false });
   expect(JSON.stringify(metadata)).not.toMatch(/Canary|Guest|X001/);
+});
+test("signed-out route renders only the intended projection and forgets it on retirement", async () => {
+  mockSources = sources;
+  const request = async () =>
+    renderToStaticMarkup(
+      await StonePage({ params: Promise.resolve({ code }) }),
+    );
+  try {
+    query
+      .mockResolvedValueOnce([gift])
+      .mockResolvedValueOnce([{ ...gift, status: "retired" }]);
+    const html = await request();
+    expect(html).toContain("Canary");
+    expect(html).toContain("/cardattack/tcdb-trades/1152101");
+    expect(html).not.toMatch(/internal|target_ref|repair_history|abcdef01/);
+    expect(html).not.toContain(code);
+    const retired = await request();
+    expect(retired).toContain("retired");
+    expect(retired).not.toMatch(/Canary|Guest|X001|1152101/);
+  } finally {
+    mockSources = undefined;
+  }
 });
 test("unknown and draft are indistinguishable, outages and retirement are neutral", async () => {
   query
