@@ -2,6 +2,7 @@
 import { spawnSync } from "node:child_process";
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -313,6 +314,43 @@ test("full coverage retains thresholds, while smoke remains available separately
     lines: 85,
   })) {
     expect(config).toContain(`${metric}: ${threshold}`);
+  }
+});
+
+test("CI enforces dependency engines in its single locked install", () => {
+  const setup = readFileSync(".github/actions/setup/action.yml", "utf8");
+  expect(setup.match(/npm ci.*/g)).toEqual([
+    "npm ci --include=optional --engine-strict",
+  ]);
+});
+
+test("release and rollback reject missing, invalid and mismatched repository pins", () => {
+  const root = mkdtempSync(join(tmpdir(), "preflight-pin-"));
+  try {
+    const dir = join(root, "scripts/release");
+    mkdirSync(dir, { recursive: true });
+    const cli = join(dir, "check-cli.mjs");
+    writeFileSync(cli, readFileSync("scripts/release/check-cli.mjs"));
+    function reject(pin: string | undefined, reason: string) {
+      if (pin !== undefined) writeFileSync(join(root, ".nvmrc"), pin);
+      const result = spawnSync(process.execPath, [cli], { encoding: "utf8" });
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(reason);
+    }
+    reject(undefined, "ENOENT");
+    for (const pin of [
+      "",
+      "22",
+      "22.x",
+      "22.01.0",
+      "24.0.0",
+      "22.1.2\n22.1.3",
+    ]) {
+      reject(pin, "Expected an exact Node 22 version");
+    }
+    reject("22.999.0", "Use the Node version in .nvmrc");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
 

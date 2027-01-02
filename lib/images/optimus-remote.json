@@ -14776,12 +14776,68 @@
     "sha256": "1e855ba1366c5a8b8a4bd053a20b08c0a5cfaece5949c52a192b8ce1c7929a64"
   },
   {
+    "src": "/images/optimus/swimming/1158816.webp",
+    "key": "images/optimus/swimming/1158816.456c5d84da8b571f15a66765a3886b4565ec0628e303587593ffcc001f6c2557.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 711900,
+    "sha256": "456c5d84da8b571f15a66765a3886b4565ec0628e303587593ffcc001f6c2557"
+  },
+  {
+    "src": "/images/optimus/swimming/fern/fern-0.webp",
+    "key": "images/optimus/swimming/fern/fern-0.251d0eae60ace27451f07d8740796bf4958801603dd22471e0f05266485f6660.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 271372,
+    "sha256": "251d0eae60ace27451f07d8740796bf4958801603dd22471e0f05266485f6660"
+  },
+  {
+    "src": "/images/optimus/swimming/fern/fern-1.webp",
+    "key": "images/optimus/swimming/fern/fern-1.1154ad92fe3536de9ab939c1e85e298eceb07aac6c13a90e849150e057ca3e92.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 172194,
+    "sha256": "1154ad92fe3536de9ab939c1e85e298eceb07aac6c13a90e849150e057ca3e92"
+  },
+  {
+    "src": "/images/optimus/swimming/fern/fern-2.webp",
+    "key": "images/optimus/swimming/fern/fern-2.2cad38b59658135de2d30dbafabfc86de336681052ba54d814bb0b1357fd2852.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 301918,
+    "sha256": "2cad38b59658135de2d30dbafabfc86de336681052ba54d814bb0b1357fd2852"
+  },
+  {
+    "src": "/images/optimus/swimming/fern/fern-3.webp",
+    "key": "images/optimus/swimming/fern/fern-3.b3093ff335c45652501dfc8d8aa42192704f2a3d127790aeb6b0e32fb6ebae6e.webp",
+    "width": 1920,
+    "height": 1440,
+    "bytes": 196166,
+    "sha256": "b3093ff335c45652501dfc8d8aa42192704f2a3d127790aeb6b0e32fb6ebae6e"
+  },
+  {
+    "src": "/images/optimus/swimming/fern/fern-4.webp",
+    "key": "images/optimus/swimming/fern/fern-4.e0004ca7131e5968895c05a08b8ad0ff11e189d5197490642badfecf0dd16848.webp",
+    "width": 1920,
+    "height": 2560,
+    "bytes": 328468,
+    "sha256": "e0004ca7131e5968895c05a08b8ad0ff11e189d5197490642badfecf0dd16848"
+  },
+  {
     "src": "/images/optimus/swimming/lazer.webp",
     "key": "images/optimus/swimming/lazer.b181ca5c5490a00019896a6eb9172d1e94d20e49eadb328c1f6055ba88885a05.webp",
     "width": 600,
     "height": 800,
     "bytes": 53874,
     "sha256": "b181ca5c5490a00019896a6eb9172d1e94d20e49eadb328c1f6055ba88885a05"
+  },
+  {
+    "src": "/images/optimus/swimming/worm.webp",
+    "key": "images/optimus/swimming/worm.b5a46cd274cce138a0b16ba99307c45d567e701a7e68000331caacca1de97261.webp",
+    "width": 1920,
+    "height": 2550,
+    "bytes": 371146,
+    "sha256": "b5a46cd274cce138a0b16ba99307c45d567e701a7e68000331caacca1de97261"
   },
   {
     "src": "/images/optimus/tcdb-partners/1084724.webp",

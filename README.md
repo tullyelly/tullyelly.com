@@ -7,9 +7,11 @@ Google sign-in uses NextAuth with Prisma restricted to the `auth` schema.
 
 ## Getting started
 
-Use [the repository Node version](.nvmrc) and npm:
+Use [the repository Node version](.nvmrc), its bundled npm and Git 2.32.0 or newer for lint-staged. With nvm:
 
 ```bash
+nvm install
+nvm use
 npm ci
 cp .env.example .env.local
 cp .env.test.example .env.test
