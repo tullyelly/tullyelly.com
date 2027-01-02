@@ -385,3 +385,31 @@ describe("listTcdbTrades", () => {
     expect(listTcdbTradesFromDbMock).toHaveBeenCalledTimes(1);
   });
 });
+
+test("later measurements and exact trade passages do not invent package days", async () => {
+  listTcdbTradeDaysFromDbMock.mockResolvedValue([
+    { tradeDate: "2026-05-13", side: "received" },
+  ]);
+  const days = await getTcdbTradeNarrativeDays(
+    "899599",
+    ["13", "14", "16"].map((day) => ({
+      slug: day,
+      url: "/" + day,
+      date: "2026-05-" + day,
+      body: {
+        raw: '<ReleaseSection alterEgo="cardattack" tcdbTradeId="899599">sorting</ReleaseSection>',
+      },
+    })),
+    [
+      { tradeDate: "2026-05-14", side: "measurement" },
+      { tradeDate: "2026-05-17", side: "measurement" },
+    ],
+  );
+  expect(days.map((d) => d.side)).toEqual([
+    "received",
+    "measurement",
+    "story",
+    "measurement",
+  ]);
+  expect(days.map((d) => d.sections.length)).toEqual([1, 1, 1, 0]);
+});

@@ -1,3 +1,9 @@
+import { experiencesEnvelope } from "./experiences-development";
+import {
+  experiencesCandidate,
+  installedProfile,
+  type InstalledDomain,
+} from "./profiles";
 /** Untrusted typed transport; no credential or mutable policy access. */
 import { spawn } from "node:child_process";
 import {
@@ -6,25 +12,29 @@ import {
 } from "../../lib/bricks-logging";
 import { cardattackEnvelopeSchema } from "../../lib/cardattack-memberships";
 export async function invokeTypedRunner(
-  domain: "bricks" | "cardattack",
+  domain: InstalledDomain | "experiences-dev",
   value: unknown,
 ): Promise<Record<string, unknown>> {
-  if (domain !== "bricks" && domain !== "cardattack")
+  if (
+    domain !== "bricks" &&
+    domain !== "cardattack" &&
+    domain !== "experiences-dev"
+  )
     throw new BricksLogError("INVALID_INPUT");
+  const profile =
+    domain === "experiences-dev"
+      ? experiencesCandidate
+      : installedProfile(domain);
   const request =
-    domain === "bricks"
-      ? automationEnvelopeSchema.parse(value)
-      : cardattackEnvelopeSchema.parse(value);
+    domain === "experiences-dev"
+      ? experiencesEnvelope.parse(value)
+      : domain === "bricks"
+        ? automationEnvelopeSchema.parse(value)
+        : cardattackEnvelopeSchema.parse(value);
   return new Promise((resolve, reject) => {
     const child = spawn(
       "/usr/bin/sudo",
-      [
-        "-n",
-        "-u",
-        `tullyelly-${domain}`,
-        "--",
-        `/usr/local/sbin/tullyelly-${domain}`,
-      ],
+      ["-n", "-u", profile.service, "--", profile.launcher],
       {
         env: { PATH: "/usr/bin:/bin", LANG: "C.UTF-8", NODE_ENV: "production" },
         stdio: ["pipe", "pipe", "pipe"],
@@ -41,7 +51,7 @@ export async function invokeTypedRunner(
     child.stdout.on("data", (chunk) => {
       const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
       bytes += buffer.length;
-      if (bytes > (domain === "bricks" ? 32768 : 4 * 1024 * 1024)) {
+      if (bytes > profile.outputBytes) {
         oversized = true;
         child.kill("SIGTERM");
       } else {

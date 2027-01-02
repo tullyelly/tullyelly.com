@@ -1,3 +1,4 @@
+import { experienceIdFromAttributes } from "../lib/experiences/section";
 import { readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { relative, resolve, sep } from "node:path";
 import matter from "gray-matter";
@@ -132,6 +133,8 @@ export function checkChroniclePublication(
       node.type === "mdxJsxFlowElement" ||
       node.type === "mdxJsxTextElement"
     ) {
+      if (node.name === "ReleaseSection")
+        experienceIdFromAttributes(node.attributes);
       if (
         [
           "FolderImageCarousel",

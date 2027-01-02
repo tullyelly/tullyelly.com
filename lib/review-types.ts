@@ -1,3 +1,4 @@
+import restaurants from "./experiences/restaurant-aliases.json";
 export const REVIEW_TYPES = [
   "table-schema",
   "save-point",
@@ -51,4 +52,14 @@ export function getReviewFallbackName(
   externalId: string,
 ): string {
   return `${REVIEW_TYPE_CONFIG[type].singularLabel} ${externalId}`;
+}
+
+// Static counterpart of migration 113's verified MDX namespace. Internal IDs never enter this lookup.
+export function reviewIdentity(type: ReviewType, value: string | number) {
+  const token = normalizeReviewExternalId(value);
+  const match =
+    type === "table-schema"
+      ? restaurants.find((r) => r.token === token || r.canonical === token)
+      : undefined;
+  return match ?? { token, canonical: token, name: undefined };
 }

@@ -5,8 +5,7 @@ jest.mock("server-only", () => ({}));
 const mockSql = jest.fn();
 
 jest.mock("@/lib/db", () => ({
-  sql: (strings: TemplateStringsArray, ...values: unknown[]) =>
-    mockSql(strings, values),
+  queryRows: (query: string, values: unknown[]) => mockSql(query, values),
 }));
 
 import {
@@ -78,8 +77,14 @@ describe("review db helpers", () => {
       },
     ]);
 
-    const [, values] = mockSql.mock.calls[0] as [TemplateStringsArray, unknown[]];
+    const [, values] = mockSql.mock.calls[0] as [string, unknown[]];
     expect(values).toEqual(["golden-age"]);
+    const query = mockSql.mock.calls[0][0];
+    expect(query).toContain("p.verified");
+    expect(query).toContain("d.status='published'");
+    expect(query).toContain("c.original_ordinal");
+    expect(query).toContain("s.public AND s.retired_at IS NULL");
+    expect(query).not.toContain("dojo.review_reference");
   });
 
   it("returns a normalized subject summary by review type and external id", async () => {
@@ -104,7 +109,7 @@ describe("review db helpers", () => {
       latestPostDate: "2026-04-01",
     });
 
-    const [, values] = mockSql.mock.calls[0] as [TemplateStringsArray, unknown[]];
+    const [, values] = mockSql.mock.calls[0] as [string, unknown[]];
     expect(values).toEqual(["golden-age", "little-red-barn"]);
   });
 
@@ -135,7 +140,7 @@ describe("review db helpers", () => {
       },
     ]);
 
-    const [, values] = mockSql.mock.calls[0] as [TemplateStringsArray, unknown[]];
+    const [, values] = mockSql.mock.calls[0] as [string, unknown[]];
     expect(values).toEqual(["golden-age", "little-red-barn"]);
   });
 });

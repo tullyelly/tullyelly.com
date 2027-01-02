@@ -1,3 +1,4 @@
+import { experienceIdFromAttributes } from "./experiences/section";
 import { bricksDateFromAttributes } from "@/lib/bricks-date";
 
 import { normalizeTagSlug } from "@/lib/tags";
@@ -64,6 +65,7 @@ export function inferAlterEgosFromTree(
 
     if (isReleaseSection) {
       bricksDateFromAttributes(node.attributes ?? []);
+      experienceIdFromAttributes(node.attributes ?? []);
       const alterEgoAttrs = (node.attributes ?? []).filter(
         (attr) => attr?.type === "mdxJsxAttribute" && attr.name === "alterEgo",
       );

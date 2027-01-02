@@ -1,5 +1,7 @@
 # Bricks application-scoped automation; WU-1409
 
+**Compatibility hold.** Keep callers paused pending [126 and host verification](experience-rehearsal.md#protected-dependency-repair-126). Earlier acceptance documents the previous installation.
+
 Status: owner-operated migrations 105 through 108 are applied and independently
 verified in both environments. Preserve every applied migration and its history;
 never replay the credential bootstrap. Production is activated only through the

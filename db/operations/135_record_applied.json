@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/135_reconcile_experiences.sql",
+  "canonicalSha256": "2017aa5f8728822844a2aa104677215d4095c62c2c294f45038fe8c15190ccba",
+  "assertionsPath": "db/operations/135_assertions.sql",
+  "assertionsSha256": "cbd0a1789f2939546ad237effa732323c65c5ef662c5d9d9c676ff1b4e21654f",
+  "ledgerPath": "db/operations/135_record_applied.sql",
+  "ledgerSha256": "9b56f0e51c53725a1c954b80330eb040e7f133371f545c59148de1b684c01b6f",
+  "mode": "record-after-success"
+}

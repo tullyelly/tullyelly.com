@@ -113,30 +113,28 @@ export async function listLcsSummariesFromDb(options?: {
     async () => {
       const rows = await sql<LcsSummaryRow>`
       SELECT
-        header.lcs_slug,
-        header.lcs_name,
-        header.city,
-        header.state,
-        header.rating,
-        header.url,
-        TO_CHAR(MIN(day.visit_date), 'YYYY-MM-DD') AS first_visit_date,
-        TO_CHAR(MAX(day.visit_date), 'YYYY-MM-DD') AS latest_visit_date,
-        COUNT(day.id) AS visit_count
-      FROM dojo.lcs_header AS header
-      LEFT JOIN dojo.lcs_day AS day
-        ON day.lcs_header_id = header.id
+        slug AS lcs_slug,
+        title AS lcs_name,
+        city,
+        state,
+        rating,
+        url,
+        TO_CHAR(MIN(visit_date), 'YYYY-MM-DD') AS first_visit_date,
+        TO_CHAR(MAX(visit_date), 'YYYY-MM-DD') AS latest_visit_date,
+        COUNT(visit_date) AS visit_count
+      FROM dojo.v_experience_visits
+      WHERE kind = 'lcs'
       GROUP BY
-        header.id,
-        header.lcs_slug,
-        header.lcs_name,
-        header.city,
-        header.state,
-        header.rating,
-        header.url
+        slug,
+        title,
+        city,
+        state,
+        rating,
+        url
       ORDER BY
-        MAX(day.visit_date) DESC NULLS LAST,
-        header.lcs_name ASC,
-        header.lcs_slug ASC
+        MAX(visit_date) DESC NULLS LAST,
+        title ASC,
+        slug ASC
       LIMIT ${options?.limit ?? null}
     `;
 
@@ -155,27 +153,25 @@ export async function getLcsSummaryFromDb(
   return withLcsDbFallback(async () => {
     const [row] = await sql<LcsSummaryRow>`
       SELECT
-        header.lcs_slug,
-        header.lcs_name,
-        header.city,
-        header.state,
-        header.rating,
-        header.url,
-        TO_CHAR(MIN(day.visit_date), 'YYYY-MM-DD') AS first_visit_date,
-        TO_CHAR(MAX(day.visit_date), 'YYYY-MM-DD') AS latest_visit_date,
-        COUNT(day.id) AS visit_count
-      FROM dojo.lcs_header AS header
-      LEFT JOIN dojo.lcs_day AS day
-        ON day.lcs_header_id = header.id
-      WHERE header.lcs_slug = ${normalizedSlug}
+        slug AS lcs_slug,
+        title AS lcs_name,
+        city,
+        state,
+        rating,
+        url,
+        TO_CHAR(MIN(visit_date), 'YYYY-MM-DD') AS first_visit_date,
+        TO_CHAR(MAX(visit_date), 'YYYY-MM-DD') AS latest_visit_date,
+        COUNT(visit_date) AS visit_count
+      FROM dojo.v_experience_visits
+      WHERE kind = 'lcs'
+        AND slug = ${normalizedSlug}
       GROUP BY
-        header.id,
-        header.lcs_slug,
-        header.lcs_name,
-        header.city,
-        header.state,
-        header.rating,
-        header.url
+        slug,
+        title,
+        city,
+        state,
+        rating,
+        url
       LIMIT 1
     `;
 
@@ -191,12 +187,12 @@ export async function listLcsDaysFromDb(
   return withLcsDbFallback(async () => {
     const rows = await sql<LcsDayRow>`
       SELECT
-        TO_CHAR(day.visit_date, 'YYYY-MM-DD') AS visit_date
-      FROM dojo.lcs_header AS header
-      JOIN dojo.lcs_day AS day
-        ON day.lcs_header_id = header.id
-      WHERE header.lcs_slug = ${normalizedSlug}
-      ORDER BY day.visit_date ASC
+        TO_CHAR(visit_date, 'YYYY-MM-DD') AS visit_date
+      FROM dojo.v_experience_visits
+      WHERE kind = 'lcs'
+        AND slug = ${normalizedSlug}
+        AND visit_date IS NOT NULL
+      ORDER BY visit_date ASC
     `;
 
     return rows.map((row) => ({

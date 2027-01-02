@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/141_group_owner_rights.sql",
+  "canonicalSha256": "4363a20318bec6f30fb93930a3942cc8905957b44b7a29c0f97ed16454bf57d4",
+  "assertionsPath": "db/operations/141_assertions.sql",
+  "assertionsSha256": "44362b08cbeb721be996af9d70f17531bc2d3e16681fc9da9fb3244dc983f06a",
+  "ledgerPath": "db/operations/141_record_applied.sql",
+  "ledgerSha256": "82c6ec10e8fecd2ef3c1ed7998dac8f765462fdd63dbe45e1fe48ed818520c0f",
+  "mode": "record-after-success"
+}

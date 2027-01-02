@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/128_lcs_dev_login.sql",
+  "canonicalSha256": "454b3ef9018c6685487df297a80ab890306e8598c4a43604a392ffaa4653d034",
+  "assertionsPath": "db/operations/128_assertions.sql",
+  "assertionsSha256": "0cf7649e99cf1fa0629e23ed94c234558dd4e1ac2565015130fd70fc1291ea79",
+  "ledgerPath": "db/operations/128_record_applied.sql",
+  "ledgerSha256": "692f40bd8bd58122eb225bff1bbcd8b93e7e134814ce60800547de2ebd0787f8",
+  "mode": "record-after-success"
+}

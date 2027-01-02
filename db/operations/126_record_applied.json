@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/126_protected_dependencies.sql",
+  "canonicalSha256": "bba31e02fc5db5b877589107602373e0913697b409e3e0bd6cbb8e24250f3773",
+  "assertionsPath": "db/operations/126_assertions.sql",
+  "assertionsSha256": "79d7bfe46f4f6e81d3f105d695d019825b4cd915cc26296b863755968ea6e80d",
+  "ledgerPath": "db/operations/126_record_applied.sql",
+  "ledgerSha256": "ad0cfea2ada08790f40da5073bfb11d050348f1c7f029458662a313015b71bbf",
+  "mode": "record-after-success"
+}

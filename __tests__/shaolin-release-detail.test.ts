@@ -104,6 +104,10 @@ describe("Shaolin release detail", () => {
       });
 
     const detail = await getShaolinReleaseDetail("12");
+    expect(mockQuery.mock.calls[1]?.[0]).toContain(
+      "FROM dojo.v_experience_activity",
+    );
+    expect(mockQuery.mock.calls[1]?.[1]).toEqual(["2026-04-11", "2026-04-18"]);
     expect(detail?.activityStartDate).toBe("2026-04-11");
     expect(detail?.activityEndDate).toBe("2026-04-18");
     expect(detail?.activity).toEqual(
@@ -127,9 +131,13 @@ describe("Shaolin release detail", () => {
     mockQuery.mockResolvedValueOnce({ rows: [] });
     await getShaolinReleaseDetail("12");
     const query = String(mockQuery.mock.calls[0]?.[0]);
-    expect(query).not.toMatch(/\bwindow\./i);
     expect(query).toContain(
-      "JOIN dojo.v_shaolin_release_window release_window",
+      "FROM dojo.v_shaolin_site_activity WHERE activity_type = 'bricks_build'",
     );
+    expect(query).toContain(
+      "FROM dojo.v_experience_activity WHERE activity_type <> 'bricks_build'",
+    );
+    expect(query).not.toMatch(/\bwindow\./i);
+    expect(query).toContain("SELECT MIN(activity_date) FROM activity");
   });
 });

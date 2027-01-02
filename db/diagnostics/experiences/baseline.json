@@ -1,0 +1,80 @@
+[
+  {
+    "target": "development",
+    "now": "2026-12-30T21:29:27.478Z",
+    "current_database": "tullyelly_db",
+    "current_user": "neondb_owner",
+    "version": "17.12 (48557119)",
+    "existing": null,
+    "history": [
+      [
+        "110_cardattack_runtime_enrollment.sql",
+        "applied",
+        "ad03f20faa6018750f7c7d8cc1c58d8cd1114c2f3cee8dc3719ff252ac9f30e2"
+      ]
+    ],
+    "defaults": [
+      ["cloud_admin", "public", "{neon_superuser=r*w*U*/cloud_admin}"],
+      ["cloud_admin", "public", "{neon_superuser=a*r*w*d*D*x*t*m*/cloud_admin}"]
+    ],
+    "owner": "tullyelly_admin",
+    "refs": "14",
+    "visits": "23",
+    "snapshots": "1247",
+    "sampled": "2026-12-30T21:34:19.681Z",
+    "kits": "9",
+    "builds": "11",
+    "shops": "18",
+    "offices": "3",
+    "postal": "12",
+    "sets": "1071",
+    "unscored": "1069",
+    "photos": "1",
+    "trades": "208",
+    "milestones": "300",
+    "subjects": "8",
+    "rated": "7",
+    "related": "487",
+    "xp_objects": "0",
+    "invalid_ordinals": "0"
+  },
+  {
+    "target": "production",
+    "now": "2026-12-30T21:29:32.905Z",
+    "current_database": "tullyelly_db",
+    "current_user": "neondb_owner",
+    "version": "17.12 (8929cf4)",
+    "existing": null,
+    "history": [
+      [
+        "110_cardattack_runtime_enrollment.sql",
+        "applied",
+        "ad03f20faa6018750f7c7d8cc1c58d8cd1114c2f3cee8dc3719ff252ac9f30e2"
+      ]
+    ],
+    "defaults": [
+      ["cloud_admin", "public", "{neon_superuser=r*w*U*/cloud_admin}"],
+      ["cloud_admin", "public", "{neon_superuser=a*r*w*d*D*x*t*m*/cloud_admin}"]
+    ],
+    "owner": "tullyelly_admin",
+    "refs": "15",
+    "visits": "25",
+    "snapshots": "1247",
+    "sampled": "2026-12-30T21:34:22.338Z",
+    "kits": "9",
+    "builds": "11",
+    "shops": "20",
+    "offices": "3",
+    "postal": "12",
+    "sets": "1071",
+    "unscored": "1069",
+    "photos": "1",
+    "trades": "208",
+    "milestones": "300",
+    "subjects": "9",
+    "rated": "7",
+    "related": "487",
+    "xp_objects": "0",
+    "invalid_ordinals": "0"
+  }
+]

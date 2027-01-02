@@ -111,3 +111,53 @@ test("blank canvas has one direct row with Milwaukee as additional evidence", as
   );
   expect(row.reasons).toEqual(["Direct #freak", "Via #bucks-n-six"]);
 });
+
+test("the Colossal Cafe alias and canonical ID share the second full-post passage", () => {
+  const post = fixture("usa-usa-usa");
+  for (const id of ["1", "colossal-cafe"]) {
+    const sections = getReviewSections("table-schema", id, [post]);
+    expect(sections).toHaveLength(1);
+    expect(sections[0]).toMatchObject({
+      postUrl: "/shaolin/usa-usa-usa",
+      sourceOrdinal: 2,
+    });
+  }
+  expect(getReviewSections("table-schema", "4", [post])).toEqual([]);
+});
+
+test("ORIGINALS keeps the historical rating and its own self-care passage", () => {
+  const sections = getReviewSections("golden-age", "originals", [
+    fixture("self-care"),
+  ]);
+  expect(sections[0]).toMatchObject({
+    name: "ORIGINALS Mall of Antiques",
+    ratingRaw: "7.2",
+    postUrl: "/shaolin/self-care",
+    sourceOrdinal: 2,
+  });
+});
+
+test("Save Point mentions stay unrated and the guest section retains its credit", () => {
+  const posts = [
+    "skyfall",
+    "interviews",
+    "gta-vi-released",
+    "desolation-of-smaug",
+    "day-two",
+    "agents",
+    "dr-no",
+    "trouble-mountain",
+  ].map(fixture);
+  const gta = getReviewSections("save-point", "gta-vi", posts);
+  const minecraft = getReviewSections("save-point", "minecraft", posts);
+  expect(gta).toHaveLength(8);
+  expect(new Set(gta.map((s) => s.postSlug)).size).toBe(7);
+  expect(gta.filter((s) => s.postSlug === "skyfall")).toHaveLength(2);
+  expect(minecraft).toHaveLength(1);
+  expect([...gta, ...minecraft].every((s) => !s.ratingRaw)).toBe(true);
+  const guest = fixture("call-a-save-point");
+  expect(getReviewSections("save-point", "mewgenics", [guest])).toHaveLength(1);
+  expect(guest.body.raw).toMatch(
+    /guestMage="bonnibel"\s+review=\{\{ type: "save-point", id: "mewgenics"/,
+  );
+});

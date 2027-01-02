@@ -134,21 +134,40 @@ function toActivity(row: ActivityRow): ShaolinReleaseActivity {
   };
 }
 
+// Bricks still has an independent live writer. Read its authoritative days
+// explicitly until its own cutover, never as an error fallback.
+const activitySource = `WITH activity AS (
+  SELECT activity_date, activity_type, activity_subtype, source_id, title,
+         activity_value, destination_path, metadata
+  FROM dojo.v_experience_activity WHERE activity_type <> 'bricks_build'
+  UNION ALL
+  SELECT activity_date, activity_type, activity_subtype, source_id, title,
+         activity_value, destination_path, metadata
+  FROM dojo.v_shaolin_site_activity WHERE activity_type = 'bricks_build'
+)`;
+
 export async function getShaolinReleaseDetail(
   id: string | number,
 ): Promise<ShaolinReleaseDetail | null> {
   noStore();
   const db = getPool();
   const detailResult = await db.query<DetailRow>(
-    `SELECT scroll.id, scroll.release_name, scroll.label, scroll.semver,
+    `${activitySource} SELECT scroll.id, scroll.release_name, scroll.label, scroll.semver,
             scroll.status, scroll.release_type,
             TO_CHAR(scroll.release_date::date, 'YYYY-MM-DD') AS release_date,
-            TO_CHAR(release_window.activity_start_date, 'YYYY-MM-DD') AS activity_start_date,
-            TO_CHAR(release_window.activity_end_date, 'YYYY-MM-DD') AS activity_end_date,
-            release_window.is_in_progress
+            TO_CHAR(COALESCE(previous.release_date + 1,
+              (SELECT MIN(activity_date) FROM activity
+               WHERE activity_date <= COALESCE(scroll.release_date::date, CURRENT_DATE)),
+              scroll.release_date::date, CURRENT_DATE), 'YYYY-MM-DD') AS activity_start_date,
+            TO_CHAR(COALESCE(scroll.release_date::date, CURRENT_DATE), 'YYYY-MM-DD') AS activity_end_date,
+            scroll.release_date IS NULL AS is_in_progress
        FROM dojo.v_shaolin_scrolls scroll
-       JOIN dojo.v_shaolin_release_window release_window
-         ON release_window.release_id = scroll.id
+       CROSS JOIN LATERAL (
+         SELECT MAX(prior.release_date::date) AS release_date
+         FROM dojo.v_shaolin_scrolls prior
+         WHERE prior.id <> scroll.id
+           AND (scroll.release_date IS NULL OR prior.release_date::date < scroll.release_date::date)
+       ) previous
       WHERE scroll.id = $1
       LIMIT 1`,
     [id],
@@ -156,17 +175,17 @@ export async function getShaolinReleaseDetail(
   const row = detailResult.rows[0];
   if (!row) return null;
 
-  const activityResult = await db.query<ActivityRow>(
-    `SELECT TO_CHAR(activity_date, 'YYYY-MM-DD') AS activity_date,
-            activity_type, activity_subtype, source_id, title,
-            activity_value, destination_path, metadata
-       FROM dojo.v_shaolin_release_activity
-      WHERE release_id = $1
-      ORDER BY activity_date ASC, activity_type ASC, source_id ASC`,
-    [id],
-  );
   const startDate = toDateString(row.activity_start_date);
   const endDate = toDateString(row.activity_end_date);
+  const activityResult = await db.query<ActivityRow>(
+    `${activitySource} SELECT TO_CHAR(activity_date, 'YYYY-MM-DD') AS activity_date,
+            activity_type, activity_subtype, source_id, title,
+            activity_value, destination_path, metadata
+       FROM activity
+      WHERE activity_date BETWEEN $1::date AND $2::date
+      ORDER BY activity_date ASC, activity_type ASC, source_id ASC`,
+    [startDate, endDate],
+  );
   const activity = [
     ...listChronicleReleaseActivity(startDate, endDate),
     ...activityResult.rows.map(toActivity),

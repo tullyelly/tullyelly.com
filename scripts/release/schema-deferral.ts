@@ -37,6 +37,8 @@ export function readSchemaDeferral(baselineSha: string, commit: string) {
   const git = (args: string[]) =>
     execFileSync("git", args, {
       encoding: "utf8",
+      // Only the complete guarded diff needs more than the default 1 MiB.
+      ...(args[0] === "diff" ? { maxBuffer: 16 * 1024 * 1024 } : {}),
       stdio: ["ignore", "pipe", "pipe"],
     });
   if (

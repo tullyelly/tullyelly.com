@@ -1,3 +1,4 @@
+import { uspsDateFromTag } from "./usps-date";
 import {
   sourceOrdinal,
   passageHref,
@@ -31,6 +32,7 @@ type ExtractUspsOptions = {
 };
 
 type UspsCore = {
+  uspsDate?: string;
   citySlug: string;
 };
 
@@ -175,6 +177,7 @@ export function extractUspsSectionsWithOffsets(
 
     const openingTag = searchableRaw.slice(openIndex, tagEnd + 1);
     const citySlug = extractUspsCitySlugFromOpeningTag(openingTag);
+    const day = uspsDateFromTag(openingTag, citySlug);
     const isSelfClosing = /\/\s*>$/.test(openingTag);
 
     if (!citySlug) {
@@ -208,6 +211,7 @@ export function extractUspsSectionsWithOffsets(
     if (isSelfClosing) {
       results.push({
         citySlug,
+        ...(day ? { uspsDate: day } : {}),
         mdx: openingTag,
         offset: openIndex,
         sectionOrdinal,
@@ -224,6 +228,7 @@ export function extractUspsSectionsWithOffsets(
     const endIndex = closeIndex + RELEASE_SECTION_CLOSE.length;
     results.push({
       citySlug,
+      ...(day ? { uspsDate: day } : {}),
       mdx: searchableRaw.slice(openIndex, endIndex),
       offset: openIndex,
       sectionOrdinal,
@@ -282,7 +287,7 @@ export async function getUspsNarrativeDays(
   const sourcePostsByDay = new Map<string, UspsSourcePost[]>();
 
   for (const section of sections) {
-    const visitDate = section.postDate;
+    const visitDate = section.uspsDate ?? section.postDate;
     const daySections = sectionsByDay.get(visitDate);
 
     if (daySections) {

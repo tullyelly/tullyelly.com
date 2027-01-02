@@ -123,27 +123,25 @@ export async function listUspsSummariesFromDb(options?: {
     async () => {
       const rows = await sql<UspsSummaryRow>`
       SELECT
-        header.city_slug,
-        header.city_name,
-        header.state,
-        header.rating,
-        TO_CHAR(MIN(day.visit_date), 'YYYY-MM-DD') AS first_visit_date,
-        TO_CHAR(MAX(day.visit_date), 'YYYY-MM-DD') AS latest_visit_date,
-        COUNT(day.id) AS visit_count
-      FROM dojo.usps_header AS header
-      LEFT JOIN dojo.usps_day AS day
-        ON day.usps_header_id = header.id
+        slug AS city_slug,
+        title AS city_name,
+        state,
+        rating,
+        TO_CHAR(MIN(visit_date), 'YYYY-MM-DD') AS first_visit_date,
+        TO_CHAR(MAX(visit_date), 'YYYY-MM-DD') AS latest_visit_date,
+        COUNT(visit_date) AS visit_count
+      FROM dojo.v_experience_visits
+      WHERE kind = 'usps'
       GROUP BY
-        header.id,
-        header.city_slug,
-        header.city_name,
-        header.state,
-        header.rating
+        slug,
+        title,
+        state,
+        rating
       ORDER BY
-        MAX(day.visit_date) DESC NULLS LAST,
-        header.state ASC,
-        header.city_name ASC,
-        header.city_slug ASC
+        MAX(visit_date) DESC NULLS LAST,
+        state ASC,
+        title ASC,
+        slug ASC
       LIMIT ${options?.limit ?? null}
     `;
 
@@ -166,23 +164,21 @@ export async function getUspsSummaryFromDb(
   return withUspsDbFallback(async () => {
     const [row] = await sql<UspsSummaryRow>`
       SELECT
-        header.city_slug,
-        header.city_name,
-        header.state,
-        header.rating,
-        TO_CHAR(MIN(day.visit_date), 'YYYY-MM-DD') AS first_visit_date,
-        TO_CHAR(MAX(day.visit_date), 'YYYY-MM-DD') AS latest_visit_date,
-        COUNT(day.id) AS visit_count
-      FROM dojo.usps_header AS header
-      LEFT JOIN dojo.usps_day AS day
-        ON day.usps_header_id = header.id
-      WHERE header.city_slug = ${normalizedCitySlug}
+        slug AS city_slug,
+        title AS city_name,
+        state,
+        rating,
+        TO_CHAR(MIN(visit_date), 'YYYY-MM-DD') AS first_visit_date,
+        TO_CHAR(MAX(visit_date), 'YYYY-MM-DD') AS latest_visit_date,
+        COUNT(visit_date) AS visit_count
+      FROM dojo.v_experience_visits
+      WHERE kind = 'usps'
+        AND slug = ${normalizedCitySlug}
       GROUP BY
-        header.id,
-        header.city_slug,
-        header.city_name,
-        header.state,
-        header.rating
+        slug,
+        title,
+        state,
+        rating
       LIMIT 1
     `;
 
@@ -200,12 +196,12 @@ export async function listUspsDaysFromDb(citySlug: string): Promise<UspsDay[]> {
   return withUspsDbFallback(async () => {
     const rows = await sql<UspsDayRow>`
       SELECT
-        TO_CHAR(day.visit_date, 'YYYY-MM-DD') AS visit_date
-      FROM dojo.usps_header AS header
-      JOIN dojo.usps_day AS day
-        ON day.usps_header_id = header.id
-      WHERE header.city_slug = ${normalizedCitySlug}
-      ORDER BY day.visit_date ASC
+        TO_CHAR(visit_date, 'YYYY-MM-DD') AS visit_date
+      FROM dojo.v_experience_visits
+      WHERE kind = 'usps'
+        AND slug = ${normalizedCitySlug}
+        AND visit_date IS NOT NULL
+      ORDER BY visit_date ASC
     `;
 
     return rows.map((row) => ({

@@ -1,0 +1,321 @@
+{
+  "saves": {
+    "xp_link_save_v1": {
+      "sha256": "79509a781b957c72cf7e84465fe0f9c04bd00bd2bf6dfd4bd5bb053f3e4ca0bd",
+      "inserts": [
+        "xp_batch",
+        "xp_category_allocation",
+        "xp_clan_allocation",
+        "xp_homie_allocation",
+        "xp_link_receipt",
+        "xp_lot",
+        "xp_set_allocation"
+      ],
+      "updates": null,
+      "references": [
+        "card_category_snapshot",
+        "clan_tcdb_snapshot",
+        "homie_tcdb_snapshot",
+        "set_collector_snapshot",
+        "xp_batch",
+        "xp_category_allocation",
+        "xp_clan_allocation",
+        "xp_event",
+        "xp_homie_allocation",
+        "xp_link_receipt",
+        "xp_lot",
+        "xp_set_allocation"
+      ]
+    },
+    "xp_meal_save_v1": {
+      "sha256": "8d24882d720001e2c6b3a9dd0bc8d27da652f286fc2585b158a560587bbca98b",
+      "inserts": [
+        "xp_answer",
+        "xp_diner",
+        "xp_dish",
+        "xp_event",
+        "xp_meal",
+        "xp_meal_photo",
+        "xp_meal_receipt",
+        "xp_opinion",
+        "xp_reviewer",
+        "xp_revision"
+      ],
+      "updates": null,
+      "references": [
+        "xp_answer",
+        "xp_diner",
+        "xp_dish",
+        "xp_event",
+        "xp_meal",
+        "xp_meal_photo",
+        "xp_meal_receipt",
+        "xp_opinion",
+        "xp_reviewer",
+        "xp_revision",
+        "xp_subject"
+      ]
+    },
+    "xp_play_save_v1": {
+      "sha256": "9e39ee26e9d98739f1ed0386989b6da02c8a4a30bd2eb6748592fae76dfcb9b6",
+      "inserts": [
+        "xp_answer",
+        "xp_event",
+        "xp_opinion",
+        "xp_play",
+        "xp_play_companion",
+        "xp_play_receipt",
+        "xp_reviewer",
+        "xp_revision",
+        "xp_run"
+      ],
+      "updates": null,
+      "references": [
+        "xp_answer",
+        "xp_event",
+        "xp_game",
+        "xp_opinion",
+        "xp_play",
+        "xp_play_companion",
+        "xp_play_receipt",
+        "xp_reviewer",
+        "xp_revision",
+        "xp_run",
+        "xp_subject"
+      ]
+    },
+    "xp_sets_save_v1": {
+      "sha256": "fe96c80b34048ed67ec1787ae4332d3c69ec4ebedf00f8d7f3bb3c3d82740e8a",
+      "inserts": [
+        "set_collector_snapshot",
+        "xp_event",
+        "xp_opinion",
+        "xp_revision",
+        "xp_set_change",
+        "xp_sets_receipt"
+      ],
+      "updates": ["set_collector_snapshot"],
+      "references": [
+        "set_collector_header",
+        "set_collector_snapshot",
+        "xp_card_set",
+        "xp_event",
+        "xp_opinion",
+        "xp_reviewer",
+        "xp_revision",
+        "xp_set_allocation",
+        "xp_set_change",
+        "xp_sets_receipt",
+        "xp_subject"
+      ]
+    },
+    "xp_trade_save_v1": {
+      "sha256": "a01b921728f4c9347163d013ab5ac9021b6fc2ecc65d191a25ab4d76c7758032",
+      "inserts": [
+        "xp_event",
+        "xp_lot",
+        "xp_milestone",
+        "xp_processing",
+        "xp_trade_receipt"
+      ],
+      "updates": null,
+      "references": [
+        "tcdb_trade",
+        "xp_event",
+        "xp_lot",
+        "xp_milestone",
+        "xp_processing",
+        "xp_subject",
+        "xp_trade",
+        "xp_trade_receipt"
+      ]
+    },
+    "xp_listen_save_v1": {
+      "sha256": "330a9317ff83e587bee5763a057491a549055a8802531a22eeb5b1462064465f",
+      "inserts": [
+        "xp_answer",
+        "xp_event",
+        "xp_listen",
+        "xp_listen_receipt",
+        "xp_opinion",
+        "xp_recording",
+        "xp_revision",
+        "xp_subject",
+        "xp_subject_tag"
+      ],
+      "updates": null,
+      "references": [
+        "xp_answer",
+        "xp_event",
+        "xp_listen",
+        "xp_listen_receipt",
+        "xp_opinion",
+        "xp_recording",
+        "xp_reviewer",
+        "xp_revision",
+        "xp_subject",
+        "xp_subject_tag"
+      ]
+    },
+    "xp_antique_save_v1": {
+      "sha256": "d104154d2df9f3224935c901ba7b8bc1070d6ed264f0e0e841175090b10f0516",
+      "inserts": [
+        "xp_answer",
+        "xp_antique_receipt",
+        "xp_booth",
+        "xp_event",
+        "xp_find",
+        "xp_find_link",
+        "xp_opinion",
+        "xp_revision",
+        "xp_shopping"
+      ],
+      "updates": null,
+      "references": [
+        "xp_answer",
+        "xp_antique_receipt",
+        "xp_booth",
+        "xp_event",
+        "xp_find",
+        "xp_find_link",
+        "xp_opinion",
+        "xp_reviewer",
+        "xp_revision",
+        "xp_shopping",
+        "xp_subject"
+      ]
+    }
+  },
+  "triggers": [
+    [
+      "card_category_snapshot",
+      "trg_audit_card_category_snapshot",
+      "O",
+      "CREATE TRIGGER trg_audit_card_category_snapshot BEFORE INSERT OR UPDATE ON dojo.card_category_snapshot FOR EACH ROW EXECUTE FUNCTION dojo.audit_stamp_generic()",
+      "audit_stamp_generic",
+      false,
+      "tullyelly_admin",
+      "a162987ee9b893d7f004dc770e7cda18e61dc3b49d6185dd47dd6cc14f093bb2"
+    ],
+    [
+      "clan_tcdb_snapshot",
+      "trg_audit_clan_tcdb_snapshot",
+      "O",
+      "CREATE TRIGGER trg_audit_clan_tcdb_snapshot BEFORE INSERT OR UPDATE ON dojo.clan_tcdb_snapshot FOR EACH ROW EXECUTE FUNCTION dojo.audit_stamp_generic()",
+      "audit_stamp_generic",
+      false,
+      "tullyelly_admin",
+      "a162987ee9b893d7f004dc770e7cda18e61dc3b49d6185dd47dd6cc14f093bb2"
+    ],
+    [
+      "clan_tcdb_snapshot",
+      "trg_refresh_clan_tcdb_rankings_after_snapshot_row_write",
+      "O",
+      "CREATE TRIGGER trg_refresh_clan_tcdb_rankings_after_snapshot_row_write AFTER INSERT OR DELETE OR UPDATE ON dojo.clan_tcdb_snapshot FOR EACH ROW EXECUTE FUNCTION dojo.refresh_clan_tcdb_rankings_after_snapshot_write()",
+      "refresh_clan_tcdb_rankings_after_snapshot_write",
+      true,
+      "tullyelly_admin",
+      "105975c3f3f9abeddf7a52383ae404d690e8271766592b02ad9d0d0d6c07bdc5"
+    ],
+    [
+      "clan_tcdb_snapshot",
+      "trg_refresh_clan_tcdb_rankings_after_snapshot_truncate",
+      "O",
+      "CREATE TRIGGER trg_refresh_clan_tcdb_rankings_after_snapshot_truncate AFTER TRUNCATE ON dojo.clan_tcdb_snapshot FOR EACH STATEMENT EXECUTE FUNCTION dojo.refresh_clan_tcdb_rankings_after_snapshot_write()",
+      "refresh_clan_tcdb_rankings_after_snapshot_write",
+      true,
+      "tullyelly_admin",
+      "105975c3f3f9abeddf7a52383ae404d690e8271766592b02ad9d0d0d6c07bdc5"
+    ],
+    [
+      "homie_tcdb_snapshot",
+      "trg_audit_homie_tcdb_snapshot",
+      "O",
+      "CREATE TRIGGER trg_audit_homie_tcdb_snapshot BEFORE INSERT OR UPDATE ON dojo.homie_tcdb_snapshot FOR EACH ROW EXECUTE FUNCTION dojo.audit_stamp_generic()",
+      "audit_stamp_generic",
+      false,
+      "tullyelly_admin",
+      "a162987ee9b893d7f004dc770e7cda18e61dc3b49d6185dd47dd6cc14f093bb2"
+    ],
+    [
+      "homie_tcdb_snapshot",
+      "trg_refresh_homie_tcdb_rankings_after_snapshot_row_write",
+      "O",
+      "CREATE TRIGGER trg_refresh_homie_tcdb_rankings_after_snapshot_row_write AFTER INSERT OR DELETE OR UPDATE ON dojo.homie_tcdb_snapshot FOR EACH ROW EXECUTE FUNCTION dojo.refresh_homie_tcdb_rankings_after_snapshot_write()",
+      "refresh_homie_tcdb_rankings_after_snapshot_write",
+      true,
+      "tullyelly_admin",
+      "369d722b0cdc044c73fbef31e512392c713b84275f5d85a696c4824099c2571a"
+    ],
+    [
+      "homie_tcdb_snapshot",
+      "trg_refresh_homie_tcdb_rankings_after_snapshot_truncate",
+      "O",
+      "CREATE TRIGGER trg_refresh_homie_tcdb_rankings_after_snapshot_truncate AFTER TRUNCATE ON dojo.homie_tcdb_snapshot FOR EACH STATEMENT EXECUTE FUNCTION dojo.refresh_homie_tcdb_rankings_after_snapshot_write()",
+      "refresh_homie_tcdb_rankings_after_snapshot_write",
+      true,
+      "tullyelly_admin",
+      "369d722b0cdc044c73fbef31e512392c713b84275f5d85a696c4824099c2571a"
+    ],
+    [
+      "set_collector_header",
+      "trg_audit_set_collector_header",
+      "O",
+      "CREATE TRIGGER trg_audit_set_collector_header BEFORE INSERT OR UPDATE ON dojo.set_collector_header FOR EACH ROW EXECUTE FUNCTION dojo.audit_stamp_generic()",
+      "audit_stamp_generic",
+      false,
+      "tullyelly_admin",
+      "a162987ee9b893d7f004dc770e7cda18e61dc3b49d6185dd47dd6cc14f093bb2"
+    ],
+    [
+      "set_collector_header",
+      "trg_validate_set_collector_header_counts",
+      "O",
+      "CREATE TRIGGER trg_validate_set_collector_header_counts BEFORE INSERT OR UPDATE ON dojo.set_collector_header FOR EACH ROW EXECUTE FUNCTION dojo.validate_set_collector_progress()",
+      "validate_set_collector_progress",
+      false,
+      "tullyelly_admin",
+      "6e1e7ee5d9b92a32fb1e7e25f7a1674954783834340351ef2af86c3d3a09274b"
+    ],
+    [
+      "set_collector_snapshot",
+      "trg_audit_set_collector_snapshot",
+      "O",
+      "CREATE TRIGGER trg_audit_set_collector_snapshot BEFORE INSERT OR UPDATE ON dojo.set_collector_snapshot FOR EACH ROW EXECUTE FUNCTION dojo.audit_stamp_generic()",
+      "audit_stamp_generic",
+      false,
+      "tullyelly_admin",
+      "a162987ee9b893d7f004dc770e7cda18e61dc3b49d6185dd47dd6cc14f093bb2"
+    ],
+    [
+      "set_collector_snapshot",
+      "trg_validate_set_collector_snapshot_counts",
+      "O",
+      "CREATE TRIGGER trg_validate_set_collector_snapshot_counts BEFORE INSERT OR UPDATE ON dojo.set_collector_snapshot FOR EACH ROW EXECUTE FUNCTION dojo.validate_set_collector_progress()",
+      "validate_set_collector_progress",
+      false,
+      "tullyelly_admin",
+      "6e1e7ee5d9b92a32fb1e7e25f7a1674954783834340351ef2af86c3d3a09274b"
+    ],
+    [
+      "tcdb_trade",
+      "trg_audit_tcdb_trade",
+      "O",
+      "CREATE TRIGGER trg_audit_tcdb_trade BEFORE INSERT OR UPDATE ON dojo.tcdb_trade FOR EACH ROW EXECUTE FUNCTION dojo.audit_stamp_generic()",
+      "audit_stamp_generic",
+      false,
+      "tullyelly_admin",
+      "a162987ee9b893d7f004dc770e7cda18e61dc3b49d6185dd47dd6cc14f093bb2"
+    ]
+  ],
+  "sequences": [
+    ["card_category_snapshot", "id", "a", "dojo.card_category_snapshot_id_seq"],
+    ["clan_tcdb_snapshot", "id", "a", "dojo.clan_tcdb_snapshot_id_seq"],
+    ["homie_tcdb_snapshot", "id", "a", "dojo.homie_tcdb_snapshot_id_seq"],
+    ["set_collector_header", "id", "", "dojo.set_collector_header_id_seq"],
+    ["set_collector_snapshot", "id", "", "dojo.set_collector_snapshot_id_seq"],
+    ["tcdb_trade", "id", "", "dojo.tcdb_trade_id_seq"],
+    ["xp_lot", "id", "a", "dojo.xp_lot_id_seq"]
+  ],
+  "missing_or_rls": "0"
+}
