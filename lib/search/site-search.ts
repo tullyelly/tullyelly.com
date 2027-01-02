@@ -1,4 +1,6 @@
 import "server-only";
+import { containsStonePath } from "@/lib/stone-privacy";
+
 import { isNextBuild } from "@/lib/env";
 import { directories, type Reference } from "@/lib/experiences/explore";
 import { references } from "./record-passages";
@@ -67,27 +69,29 @@ function buildPageDocuments(
   tree: Awaited<ReturnType<typeof getMenu>>["tree"],
   aliases: TagAliasIndex,
 ): SiteSearchDocument[] {
-  return flattenLinks(tree).map((link) => {
-    const context = link.pathLabels.slice(0, -1).join(" / ");
-    return {
-      type: "page",
-      title: link.label,
-      href: link.href,
-      description: link.hint ?? context,
-      keywords: [
-        ...new Set(
-          link.keywords.flatMap((tag) => [
-            tag,
-            ...equivalentTagSlugs(tag, aliases),
-          ]),
-        ),
-      ],
-      category: context || undefined,
-      persona: link.persona?.label,
-      external: link.kind === "external",
-      target: link.target,
-    };
-  });
+  return flattenLinks(tree)
+    .filter((link) => !containsStonePath(link.href))
+    .map((link) => {
+      const context = link.pathLabels.slice(0, -1).join(" / ");
+      return {
+        type: "page",
+        title: link.label,
+        href: link.href,
+        description: link.hint ?? context,
+        keywords: [
+          ...new Set(
+            link.keywords.flatMap((tag) => [
+              tag,
+              ...equivalentTagSlugs(tag, aliases),
+            ]),
+          ),
+        ],
+        category: context || undefined,
+        persona: link.persona?.label,
+        external: link.kind === "external",
+        target: link.target,
+      };
+    });
 }
 
 function buildChronicleDocuments(

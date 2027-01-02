@@ -29,9 +29,7 @@ test.beforeAll(async () => {
   const tokens = readFileSync("app/globals.css", "utf8").match(
     /:root\s*\{[^}]*\}/,
   )![0];
-  html = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>${tokens}
- @font-face{font-family:Inter;src:url(/inter.woff2);font-weight:100 900}
- @font-face{font-family:Mono;src:url(/mono.woff2);font-weight:100 800}
+  html = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/fonts.css"><style>${tokens}
  :root{--font-inter:Inter,sans-serif;--font-jbmono:Mono,monospace}
  body{margin:0;background:var(--surface-page)}
  main{box-sizing:border-box;min-height:100svh;padding:20px 14px;display:grid;place-items:center}
@@ -56,6 +54,15 @@ async function mount(page: Page, mode = "") {
         contentType: "text/html",
         body: stories[url.pathname],
       });
+    // Match Next's extracted local-font CSS. Inline @font-face can send the
+    // document URL as the font referrer even under no-referrer in Chromium.
+    if (url.pathname === "/fonts.css")
+      return route.fulfill({
+        contentType: "text/css",
+        body: `
+ @font-face{font-family:Inter;src:url(/inter.woff2);font-weight:100 900}
+ @font-face{font-family:Mono;src:url(/mono.woff2);font-weight:100 800}`,
+      });
     if (url.pathname.endsWith(".woff2"))
       return route.fulfill({
         path: path.resolve(
@@ -70,7 +77,18 @@ async function mount(page: Page, mode = "") {
       return mode === "missing"
         ? route.abort()
         : route.fulfill({ contentType: "image/webp", body });
-    return route.fulfill({ contentType: "text/html", body: html });
+    return route.fulfill({
+      contentType: "text/html",
+      body: url.pathname.startsWith("/s/")
+        ? html.replace(
+            "<!doctype html>",
+            '<!doctype html><meta name="referrer" content="no-referrer">',
+          )
+        : html,
+      headers: url.pathname.startsWith("/s/")
+        ? { "Referrer-Policy": "no-referrer" }
+        : {},
+    });
   });
   await page.goto(origin + "/?" + mode);
   await expect(page.getByRole("article")).toBeVisible();
@@ -275,4 +293,45 @@ test("flip transition stays inside the holder", async ({ page }, info) => {
     el.getAnimations().forEach((animation) => animation.finish()),
   );
   await expect(page.getByRole("button", { name: "See front" })).toBeFocused();
+});
+test("no code in storage, telemetry or resource and story referrers", async ({
+  page,
+}) => {
+  const code = "abcd".repeat(8);
+  const path = "/s/" + code;
+  const events: string[] = [];
+  const refs: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/fixture-")) events.push(request.url());
+    refs.push(
+      request.resourceType() +
+        ":" +
+        (request.isNavigationRequest() &&
+        new URL(request.url()).pathname === path
+          ? "gift"
+          : request.url()) +
+        ":" +
+        (request.headers().referer ?? ""),
+    );
+  });
+  await mount(page, "privacy");
+  await expect.poll(() => events.length).toBe(2);
+  await page.evaluate((p) => {
+    history.pushState(null, "", p);
+    dispatchEvent(new PopStateEvent("popstate"));
+  }, path);
+  await page.goto(origin + path);
+  await page.reload();
+  await expect(page.getByRole("article")).toBeVisible();
+  expect(
+    await page.evaluate(() => JSON.stringify([localStorage, sessionStorage])),
+  ).not.toContain(code);
+  await page.getByRole("link", { name: "Read the story" }).click();
+  await expect(
+    page.getByRole("heading", { name: "BOX-17-HEISMAN" }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("article")).toBeVisible();
+  expect(refs.join()).not.toContain(code);
+  expect(events).toHaveLength(2);
 });

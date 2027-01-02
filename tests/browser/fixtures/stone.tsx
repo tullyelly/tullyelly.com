@@ -3,6 +3,21 @@ import { createRoot } from "react-dom/client";
 import { InfinityStone } from "@/components/stones/InfinityStone";
 import { sampleCard } from "./stone-card";
 
+import { analytics, setAnalyticsRecorder } from "@/lib/analytics";
+import { recordRecentVisit } from "@/lib/menu.recents";
+import { withoutSearchURL } from "@/lib/search/metrics";
+if (location.pathname.startsWith("/s/") || location.search === "?privacy") {
+  const probe = () => {
+    recordRecentVisit({ href: location.pathname, title: "Sample" });
+    setAnalyticsRecorder(() => {
+      void fetch("/fixture-telemetry");
+    });
+    analytics.track("menu.desktop.open");
+    if (withoutSearchURL({ url: location.href })) void fetch("/fixture-view");
+  };
+  window.addEventListener("popstate", probe);
+  probe();
+}
 const mode = location.search.slice(1);
 const art = sampleCard.artwork;
 const card = {

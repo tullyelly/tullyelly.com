@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/151_infinity_stone.sql",
+  "canonicalSha256": "08b2e97d92deba86a3b444e93ab547be3b20a9318d30ad0abf79aa6b2bd5985c",
+  "assertionsPath": "db/operations/151_assertions.sql",
+  "assertionsSha256": "17546372b150a1bec3760a6722745cd8e4f875fb70851999c3db61784dba5592",
+  "ledgerPath": "db/operations/151_record_applied.sql",
+  "ledgerSha256": "1b8e6d21d6ed3dc925ffb641b013e671ca4c3e50d9775fac377bcfdec03814dd",
+  "mode": "record-after-success"
+}

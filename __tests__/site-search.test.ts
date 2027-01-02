@@ -90,6 +90,23 @@ describe("site search", () => {
     mockGetPublishedPosts.mockReset().mockReturnValue([post()]);
   });
 
+  it("excludes a code-bearing menu link before ranking or related suggestions", async () => {
+    mockGetMenu.mockResolvedValue({
+      tree: [
+        ...menuTree,
+        {
+          id: "stone",
+          kind: "link",
+          label: "HiddenCanary",
+          href: "/s/" + "b".repeat(32),
+          keywords: ["HiddenCanary"],
+        },
+      ],
+    });
+    expect(
+      JSON.stringify(await searchResults("HiddenCanary", 10, true)),
+    ).not.toMatch(/HiddenCanary|bbbbbbbb/i);
+  });
   it("matches capability-filtered menu pages without exposing absent entries", async () => {
     expect(await searchSite("clans")).toEqual([
       expect.objectContaining({

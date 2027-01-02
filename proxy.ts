@@ -1,3 +1,4 @@
+import { containsStonePath } from "@/lib/stone-privacy";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
@@ -8,13 +9,20 @@ export default function proxy(request: NextRequest) {
   }
 
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-pathname", request.nextUrl.pathname);
+  const stone = containsStonePath(pathname);
+  requestHeaders.set("x-pathname", stone ? "/s" : pathname);
 
-  return NextResponse.next({
+  const response = NextResponse.next({
     request: {
       headers: requestHeaders,
     },
   });
+  if (stone) {
+    response.headers.set("Referrer-Policy", "no-referrer");
+    response.headers.set("Cache-Control", "private, no-store");
+    response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  }
+  return response;
 }
 
 export const config = {

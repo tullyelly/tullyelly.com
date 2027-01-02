@@ -1,3 +1,4 @@
+import { withoutStoneReport, viewingStone } from "./stone-privacy";
 import { analyticsExcluded } from "./analytics-preference";
 
 export type EventName =
@@ -32,7 +33,7 @@ export function setAnalyticsRecorder(next: Recorder | null): void {
 
 export const analytics: Analytics = {
   track(name, props = {}) {
-    if (analyticsExcluded()) return;
+    if (analyticsExcluded() || !withoutStoneReport(props)) return;
     const globalScope = globalThis as any;
 
     // A general SDK may attach the full current URL or a user identifier.
@@ -95,7 +96,7 @@ export function recordExplore(
   action: "open" | "dismiss" | "search" | "select",
   choice?: "directory" | "release" | "suggestion" | "favorite" | "recent",
 ) {
-  if (analyticsExcluded()) return;
+  if (analyticsExcluded() || viewingStone()) return;
   if (!recorder || process.env.NEXT_PUBLIC_ANALYTICS_ENABLED !== "1") return;
   const name =
     surface === "desktop"
