@@ -1,3 +1,5 @@
+import { approvedArtwork } from "@/lib/seo/artwork";
+import { SHARED_OPEN_GRAPH_FIELDS } from "@/lib/seo/constants";
 import PersonaLandingIntro from "@/components/persona/PersonaLandingIntro";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,6 +14,11 @@ const pageDescription =
   "Explore the 🧠mark2 blueprint: a second-brain sandbox for planning, creative prototyping, and shaolin scroll experiments across the tullyelly multiverse.";
 const canonical = canonicalUrl("mark2");
 
+const art = approvedArtwork(
+  "/images/optimus/iron-man-hope.webp",
+  "A hopeful Iron Man illustration representing the 🧠mark2 blueprint lab.",
+);
+const images = art ? [art] : SHARED_OPEN_GRAPH_FIELDS.images;
 export const metadata = {
   title: pageTitle,
   description: pageDescription,
@@ -19,27 +26,15 @@ export const metadata = {
   openGraph: {
     title: pageTitle,
     description: pageDescription,
-    url: "/mark2",
+    url: canonicalUrl("/mark2"),
     type: "website",
-    images: [
-      {
-        url: "/images/optimus/iron-man-hope.webp",
-        width: 595,
-        height: 842,
-        alt: "A hopeful Iron Man illustration representing the 🧠mark2 blueprint lab.",
-      },
-    ],
+    images,
   },
   twitter: {
     card: "summary_large_image",
     title: pageTitle,
     description: pageDescription,
-    images: [
-      {
-        url: "/images/optimus/iron-man-hope.webp",
-        alt: "A hopeful Iron Man illustration representing the 🧠mark2 blueprint lab.",
-      },
-    ],
+    images,
   },
 };
 

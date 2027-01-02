@@ -1,3 +1,5 @@
+import { approvedArtwork } from "@/lib/seo/artwork";
+import { SHARED_OPEN_GRAPH_FIELDS } from "@/lib/seo/constants";
 import DataPageShell from "@/components/layout/DataPageShell";
 import PageIntro from "@/components/layout/PageIntro";
 import DirectoryReturnLink from "@/components/directory/DirectoryReturnLink";
@@ -8,6 +10,11 @@ import ArtistAlbumGrid, {
 } from "@/components/theabbott/ArtistAlbumGrid";
 import { canonicalUrl } from "@/lib/share/canonicalUrl";
 
+const art = approvedArtwork(
+  "/images/optimus/roadwork rappin.webp",
+  "Roadwork Rappin’ cover art",
+);
+const images = art ? [art] : SHARED_OPEN_GRAPH_FIELDS.images;
 export const metadata = {
   title: "Roadwork Rappin’ by Aesop Rock | tullyelly",
   description:
@@ -17,13 +24,8 @@ export const metadata = {
     title: "Aesop Rock; Roadwork Rappin’",
     description:
       "Hip-hop, rap, and indie music fans can dive into Aesop Rock’s 'Roadwork Rappin’' with video and context on this page.",
-    url: "/theabbott/roadwork-rappin",
-    images: [
-      {
-        url: "/images/optimus/roadwork rappin.webp",
-        alt: "Roadwork Rappin’ cover art",
-      },
-    ],
+    url: canonicalUrl("/theabbott/roadwork-rappin"),
+    images,
     type: "music.song",
     music: {
       musician: "Aesop Rock",
@@ -35,12 +37,7 @@ export const metadata = {
     title: "Aesop Rock; Roadwork Rappin’",
     description:
       "Aesop Rock’s Roadwork Rappin’. Build a road where there isn't a road!",
-    images: [
-      {
-        url: "/images/optimus/roadwork rappin.webp",
-        alt: "Roadwork Rappin’ cover art",
-      },
-    ],
+    images,
   },
 };
 

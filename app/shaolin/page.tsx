@@ -19,6 +19,7 @@ export const revalidate = 0;
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildMetadata({
+    preview: "Directory",
     title: "Shaolin Chronicles | tullyelly",
     description:
       "Search and explore the Shaolin Chronicles archive by alter ego and tag.",

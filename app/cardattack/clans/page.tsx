@@ -10,17 +10,9 @@ export const revalidate = 0;
 
 export const generateMetadata = makeListGenerateMetadata({
   path: TCDB_CLAN_RANKINGS_PATH,
-  getTitle: (q, page) => {
-    const base = "cardattack; clans";
-    const withQuery = q ? `${base}; search: "${q}"` : base;
-    return page && page !== "1" ? `${withQuery}; page ${page}` : withQuery;
-  },
-  getDescription: (q, page) => {
-    const base = q
-      ? `CardAttack clan collections filtered by "${q}"; review current cards, TCDb rankings, and collection growth`
-      : "CardAttack clan collections; review current cards, TCDb rankings, and collection growth";
-    return page && page !== "1" ? `${base} (page ${page}).` : `${base}.`;
-  },
+  title: "cardattack; clans",
+  description:
+    "CardAttack clan collections; review current cards, TCDb rankings, and collection growth.",
 });
 
 type PageProps = {
