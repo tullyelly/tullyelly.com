@@ -1,0 +1,9 @@
+{
+  "canonicalPath": "db/migrations/149_experience_trade_readers.sql",
+  "canonicalSha256": "c26b77346ffaec36d20d3c98ad9256208f8dc9177771298d68e712c117137200",
+  "assertionsPath": "db/operations/149_assertions.sql",
+  "assertionsSha256": "7ce5499e32a97585362852899fc06dbd7cb5d59adf58c5a85afb6bb547d56c80",
+  "ledgerPath": "db/operations/149_record_applied.sql",
+  "ledgerSha256": "5cd0ee550596b86c32b966d167453fe967c5edb4f1cf02ef50d1471645f3528e",
+  "mode": "record-after-success"
+}

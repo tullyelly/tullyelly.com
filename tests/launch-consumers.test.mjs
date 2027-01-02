@@ -30,6 +30,19 @@ test("compare independent reports and reject missing, duplicate or changed resul
 });
 test("view-only readers and indirect search consumers are included", () => {
   const rows = JSON.parse(run([]));
+  for (const [file, object] of [
+    ["lcs-db", "v_experience_visits"],
+    ["usps-db", "v_experience_visits"],
+    ["review-db", "xp_citation"],
+    ["tcdb-trade-db", "v_experience_trade_day"],
+    ["shaolin-release-detail", "v_experience_activity"],
+  ]) {
+    assert.ok(
+      rows
+        .find((x) => x.file === "lib/" + file + ".ts")
+        ?.objects.includes(object),
+    );
+  }
   const sets = rows.find((x) => x.file === "lib/set-collector-db.ts");
   assert.ok(sets.objects.includes("v_set_collector_header_snapshot"));
   assert.ok(sets.routes.includes("app/cardattack/set-collector/page.tsx"));

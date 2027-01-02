@@ -263,7 +263,9 @@ describe("tcdb trade db helper", () => {
       unknown[],
     ];
     const queryText = strings.join("");
-    expect(queryText).toContain("FROM dojo.v_tcdb_trade_card_traffic_day");
+    expect(queryText).toContain(
+      "FROM dojo.v_experience_trade_card_traffic_day",
+    );
     expect(queryText).toContain("traffic_date BETWEEN ");
     expect(values).toEqual(["2026-06-20", "2026-06-29"]);
   });
@@ -286,7 +288,9 @@ describe("tcdb trade db helper", () => {
     ];
     const queryText = strings.join("");
     expect(queryText).toContain("MIN(traffic_date)");
-    expect(queryText).toContain("FROM dojo.v_tcdb_trade_card_traffic_day");
+    expect(queryText).toContain(
+      "FROM dojo.v_experience_trade_card_traffic_day",
+    );
   });
 
   it("shows chronicle card traffic starting on the oldest traffic date", async () => {

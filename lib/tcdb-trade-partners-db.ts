@@ -97,7 +97,7 @@ export async function listTcdbTradePartnersFromDb(options?: {
     trade_count, cards_sent, cards_received, total_cards_exchanged,
     TO_CHAR(first_trade_date, 'YYYY-MM-DD') AS first_trade_date,
     TO_CHAR(latest_trade_date, 'YYYY-MM-DD') AS latest_trade_date, hall_of_fame_count
-    FROM dojo.v_tcdb_trade_partner_summary
+    FROM dojo.v_experience_trade_partner_summary
     ORDER BY latest_trade_date DESC NULLS LAST, LOWER(tcdb_username)
       LIMIT ${options?.limit ?? null}
     `;
@@ -112,7 +112,7 @@ export async function getTcdbTradePartnerFromDb(
     trade_count, cards_sent, cards_received, total_cards_exchanged,
     TO_CHAR(first_trade_date, 'YYYY-MM-DD') AS first_trade_date,
     TO_CHAR(latest_trade_date, 'YYYY-MM-DD') AS latest_trade_date, hall_of_fame_count
-    FROM dojo.v_tcdb_trade_partner_summary WHERE trade_partner_id = ${id} LIMIT 1`;
+    FROM dojo.v_experience_trade_partner_summary WHERE trade_partner_id = ${id} LIMIT 1`;
   return row ? mapSummary(row) : null;
 }
 
@@ -127,11 +127,11 @@ export async function listTcdbTradesForPartnerFromDb(
     COUNT(day.id) AS section_count,
     COALESCE(BOOL_OR(day.side IN ('received', 'archived')), FALSE) AS has_completed,
     trade.received, trade.sent
-    FROM dojo.tcdb_trade AS trade
+    FROM dojo.v_experience_trade AS trade
     JOIN dojo.tcdb_trade_partner AS partner ON partner.id = trade.trade_partner_id
-    LEFT JOIN dojo.tcdb_trade_day AS day ON day.trade_id = trade.trade_id
+    LEFT JOIN dojo.v_experience_trade_day AS day ON day.trade_id = trade.trade_id
     WHERE partner.id = ${id}
-    GROUP BY trade.id, partner.id ORDER BY trade.trade_id DESC`;
+    GROUP BY trade.id, trade.trade_id, trade.received, trade.sent, partner.id ORDER BY trade.trade_id DESC`;
   return rows.map((row) => {
     const received = row.received === null ? undefined : integer(row.received);
     const sent = row.sent === null ? undefined : integer(row.sent);
@@ -228,7 +228,7 @@ export async function listTradePartnersForHomieFromDb(
   if (process.env.NODE_ENV === "test") return [];
   const rows =
     await sql<Row>`SELECT summary.* FROM dojo.tcdb_trade_partner_homie link
-    JOIN dojo.v_tcdb_trade_partner_summary summary ON summary.trade_partner_id = link.trade_partner_id
+    JOIN dojo.v_experience_trade_partner_summary summary ON summary.trade_partner_id = link.trade_partner_id
     WHERE link.homie_id = ${homieId} ORDER BY summary.latest_trade_date DESC NULLS LAST`;
   return rows.map(mapSummary);
 }
@@ -239,7 +239,7 @@ export async function listTradePartnersForClanFromDb(
   if (process.env.NODE_ENV === "test") return [];
   const rows =
     await sql<Row>`SELECT summary.* FROM dojo.tcdb_trade_partner_clan link
-    JOIN dojo.v_tcdb_trade_partner_summary summary ON summary.trade_partner_id = link.trade_partner_id
+    JOIN dojo.v_experience_trade_partner_summary summary ON summary.trade_partner_id = link.trade_partner_id
     WHERE link.clan_id = ${clanId} ORDER BY summary.latest_trade_date DESC NULLS LAST`;
   return rows.map(mapSummary);
 }
@@ -253,7 +253,7 @@ export async function listSetCollectorImpactForTradePartnerFromDb(
     TO_CHAR(collector.snapshot_date, 'YYYY-MM-DD') AS snapshot_date,
     collector.cards_owned, collector.total_cards, collector.tcdb_trade_id
     FROM dojo.v_set_collector_header_snapshot collector
-    JOIN dojo.tcdb_trade trade ON trade.trade_id = collector.tcdb_trade_id
+    JOIN dojo.v_experience_trade trade ON trade.trade_id = collector.tcdb_trade_id
     WHERE trade.trade_partner_id = ${id}
     ORDER BY collector.set_collector_header_id, collector.snapshot_date DESC, collector.set_collector_snapshot_id DESC`;
   return rows.map((row) => ({

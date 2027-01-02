@@ -12,9 +12,18 @@ const sources = sql
   .split(",")
   .map((s) => s.slice(1, -1));
 const views = [
-  ...new Set(
-    baseline.filter((x) => x[1] === "view").map((x) => x[2].split(".")[1]),
-  ),
+  ...new Set([
+    "v_experience_visits",
+    "v_experience_ratings",
+    ...baseline.filter((x) => x[1] === "view").map((x) => x[2].split(".")[1]),
+    ...Array.from(
+      readFileSync(
+        "db/migrations/149_experience_trade_readers.sql",
+        "utf8",
+      ).matchAll(/^CREATE VIEW dojo\.(v_experience_\w+) WITH/gm),
+      (match) => match[1],
+    ),
+  ]),
 ];
 const writers = process.argv[2] === "--writers";
 if (process.argv.length === 3 && (writers || process.argv[2] === "--compare")) {
@@ -59,7 +68,15 @@ if (process.argv.length === 3 && (writers || process.argv[2] === "--compare")) {
   for (const file of files) {
     const body = readFileSync(file, "utf8");
     const tokens = new Set(body.toLowerCase().match(/[a-z_][a-z0-9_]*/g));
-    const direct = [...sources, ...views].filter((name) => tokens.has(name));
+    const direct = [
+      ...sources,
+      ...views,
+      "xp_subject",
+      "xp_citation",
+      "xp_document",
+      "xp_passage",
+      "xp_historical_score",
+    ].filter((name) => tokens.has(name));
     if (direct.length) references.set(file, direct);
     if (!/\.[cm]?[jt]sx?$/.test(file)) continue;
     for (const item of ts.preProcessFile(body, true, true).importedFiles) {
