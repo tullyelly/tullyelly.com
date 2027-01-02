@@ -7,6 +7,7 @@ export async function renderFamProfiles(
   const { build } = await import("vite");
   const result = await build({
     configFile: false,
+    css: { postcss: { plugins: [] } },
     envDir: false,
     logLevel: "error",
     resolve: {

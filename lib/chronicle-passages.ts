@@ -9,6 +9,7 @@ import { normalizeSetCollectorSlug } from "./set-collector-types";
 import { getReleaseSectionHref } from "./release-section-anchor";
 
 export type Passage = {
+  sectionKey?: string;
   ordinal: number;
   offset?: number;
   persona: AlterEgo;
@@ -122,7 +123,22 @@ export function inferPassages(
     }
     if (jsx && node.name === "ReleaseSection") {
       const heading = node.children?.find((child) => child.type === "heading");
+      const keys =
+        node.attributes?.filter((a) => a.name === "sectionKey") ?? [];
+      const key = literal(node, "sectionKey");
+      if (
+        keys.length &&
+        (!visible ||
+          !key ||
+          key !== keys[0].value ||
+          !validSectionKey(key) ||
+          sections.some((s) => s.sectionKey === key))
+      )
+        throw new Error(
+          `${slug ?? "Chronicle"} section ${sections.length + 1}: expected one visible, unique literal sectionKey (lowercase kebab case), received ${key ?? "invalid value"}`,
+        );
       section = {
+        ...(key ? { sectionKey: key } : {}),
         ordinal: sections.length + 1,
         offset: node.position?.start.offset,
         persona: node.attributes?.find((a) => a.name === "alterEgo")
@@ -219,4 +235,41 @@ export function sourceOrdinal(passages: Passages | undefined, offset: number) {
     (section) => section.offset === offset,
   );
   return matches?.length === 1 ? matches[0].ordinal : undefined;
+}
+
+export function validSectionKey(value: unknown): value is string {
+  return typeof value === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+}
+
+export type PassageSource = {
+  slug: string;
+  draft: boolean;
+  passages: Pick<Passages, "sections">;
+};
+export function publishedSections(posts: readonly PassageSource[]) {
+  const index = new Map<string, { slug: string; ordinal: number }>();
+  for (const { slug, draft, passages } of [...posts].sort((a, b) =>
+    a.slug.localeCompare(b.slug),
+  )) {
+    if (draft !== false) continue;
+    for (const { sectionKey, ordinal } of passages.sections) {
+      if (sectionKey === undefined) continue;
+      const previous = index.get(sectionKey);
+      if (previous)
+        throw new Error(
+          `Duplicate sectionKey ${sectionKey} in ${previous.slug} section ${previous.ordinal} and ${slug} section ${ordinal}`,
+        );
+      if (
+        !validSectionKey(sectionKey) ||
+        !validSectionKey(slug) ||
+        !Number.isSafeInteger(ordinal) ||
+        ordinal < 1
+      )
+        throw new Error(
+          `Invalid sectionKey or position in ${slug} section ${ordinal}`,
+        );
+      index.set(sectionKey, { slug, ordinal });
+    }
+  }
+  return index;
 }

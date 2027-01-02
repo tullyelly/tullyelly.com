@@ -1,5 +1,10 @@
 import manifest from "./lib/images/optimus-images-manifest.json";
-import { inferPassages, type Passages } from "./lib/chronicle-passages";
+import {
+  publishedSections,
+  type PassageSource,
+  inferPassages,
+  type Passages,
+} from "./lib/chronicle-passages";
 import path from "node:path";
 
 import { defineDocumentType, makeSource } from "contentlayer2/source-files";
@@ -257,6 +262,11 @@ const Post = defineDocumentType(() => ({
 }));
 
 export default makeSource({
+  onSuccess: async (getData) => {
+    publishedSections(
+      (await getData()).allDocuments as unknown as PassageSource[],
+    );
+  },
   contentDirPath,
   documentTypes: [Post],
   date: { timezone: "America/Chicago" },
