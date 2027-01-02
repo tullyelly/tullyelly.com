@@ -1,3 +1,4 @@
+import { genericPreview } from "@/lib/seo/builders";
 import TradeHeader from "@/components/tcdb/TradeHeader";
 import ContextDirectoryReturn from "@/components/directory/ContextDirectoryReturn";
 import type { Metadata } from "next";
@@ -86,6 +87,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { tradeId } = await params;
   const summary = await getTcdbTradeSummaryFromDb(tradeId);
+  if (!summary) return genericPreview();
   const title = `TCDb Trade ${tradeId}`;
   const description = buildMetadataDescription(tradeId, summary);
 

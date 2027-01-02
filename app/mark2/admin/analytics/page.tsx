@@ -13,10 +13,7 @@ import {
 } from "@/lib/analytics-archive/status";
 import { fmtDateTime } from "@/lib/datetime";
 import { canonicalUrl } from "@/lib/share/canonicalUrl";
-import {
-  SHARED_OPEN_GRAPH_FIELDS,
-  SHARED_TWITTER_FIELDS,
-} from "@/lib/seo/constants";
+import { genericPreview } from "@/lib/seo/builders";
 import AnalyticsControls from "./Controls";
 import AnalyticsReport from "./Report";
 import {
@@ -36,14 +33,8 @@ export const metadata = {
   description,
   robots: { index: false, follow: false },
   alternates: { canonical: canonicalUrl("mark2/admin/analytics") },
-  openGraph: {
-    ...SHARED_OPEN_GRAPH_FIELDS,
-    title,
-    description,
-    url: "/mark2/admin/analytics",
-    type: "website",
-  },
-  twitter: { ...SHARED_TWITTER_FIELDS, title, description },
+  openGraph: genericPreview().openGraph,
+  twitter: genericPreview().twitter,
 };
 function runLabel(run: RunStatus | null) {
   return run

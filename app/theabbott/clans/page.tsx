@@ -16,6 +16,7 @@ export default function Page() {
 }
 
 export const metadata = buildMetadata({
+  preview: "Directory",
   title: "Clans | tullyelly",
   description: "Music groups, members and their stories.",
   canonical: canonicalUrl("theabbott/clans"),

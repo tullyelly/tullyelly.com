@@ -53,7 +53,7 @@ describe("set collector route pages", () => {
       "https://www.tullyelly.com/cardattack/set-collector",
     );
     expect(setCollectorLandingMetadata.openGraph?.url).toBe(
-      "/cardattack/set-collector",
+      "https://www.tullyelly.com/cardattack/set-collector",
     );
   });
 
@@ -135,13 +135,13 @@ describe("set collector route pages", () => {
     );
     expect(metadata.title).toBe("1991-92 Upper Deck | Set Collector");
     expect(metadata.description).toBe(
-      "1991 Upper Deck 1991-92 Upper Deck. Set size: 500 cards. 456 of 500 cards; 91.2% complete. Latest snapshot: 2026-04-10.",
+      "Set size: 500 cards. 456 of 500 cards; 91.2% complete. Latest snapshot: 2026-04-10.",
     );
     expect(metadata.alternates?.canonical).toBe(
       "https://www.tullyelly.com/cardattack/set-collector/1991-92-upper-deck",
     );
     expect(metadata.openGraph?.url).toBe(
-      "/cardattack/set-collector/1991-92-upper-deck",
+      "https://www.tullyelly.com/cardattack/set-collector/1991-92-upper-deck",
     );
   });
 
@@ -150,9 +150,9 @@ describe("set collector route pages", () => {
       params: Promise.resolve({ id: "///" }),
     });
 
-    expect(metadata.title).toBe("Set Collector | cardattack vault");
-    expect(metadata.description).toBe("Tracked card set /// detail page.");
-    expect(getSetCollectorPageDataMock).not.toHaveBeenCalled();
+    expect(metadata.title).toBe("tullyelly");
+    expect(metadata.openGraph?.url).toBeUndefined();
+    expect(metadata.robots).toEqual({ index: false, follow: false });
   });
 
   it("renders the detail route from DB-backed page data", async () => {

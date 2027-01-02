@@ -19,7 +19,7 @@ import DataPageShell from "@/components/layout/DataPageShell";
 import PageIntro from "@/components/layout/PageIntro";
 import SectionHeader from "@/components/layout/SectionHeader";
 import { getPublishedPosts } from "@/lib/blog";
-import { buildMetadata } from "@/lib/seo/builders";
+import { buildMetadata, genericPreview } from "@/lib/seo/builders";
 import { canonicalFor } from "@/lib/seo/url";
 import { getKnownTagDisplayName, normalizeTagSlug } from "@/lib/tags";
 import { getTagMetadataBatch } from "@/lib/tags-server";
@@ -57,9 +57,17 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { tag: rawTag } = await params;
   const tag = await resolveCanonicalTagSlug(rawTag);
+  const aliases = await getTagAliasSnapshot();
+  if (
+    !getPublishedPosts().some((post) =>
+      post.tags?.some((value) => canonicalTagSlug(value, aliases) === tag),
+    )
+  )
+    return genericPreview();
   const displayNames = await getTagDisplayNames([tag]);
   const displayName = displayNames[tag] ?? getKnownTagDisplayName(tag);
   return buildMetadata({
+    preview: "Tagged archive",
     title: `#${displayName} Chronicles | tullyelly`,
     description: `Browse published Shaolin Chronicles tagged ${displayName}.`,
     canonical: canonicalFor(`/shaolin/tags/${encodeURIComponent(tag)}`),

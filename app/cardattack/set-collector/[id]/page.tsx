@@ -5,10 +5,7 @@ import SetCollectorDetailPage from "@/components/set-collector/SetCollectorDetai
 import { fmtDate } from "@/lib/datetime";
 import { getSetCollectorPageData } from "@/lib/set-collector-content";
 import { canonicalUrl } from "@/lib/share/canonicalUrl";
-import {
-  SHARED_OPEN_GRAPH_FIELDS,
-  SHARED_TWITTER_FIELDS,
-} from "@/lib/seo/constants";
+import { buildMetadata, genericPreview } from "@/lib/seo/builders";
 import {
   formatSetCollectorPercentComplete,
   normalizeSetCollectorSlug,
@@ -28,13 +25,10 @@ function getNormalizedSlug(id: string): string | null {
 }
 
 function buildDescription(
-  id: string,
-  setCollector: Awaited<ReturnType<typeof getSetCollectorPageData>>,
+  setCollector: NonNullable<
+    Awaited<ReturnType<typeof getSetCollectorPageData>>
+  >,
 ): string {
-  if (!setCollector) {
-    return `Tracked card set ${id} detail page.`;
-  }
-
   const setSize = `Set size: ${setCollector.totalCards} cards.`;
   const latestProgress =
     setCollector.cardsOwned !== undefined &&
@@ -45,7 +39,7 @@ function buildDescription(
     ? ` Latest snapshot: ${fmtDate(setCollector.latestSnapshotDate)}.`
     : "";
 
-  return `${setCollector.releaseYear} ${setCollector.manufacturer} ${setCollector.setName}. ${setSize} ${latestProgress}${latestSnapshot}`;
+  return `${setSize} ${latestProgress}${latestSnapshot}`;
 }
 
 export async function generateMetadata({
@@ -56,42 +50,18 @@ export async function generateMetadata({
   const { id } = await params;
   const normalizedSlug = getNormalizedSlug(id);
 
-  if (!normalizedSlug) {
-    return {
-      title: "Set Collector | cardattack vault",
-      description: `Tracked card set ${id} detail page.`,
-    };
-  }
-
-  const setCollector = await getSetCollectorPageData(normalizedSlug);
-  const title = setCollector
-    ? `${setCollector.setName} | Set Collector`
-    : `Set ${normalizedSlug} | Set Collector`;
-  const description = buildDescription(normalizedSlug, setCollector);
-
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: canonicalUrl(
-        `cardattack/set-collector/${encodeURIComponent(normalizedSlug)}`,
-      ),
-    },
-    openGraph: {
-      ...SHARED_OPEN_GRAPH_FIELDS,
-      title,
-      description,
-      url: `/cardattack/set-collector/${encodeURIComponent(normalizedSlug)}`,
-      type: "website",
-    },
-    twitter: {
-      ...SHARED_TWITTER_FIELDS,
-      title,
-      description,
-    },
-  };
+  if (!normalizedSlug) return genericPreview();
+  const set = await getSetCollectorPageData(normalizedSlug);
+  if (!set) return genericPreview();
+  return buildMetadata({
+    title: set.setName + " | Set Collector",
+    description: buildDescription(set),
+    canonical: canonicalUrl(
+      "cardattack/set-collector/" + encodeURIComponent(normalizedSlug),
+    ),
+    preview: "Set Collector",
+  });
 }
-
 export default async function CardattackSetCollectorIdPage({
   params,
 }: {

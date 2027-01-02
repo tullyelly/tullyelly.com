@@ -56,7 +56,9 @@ export default async function HomePage() {
   );
 }
 
+const home = buildRootMetadata();
 export const metadata = {
-  ...buildRootMetadata(),
+  ...home,
+  openGraph: { ...home.openGraph, url: canonicalUrl("") },
   alternates: { canonical: canonicalUrl("") },
 };

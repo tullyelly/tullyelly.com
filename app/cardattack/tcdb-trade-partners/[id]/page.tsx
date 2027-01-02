@@ -10,7 +10,7 @@ import { notFound } from "next/navigation";
 import { Card } from "@ui";
 import FullBleedPage from "@/components/layout/FullBleedPage";
 import { fmtDate } from "@/lib/datetime";
-import { buildMetadata } from "@/lib/seo/builders";
+import { buildMetadata, genericPreview } from "@/lib/seo/builders";
 import { canonicalFor } from "@/lib/seo/url";
 import { getTcdbProfileUrl } from "@/lib/tcdb-trades";
 import { getRelatedTradePartnerChronicles } from "@/lib/tcdb-trade-partner-content";
@@ -33,13 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id: rawId } = await params;
   const id = parseId(rawId);
   const partner = id === null ? null : await getTcdbTradePartnerFromDb(id);
-  if (!partner)
-    return buildMetadata({
-      title: "Trade partner not found",
-      description: "The requested TCDb trade partner could not be located.",
-      canonical: canonicalFor(`/cardattack/tcdb-trade-partners/${rawId}`),
-      robots: { index: false, follow: false },
-    });
+  if (!partner) return genericPreview();
   return buildMetadata({
     title: `${partner.tcdbUsername}; TCDb Trade Partner`,
     description: `${partner.name ? `${partner.name}; ` : ""}TCDb trade history and collecting connections for ${partner.tcdbUsername}.`,

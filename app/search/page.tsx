@@ -36,15 +36,8 @@ type PageProps = {
 
 const listMetadata = makeListGenerateMetadata({
   path: "/search",
-  getTitle: (q) => {
-    const base = "Search | tullyelly";
-    return q ? `${base}; q: "${q}"` : base;
-  },
-  getDescription: (q) => {
-    return q
-      ? `Results for "${q}" across tullyelly pages and Chronicles.`
-      : "Search across tullyelly pages and Chronicles.";
-  },
+  title: "Search | tullyelly",
+  description: "Search across tullyelly pages and Chronicles.",
 });
 
 function cleanQuery(q: unknown) {
@@ -56,11 +49,8 @@ function cleanQuery(q: unknown) {
     : "";
 }
 
-export async function generateMetadata({ searchParams }: PageProps) {
-  const params = await searchParams;
-  const metadata = await listMetadata({
-    searchParams: Promise.resolve({ q: cleanQuery(params?.q) }),
-  });
+export async function generateMetadata(props: PageProps) {
+  const metadata = await listMetadata(props);
   return { ...metadata, robots: { index: false, follow: true } };
 }
 

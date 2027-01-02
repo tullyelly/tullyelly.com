@@ -1,8 +1,11 @@
+import { previewImage } from "./preview";
 import type { Metadata } from "next";
 import {
   SHARED_OPEN_GRAPH_FIELDS,
   SHARED_TWITTER_FIELDS,
   SITE_NAME,
+  SITE_DESCRIPTION,
+  SITE_TITLE,
 } from "./constants";
 import { authoredCanonical, clampDescription } from "./url";
 import type { SeoInput, PageFrontmatter } from "./types";
@@ -15,21 +18,22 @@ export function buildMetadata(input: SeoInput): Metadata {
     canonical,
     type = "website",
     robots,
-    ogImage,
+    preview,
     twitterCard,
     jsonld,
   } = input;
 
-  const desc = clampDescription(description);
+  const ogImage = previewImage(preview, title, input.ogImage);
+  const desc = preview ? description : clampDescription(description);
 
+  const destination = canonical ? authoredCanonical(canonical) : undefined;
   const metadata: Metadata = {
     title,
     description: desc,
-    alternates: canonical
-      ? { canonical: authoredCanonical(canonical) }
-      : undefined,
+    alternates: destination ? { canonical: destination } : undefined,
     openGraph: {
       ...SHARED_OPEN_GRAPH_FIELDS,
+      url: destination,
       title,
       description: desc,
       type,
@@ -63,15 +67,20 @@ export function buildArticleMetadata(
   frontmatter: PageFrontmatter,
   canonical?: string,
 ): Metadata {
+  if (frontmatter.published === false) return genericPreview();
   return buildMetadata({
     title: frontmatter.title,
     description: frontmatter.summary,
     canonical,
     type: "article",
-    robots: {
-      index: frontmatter.published !== false,
-      follow: frontmatter.published !== false,
-    },
-    // A future route may map its hero to ogImage.
+  });
+}
+
+/** No record, URL, request or recipient input by design. */
+export function genericPreview(): Metadata {
+  return buildMetadata({
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    robots: { index: false, follow: false },
   });
 }

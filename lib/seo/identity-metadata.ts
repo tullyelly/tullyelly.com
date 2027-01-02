@@ -2,7 +2,7 @@ import "server-only";
 import type { Metadata } from "next";
 import { getIdentityBySlug } from "@/lib/identity-server";
 import type { IdentityKind } from "@/lib/identity";
-import { buildMetadata } from "./builders";
+import { buildMetadata, genericPreview } from "./builders";
 import { canonicalUrl } from "@/lib/share/canonicalUrl";
 
 export function makeIdentityGenerateMetadata({
@@ -35,14 +35,15 @@ export function makeIdentityGenerateMetadata({
     }
     const identity = await getIdentityBySlug(slug);
     const found = identity?.metadata.kind === kind;
-    const name = found ? identity.displayName : "Not found";
+    if (!found)
+      return { ...genericPreview(), robots: { index: false, follow: true } };
+    const name = identity.displayName;
     return buildMetadata({
+      preview: noun === "Homie" || noun === "Clan" ? noun : undefined,
       title: `${name} | ${noun} | tullyelly`,
-      description: found
-        ? `${name}: relationships, stories and ${noun.toLowerCase()} details.`
-        : "The requested identity could not be found.",
+      description: `${name}: relationships, stories and ${noun.toLowerCase()} details.`,
       canonical: canonicalUrl(
-        `${directory}/${encodeURIComponent(found ? identity.slug : slug)}`,
+        `${directory}/${encodeURIComponent(identity.slug)}`,
       ),
       robots: { index: found, follow: true },
     });

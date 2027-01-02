@@ -35,7 +35,8 @@ it("advertises the production homepage and published Chronicle regardless of lis
 it.each(["hidden", "missing"])(
   "does not promote %s Chronicles",
   async (slug) => {
-    expect(await story({ params: Promise.resolve({ slug }) })).toEqual({
+    expect(await story({ params: Promise.resolve({ slug }) })).toMatchObject({
+      title: "tullyelly",
       robots: { index: false, follow: false },
     });
   },
