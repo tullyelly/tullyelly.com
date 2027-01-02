@@ -80,6 +80,7 @@ type ReleaseSectionBaseProps = {
   guestMage?: string;
   /** Assigned by the full chronicle renderer from source order. */
   sectionOrdinal?: number;
+  sectionKey?: string;
   publicChroniclePath?: string;
 };
 

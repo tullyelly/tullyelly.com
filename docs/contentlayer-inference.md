@@ -180,3 +180,27 @@ Consumers must still filter publication at request time. Keep search blocks
 out of client props. The [search guide](search.md) covers passage verification.
 
 For saved activity, [experience sections](authoring.md#later-experience-sections) add an optional literal experienceId UUID. It carries no routing, tag or visibility authority. Inference and publication validation reject malformed IDs and conflicting selectors. The advisory can compare payload.experiences against a private, independently verified selection. Absence of a selection leaves references unverified. Do not publish the comparison input.
+
+### Durable Chronicle sections
+
+WU-1726 compared main 1d9664d1 with Experiences PR #840 at 0248fe38, merged as 95162d9e.
+The publication check validates a literal experienceId for an event.
+Search joins record evidence by sourceOrdinal within a specific revision.
+Neither an event nor a hash and offset identifies one enduring passage.
+For example, lost uses releaseId 198 three times. Some sections have no release.
+
+Opt in on a single visible section with a globally unique, permanent literal.
+
+```mdx
+<ReleaseSection alterEgo="cardattack" sectionKey="box-17-heisman">
+  BOX-17-HEISMAN
+</ReleaseSection>
+```
+
+The existing remark pass calls inferPassages. Resolve the key against published
+posts and pass the current URL and ordinal to passageHref. ChronicleMdxRenderer
+numbers original sections and ReleaseSection renders the matching anchor.
+In the lazer fixture a prepend moves the same key from #release-section-2 to
+#release-section-3. Store the key for future resolution. The old positional
+URL cannot distinguish two occupants, so review any displaced link before
+publication. Never recycle a removed key or automatically rewrite a fragment.
