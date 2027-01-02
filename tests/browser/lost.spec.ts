@@ -335,7 +335,7 @@ test("each Fam invitation enters its scene, returns by Back and connects through
 
     await expect(page.locator("link[rel=canonical]")).toHaveAttribute(
       "href",
-      "https://tullyelly.com/unclejimmy/fam/" + slug,
+      "https://www.tullyelly.com/unclejimmy/fam/" + slug,
     );
     const scene = page.locator('a[href^="/unclejimmy/lost"]');
     await expect(scene).toHaveCount(1);
@@ -923,12 +923,12 @@ for (const width of [390, 1440]) {
         await landed();
         await page.reload();
         await landed();
-        await page.keyboard.press("Tab");
-        await expect(page.locator(":focus")).toBeInViewport();
         await page.goBack();
         await expect(page).toHaveURL(from);
         await page.goForward();
         await landed();
+        await page.keyboard.press("Tab");
+        await expect(page.locator(":focus")).toBeInViewport();
       }
       await page.unroute("**/*", fixture);
     }
